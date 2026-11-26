@@ -1,0 +1,73 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/shared/components/ui/Button';
+import { useAuditExport } from '../hooks/useAuditExport';
+import { useAuditLogs } from '../hooks/useAuditLogs';
+import type { AuditEntry } from '../types/auditLog';
+import { AuditEntryDrawer } from './AuditEntryDrawer';
+import { AuditFilterBar } from './AuditFilterBar';
+import styles from './AuditLogPage.module.css';
+import { AuditLogTable } from './AuditLogTable';
+import { AuditPagination } from './AuditPagination';
+
+export function AuditLogPage() {
+  const { filters, page, totalPages, data, isLoading, hasError, applyFilters, clearFilters, goToPage, retry } =
+    useAuditLogs();
+  const { exportCsv, isExporting, exportError } = useAuditExport(filters);
+  const [selected, setSelected] = useState<AuditEntry | null>(null);
+
+  const isPageOutOfRange = !isLoading && data !== null && data.totalItems > 0 && data.items.length === 0;
+
+  return (
+    <section className={styles.view} aria-labelledby="audit-log-title">
+      <header className={styles.header}>
+        <h1 id="audit-log-title" className={styles.title}>
+          Audit log
+        </h1>
+
+        <div className={styles.headerActions}>
+          {exportError && (
+            <p className={styles.exportError} role="alert">
+              Couldn’t export. Please try again.
+            </p>
+          )}
+          <Button variant="secondary" loading={isExporting} onClick={exportCsv}>
+            Export
+          </Button>
+        </div>
+      </header>
+
+      <AuditFilterBar filters={filters} onApply={applyFilters} onClear={clearFilters} />
+
+      {isPageOutOfRange ? (
+        <div className={styles.notice}>
+          <p>This page doesn’t exist. There are {totalPages} pages in total.</p>
+          <Button variant="secondary" onClick={() => goToPage(totalPages)}>
+            Go to the last page
+          </Button>
+        </div>
+      ) : (
+        <AuditLogTable
+          items={data?.items ?? null}
+          isLoading={isLoading}
+          hasError={hasError}
+          onRetry={retry}
+          onView={setSelected}
+        />
+      )}
+
+      {data && !isPageOutOfRange && (
+        <AuditPagination
+          page={page}
+          totalPages={totalPages}
+          pageSize={data.pageSize}
+          totalItems={data.totalItems}
+          onPageChange={goToPage}
+        />
+      )}
+
+      <AuditEntryDrawer entry={selected} onClose={() => setSelected(null)} />
+    </section>
+  );
+}
