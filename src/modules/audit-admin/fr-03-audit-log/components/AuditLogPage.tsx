@@ -4,16 +4,19 @@ import { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { useAuditExport } from '../hooks/useAuditExport';
 import { useAuditLogs } from '../hooks/useAuditLogs';
+import { useAuditSummary } from '../hooks/useAuditSummary';
 import type { AuditEntry } from '../types/auditLog';
 import { AuditEntryDrawer } from './AuditEntryDrawer';
 import { AuditFilterBar } from './AuditFilterBar';
 import styles from './AuditLogPage.module.css';
 import { AuditLogTable } from './AuditLogTable';
 import { AuditPagination } from './AuditPagination';
+import { AuditSummaryCards } from './AuditSummaryCards';
 
 export function AuditLogPage() {
   const { filters, page, totalPages, data, isLoading, hasError, applyFilters, clearFilters, goToPage, retry } =
     useAuditLogs();
+  const { summary, isLoading: isSummaryLoading } = useAuditSummary(filters);
   const { exportCsv, isExporting, exportError } = useAuditExport(filters);
   const [selected, setSelected] = useState<AuditEntry | null>(null);
 
@@ -22,9 +25,12 @@ export function AuditLogPage() {
   return (
     <section className={styles.view} aria-labelledby="audit-log-title">
       <header className={styles.header}>
-        <h1 id="audit-log-title" className={styles.title}>
-          Audit log
-        </h1>
+        <div>
+          <h1 id="audit-log-title" className={styles.title}>
+            Audit log
+          </h1>
+          <p className={styles.subtitle}>Every change across the system, traceable to a person and a record.</p>
+        </div>
 
         <div className={styles.headerActions}>
           {exportError && (
@@ -33,10 +39,12 @@ export function AuditLogPage() {
             </p>
           )}
           <Button variant="secondary" loading={isExporting} onClick={exportCsv}>
-            Export
+            Export CSV
           </Button>
         </div>
       </header>
+
+      <AuditSummaryCards summary={summary} isLoading={isSummaryLoading} />
 
       <AuditFilterBar filters={filters} onApply={applyFilters} onClear={clearFilters} />
 
