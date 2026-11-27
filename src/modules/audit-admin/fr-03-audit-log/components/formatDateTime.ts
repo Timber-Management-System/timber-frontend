@@ -5,7 +5,7 @@ const formatter = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
   minute: '2-digit',
   hour12: false,
-  timeZone: 'Asia/Colombo',
+  timeZone: process.env.NEXT_PUBLIC_TIMEZONE ?? 'Asia/Colombo', 
 });
 
 export const formatDateTime = (iso: string) => formatter.format(new Date(iso));
