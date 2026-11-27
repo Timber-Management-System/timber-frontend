@@ -1,10 +1,4 @@
-export const AUDIT_ACTIONS = [
-  'CREATE',
-  'UPDATE',
-  'DELETE',
-  'APPROVE',
-  'LOGIN',
-] as const; 
+export const AUDIT_ACTIONS = ['CREATE', 'UPDATE', 'DELETE', 'APPROVE', 'LOGIN'] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -22,7 +16,7 @@ export interface AuditEntry {
   ipAddress: string | null;
   module: string;
   recordType: string | null;
-  recordId: string | null;
+  recordId: string | null; 
   action: AuditAction;
   summary: string;
   changes: AuditChange[];
@@ -30,8 +24,9 @@ export interface AuditEntry {
 }
 
 export interface AuditFilters {
+  q?: string; 
   dateFrom?: string; 
-  dateTo?: string;
+  dateTo?: string; 
   user?: string;
   module?: string;
   action?: AuditAction;
@@ -43,4 +38,11 @@ export interface AuditLogPage {
   page: number; 
   pageSize: number;
   totalItems: number;
+}
+
+export interface AuditSummary {
+  events: number;
+  users: number; 
+  updates: number;
+  approvals: number;
 }

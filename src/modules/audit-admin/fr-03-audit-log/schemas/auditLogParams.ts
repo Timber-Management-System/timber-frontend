@@ -15,6 +15,7 @@ export function parseAuditParams(params: URLSearchParams): { filters: AuditFilte
 
   return {
     filters: {
+      q: cleanText(params.get('q')),
       dateFrom: cleanDate(params.get('dateFrom')),
       dateTo: cleanDate(params.get('dateTo')),
       user: cleanText(params.get('user')),
