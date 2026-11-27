@@ -122,10 +122,6 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
               </Link>
             )}
           </div>
-
-          <footer className={`${styles.footer} ${styles.muted}`}>
-            This entry is immutable. It cannot be edited or deleted.
-          </footer>
         </div>
       )}
     </dialog>
