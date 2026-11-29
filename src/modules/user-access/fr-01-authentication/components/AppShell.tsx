@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { NotificationCenter } from '@/shared/components/layout/NotificationCenter';
@@ -10,6 +10,7 @@ import { SessionProvider, useSession, type SignOutReason } from '@/shared/lib/au
 import { initialsOf } from '@/shared/lib/auth/session';
 import { filterNavigation, NAVIGATION } from '@/shared/config/navigation';
 import { getMenuCounts } from '@/shared/lib/notifications.api';
+import { getLiveMenuCounts } from '@/web-requirements/wr-02-role-dashboards';
 import { LanguageSwitcher, useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 
 import { getCurrentUser, logout } from '../api/auth.api';
@@ -55,19 +56,23 @@ function Shell({ children }: { children: ReactNode }) {
   const roleLabel = useRoleLabel(user?.role);
   const [menuCounts, setMenuCounts] = useState<Record<string, number>>({});
 
-  // Counts on the sidebar menu (e.g. Approval queue 9), as in the Option B example.
+  const pathname = usePathname();
+
+  // Counts on the sidebar menu (e.g. Approval queue), as in the Option B example. They are loaded
+  // again on every page change, so approving a tree lowers the number at once. Live numbers from
+  // the finished modules (WR-02) replace the sample ones.
   useEffect(() => {
     if (!user) return;
     let active = true;
-    getMenuCounts()
-      .then((counts) => {
-        if (active) setMenuCounts(counts);
+    Promise.all([getMenuCounts(), getLiveMenuCounts()])
+      .then(([sample, live]) => {
+        if (active) setMenuCounts({ ...sample, ...live });
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, pathname]);
 
   const groups = useMemo(() => filterNavigation(NAVIGATION, user?.permissions), [user?.permissions]);
   const shellUser = user
