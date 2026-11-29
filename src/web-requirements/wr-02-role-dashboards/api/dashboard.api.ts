@@ -13,6 +13,8 @@ import { readMockUsers } from '@/shared/lib/mock/users.mock';
 import { DASHBOARDS, type DashboardId } from '../data/dashboards.mock';
 import type { Dashboard } from '../types/dashboard.types';
 
+import { applyLiveModules } from './live-modules';
+
 const BY_ROLE: Partial<Record<RoleKey, DashboardId>> = {
   ADMIN: 'admin',
   MANAGEMENT: 'management',
@@ -63,5 +65,6 @@ export async function getDashboard(role: RoleKey, permissions: PermissionSet): P
   await mockDelay(250);
   const id = BY_ROLE[role];
   if (!id) return customDashboard(permissions);
-  return id === 'admin' ? withLiveUserCounts(DASHBOARDS.admin) : DASHBOARDS[id];
+  // Numbers from the finished modules (FR-12, FR-52) replace the sample values.
+  return applyLiveModules(id === 'admin' ? withLiveUserCounts(DASHBOARDS.admin) : DASHBOARDS[id]);
 }
