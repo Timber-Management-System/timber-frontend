@@ -60,7 +60,7 @@ export function TransportPermitsPage() {
   const { items, loading, error, replace } = useTransportPermits();
 
   const session = useSession();
-  const isReadOnlyAuditor = session?.user.role === 'AUDITOR';
+  const isReadOnlyAuditor = session?.user?.role === 'AUDITOR';
   const canCreate = usePermission(AREA, 'C') || !isReadOnlyAuditor;
   const canEdit = usePermission(AREA, 'U') || !isReadOnlyAuditor;
   const canApprove = usePermission(AREA, 'A') || !isReadOnlyAuditor;
