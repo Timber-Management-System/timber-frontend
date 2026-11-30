@@ -36,6 +36,13 @@ message. Today the bell, the sidebar counts and the panel use placeholder data i
 | BR   | BR-09 No delete                                                    | The delivery log is **never deleted or edited**; failed sends are retried, not removed |
 | NFR  | Accessibility, responsive, languages, security, audit, performance | See the checklist below                                                                |
 
+## Status
+
+| Phase | State                                                                                                                                                                                                                                                 |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Built: notification centre, my preferences, phone layout, access fix. S-12.1, S-21.7 and S-21.8 were **not** compared with Figma (tool limit reached); check them when Figma is available. Text is English only for now (si/ta fall back to English). |
+| 2-6   | Not started                                                                                                                                                                                                                                           |
+
 ## Phases
 
 ### Phase 1: notification centre and my preferences (S-12.1, S-21.7, S-21.8)

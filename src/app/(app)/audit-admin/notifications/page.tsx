@@ -1,11 +1,6 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { redirect } from 'next/navigation';
 
+/** The notification centre lives at /inbox so its tab and the preferences tab can both be links. */
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Notification settings"
-      requirement="FR-56"
-      codeFolder="src/modules/audit-admin/fr-56-notifications"
-    />
-  );
+  redirect('/audit-admin/notifications/inbox');
 }
