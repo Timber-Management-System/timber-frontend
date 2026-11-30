@@ -67,18 +67,6 @@
     "pageCount": "{n} pages",
     "brand": {
       "tagline": "Management system"
-    },
-    "portal-home": {
-      "label": "Home"
-    },
-    "portal-orders": {
-      "label": "My orders"
-    },
-    "portal-deliveries": {
-      "label": "Delivery status"
-    },
-    "portal-invoices": {
-      "label": "My invoices"
     }
   },
   "areas": {
@@ -389,215 +377,213 @@
     "viewAll": "View all notifications",
     "unreadMark": "Unread"
   },
-  "stockTake": {
-    "title": "Low-Stock Alerts, Stock Take & Reconciliation",
-    "description": "Monitor minimum stock thresholds, conduct physical yard counts, and reconcile variances with approval.",
-    "breadcrumbInventory": "Inventory",
-    "breadcrumbCurrent": "Alerts & Stock Take",
-    "configureThresholds": "Configure Thresholds",
-    "newStockTake": "New Stock Take",
-    "exportCsv": "Export CSV",
-    "kpi": {
-      "lowStock": "Low-Stock Alerts",
-      "lowStockValue": "{count} Items",
-      "lowStockHint": "Below minimum reorder level",
-      "activeSessions": "Active Stock Takes",
-      "activeSessionsValue": "{count} Sessions",
-      "activeSessionsHint": "Yard A & Finished Shed",
-      "pendingRecon": "Pending Reconciliation",
-      "pendingReconValue": "{count} Variances",
-      "pendingReconHint": "Awaiting Yard Manager approval",
-      "lastReconciled": "Last Reconciled",
-      "lastReconciledValue": "12 Nov 2026",
-      "lastReconciledHint": "99.4% inventory accuracy"
+  "permitDocs": {
+    "eyebrow": "Licence & Permit",
+    "breadcrumb": "Licences & Permits",
+    "navTitle": "Documents & Compliance",
+    "title": "Permit Documents & Compliance Reports",
+    "description": "Enforces BR-06 & BR-09: All permit documents are retained for {years}+ years (non-deletable) and linked to regulator audit trails.",
+    "generate": "Generate Compliance Report",
+    "filters": "Document filters",
+    "categoryFilter": "Document category",
+    "allDocuments": "All Documents",
+    "allFormats": "All Formats",
+    "searchPlaceholder": "Search Permit ID or Doc...",
+    "allActivePermits": "All Active Permits ({n})",
+    "viewDoc": "View {ref}",
+    "downloadDoc": "Download {ref}",
+    "verifyDoc": "Verify {ref}",
+    "auditDoc": "Audit trail for {ref}",
+    "download": "Download",
+    "print": "Print / Save PDF",
+    "verify": "Verify",
+    "audit": "Audit",
+    "showing": "Showing {from}-{to} of {total} documents",
+    "rowsPerPage": "Rows per page",
+    "uploadedMsg": "{ref} was uploaded and queued for compliance verification.",
+    "replacedMsg": "{ref} was uploaded as a logged adjustment for {oldRef} (BR-09).",
+    "generatedMsg": "{ref} was generated and is ready for regulator download.",
+    "verifiedMsg": "{ref} was verified and locked in the BR-09 archive.",
+    "rejectedMsg": "{ref} was rejected and logged in the audit trail.",
+    "downloadError": "Could not download the report. Please try again.",
+    "notReady": "File upload is not connected to the backend yet.",
+    "verifyTitle": "Verify {ref}?",
+    "verifyText": "This document will be locked in the BR-09 archive for {years}+ years and cannot be deleted.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Explain why the scan is rejected. The record stays in the archive; upload a corrected scan separately.",
+    "reasonOptional": "Optional. Recorded in the audit log.",
+    "viewTitle": "Document {ref}",
+    "auditTitle": "Audit trail · {ref}",
+    "auditTrail": "Audit trail",
+    "immutableNotice": "BR-09 locked archive: deletion is disabled. Retained until {date}.",
+    "cards": {
+      "label": "Document and compliance summary",
+      "uploaded": "Uploaded Permit Documents",
+      "verifiedScans": "Verified Scans",
+      "byCategory": "{licences} Licences · {felling} Felling · {transport} Transport",
+      "pending": "Pending Verification",
+      "awaitingSignOff": "Awaiting Compliance Sign-off",
+      "pendingHint": "FR-07 & BR-09 audit review queue",
+      "pendingSlaHint": "{n} pending > 48h SLA — review required",
+      "reports": "Compliance Reports Generated",
+      "regulatorReady": "Regulator & Audit Ready",
+      "reportsHint": "100% linked to tree, log & permit IDs",
+      "retention": "Retention & Immutability",
+      "years": "{n} Yrs",
+      "lockedArchive": "BR-09 Locked Archive",
+      "retentionHint": "Deletion disabled; logged adjustments only",
+      "retentionHoldHint": "{n} on Legal Hold · deletion disabled"
     },
-    "tab": {
-      "alerts": "Low-Stock Alerts ({count})",
-      "stockTake": "Stock Take & Reconciliation"
-    },
-    "filter": {
-      "session": "Stock Take Session",
-      "sessionSearchPlaceholder": "Type session ID, date or yard...",
-      "noSessions": "No matching sessions found",
-      "location": "Storage Location",
-      "allLocations": "All Locations",
-      "species": "Species",
-      "allSpecies": "All Species",
-      "status": "Status",
-      "allStatuses": "All Statuses",
-      "reset": "Reset"
-    },
-    "col": {
-      "itemCode": "Item Code",
-      "speciesSize": "Species & Timber Size",
-      "grade": "Grade",
-      "location": "Location",
-      "systemVol": "System (m³)",
-      "physicalVol": "Physical (m³)",
-      "variance": "Variance (m³)",
-      "threshold": "Threshold",
-      "status": "Status",
-      "action": "Action"
+    "tabs": {
+      "ALL": "All Documents",
+      "COMPANY_LICENCE": "Company Licences",
+      "FELLING_PERMIT": "Felling Permits",
+      "TRANSPORT_PERMIT": "Transport Permits"
     },
     "status": {
-      "LOW_STOCK": "Low Stock",
-      "VARIANCE": "Variance",
-      "MATCHED": "Matched",
-      "PENDING_APPROVAL": "Pending Appr."
+      "VERIFIED": "Verified (BR-09 Locked)",
+      "PENDING_REVIEW": "Pending Review",
+      "REJECTED": "Rejected",
+      "REGULATOR_READY": "Regulator Ready"
     },
-    "action": {
-      "reconcile": "Reconcile",
-      "createPo": "Create PO",
-      "view": "View"
+    "category": {
+      "COMPANY_LICENCE": "Company Licence",
+      "FELLING_PERMIT": "Felling Permit",
+      "TRANSPORT_PERMIT": "Transport Permit",
+      "COMPLIANCE_REPORT": "Compliance Report"
     },
-    "footer": {
-      "showing": "Showing 1–{count} of {total} inventory items | Inventory Policy: Stock levels cannot go negative",
-      "rowsPerPage": "Rows per page: 10",
-      "prev": "Prev",
-      "next": "Next"
+    "format": {
+      "PDF": "PDF",
+      "IMAGE": "Image (JPG / PNG)"
     },
-    "dialog": {
-      "eyebrow": "Inventory Control",
-      "reconcileTitle": "Reconcile Stock Variance",
-      "viewTitle": "Stock Take Record Details",
-      "metaSubtitle": "{recordId} | Stock Take: {sessionId}",
-      "adjustmentDetails": "Adjustment Details",
-      "adjustmentType": "Adjustment Type",
-      "adjWriteOff": "Stock Take Variance Write-Off / Shrinkage",
-      "adjRecount": "Physical Recount Correction",
-      "adjDamage": "Defect / Damage Scrap",
-      "reasonCode": "Reason Code",
-      "reasonTrimming": "Trimming loss / moisture shrinkage",
-      "reasonRelocated": "Misplaced stack relocated",
-      "reasonRounding": "Measurement unit rounding",
-      "auditNote": "Audit Note / Justification",
-      "notifyLowStock": "Send SMS/Email alert if stock falls below threshold",
-      "thresholdTitle": "Low-Stock Threshold Check",
-      "thresholdSummary": "Min Threshold: {min} m³ | New Balance: {balance} m³ ({state})",
-      "approvalStatus": "Approval Status: Pending Yard Manager Approval",
-      "auditTrailNote": "Logged adjustment creates an immutable audit trail entry.",
-      "approveBtn": "Approve & Reconcile",
-      "rejectBtn": "Reject",
-      "rejectTitle": "Reject Variance {ref}?",
-      "rejectDescription": "Provide a reason for rejecting this physical count adjustment. The reason is recorded in the audit log.",
-      "rejectReasonLabel": "Rejection Reason",
-      "rejectDefault": "Rejected by Yard Manager",
-      "newSessionTitle": "Start New Stock Take Session",
-      "newSessionDesc": "Create a physical yard count session for a specific storage zone.",
-      "sessionArea": "Target Yard / Storage Zone",
-      "sessionDate": "Count Date",
-      "sessionAssignee": "Assigned Counter",
-      "startSessionBtn": "Start Session",
-      "thresholdModalTitle": "Configure Minimum Stock Thresholds",
-      "thresholdModalDesc": "Update reorder alert thresholds (m³) for inventory items.",
-      "saveThresholdsBtn": "Save Thresholds",
-      "poTitle": "Create Purchase Order Request",
-      "poDesc": "Raise a replenishment request for low-stock timber.",
-      "poQtyLabel": "Order Quantity (m³)",
-      "poSupplierLabel": "Preferred Supplier",
-      "submitPoBtn": "Submit PO Request"
+    "auditAction": {
+      "UPLOADED": "Document uploaded",
+      "VERIFIED": "Verified & locked (BR-09)",
+      "REJECTED": "Rejected",
+      "ADJUSTED": "Superseded by logged adjustment (BR-09)",
+      "LEGAL_HOLD_PLACED": "Legal Hold placed (audit freeze)",
+      "LEGAL_HOLD_RELEASED": "Legal Hold released",
+      "GENERATED": "Compliance report generated",
+      "DOWNLOADED": "Report downloaded"
     },
     "field": {
-      "itemCode": "Item Code",
-      "location": "Storage Location",
-      "countedBy": "Counted By",
-      "systemStock": "System Stock",
-      "physicalCount": "Physical Count",
-      "variance": "Variance"
+      "docId": "Doc ID",
+      "titleFile": "Document Title & File",
+      "title": "Document Title",
+      "file": "File",
+      "linked": "Linked Permit / Licence",
+      "category": "Category",
+      "uploaded": "Uploaded Date",
+      "retentionStatus": "Retention / Status",
+      "status": "Status",
+      "docType": "Doc Type",
+      "retainUntil": "Retain Until",
+      "period": "Reporting Period",
+      "replaces": "Replaces (BR-09)",
+      "note": "Note",
+      "decisionReason": "Verification / Decision Note"
     },
-    "msg": {
-      "reconciled": "{ref} variance reconciled and inventory updated.",
-      "rejected": "{ref} variance adjustment was rejected.",
-      "sessionCreated": "Stock take session {id} created.",
-      "thresholdsSaved": "Minimum stock thresholds updated.",
-      "poSubmitted": "Purchase order request submitted for {code}."
+    "csv": {
+      "docId": "Doc ID",
+      "title": "Title",
+      "file": "File",
+      "linked": "Linked Permit / Licence",
+      "linkedNote": "Permit Details",
+      "category": "Category",
+      "status": "Status",
+      "uploaded": "Uploaded Date",
+      "retainUntil": "Retain Until"
     },
-    "validation": {
-      "auditNoteRequired": "Audit note is required for stock reconciliation.",
-      "negativeStock": "Physical volume cannot result in negative stock."
-    }
-  },
-  "traceability": {
-    "title": "Timber Traceability",
-    "description": "Trace any log, sawn batch, or finished product back to its standing tree survey, permit, and full chain of custody.",
-    "breadcrumbInventory": "Inventory",
-    "breadcrumbCurrent": "Timber Traceability",
-    "scanQr": "Scan QR Code",
-    "exportPdf": "Export Traceability PDF",
-    "search": {
-      "queryLabel": "Log ID, QR Tag, Batch ID, or Permit Reference",
-      "queryPlaceholder": "Enter LOG-001, QR-LOG-001, FT-0102, or PER-010...",
-      "entityTypeLabel": "Entity Type",
-      "typeAll": "All Traceable Entities",
-      "typeLog": "Round Log (LOG)",
-      "typeBatch": "Sawmill Batch (BATCH)",
-      "typeFinished": "Finished Product (FT)",
-      "typePermit": "Felling Permit (PER)",
-      "traceBtn": "Trace Record",
-      "resetBtn": "Reset",
-      "quickPicks": "Recent Trace Records:",
-      "notFound": "No traceability record matched \"{query}\". Try LOG-001, FT-0102, or PER-010."
+    "upload": {
+      "button": "Upload Permit Document",
+      "title": "Upload Permit Document",
+      "description": "Attach a signed permit or licence scan and link it to its record for compliance verification.",
+      "sectionDoc": "Document and permit",
+      "sectionFile": "Scan file",
+      "selectCategory": "Select category",
+      "selectPermit": "Select permit or licence",
+      "selectCategoryFirst": "Select a category first",
+      "linkHint": "Every uploaded scan must be linked to an active permit or licence.",
+      "chooseFile": "Choose a file or drag and drop it here",
+      "replaceFile": "Choose a different file",
+      "fileHint": "PDF, JPG or PNG up to {mb} MB.",
+      "submit": "Upload Document",
+      "retentionTitle": "7-year immutable retention (BR-09)",
+      "retentionText": "Uploaded documents are retained for at least {years} years and cannot be deleted once submitted.",
+      "fileRequired": "Select a scan file to upload.",
+      "fileType": "Only PDF, JPG or PNG files are allowed.",
+      "fileTooBig": "File must be {mb} MB or smaller.",
+      "fileEmpty": "The selected file is empty."
     },
-    "custody": {
-      "heading": "End-to-End Chain of Custody",
-      "activeRef": "Active Reference: {ref} ({species})",
-      "statusCompleted": "Completed",
-      "statusInProgress": "In Progress",
-      "statusPending": "Pending",
-      "step": {
-        "permit": "1. Permit & Quota",
-        "survey": "2. Tree Survey",
-        "felling": "3. Felling & Tag",
-        "transport": "4. Transport",
-        "sawmill": "5. Sawmill",
-        "inventory": "6. Yard & Sale"
+    "report": {
+      "title": "Generate Compliance Report",
+      "description": "Compile verified permit documents from the selected period into a regulator-ready report.",
+      "section": "Report scope and period",
+      "from": "Period from",
+      "to": "Period to",
+      "scope": "Document scope",
+      "submit": "Generate Report",
+      "hint": "Only verified documents in the selected period are included. Every entry links back to its permit ID.",
+      "includedDocs": "Included verified permit documents ({n})",
+      "futureDate": "End date cannot be in the future.",
+      "endBeforeStart": "End date must be on or after the start date."
+    },
+    "br06": {
+      "title": "Expired permit or licence (BR-06)",
+      "expiredBlocked": "This permit or licence expired on {date}. Uploads against expired permits are blocked under BR-06."
+    },
+    "replace": {
+      "button": "Log adjustment / Replace",
+      "title": "Log adjustment for {ref}",
+      "description": "Per BR-09, the original record stays in the archive. Upload a corrected scan linked to {ref}."
+    },
+    "preview": {
+      "tabsLabel": "Document view",
+      "tabPreview": "Document Preview",
+      "tabDetails": "Details & Audit Trail",
+      "zoom": "Zoom 100%",
+      "fit": "Fit to dialog",
+      "openTab": "Open in new tab",
+      "sampleNotice": "Sample document preview (UI mode). When connected to the database, this viewer opens the actual uploaded file.",
+      "sheetOrg": "TimberTrack · Official Compliance & Permit Record",
+      "archivedNotice": "Archived scan verified in the BR-09 immutable vault. Live file preview is available for newly uploaded files in this session or via the backend storage endpoint."
+    },
+    "erp": {
+      "checklistTitle": "Compliance verification checklist (required)",
+      "checkSeal": "Official authority stamp / seal and authorised signature are clearly visible.",
+      "checkDates": "Permit / licence reference and validity dates match the system record.",
+      "checkLegible": "Scan is complete, legible, and suitable for 7+ year regulatory retention.",
+      "makerCheckerTitle": "Maker-Checker (Separation of Duties)",
+      "makerCheckerBlocked": "You uploaded this document. Under ERP audit controls, another authorised Compliance Officer must verify or reject it.",
+      "duplicateTitle": "Duplicate file detected",
+      "duplicateWarning": "This file matches the SHA-256 checksum of {ref}. Confirm this is not an accidental duplicate upload.",
+      "checksum": "SHA-256 Checksum",
+      "legalHoldBadge": "Legal Hold",
+      "legalHoldReason": "Legal Hold Reason",
+      "placeHold": "Place Legal Hold",
+      "releaseHold": "Release Legal Hold",
+      "placeHoldTitle": "Place Legal Hold on {ref}?",
+      "placeHoldText": "Freezes this record from automated retention purge during an audit or investigation.",
+      "releaseHoldTitle": "Release Legal Hold on {ref}?",
+      "releaseHoldText": "Returns this record to normal 7-year BR-09 retention governance.",
+      "holdPlacedMsg": "Legal Hold placed on {ref}.",
+      "holdReleasedMsg": "Legal Hold released on {ref}.",
+      "supersededBadge": "Superseded",
+      "supersededBy": "Superseded By",
+      "auditPack": "Export Audit Pack (JSON)",
+      "slaFilter": "{n} Overdue (>48h SLA)",
+      "slaOverdue": "SLA > 48h",
+      "readinessTitle": "Permit Compliance Readiness",
+      "readinessStats": "{compliant} of {total} permits have verified scans",
+      "showMatrix": "Show matrix",
+      "hideMatrix": "Hide matrix",
+      "docCounts": "{verified} verified · {pending} pending",
+      "readiness": {
+        "COMPLIANT": "Compliant",
+        "PENDING": "Pending",
+        "MISSING": "Missing Scan",
+        "EXPIRED": "Expired (BR-06)"
       }
-    },
-    "origin": {
-      "heading": "Source Origin & Legal Compliance",
-      "treeId": "Standing Tree ID",
-      "species": "Species & Scientific Name",
-      "siteLot": "Forest Site & Lot",
-      "gps": "Survey GPS Coordinates",
-      "girth": "Survey Girth & Height",
-      "fellingPermit": "Felling Permit",
-      "transportPermit": "Transport Permit",
-      "officer": "Approving Forestry Officer",
-      "complianceBadge": "Verified Legal Origin",
-      "viewTreeBtn": "View Tree Photo & GPS",
-      "auditReportBtn": "Generate Audit Report"
-    },
-    "timeline": {
-      "heading": "Lifecycle Event History",
-      "countBadge": "{count} Verified Events",
-      "col": {
-        "stage": "Stage",
-        "timestamp": "Date & Time",
-        "location": "Location",
-        "actor": "Recorded By",
-        "reference": "Reference ID",
-        "volume": "Volume / Yield"
-      }
-    },
-    "dialog": {
-      "eyebrow": "Timber Traceability",
-      "treeModalTitle": "Standing Tree Survey & GPS Verification",
-      "treeModalDesc": "Geo-tagged field inspection record for {treeId} at {siteLot}.",
-      "surveyDate": "Survey Date",
-      "gpsCoordinates": "GPS Coordinates",
-      "speciesInfo": "Species",
-      "measurements": "Girth & Est. Height",
-      "permitRef": "Linked Permit",
-      "gpsVerifiedNote": "GPS coordinates verified against approved forest coupe boundary.",
-      "qrModalTitle": "Scan or Enter Log QR Tag",
-      "qrModalDesc": "Scan a physical log barcode/QR tag or enter the tag code manually to load its chain of custody.",
-      "qrInputLabel": "QR Tag / Log ID",
-      "qrInputPlaceholder": "e.g. QR-LOG-001 or FT-0102",
-      "qrLookupBtn": "Load Trace Record"
-    },
-    "validation": {
-      "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
     }
   }
 }
-
