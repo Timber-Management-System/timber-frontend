@@ -29,11 +29,11 @@ const MOCK_KEY = 'fr09-permit-documents-v2';
 /** Error code thrown until the backend contract for file upload / download exists. */
 export const NOT_READY = 'ENDPOINT_NOT_READY';
 
-/** In-memory preview URLs for files uploaded in the current browser session (never stored in localStorage). */
-const PREVIEW_URLS = new Map<string, string>();
+/** In-memory File objects uploaded in the current browser session (never stored in localStorage). */
+const PREVIEW_FILES = new Map<string, File>();
 
-export function getDocumentPreviewUrl(docId: string): string | undefined {
-  return PREVIEW_URLS.get(docId);
+export function getUploadedPreviewFile(docId: string): File | undefined {
+  return PREVIEW_FILES.get(docId);
 }
 
 const MB = 1024 * 1024;
@@ -257,10 +257,7 @@ export async function uploadPermitDocument(input: UploadInput, { actor }: Actor)
   const docId = nextDocId(docs);
   const superseded = input.replacesId ? docs.find((d) => d.id === input.replacesId) : undefined;
   const id = String(Date.now());
-
-  if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-    PREVIEW_URLS.set(id, URL.createObjectURL(input.file));
-  }
+  PREVIEW_FILES.set(id, input.file);
 
   const doc: PermitDocument = {
     id,

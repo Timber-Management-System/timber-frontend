@@ -2,25 +2,26 @@
 
 /**
  * In-app document viewer for uploaded scans (PDF / Image) and generated compliance / audit reports.
- * Opens the real uploaded file when available (`doc.fileUrl` or session upload), or a SAMPLE DOCUMENT
- * PDF / preview sheet while running without backend file storage.
+ * Uses a static SAMPLE DOCUMENT PDF for PDF previews (until backend file storage is connected)
+ * and renders session-uploaded images onto a <canvas> so no untrusted URL flows into DOM attributes.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Badge } from '@/shared/components/ui/Badge';
-import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Icon } from '@/shared/components/ui/Icon';
 import { formatDate } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { getDocumentPreviewUrl } from '../api/permit-documents.api';
-import { getSamplePdfUrl } from '../api/sample-document';
+import { getUploadedPreviewFile } from '../api/permit-documents.api';
 import { formatFileSize } from '../schemas/permit-document.schema';
 import type { PermitDocument } from '../types/permit-document.types';
 
 import styles from './PermitDocumentsPage.module.css';
 import { STATUS_TONE, categoryKey, statusKey } from './status';
+
+// SAMPLE DOCUMENT: static sample PDF served from /public until backend storage is connected.
+const SAMPLE_PDF_PATH = '/sample-permit-document.pdf';
 
 export function DocumentPreview({
   doc,
@@ -31,23 +32,37 @@ export function DocumentPreview({
 }) {
   const t = useT();
   const locale = useLocale();
-  const [zoomed, setZoomed] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // SAMPLE DOCUMENT: uses session-uploaded File blob URL or constant sample PDF until backend storage is connected.
-  const sessionBlobUrl = getDocumentPreviewUrl(doc.id);
-  const isSample = !sessionBlobUrl;
-  const pdfUrl = useMemo(
-    () => (doc.format === 'PDF' ? (sessionBlobUrl ?? getSamplePdfUrl()) : undefined),
-    [sessionBlobUrl, doc.format],
-  );
-  const viewUrl = sessionBlobUrl ?? pdfUrl;
+  const uploadedFile = getUploadedPreviewFile(doc.id);
+  const isImageUpload = doc.format === 'IMAGE' && Boolean(uploadedFile);
   const isReport = doc.category === 'COMPLIANCE_REPORT';
+
+  useEffect(() => {
+    if (!isImageUpload || !uploadedFile || typeof createImageBitmap !== 'function') return;
+    let cancelled = false;
+    void createImageBitmap(uploadedFile).then((bitmap) => {
+      if (cancelled || !canvasRef.current) {
+        bitmap.close();
+        return;
+      }
+      const canvas = canvasRef.current;
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+      ctx?.drawImage(bitmap, 0, 0);
+      bitmap.close();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isImageUpload, uploadedFile]);
 
   return (
     <div className={styles.form}>
-      {isSample && <Callout tone="info">{t('permitDocs.preview.sampleNotice')}</Callout>}
+      {!uploadedFile && <Callout tone="info">{t('permitDocs.preview.sampleNotice')}</Callout>}
 
-      {doc.format === 'IMAGE' && !sessionBlobUrl ? (
+      {doc.format === 'IMAGE' && !uploadedFile ? (
         <article className={styles.sheet} aria-label={doc.title}>
           <header className={styles.sheetHead}>
             <div>
@@ -99,31 +114,19 @@ export function DocumentPreview({
             <span className={styles.mono}>
               {doc.fileName} ({formatFileSize(doc.fileSize)})
             </span>
-            <div className={styles.previewTools}>
-              {doc.format === 'IMAGE' && sessionBlobUrl && (
-                <Button variant="ghost" size="sm" onClick={() => setZoomed((z) => !z)}>
-                  {zoomed ? t('permitDocs.preview.fit') : t('permitDocs.preview.zoom')}
-                </Button>
-              )}
-              {viewUrl && (
-                <a href={viewUrl} target="_blank" rel="noopener noreferrer" className={styles.previewLink}>
-                  {t('permitDocs.preview.openTab')}
-                </a>
-              )}
-            </div>
+            {doc.format === 'PDF' && (
+              <a href={SAMPLE_PDF_PATH} target="_blank" rel="noopener noreferrer" className={styles.previewLink}>
+                {t('permitDocs.preview.openTab')}
+              </a>
+            )}
           </div>
 
-          {doc.format === 'IMAGE' && sessionBlobUrl ? (
+          {isImageUpload ? (
             <div className={styles.previewImageBox}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={sessionBlobUrl}
-                alt={doc.title}
-                className={zoomed ? styles.previewImgZoomed : styles.previewImg}
-              />
+              <canvas ref={canvasRef} aria-label={doc.title} className={styles.previewImg} />
             </div>
           ) : (
-            pdfUrl && <iframe src={pdfUrl} title={doc.title} className={styles.previewPdf} />
+            <iframe src={SAMPLE_PDF_PATH} title={doc.title} className={styles.previewPdf} />
           )}
         </div>
       )}
