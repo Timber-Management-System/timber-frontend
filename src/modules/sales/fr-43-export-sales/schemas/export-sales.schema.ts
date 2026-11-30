@@ -1,44 +1,3 @@
-// /**
-//  * FR-43 Export Sales – form validation.
-//  *
-//  * Plain functions (no library) until a validation library is decided (docs/decisions/).
-//  * Error values are i18n keys, not English strings, so the UI can translate them.
-//  */
-// import type { ExportSaleCreateInput } from '../types/export-sales.types';
-
-// export type FieldErrors<T> = Partial<Record<keyof T, string>>;
-
-// export function validateExportSaleCreate(
-//   input: ExportSaleCreateInput,
-// ): FieldErrors<ExportSaleCreateInput> {
-//   const errors: FieldErrors<ExportSaleCreateInput> = {};
-
-//   if (!input.customerName.trim()) {
-//     errors.customerName = 'validation.required';
-//   } else if (input.customerName.length > 160) {
-//     errors.customerName = 'validation.tooLong';
-//   }
-
-//   if (!input.destinationCountry.trim()) {
-//     errors.destinationCountry = 'validation.required';
-//   }
-
-//   if (!input.volumeM3 || input.volumeM3 <= 0) {
-//     errors.volumeM3 = 'validation.mustBePositive';
-//   }
-
-//   if (!input.totalValueLkr || input.totalValueLkr <= 0) {
-//     errors.totalValueLkr = 'validation.mustBePositive';
-//   }
-
-//   if (!input.orderDate) {
-//     errors.orderDate = 'validation.required';
-//   }
-
-//   return errors;
-// }
-
-
 /**
  * FR-43 Export Sales - per-step form validation.
  *
@@ -53,12 +12,12 @@ type Field = keyof ExportSaleFormValues;
 export const NAME_MAX = 160;
 
 /**
- * Fields on each step of the form popup. "Continue" checks only the current step;
- * the final Review step has none. Keep in the same order as the steps in ExportSaleFormDialog.
+ * Fields checked on each step of ExportSaleFormDialog.
+ * Keep in the same order as the steps in the form.
  */
 export const STEP_FIELDS: Field[][] = [
-  ['orderDate', 'customerName', 'destinationCountry'],
-  ['volumeM3', 'totalValueLkr', 'note'],
+  ['orderDate', 'etd', 'customerName', 'destinationCountry', 'incoterm', 'container'],
+  ['speciesGrade', 'currency', 'volumeM3', 'totalValue', 'note'],
   [],
 ];
 
@@ -86,16 +45,24 @@ export function validateExportSale(
     errors.destinationCountry = 'validation.required';
   }
 
+  if (checks('incoterm') && !values.incoterm.trim()) {
+    errors.incoterm = 'validation.required';
+  }
+
+  if (checks('speciesGrade') && !values.speciesGrade.trim()) {
+    errors.speciesGrade = 'validation.required';
+  }
+
   if (checks('volumeM3')) {
     const volume = Number(values.volumeM3);
     if (!values.volumeM3.trim()) errors.volumeM3 = 'validation.required';
     else if (!Number.isFinite(volume) || volume <= 0) errors.volumeM3 = 'validation.positiveNumber';
   }
 
-  if (checks('totalValueLkr')) {
-    const value = Number(values.totalValueLkr);
-    if (!values.totalValueLkr.trim()) errors.totalValueLkr = 'validation.required';
-    else if (!Number.isFinite(value) || value <= 0) errors.totalValueLkr = 'validation.positiveNumber';
+  if (checks('totalValue')) {
+    const value = Number(values.totalValue);
+    if (!values.totalValue.trim()) errors.totalValue = 'validation.required';
+    else if (!Number.isFinite(value) || value <= 0) errors.totalValue = 'validation.positiveNumber';
   }
 
   return errors;
@@ -106,16 +73,21 @@ export function firstStepWithError(errors: FieldErrors<ExportSaleFormValues>): n
   return STEP_FIELDS.findIndex((fields) => fields.some((field) => errors[field]));
 }
 
-/** Converts form string values into the API payload (drafts may have empty numeric fields). */
+/** Converts form string values into the API payload (drafts may have empty fields). */
 export function toExportSaleInput(values: ExportSaleFormValues): ExportSaleInput {
   const volume = values.volumeM3.trim();
-  const totalValue = values.totalValueLkr.trim();
+  const totalValue = values.totalValue.trim();
   return {
     orderDate: values.orderDate,
+    etd: values.etd || undefined,
     customerName: values.customerName.trim(),
     destinationCountry: values.destinationCountry.trim(),
+    incoterm: values.incoterm.trim(),
+    container: values.container.trim() || '1 × 20 ft',
+    speciesGrade: values.speciesGrade.trim(),
+    currency: values.currency,
     volumeM3: volume ? Number(volume) : undefined,
-    totalValueLkr: totalValue ? Number(totalValue) : undefined,
+    totalValue: totalValue ? Number(totalValue) : undefined,
     note: values.note.trim() || undefined,
   };
 }

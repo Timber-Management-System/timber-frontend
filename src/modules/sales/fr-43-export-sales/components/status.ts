@@ -1,7 +1,14 @@
-/** FR-43 Export Sales - badge tones, i18n keys, and edit/decision rules. */
+/** FR-43 Export Sales - badge tones, i18n keys, BR-12 checks, and currency formatting. */
 import type { BadgeTone } from '@/shared/components/ui/Badge';
 
-import type { DocumentStatus, ExportOrderStatus } from '../types/export-sales.types';
+import type {
+  DocumentStatus,
+  ExportCurrency,
+  ExportDocStatus,
+  ExportDocType,
+  ExportDocument,
+  ExportOrderStatus,
+} from '../types/export-sales.types';
 
 export const ORDER_STATUS_TONE: Record<ExportOrderStatus, BadgeTone> = {
   DRAFT: 'neutral',
@@ -18,11 +25,37 @@ export const DOC_STATUS_TONE: Record<DocumentStatus, BadgeTone> = {
   APPROVED: 'ok',
 };
 
+export const ITEM_DOC_TONE: Record<ExportDocStatus, BadgeTone> = {
+  MISSING: 'crit',
+  PENDING: 'warn',
+  READY: 'ok',
+};
+
 export const orderStatusKey = (status: ExportOrderStatus) => `exportSales.orderStatus.${status}`;
 export const docStatusKey = (status: DocumentStatus) => `exportSales.docStatus.${status}`;
+export const itemDocStatusKey = (status: ExportDocStatus) => `exportSales.itemDocStatus.${status}`;
+export const docTypeKey = (type: ExportDocType) => `exportSales.docType.${type}`;
 
-/** Drafts and orders pending export documents can still be edited; approved/dispatched/cancelled orders are locked. */
+/** Drafts and orders pending export documents can still be edited; released/dispatched/cancelled orders are locked. */
 export const isEditable = (status: ExportOrderStatus) => status === 'DRAFT' || status === 'PENDING_DOCS';
 
-/** Orders submitted for document review can be approved (BR-12) or rejected/cancelled with a reason (BR-09). */
+/** Orders submitted for document review can be released for dispatch (BR-12) or cancelled with a reason (BR-09). */
 export const isDecidable = (status: ExportOrderStatus) => status === 'PENDING_DOCS';
+
+/** Returns mandatory pre-dispatch documents (BR-12) that are not yet READY. */
+export function getBlockingDocuments(documents: ExportDocument[]): ExportDocument[] {
+  return documents.filter((doc) => doc.requiredBeforeDispatch && doc.status !== 'READY');
+}
+
+/** Computes aggregate BR-12 document status from individual S-08.12 document rows. */
+export function computeDocumentStatus(documents: ExportDocument[]): DocumentStatus {
+  const required = documents.filter((doc) => doc.requiredBeforeDispatch);
+  if (required.some((doc) => doc.status === 'MISSING')) return 'MISSING';
+  if (required.some((doc) => doc.status === 'PENDING')) return 'PENDING';
+  return 'APPROVED';
+}
+
+export function formatMoney(value: number, currency: ExportCurrency): string {
+  const formatted = Math.round(value).toLocaleString('en-US');
+  return `${currency} ${formatted}`;
+}

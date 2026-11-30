@@ -2,8 +2,8 @@
 
 /**
  * FR-43 Export Sales - create / edit popup with steps (standard template layout):
- *   Step 1: Order & Buyer (reference, order date, customer name, destination country)
- *   Step 2: Volume & Valuation (volume m³, total value LKR, note)
+ *   Step 1: Order & Shipping (reference, order date, ETD, customer, destination, incoterm, container)
+ *   Step 2: Timber & Valuation (species/grade, currency, volume m³, total value, note)
  *   Step 3: Review & BR-12 compliance summary
  */
 import { useState, type FormEvent } from 'react';
@@ -28,12 +28,14 @@ import {
   validateExportSale,
   type FieldErrors,
 } from '../schemas/export-sales.schema';
-import type { ExportSaleFormValues, ExportSaleItem } from '../types/export-sales.types';
+import type { ExportCurrency, ExportSaleFormValues, ExportSaleItem } from '../types/export-sales.types';
 
 import styles from './ExportSalesPage.module.css';
+import { formatMoney } from './status';
 
-/** TODO: load approved export destination countries from backend master data. */
+/** TODO: load master data options from FR-57 endpoints when ready. */
 const DESTINATION_OPTIONS = [
+  'Sweden',
   'UAE',
   'UK',
   'Germany',
@@ -44,21 +46,43 @@ const DESTINATION_OPTIONS = [
   'India',
 ].map((country) => ({ value: country, label: country }));
 
+const INCOTERM_OPTIONS = [
+  'FOB Colombo',
+  'CIF Jebel Ali',
+  'CIF Hamburg',
+  'CIF Felixstowe',
+  'CFR Sydney',
+  'EXW Mill Yard',
+].map((term) => ({ value: term, label: term }));
+
+const CONTAINER_OPTIONS = ['1 × 20 ft', '2 × 20 ft', '1 × 40 ft', '2 × 40 ft', 'LCL Consolidation'].map((c) => ({
+  value: c,
+  label: c,
+}));
+
+const SPECIES_GRADE_OPTIONS = ['Teak A', 'Teak B', 'Mahogany A', 'Mahogany B', 'Jack A', 'Nedun A'].map((s) => ({
+  value: s,
+  label: s,
+}));
+
+const CURRENCY_OPTIONS: { value: ExportCurrency; label: string }[] = [
+  { value: 'USD', label: 'USD' },
+  { value: 'EUR', label: 'EUR' },
+  { value: 'GBP', label: 'GBP' },
+  { value: 'AUD', label: 'AUD' },
+  { value: 'LKR', label: 'LKR' },
+];
+
 const FORM_ID = 'export-sale-form';
 const LAST_STEP = STEP_FIELDS.length - 1;
 
-/** Today as YYYY-MM-DD in the user's local time zone. */
 function today(): string {
   const d = new Date();
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 }
 
-function toDateInput(value: string | undefined): string {
-  return value ? value.slice(0, 10) : today();
-}
-
-function formatLkr(value: number): string {
-  return `LKR ${Math.round(value).toLocaleString('en-LK')}`;
+function toDateInput(value: string | undefined, fallback = ''): string {
+  return value ? value.slice(0, 10) : fallback;
 }
 
 export interface SavedInfo {
@@ -80,11 +104,16 @@ export function ExportSaleFormDialog({
   const locale = useLocale();
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<ExportSaleFormValues>({
-    orderDate: toDateInput(item?.orderDate),
+    orderDate: toDateInput(item?.orderDate, today()),
+    etd: toDateInput(item?.etd),
     customerName: item?.customerName ?? '',
     destinationCountry: item?.destinationCountry ?? '',
+    incoterm: item?.incoterm ?? 'FOB Colombo',
+    container: item?.container ?? '1 × 20 ft',
+    speciesGrade: item?.speciesGrade ?? '',
+    currency: item?.currency ?? 'USD',
     volumeM3: item?.volumeM3 === undefined ? '' : String(item.volumeM3),
-    totalValueLkr: item?.totalValueLkr === undefined ? '' : String(item.totalValueLkr),
+    totalValue: item?.totalValue === undefined ? '' : String(item.totalValue),
     note: item?.note ?? '',
   });
   const [errors, setErrors] = useState<FieldErrors<ExportSaleFormValues>>({});
@@ -92,17 +121,13 @@ export function ExportSaleFormDialog({
   const [saving, setSaving] = useState<'draft' | 'final' | null>(null);
 
   const isDraft = !item || item.orderStatus === 'DRAFT';
-  const steps = [
-    t('exportSales.step.information'),
-    t('exportSales.step.valuation'),
-    t('exportSales.step.review'),
-  ];
+  const steps = [t('exportSales.step.information'), t('exportSales.step.valuation'), t('exportSales.step.review')];
 
   const parsedVolume = Number(values.volumeM3);
-  const parsedValue = Number(values.totalValueLkr);
+  const parsedValue = Number(values.totalValue);
   const hasValidVolume = values.volumeM3.trim() !== '' && Number.isFinite(parsedVolume) && parsedVolume > 0;
-  const hasValidValue = values.totalValueLkr.trim() !== '' && Number.isFinite(parsedValue) && parsedValue > 0;
-  const unitRateLkr = hasValidVolume && hasValidValue ? parsedValue / parsedVolume : null;
+  const hasValidValue = values.totalValue.trim() !== '' && Number.isFinite(parsedValue) && parsedValue > 0;
+  const unitRate = hasValidVolume && hasValidValue ? parsedValue / parsedVolume : null;
 
   const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string } }) => {
     setValues((v) => ({ ...v, [field]: e.target.value }));
@@ -111,7 +136,6 @@ export function ExportSaleFormDialog({
 
   const errorText = (field: keyof ExportSaleFormValues) => errors[field] && t(errors[field], { max: NAME_MAX });
 
-  /** Validate only the current step before moving forward. */
   function next() {
     const found = validateExportSale(values, STEP_FIELDS[step]);
     setErrors(found);
@@ -220,6 +244,19 @@ export function ExportSaleFormDialog({
                 required
                 autoFocus
               />
+              <TextField
+                label={t('exportSales.field.etd')}
+                type="date"
+                value={values.etd}
+                onChange={set('etd')}
+                hint={t('exportSales.etdHint')}
+              />
+              <SelectField
+                label={t('exportSales.field.container')}
+                options={CONTAINER_OPTIONS}
+                value={values.container}
+                onChange={set('container')}
+              />
             </FormSection>
 
             <FormSection number="02" title={t('exportSales.section.buyer')}>
@@ -240,46 +277,68 @@ export function ExportSaleFormDialog({
                 error={errorText('destinationCountry')}
                 required
               />
+              <FullWidth>
+                <SelectField
+                  label={t('exportSales.field.incoterm')}
+                  options={INCOTERM_OPTIONS}
+                  placeholder={t('exportSales.selectIncoterm')}
+                  value={values.incoterm}
+                  onChange={set('incoterm')}
+                  error={errorText('incoterm')}
+                  required
+                />
+              </FullWidth>
             </FormSection>
           </>
         )}
 
         {step === 1 && (
           <FormSection number="03" title={t('exportSales.section.valuation')}>
+            <SelectField
+              label={t('exportSales.field.speciesGrade')}
+              options={SPECIES_GRADE_OPTIONS}
+              placeholder={t('exportSales.selectSpeciesGrade')}
+              value={values.speciesGrade}
+              onChange={set('speciesGrade')}
+              error={errorText('speciesGrade')}
+              required
+            />
+            <SelectField
+              label={t('exportSales.field.currency')}
+              options={CURRENCY_OPTIONS}
+              value={values.currency}
+              onChange={set('currency')}
+              required
+            />
             <TextField
               label={t('exportSales.field.volumeM3')}
               type="number"
               inputMode="decimal"
               min={0.01}
-              step="0.01"
               value={values.volumeM3}
               onChange={set('volumeM3')}
               error={errorText('volumeM3')}
+              hint={t('exportSales.volumeBasisHint')}
               required
               autoFocus
             />
             <TextField
-              label={t('exportSales.field.totalValueLkr')}
+              label={t('exportSales.field.totalValue', { currency: values.currency })}
               type="number"
               inputMode="numeric"
               min={1}
-              step="1"
-              value={values.totalValueLkr}
-              onChange={set('totalValueLkr')}
-              error={errorText('totalValueLkr')}
+              value={values.totalValue}
+              onChange={set('totalValue')}
+              error={errorText('totalValue')}
               hint={
-                unitRateLkr !== null
-                  ? t('exportSales.unitRateHint', { rate: formatLkr(unitRateLkr) })
+                unitRate !== null
+                  ? t('exportSales.unitRateHint', { rate: formatMoney(unitRate, values.currency) })
                   : t('exportSales.unitRateAutoHint')
               }
               required
             />
             <FullWidth>
-              <TextField
-                label={t('exportSales.field.note')}
-                value={values.note}
-                onChange={set('note')}
-              />
+              <TextField label={t('exportSales.field.note')} value={values.note} onChange={set('note')} />
             </FullWidth>
           </FormSection>
         )}
@@ -294,22 +353,24 @@ export function ExportSaleFormDialog({
             >
               <dl className={styles.details}>
                 {[
-                  [
-                    t('exportSales.field.orderDate'),
-                    values.orderDate ? formatDate(values.orderDate, locale) : '—',
-                  ],
+                  [t('exportSales.field.orderDate'), values.orderDate ? formatDate(values.orderDate, locale) : '—'],
+                  [t('exportSales.field.etd'), values.etd ? formatDate(values.etd, locale) : '—'],
                   [t('exportSales.field.customerName'), values.customerName.trim() || '—'],
                   [t('exportSales.field.destinationCountry'), values.destinationCountry || '—'],
+                  [t('exportSales.field.incoterm'), values.incoterm || '—'],
+                  [t('exportSales.field.container'), values.container || '—'],
                   [
-                    t('exportSales.field.volumeM3'),
-                    hasValidVolume ? `${parsedVolume.toFixed(2)} m³` : '—',
+                    t('exportSales.field.volume'),
+                    hasValidVolume
+                      ? `${parsedVolume.toFixed(2)} m³ ${values.speciesGrade}`.trim()
+                      : values.speciesGrade || '—',
                   ],
                   [
-                    t('exportSales.field.totalValueLkr'),
-                    hasValidValue ? formatLkr(parsedValue) : '—',
+                    t('exportSales.field.contractValue'),
+                    hasValidValue ? formatMoney(parsedValue, values.currency) : '—',
                   ],
-                  ...(unitRateLkr !== null
-                    ? [[t('exportSales.field.unitRate'), `${formatLkr(unitRateLkr)} / m³`]]
+                  ...(unitRate !== null
+                    ? [[t('exportSales.field.unitRate'), `${formatMoney(unitRate, values.currency)} / m³`]]
                     : []),
                   [t('exportSales.field.note'), values.note.trim() || '—'],
                 ].map(([label, value]) => (
