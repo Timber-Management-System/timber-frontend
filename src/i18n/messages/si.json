@@ -319,18 +319,6 @@
       "backup-config": {
         "label": "උපස්ථ සහ වින්‍යාසය"
       }
-    },
-    "portal-home": {
-      "label": "මුල් පිටුව"
-    },
-    "portal-orders": {
-      "label": "මගේ ඇණවුම්"
-    },
-    "portal-deliveries": {
-      "label": "බෙදාහැරීමේ තත්ත්වය"
-    },
-    "portal-invoices": {
-      "label": "මගේ ඉන්වොයිස්"
     }
   },
   "areas": {
@@ -753,6 +741,215 @@
       "UNKNOWN": "යමක් වැරදී ඇත. නැවත උත්සාහ කරන්න."
     }
   },
+  "permitDocs": {
+    "eyebrow": "බලපත්‍ර සහ අවසරපත්",
+    "breadcrumb": "බලපත්‍ර සහ අවසරපත්",
+    "navTitle": "ලේඛන සහ අනුකූලතාව",
+    "title": "අවසරපත් ලේඛන සහ අනුකූලතා වාර්තා",
+    "description": "BR-06 සහ BR-09 බලාත්මක කරයි: සියලුම අවසරපත් ලේඛන වසර {years}+ කාලයක් (මැකිය නොහැකි ලෙස) රඳවා තබා නියාමක විගණන මාර්ගවලට සම්බන්ධ කෙරේ.",
+    "generate": "අනුකූලතා වාර්තාව සාදන්න",
+    "filters": "ලේඛන පෙරහන්",
+    "categoryFilter": "ලේඛන ප්‍රවර්ගය",
+    "allDocuments": "සියලුම ලේඛන",
+    "allFormats": "සියලුම ආකෘති",
+    "searchPlaceholder": "අවසරපත් අංකය හෝ ලේඛනය සොයන්න...",
+    "allActivePermits": "සියලුම සක්‍රීය අවසරපත් ({n})",
+    "viewDoc": "{ref} බලන්න",
+    "downloadDoc": "{ref} බාගන්න",
+    "verifyDoc": "{ref} සත්‍යාපනය කරන්න",
+    "auditDoc": "{ref} සඳහා විගණන මාර්ගය",
+    "download": "බාගන්න",
+    "print": "මුද්‍රණය / PDF සුරකින්න",
+    "verify": "සත්‍යාපනය",
+    "audit": "විගණනය",
+    "showing": "ලේඛන {total} න් {from}-{to} පෙන්වයි",
+    "rowsPerPage": "පිටුවකට පේළි",
+    "uploadedMsg": "{ref} උඩුගත කර අනුකූලතා සත්‍යාපනය සඳහා පෝලිම්ගත කරන ලදී.",
+    "replacedMsg": "{ref} ලේඛනය {oldRef} සඳහා ලොග් කළ සංශෝධනයක් ලෙස උඩුගත කරන ලදී (BR-09).",
+    "generatedMsg": "{ref} සාදන ලද අතර නියාමක බාගැනීම සඳහා සූදානම්ය.",
+    "verifiedMsg": "{ref} සත්‍යාපනය කර BR-09 ලේඛනාගාරයේ අගුලු දමන ලදී.",
+    "rejectedMsg": "{ref} ප්‍රතික්ෂේප කර විගණන මාර්ගයේ සටහන් කරන ලදී.",
+    "downloadError": "වාර්තාව බාගැනීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
+    "notReady": "ගොනු උඩුගත කිරීම තවමත් පසුබිම් සේවාවට සම්බන්ධ කර නොමැත.",
+    "verifyTitle": "{ref} සත්‍යාපනය කරන්නද?",
+    "verifyText": "මෙම ලේඛනය BR-09 ලේඛනාගාරයේ වසර {years}+ ක් සඳහා අගුලු දමනු ලබන අතර මැකිය නොහැක.",
+    "rejectTitle": "{ref} ප්‍රතික්ෂේප කරන්නද?",
+    "rejectText": "ස්කෑන් පිටපත ප්‍රතික්ෂේප කළ හේතුව සඳහන් කරන්න. වාර්තාව ලේඛනාගාරයේ පවතී; නිවැරදි කළ පිටපත වෙනම උඩුගත කරන්න.",
+    "reasonOptional": "විකල්පයි. විගණන ලොගයේ සටහන් වේ.",
+    "viewTitle": "ලේඛනය {ref}",
+    "auditTitle": "විගණන මාර්ගය · {ref}",
+    "auditTrail": "විගණන මාර්ගය",
+    "immutableNotice": "BR-09 අගුලු දැමූ ලේඛනාගාරය: මැකීම අක්‍රීයයි. {date} දක්වා රඳවා තබා ගැනේ.",
+    "cards": {
+      "label": "ලේඛන සහ අනුකූලතා සාරාංශය",
+      "uploaded": "උඩුගත කළ අවසරපත් ලේඛන",
+      "verifiedScans": "සත්‍යාපිත ස්කෑන් පිටපත්",
+      "byCategory": "බලපත්‍ර {licences} · කැපීම් {felling} · ප්‍රවාහන {transport}",
+      "pending": "සත්‍යාපනය අපේක්ෂිත",
+      "awaitingSignOff": "අනුකූලතා අනුමැතිය අපේක්ෂාවෙන්",
+      "pendingHint": "FR-07 සහ BR-09 විගණන සමාලෝචන පෝලිම",
+      "pendingSlaHint": "පැය 48 ඉක්මවූ {n} ක් සමාලෝචනය සඳහා ඇත",
+      "reports": "සැකසූ අනුකූලතා වාර්තා",
+      "regulatorReady": "නියාමක සහ විගණන සඳහා සූදානම්",
+      "reportsHint": "100% ගස්, කොටන් සහ අවසරපත් අංක වලට සම්බන්ධයි",
+      "retention": "රඳවා තබා ගැනීම සහ වෙනස් කළ නොහැකි බව",
+      "years": "වසර {n}",
+      "lockedArchive": "BR-09 අගුලු දැමූ ලේඛනාගාරය",
+      "retentionHint": "මැකීම අක්‍රීයයි; ලොග් කළ සංශෝධන පමණි",
+      "retentionHoldHint": "{n} ක් Legal Hold යටතේ · මැකීම අක්‍රීයයි"
+    },
+    "tabs": {
+      "ALL": "සියලුම ලේඛන",
+      "COMPANY_LICENCE": "සමාගම් බලපත්‍ර",
+      "FELLING_PERMIT": "ගස් කැපීමේ අවසරපත්",
+      "TRANSPORT_PERMIT": "ප්‍රවාහන අවසරපත්"
+    },
+    "status": {
+      "VERIFIED": "සත්‍යාපිතයි (BR-09 අගුලු දැමූ)",
+      "PENDING_REVIEW": "සමාලෝචනය අපේක්ෂිතයි",
+      "REJECTED": "ප්‍රතික්ෂේපිතයි",
+      "REGULATOR_READY": "නියාමක සඳහා සූදානම්"
+    },
+    "category": {
+      "COMPANY_LICENCE": "සමාගම් බලපත්‍රය",
+      "FELLING_PERMIT": "ගස් කැපීමේ අවසරපත",
+      "TRANSPORT_PERMIT": "ප්‍රවාහන අවසරපත",
+      "COMPLIANCE_REPORT": "අනුකූලතා වාර්තාව"
+    },
+    "format": {
+      "PDF": "PDF",
+      "IMAGE": "රූපය (JPG / PNG)"
+    },
+    "auditAction": {
+      "UPLOADED": "ලේඛනය උඩුගත කරන ලදී",
+      "VERIFIED": "සත්‍යාපනය කර අගුලු දමන ලදී (BR-09)",
+      "REJECTED": "ප්‍රතික්ෂේප කරන ලදී",
+      "ADJUSTED": "ලොග් කළ සංශෝධනයකින් ආදේශ කරන ලදී (BR-09)",
+      "LEGAL_HOLD_PLACED": "Legal Hold යොදන ලදී",
+      "LEGAL_HOLD_RELEASED": "Legal Hold ඉවත් කරන ලදී",
+      "GENERATED": "අනුකූලතා වාර්තාව සාදන ලදී",
+      "DOWNLOADED": "වාර්තාව බාගන්නා ලදී"
+    },
+    "field": {
+      "docId": "ලේඛන අංකය",
+      "titleFile": "ලේඛන මාතෘකාව සහ ගොනුව",
+      "title": "ලේඛන මාතෘකාව",
+      "file": "ගොනුව",
+      "linked": "සම්බන්ධ අවසරපත / බලපත්‍රය",
+      "category": "ප්‍රවර්ගය",
+      "uploaded": "උඩුගත කළ දිනය",
+      "retentionStatus": "රඳවා ගැනීම / තත්ත්වය",
+      "status": "තත්ත්වය",
+      "docType": "ලේඛන වර්ගය",
+      "retainUntil": "රඳවා ගන්නා දිනය",
+      "period": "වාර්තා කාලසීමාව",
+      "replaces": "ආදේශ කරන ලේඛනය (BR-09)",
+      "note": "සටහන",
+      "decisionReason": "සත්‍යාපන / තීරණ සටහන"
+    },
+    "csv": {
+      "docId": "ලේඛන අංකය",
+      "title": "මාතෘකාව",
+      "file": "ගොනුව",
+      "linked": "සම්බන්ධ අවසරපත / බලපත්‍රය",
+      "linkedNote": "අවසරපත් විස්තර",
+      "category": "ප්‍රවර්ගය",
+      "status": "තත්ත්වය",
+      "uploaded": "උඩුගත කළ දිනය",
+      "retainUntil": "රඳවා ගන්නා දිනය"
+    },
+    "upload": {
+      "button": "අවසරපත් ලේඛනය උඩුගත කරන්න",
+      "title": "අවසරපත් ලේඛනය උඩුගත කරන්න",
+      "description": "අත්සන් කළ අවසරපතක් හෝ බලපත්‍ර ස්කෑන් පිටපතක් අමුණා අනුකූලතා සත්‍යාපනය සඳහා සම්බන්ධ කරන්න.",
+      "sectionDoc": "ලේඛනය සහ අවසරපත",
+      "sectionFile": "ස්කෑන් ගොනුව",
+      "selectCategory": "ප්‍රවර්ගය තෝරන්න",
+      "selectPermit": "අවසරපත හෝ බලපත්‍රය තෝරන්න",
+      "selectCategoryFirst": "පළමුව ප්‍රවර්ගයක් තෝරන්න",
+      "linkHint": "උඩුගත කරන සෑම ස්කෑන් පිටපතක්ම සක්‍රීය අවසරපතකට හෝ බලපත්‍රයකට සම්බන්ධ කළ යුතුය.",
+      "chooseFile": "ගොනුවක් තෝරන්න හෝ මෙහි ඇද දමන්න",
+      "replaceFile": "වෙනත් ගොනුවක් තෝරන්න",
+      "fileHint": "උපරිම {mb} MB දක්වා PDF, JPG හෝ PNG.",
+      "submit": "ලේඛනය උඩුගත කරන්න",
+      "retentionTitle": "වසර 7ක වෙනස් කළ නොහැකි රඳවා ගැනීම (BR-09)",
+      "retentionText": "උඩුගත කළ ලේඛන අවම වශයෙන් වසර {years} ක් රඳවා තබා ගන්නා අතර ඉදිරිපත් කළ පසු මැකිය නොහැක.",
+      "fileRequired": "උඩුගත කිරීමට ස්කෑන් ගොනුවක් තෝරන්න.",
+      "fileType": "PDF, JPG හෝ PNG ගොනු පමණක් අවසර දෙනු ලැබේ.",
+      "fileTooBig": "ගොනුව {mb} MB හෝ ඊට අඩු විය යුතුය.",
+      "fileEmpty": "තෝරාගත් ගොනුව හිස්ය."
+    },
+    "report": {
+      "title": "අනුකූලතා වාර්තාව සාදන්න",
+      "description": "තෝරාගත් කාලසීමාව තුළ සත්‍යාපිත අවසරපත් ලේඛන නියාමක වාර්තාවකට එක් කරන්න.",
+      "section": "වාර්තා විෂය පථය සහ කාලසීමාව",
+      "from": "ආරම්භක දිනය",
+      "to": "අවසන් දිනය",
+      "scope": "ලේඛන විෂය පථය",
+      "submit": "වාර්තාව සාදන්න",
+      "hint": "තෝරාගත් කාලසීමාව තුළ සත්‍යාපිත ලේඛන පමණක් ඇතුළත් වේ. සෑම සටහනක්ම එහි අවසරපත් අංකයට සම්බන්ධ වේ.",
+      "includedDocs": "ඇතුළත් සත්‍යාපිත අවසරපත් ලේඛන ({n})",
+      "futureDate": "අවසන් දිනය අනාගත දිනයක් විය නොහැක.",
+      "endBeforeStart": "අවසන් දිනය ආරම්භක දිනයට පසු හෝ සමාන විය යුතුය."
+    },
+    "br06": {
+      "title": "කල් ඉකුත් වූ අවසරපතක් හෝ බලපත්‍රයක් (BR-06)",
+      "expiredBlocked": "මෙම අවසරපත හෝ බලපත්‍රය {date} දින කල් ඉකුත් වී ඇත. BR-06 යටතේ කල් ඉකුත් වූ අවසරපත් සඳහා උඩුගත කිරීම් අවහිර කර ඇත."
+    },
+    "replace": {
+      "button": "සංශෝධනයක් ලොග් කරන්න / ආදේශ කරන්න",
+      "title": "{ref} සඳහා සංශෝධනයක් ලොග් කරන්න",
+      "description": "BR-09 අනුව මුල් වාර්තාව ලේඛනාගාරයේ පවතී. {ref} වෙත සම්බන්ධ නිවැරදි කළ ස්කෑන් පිටපතක් උඩුගත කරන්න."
+    },
+    "preview": {
+      "tabsLabel": "ලේඛන දසුන",
+      "tabPreview": "ලේඛන පෙරදසුන",
+      "tabDetails": "විස්තර සහ විගණන මාර්ගය",
+      "zoom": "100% විශාලනය",
+      "fit": "තිරයට ගැලපෙන්න",
+      "openTab": "නව ටැබ් එකකින් විවෘත කරන්න",
+      "sampleNotice": "නියැදි ලේඛන පෙරදසුන (UI පමණි). දත්ත ගබඩාවට සම්බන්ධ කළ පසු, මෙහි සැබෑ උඩුගත කළ ගොනුව විවෘත වේ.",
+      "sheetOrg": "TimberTrack · නිල අනුකූලතා සහ අවසරපත් වාර්තාව",
+      "archivedNotice": "BR-09 වෙනස් කළ නොහැකි ලේඛනාගාරයේ සත්‍යාපිත ස්කෑන් පිටපතකි. සජීවී ගොනු පෙරදසුන මෙම සැසියේ අලුතින් උඩුගත කළ ගොනු සඳහා ලබා ගත හැකිය."
+    },
+    "erp": {
+      "checklistTitle": "අනුකූලතා සත්‍යාපන ලැයිස්තුව (අනිවාර්යයි)",
+      "checkSeal": "නිල මුද්‍රාව සහ බලයලත් අත්සන පැහැදිලිව දිස්වේ.",
+      "checkDates": "අවසරපත් / බලපත්‍ර අංකය සහ වලංගු දින පද්ධති වාර්තාවට ගැලපේ.",
+      "checkLegible": "වසර 7+ රඳවා ගැනීම සඳහා ස්කෑන් පිටපත සම්පූර්ණ සහ පැහැදිලිය.",
+      "makerCheckerTitle": "Maker-Checker (රාජකාරි වෙන් කිරීම)",
+      "makerCheckerBlocked": "මෙම ලේඛනය උඩුගත කළේ ඔබයි. ERP විගණන නීති යටතේ, වෙනත් බලයලත් අනුකූලතා නිලධාරියෙකු එය සත්‍යාපනය කළ යුතුය.",
+      "duplicateTitle": "අනුපිටපත් ගොනුවක් හමු විය",
+      "duplicateWarning": "මෙම ගොනුව {ref} හි SHA-256 checksum එකට සමාන වේ. මෙය අහම්බෙන් සිදුවූ අනුපිටපතක් නොවන බව තහවුරු කරන්න.",
+      "checksum": "SHA-256 Checksum",
+      "legalHoldBadge": "Legal Hold",
+      "legalHoldReason": "Legal Hold හේතුව",
+      "placeHold": "Legal Hold යොදන්න",
+      "releaseHold": "Legal Hold ඉවත් කරන්න",
+      "placeHoldTitle": "{ref} සඳහා Legal Hold යොදන්නද?",
+      "placeHoldText": "විගණනයක් හෝ විමර්ශනයක් අතරතුර ස්වයංක්‍රීය ඉවත් කිරීමෙන් මෙම වාර්තාව ආරක්ෂා කරයි.",
+      "releaseHoldTitle": "{ref} වෙතින් Legal Hold ඉවත් කරන්නද?",
+      "releaseHoldText": "මෙම වාර්තාව සාමාන්‍ය වසර 7 BR-09 රඳවා ගැනීමේ පාලනයට ආපසු ලබා දෙයි.",
+      "holdPlacedMsg": "{ref} සඳහා Legal Hold යොදන ලදී.",
+      "holdReleasedMsg": "{ref} වෙතින් Legal Hold ඉවත් කරන ලදී.",
+      "supersededBadge": "ආදේශිතයි",
+      "supersededBy": "ආදේශ කළ ලේඛනය",
+      "auditPack": "Audit Pack බාගන්න (JSON)",
+      "slaFilter": "පැය 48 SLA ඉක්මවූ {n}",
+      "slaOverdue": "SLA > 48h",
+      "readinessTitle": "අවසරපත් අනුකූලතා සූදානම",
+      "readinessStats": "අවසරපත් {total} න් {compliant} ක් සඳහා සත්‍යාපිත ස්කෑන් ඇත",
+      "showMatrix": "අනුකූලතා වගුව පෙන්වන්න",
+      "hideMatrix": "වගුව සඟවන්න",
+      "docCounts": "සත්‍යාපිත {verified} · අපේක්ෂිත {pending}",
+      "readiness": {
+        "COMPLIANT": "අනුකූලයි",
+        "PENDING": "අපේක්ෂිතයි",
+        "MISSING": "ස්කෑන් අඩුයි",
+        "EXPIRED": "කල් ඉකුත් (BR-06)"
+      }
+    }
+  },
   "dashboard": {
     "home": "මුල් පිටුව",
     "keyFigures": "ප්‍රධාන සංඛ්‍යා",
@@ -857,216 +1054,6 @@
         "invalidTime": "නිහඬ පැය වේලාවන් ලෙස ඇතුළත් කරන්න, උදා: 20:00.",
         "sameTime": "නිහඬ පැය ආරම්භ වීමට සහ අවසන් වීමට එකම වේලාව භාවිත කළ නොහැක."
       }
-    }
-  },
-  "stockTake": {
-    "title": "අඩු තොග ඇඟවීම්, තොග ගණනය සහ සැසඳීම",
-    "description": "අවම තොග සීමාවන් නිරීක්ෂණය කිරීම, භෞතික තොග ගණනය කිරීම සහ වෙනස්කම් අනුමැතිය ඇතිව සැසඳීම.",
-    "breadcrumbInventory": "තොගය",
-    "breadcrumbCurrent": "ඇඟවීම් සහ තොග ගණනය",
-    "configureThresholds": "අවම සීමාවන් සකසන්න",
-    "newStockTake": "නව තොග ගණනයක්",
-    "exportCsv": "CSV බාගන්න",
-    "kpi": {
-      "lowStock": "අඩු තොග ඇඟවීම්",
-      "lowStockValue": "අයිතම {count}",
-      "lowStockHint": "අවම ඇණවුම් මට්ටමට වඩා අඩුයි",
-      "activeSessions": "ක්‍රියාත්මක තොග ගණනයන්",
-      "activeSessionsValue": "වාර {count}",
-      "activeSessionsHint": "Yard A සහ නිමි භාණ්ඩ ගබඩාව",
-      "pendingRecon": "සැසඳීමට ඇති වෙනස්කම්",
-      "pendingReconValue": "වෙනස්කම් {count}",
-      "pendingReconHint": "අංගන කළමනාකරුගේ අනුමැතිය අපේක්ෂාවෙන්",
-      "lastReconciled": "අවසන් වරට සැසඳූ දිනය",
-      "lastReconciledValue": "12 Nov 2026",
-      "lastReconciledHint": "99.4% තොග නිරවද්‍යතාවය"
-    },
-    "tab": {
-      "alerts": "අඩු තොග ඇඟවීම් ({count})",
-      "stockTake": "තොග ගණනය සහ සැසඳීම"
-    },
-    "filter": {
-      "session": "තොග ගණන වාරය",
-      "sessionSearchPlaceholder": "වාර අංකය, දිනය හෝ අංගනය ටයිප් කරන්න...",
-      "noSessions": "ගැළපෙන වාර හමු නොවීය",
-      "location": "ගබඩා ස්ථානය",
-      "allLocations": "සියලුම ස්ථාන",
-      "species": "දැව වර්ගය",
-      "allSpecies": "සියලුම වර්ග",
-      "status": "තත්ත්වය",
-      "allStatuses": "සියලුම තත්ත්වයන්",
-      "reset": "යළි සකසන්න"
-    },
-    "col": {
-      "itemCode": "අයිතම කේතය",
-      "speciesSize": "දැව වර්ගය සහ ප්‍රමාණය",
-      "grade": "ශ්‍රේණිය",
-      "location": "ස්ථානය",
-      "systemVol": "පද්ධති පරිමාව (m³)",
-      "physicalVol": "භෞතික පරිමාව (m³)",
-      "variance": "වෙනස (m³)",
-      "threshold": "අවම සීමාව",
-      "status": "තත්ත්වය",
-      "action": "ක්‍රියාව"
-    },
-    "status": {
-      "LOW_STOCK": "තොග අඩුයි",
-      "VARIANCE": "වෙනසක් ඇත",
-      "MATCHED": "ගැළපේ",
-      "PENDING_APPROVAL": "අනුමැතියට"
-    },
-    "action": {
-      "reconcile": "සසඳන්න",
-      "createPo": "ඇණවුමක්",
-      "view": "බලන්න"
-    },
-    "footer": {
-      "showing": "තොග අයිතම {total} න් 1–{count} පෙන්වයි | තොග ප්‍රතිපත්තිය: තොග සෘණ විය නොහැක",
-      "rowsPerPage": "පිටුවකට පේළි: 10",
-      "prev": "පෙර",
-      "next": "ඊළඟ"
-    },
-    "dialog": {
-      "eyebrow": "තොග පාලනය",
-      "reconcileTitle": "තොග වෙනස සැසඳීම",
-      "viewTitle": "තොග ගණන් වාර්තා විස්තර",
-      "metaSubtitle": "{recordId} | තොග ගණන වාරය: {sessionId}",
-      "adjustmentDetails": "ගැළපුම් විස්තර",
-      "adjustmentType": "ගැළපුම් වර්ගය",
-      "adjWriteOff": "තොග හැකිළීම / කපා හැරීම",
-      "adjRecount": "භෞතික නැවත ගණනය කිරීමේ නිවැරදි කිරීම",
-      "adjDamage": "හානි වූ දැව ඉවත් කිරීම",
-      "reasonCode": "හේතු කේතය",
-      "reasonTrimming": "කප්පාදු අපතේ යාම / තෙතමනය හැකිළීම",
-      "reasonRelocated": "තොග ස්ථානය මාරු වීම",
-      "reasonRounding": "මිනුම් ඒකක වටයා ගැනීම",
-      "auditNote": "විගණන සටහන / පැහැදිලි කිරීම",
-      "notifyLowStock": "තොගය අවම සීමාවට වඩා අඩු වුවහොත් SMS/Email ඇඟවීමක් යවන්න",
-      "thresholdTitle": "අවම තොග සීමා පරීක්ෂාව",
-      "thresholdSummary": "අවම සීමාව: {min} m³ | නව ශේෂය: {balance} m³ ({state})",
-      "approvalStatus": "අනුමත තත්ත්වය: අංගන කළමනාකරුගේ අනුමැතිය අපේක්ෂාවෙන්",
-      "auditTrailNote": "මෙම ගැළපුම වෙනස් කළ නොහැකි විගණන වාර්තාවක් ලෙස සුරැකේ.",
-      "approveBtn": "අනුමත කර සසඳන්න",
-      "rejectBtn": "ප්‍රතික්ෂේප කරන්න",
-      "rejectTitle": "{ref} වෙනස ප්‍රතික්ෂේප කරන්නද?",
-      "rejectDescription": "මෙම ගැළපුම ප්‍රතික්ෂේප කිරීමට හේතුව සඳහන් කරන්න.",
-      "rejectReasonLabel": "ප්‍රතික්ෂේප කිරීමට හේතුව",
-      "rejectDefault": "අංගන කළමනාකරු විසින් ප්‍රතික්ෂේප කරන ලදී",
-      "newSessionTitle": "නව තොග ගණන වාරයක් අරඹන්න",
-      "newSessionDesc": "නිශ්චිත ගබඩා කලාපයක් සඳහා භෞතික තොග ගණනයක් සාදන්න.",
-      "sessionArea": "ගබඩා කලාපය",
-      "sessionDate": "ගණනය කරන දිනය",
-      "sessionAssignee": "ගණනය කරන නිලධාරියා",
-      "startSessionBtn": "වාරය අරඹන්න",
-      "thresholdModalTitle": "අවම තොග සීමාවන් සැකසීම",
-      "thresholdModalDesc": "තොග අයිතම සඳහා නැවත ඇණවුම් කිරීමේ අවම සීමාවන් (m³) යාවත්කාලීන කරන්න.",
-      "saveThresholdsBtn": "සීමාවන් සුරකින්න",
-      "poTitle": "මිලදී ගැනීමේ ඇණවුම් ඉල්ලීමක් සාදන්න",
-      "poDesc": "අඩු තොග දැව නැවත සැපයීම සඳහා ඉල්ලීමක් යොමු කරන්න.",
-      "poQtyLabel": "ඇණවුම් ප්‍රමාණය (m³)",
-      "poSupplierLabel": "සැපයුම්කරු",
-      "submitPoBtn": "ඇණවුම යොමු කරන්න"
-    },
-    "field": {
-      "itemCode": "අයිතම කේතය",
-      "location": "ගබඩා ස්ථානය",
-      "countedBy": "ගණනය කළේ",
-      "systemStock": "පද්ධති තොගය",
-      "physicalCount": "භෞතික ගණනය",
-      "variance": "වෙනස"
-    },
-    "msg": {
-      "reconciled": "{ref} තොග වෙනස සසඳා තොගය යාවත්කාලීන කරන ලදී.",
-      "rejected": "{ref} තොග වෙනස ප්‍රතික්ෂේප කරන ලදී.",
-      "sessionCreated": "{id} තොග ගණන වාරය සාදන ලදී.",
-      "thresholdsSaved": "අවම තොග සීමාවන් යාවත්කාලීන කරන ලදී.",
-      "poSubmitted": "{code} සඳහා මිලදී ගැනීමේ ඇණවුම් ඉල්ලීම යොමු කරන ලදී."
-    },
-    "validation": {
-      "auditNoteRequired": "තොග සැසඳීම සඳහා විගණන සටහන අත්‍යවශ්‍ය වේ.",
-      "negativeStock": "භෞතික පරිමාව සෘණ අගයක් විය නොහැක."
-    }
-  },
-  "traceability": {
-    "title": "සොයාගැනීමේ හැකියාව",
-    "description": "ඕනෑම දැව කොටයක්, ඉරූ දැව කාණ්ඩයක් හෝ නිමි භාණ්ඩයක් එහි මුල් ගස, බලපත්‍රය සහ සම්පූර්ණ ගමන් මග දක්වා පරීක්ෂා කරන්න.",
-    "breadcrumbInventory": "තොගය",
-    "breadcrumbCurrent": "සොයාගැනීමේ හැකියාව",
-    "scanQr": "QR කේතය පරිලෝකනය",
-    "exportPdf": "PDF වාර්තාව බාගන්න",
-    "search": {
-      "queryLabel": "දැව කොට අංකය, QR ටැගය, කාණ්ඩ අංකය හෝ බලපත්‍ර අංකය",
-      "queryPlaceholder": "LOG-001, QR-LOG-001, FT-0102, හෝ PER-010 ඇතුළත් කරන්න...",
-      "entityTypeLabel": "ඒකක වර්ගය",
-      "typeAll": "සියලුම දැව ඒකක",
-      "typeLog": "රවුම් දැව කොට (LOG)",
-      "typeBatch": "ලී මෝල් කාණ්ඩ (BATCH)",
-      "typeFinished": "නිමි දැව භාණ්ඩ (FT)",
-      "typePermit": "කැපුම් බලපත්‍ර (PER)",
-      "traceBtn": "සොයන්න",
-      "resetBtn": "යළි සකසන්න",
-      "quickPicks": "මෑතකදී පරීක්ෂා කළ වාර්තා:",
-      "notFound": "\"{query}\" සඳහා වාර්තාවක් හමු නොවීය. LOG-001, FT-0102, හෝ PER-010 උත්සාහ කරන්න."
-    },
-    "custody": {
-      "heading": "සම්පූර්ණ භාරකාරත්ව දාමය (Chain of Custody)",
-      "activeRef": "සක්‍රීය යොමුව: {ref} ({species})",
-      "statusCompleted": "සම්පූර්ණයි",
-      "statusInProgress": "ක්‍රියාත්මකයි",
-      "statusPending": "අපේක්ෂිතයි",
-      "step": {
-        "permit": "1. බලපත්‍රය සහ කෝටාව",
-        "survey": "2. ගස් සමීක්ෂණය",
-        "felling": "3. කැපීම සහ ටැග් කිරීම",
-        "transport": "4. ප්‍රවාහනය",
-        "sawmill": "5. ලී මෝල",
-        "inventory": "6. අංගනය සහ අලෙවිය"
-      }
-    },
-    "origin": {
-      "heading": "මූලාශ්‍රය සහ නීතිමය අනුකූලතාව",
-      "treeId": "ගසේ හැඳුනුම් අංකය",
-      "species": "දැව වර්ගය සහ විද්‍යාත්මක නාමය",
-      "siteLot": "වනාන්තර භූමිය සහ කොටස",
-      "gps": "GPS ඛණ්ඩාංක",
-      "girth": "වටප්‍රමාණය සහ උස",
-      "fellingPermit": "කැපුම් බලපත්‍රය",
-      "transportPermit": "ප්‍රවාහන බලපත්‍රය",
-      "officer": "අනුමත කළ වන නිලධාරියා",
-      "complianceBadge": "තහවුරු කළ නීත්‍යානුකූල මූලාශ්‍රයකි",
-      "viewTreeBtn": "ගසේ ඡායාරූපය සහ GPS බලන්න",
-      "auditReportBtn": "විගණන වාර්තාව සාදන්න"
-    },
-    "timeline": {
-      "heading": "ජීවන චක්‍ර සිදුවීම් ඉතිහාසය",
-      "countBadge": "තහවුරු කළ සිදුවීම් {count}",
-      "col": {
-        "stage": "අදියර",
-        "timestamp": "දිනය සහ වේලාව",
-        "location": "ස්ථානය",
-        "actor": "වාර්තා කළේ",
-        "reference": "යොමු අංකය",
-        "volume": "පරිමාව / ඵලදාව"
-      }
-    },
-    "dialog": {
-      "eyebrow": "දැව සොයාගැනීමේ හැකියාව",
-      "treeModalTitle": "ගස් සමීක්ෂණය සහ GPS තහවුරු කිරීම",
-      "treeModalDesc": "{siteLot} හි {treeId} සඳහා ක්ෂේත්‍ර පරීක්ෂණ වාර්තාව.",
-      "surveyDate": "සමීක්ෂණ දිනය",
-      "gpsCoordinates": "GPS ඛණ්ඩාංක",
-      "speciesInfo": "දැව වර්ගය",
-      "measurements": "වටප්‍රමාණය සහ ඇස්තමේන්තු උස",
-      "permitRef": "සම්බන්ධිත බලපත්‍රය",
-      "gpsVerifiedNote": "අනුමත වනාන්තර සීමාවන්ට අනුව GPS ඛණ්ඩාංක තහවුරු කර ඇත.",
-      "qrModalTitle": "QR ටැගය පරිලෝකනය හෝ ඇතුළත් කරන්න",
-      "qrModalDesc": "දැව කොටයේ QR කේතය ස්කෑන් කරන්න හෝ කේතය ටයිප් කරන්න.",
-      "qrInputLabel": "QR ටැගය / දැව කොට අංකය",
-      "qrInputPlaceholder": "උදා: QR-LOG-001 හෝ FT-0102",
-      "qrLookupBtn": "වාර්තාව පෙන්වන්න"
-    },
-    "validation": {
-      "queryRequired": "සෙවීම සඳහා දැව කොට අංකයක්, QR ටැගයක් හෝ බලපත්‍ර අංකයක් ඇතුළත් කරන්න."
     }
   },
   "auditLog": {
