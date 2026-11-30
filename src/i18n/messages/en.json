@@ -418,7 +418,61 @@
       "days": "{n} days ago"
     },
     "viewAll": "View all notifications",
-    "unreadMark": "Unread"
+    "unreadMark": "Unread",
+    "sections": "Notification pages",
+    "centre": {
+      "tab": "My notifications",
+      "module": "Module",
+      "searchPlaceholder": "Search notifications",
+      "noMatches": "No notifications match your filters.",
+      "open": "Open",
+      "markRead": "Mark as read",
+      "showMore": "Show {count} more"
+    },
+    "modules": {
+      "licence": "Licences and permits",
+      "site": "Trees and felling",
+      "transport": "Transport",
+      "inventory": "Inventory",
+      "sales": "Sales",
+      "system": "System"
+    },
+    "channels": {
+      "inApp": "In-app",
+      "email": "Email",
+      "sms": "SMS"
+    },
+    "events": {
+      "permit-expiry": "Permit expiring soon",
+      "quota-used": "Permit quota nearly used",
+      "felling-blocked": "Felling blocked",
+      "approval-waiting": "Waiting for my approval",
+      "entry-deadline": "Record entry deadline close",
+      "logs-missing": "Logs missing on arrival",
+      "low-stock": "Low stock",
+      "credit-limit": "Customer credit limit nearly reached",
+      "order-dispatch": "Orders ready for dispatch",
+      "sync-failed": "Offline sync failed"
+    },
+    "prefs": {
+      "tab": "My preferences",
+      "title": "My notification preferences",
+      "description": "Choose how you want to hear about each kind of event. These choices only apply to you.",
+      "events": "Events and channels",
+      "event": "Event",
+      "criticalNote": "Critical alerts always appear in the app and ignore quiet hours. Email and SMS use the details in your profile.",
+      "quietHours": "Quiet hours",
+      "quietHoursHint": "During quiet hours email and SMS wait until the period ends. Critical alerts are still sent.",
+      "quietHoursOn": "Hold email and SMS during quiet hours",
+      "from": "From",
+      "to": "Until",
+      "reset": "Reset to defaults",
+      "saved": "Your preferences were saved.",
+      "errors": {
+        "invalidTime": "Enter the quiet hours as times, for example 20:00.",
+        "sameTime": "Quiet hours cannot start and end at the same time."
+      }
+    }
   },
   "stockTake": {
     "title": "Low-Stock Alerts, Stock Take & Reconciliation",
