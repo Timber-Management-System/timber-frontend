@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
+import { Icon } from '@/shared/components/ui/Icon';
 import { useAuditExport } from '../hooks/useAuditExport';
 import { useAuditLogs } from '../hooks/useAuditLogs';
 import { useAuditSummary } from '../hooks/useAuditSummary';
@@ -12,6 +13,7 @@ import styles from './AuditLogPage.module.css';
 import { AuditLogTable } from './AuditLogTable';
 import { AuditPagination } from './AuditPagination';
 import { AuditSummaryCards } from './AuditSummaryCards';
+import { DownloadIcon } from './DownloadIcon';
 
 export function AuditLogPage() {
   const { filters, page, totalPages, data, isLoading, hasError, applyFilters, clearFilters, goToPage, retry } =
@@ -19,17 +21,21 @@ export function AuditLogPage() {
   const { summary, isLoading: isSummaryLoading } = useAuditSummary(filters);
   const { exportCsv, isExporting, exportError } = useAuditExport(filters);
   const [selected, setSelected] = useState<AuditEntry | null>(null);
-
   const isPageOutOfRange = !isLoading && data !== null && data.totalItems > 0 && data.items.length === 0;
 
   return (
     <section className={styles.view} aria-labelledby="audit-log-title">
       <header className={styles.header}>
-        <div>
-          <h1 id="audit-log-title" className={styles.title}>
-            Audit log
-          </h1>
-          <p className={styles.subtitle}>Every change across the system, traceable to a person and a record.</p>
+        <div className={styles.titleGroup}>
+          <span className={styles.titleIcon} aria-hidden="true">
+            <Icon name="shield" />
+          </span>
+          <div>
+            <h1 id="audit-log-title" className={styles.title}>
+              Audit log
+            </h1>
+            <p className={styles.subtitle}>Every change across the system, traceable to a person and a record.</p>
+          </div>
         </div>
 
         <div className={styles.headerActions}>
@@ -38,7 +44,7 @@ export function AuditLogPage() {
               Couldn’t export. Please try again.
             </p>
           )}
-          <Button variant="secondary" loading={isExporting} onClick={exportCsv}>
+          <Button rightIcon={<DownloadIcon />} loading={isExporting} onClick={exportCsv}>
             Export CSV
           </Button>
         </div>
