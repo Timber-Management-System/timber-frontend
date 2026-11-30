@@ -67,6 +67,18 @@
     "pageCount": "{n} pages",
     "brand": {
       "tagline": "Management system"
+    },
+    "portal-home": {
+      "label": "Home"
+    },
+    "portal-orders": {
+      "label": "My orders"
+    },
+    "portal-deliveries": {
+      "label": "Delivery status"
+    },
+    "portal-invoices": {
+      "label": "My invoices"
     }
   },
   "areas": {
