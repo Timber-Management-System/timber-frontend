@@ -23,6 +23,7 @@ import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { filterSpecies } from '../api/species.api';
 import { useSpeciesList } from '../hooks/useSpecies';
+import { tradeGroupKey } from '../schemas/species.schema';
 import type { Species, SpeciesFilters } from '../types/species.types';
 
 import { SpeciesDeactivateDialog } from './SpeciesDeactivateDialog';
@@ -181,7 +182,7 @@ export function SpeciesListPage() {
                         <span className={styles.name}>{s.nameEn}</span>
                         {s.scientificName && <span className={styles.sci}>{s.scientificName}</span>}
                       </td>
-                      <td>{s.tradeGroup}</td>
+                      <td>{t(tradeGroupKey(s.tradeGroup))}</td>
                       <td>
                         {s.protectedSpecies ? <Badge tone="warn">{t('masterData.species.protected')}</Badge> : '—'}
                       </td>

@@ -300,6 +300,13 @@
         "DUPLICATE_CODE": "A species with this code already exists.",
         "NOT_FOUND": "This species was not found.",
         "UNKNOWN": "Could not save. Please try again."
+      },
+      "tradeGroup": {
+        "hardwood1": "Hardwood – class 1",
+        "hardwood2": "Hardwood – class 2",
+        "softwood": "Softwood",
+        "plantation": "Plantation",
+        "other": "Other"
       }
     }
   },

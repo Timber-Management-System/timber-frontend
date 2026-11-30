@@ -20,6 +20,7 @@ import { createSpecies, speciesErrorCode } from '../api/species.api';
 import {
   NAME_MAX,
   TRADE_GROUPS,
+  tradeGroupKey,
   emptySpeciesValues,
   toSpeciesInput,
   validateSpecies,
@@ -28,7 +29,6 @@ import {
 import type { Species, SpeciesErrorCode, SpeciesFormValues } from '../types/species.types';
 
 const FORM_ID = 'species-add-form';
-const GROUP_OPTIONS = TRADE_GROUPS.map((g) => ({ value: g, label: g }));
 
 export function SpeciesFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved: (species: Species) => void }) {
   const t = useT();
@@ -119,7 +119,7 @@ export function SpeciesFormDialog({ onClose, onSaved }: { onClose: () => void; o
           />
           <SelectField
             label={t('masterData.species.field.group')}
-            options={GROUP_OPTIONS}
+            options={TRADE_GROUPS.map((g) => ({ value: g, label: t(tradeGroupKey(g)) }))}
             placeholder={t('masterData.species.field.selectGroup')}
             value={values.tradeGroup}
             onChange={text('tradeGroup')}

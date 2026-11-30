@@ -12,6 +12,15 @@ export const NAME_MAX = 80;
 export const GRADE_OPTIONS = ['A', 'B', 'C', 'Reject'];
 /** TODO (phase 3): trade groups become a master data list of their own. */
 export const TRADE_GROUPS = ['Hardwood – class 1', 'Hardwood – class 2', 'Softwood', 'Plantation'];
+/** i18n key for each trade group (the stored value stays English). Show with t(tradeGroupKey(group)). */
+const TRADE_GROUP_KEYS: Record<string, string> = {
+  'Hardwood – class 1': 'masterData.species.tradeGroup.hardwood1',
+  'Hardwood – class 2': 'masterData.species.tradeGroup.hardwood2',
+  Softwood: 'masterData.species.tradeGroup.softwood',
+  Plantation: 'masterData.species.tradeGroup.plantation',
+};
+export const tradeGroupKey = (group: string): string =>
+  TRADE_GROUP_KEYS[group] ?? 'masterData.species.tradeGroup.other';
 
 export function emptySpeciesValues(): SpeciesFormValues {
   return {

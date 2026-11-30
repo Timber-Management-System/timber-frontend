@@ -24,6 +24,7 @@ import {
   GRADE_OPTIONS,
   NAME_MAX,
   TRADE_GROUPS,
+  tradeGroupKey,
   toSpeciesInput,
   validateSpecies,
   valuesFromSpecies,
@@ -41,7 +42,6 @@ const USAGE_KEYS: Array<keyof SpeciesUsage> = [
   'stockItems',
   'priceListLines',
 ];
-const GROUP_OPTIONS = TRADE_GROUPS.map((g) => ({ value: g, label: g }));
 const TABS = ['details', 'grades', 'usedIn', 'history'] as const;
 
 export function SpeciesDetailPage({ code }: { code: string }) {
@@ -215,7 +215,7 @@ function SpeciesDetailForm({ species, onChange }: { species: Species; onChange: 
                 />
                 <SelectField
                   label={t('masterData.species.field.group')}
-                  options={GROUP_OPTIONS}
+                  options={TRADE_GROUPS.map((g) => ({ value: g, label: t(tradeGroupKey(g)) }))}
                   placeholder={t('masterData.species.field.selectGroup')}
                   value={values.tradeGroup}
                   onChange={text('tradeGroup')}
