@@ -17,24 +17,27 @@
 
 .table {
   width: 100%;
-  min-width: 960px;
+  min-width: 1000px;
   border-collapse: collapse;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   text-align: left;
 }
 
 .table th,
 .table td {
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--tt-border-default);
   vertical-align: middle;
 }
 
 .table th {
-  background: var(--tt-bg-page);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--tt-text-primary);
   white-space: nowrap;
+  background: color-mix(in srgb, var(--amber-400) 15%, var(--tt-surface-card));
+  border-bottom: 1px solid var(--tt-border-strong);
 }
 
 .table tbody tr:last-child td {
@@ -62,8 +65,12 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 48px 24px;
+  padding: 56px 24px;
   text-align: center;
+}
+
+.state p {
+  margin: 0;
 }
 
 .stateTitle {

@@ -3,12 +3,19 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  font-size: var(--text-sm);
+  gap: 12px 16px;
+  padding: 0 4px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--tt-text-muted);
+}
+
+.nav p {
+  margin: 0;
 }
 
 .controls {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }

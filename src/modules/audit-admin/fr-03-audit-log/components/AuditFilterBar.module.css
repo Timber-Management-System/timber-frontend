@@ -3,8 +3,8 @@
   --reset-fg: var(--tt-wood-800, var(--warn-fg));
 
   display: grid;
-  gap: 14px;
-  padding: 16px;
+  gap: 20px;
+  padding: 20px 22px 22px;
   background: var(--tt-surface-card);
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-card);
@@ -15,7 +15,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .search {
@@ -144,8 +144,8 @@
 
 .panel {
   display: grid;
-  gap: 16px;
-  padding-top: 16px;
+  gap: 22px;
+  padding-top: 22px;
   border-top: 1px solid var(--tt-border-default);
 }
 
@@ -155,14 +155,14 @@
 
 .fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -175,7 +175,7 @@
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
 }
 
 .actions .reset {
@@ -189,6 +189,7 @@
 }
 
 .error {
+  margin: 0;
   color: var(--crit-fg);
   font-size: var(--text-sm);
 }

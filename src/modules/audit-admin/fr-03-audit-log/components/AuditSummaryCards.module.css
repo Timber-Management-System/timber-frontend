@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
 .refreshing {
@@ -12,6 +12,7 @@
 .card {
   display: flex;
   flex-direction: column;
+  gap: 4px;
   padding: 14px 18px 16px;
   background: var(--tt-surface-card);
   border: 1px solid var(--tt-border-default);
@@ -28,10 +29,10 @@
 }
 
 .label {
+  margin: 0;
   font-family: var(--font-body);
   font-size: var(--text-md);
   font-weight: 600;
-  opacity: 0.8;
   color: var(--tt-text-primary);
 }
 
@@ -40,8 +41,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-control);
 }
 
@@ -60,17 +61,18 @@
   flex: 1;
   align-items: center;
   justify-content: center;
+  margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  line-height: 1;
+  font-size: 2rem; 
+  font-weight: 800;
+  line-height: 1.15;
   color: var(--tt-text-primary);
 }
 
 .skeleton {
   display: inline-block;
-  width: 52px;
-  height: 28px;
+  width: 56px;
+  height: 32px;
   background: var(--tt-border-default);
   border-radius: var(--radius-xs);
   animation: pulse 1.2s ease-in-out infinite;
