@@ -32,7 +32,7 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
       ref={dialogRef}
       className={styles.drawer}
       aria-labelledby="audit-entry-title"
-      onClose={onClose} 
+      onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -46,8 +46,9 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
               </h2>
               <p className={`${styles.muted} tabular-id`}>AUD-{String(entry.id).padStart(6, '0')}</p>
             </div>
-            <Button iconOnly variant="ghost" aria-label="Close" onClick={onClose}>
-              ×
+
+            <Button iconOnly variant="ghost" className={styles.closeButton} aria-label="Close" onClick={onClose}>
+              ✕
             </Button>
           </header>
 
@@ -55,18 +56,23 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
             <dl className={styles.details}>
               <dt>Timestamp</dt>
               <dd>{formatDateTime(entry.createdAt)}</dd>
+
               <dt>User</dt>
               <dd>
                 {entry.userName} <span className={styles.muted}>({entry.userRole})</span>
               </dd>
+
               <dt>IP address</dt>
               <dd className="tabular-id">{show(entry.ipAddress)}</dd>
+
               <dt>Module</dt>
               <dd>{entry.module}</dd>
+
               <dt>Action</dt>
               <dd>
                 <ActionBadge action={entry.action} />
               </dd>
+
               <dt>Record</dt>
               <dd>
                 {entry.recordId ? (
@@ -81,6 +87,7 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
 
             <section>
               <h3 className={styles.heading}>Changes</h3>
+
               {entry.changes.length === 0 ? (
                 <p className={styles.muted}>No field changes were recorded for this action.</p>
               ) : (
@@ -92,6 +99,7 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
                       <th scope="col">New value</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {entry.changes.map((change) => (
                       <tr key={change.field}>
