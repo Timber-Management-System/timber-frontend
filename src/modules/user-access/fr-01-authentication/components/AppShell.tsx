@@ -1,0 +1,108 @@
+'use client';
+
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+import { NotificationCenter } from '@/shared/components/layout/NotificationCenter';
+import { Sidebar } from '@/shared/components/layout/Sidebar';
+import { Topbar } from '@/shared/components/layout/Topbar';
+import { SessionProvider, useSession, type SignOutReason } from '@/shared/lib/auth/SessionProvider';
+import { initialsOf } from '@/shared/lib/auth/session';
+import { filterNavigation, isPortalRole, NAVIGATION, PORTAL_NAVIGATION } from '@/shared/config/navigation';
+import { getMenuCounts } from '@/shared/lib/notifications.api';
+import { getLiveMenuCounts } from '@/web-requirements/wr-02-role-dashboards';
+import { LanguageSwitcher, useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
+
+import { getCurrentUser, logout } from '../api/auth.api';
+
+import styles from './AppShell.module.css';
+import { RouteGuard } from './RouteGuard';
+import { SessionTimeoutDialog } from './SessionTimeoutDialog';
+import { useRoleLabel } from './useRoleLabel';
+
+/**
+ * The signed-in part of the app (FR-01): session, role-filtered sidebar, top bar,
+ * access check on every page and the inactivity timeout. Used by src/app/(app)/layout.tsx.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
+
+  const onSignedOut = useCallback(
+    (reason: SignOutReason) => {
+      if (reason === 'noSession') {
+        // Clear a stale cookie first, or src/proxy.ts would send the user straight back here.
+        const here = window.location.pathname + window.location.search;
+        void logout()
+          .catch(() => undefined)
+          .finally(() => router.replace(`/login?next=${encodeURIComponent(here)}`));
+      } else {
+        router.replace(`/login?reason=${reason}`);
+      }
+    },
+    [router],
+  );
+
+  return (
+    <SessionProvider loadUser={getCurrentUser} endSession={logout} onSignedOut={onSignedOut}>
+      <Shell>{children}</Shell>
+    </SessionProvider>
+  );
+}
+
+function Shell({ children }: { children: ReactNode }) {
+  const t = useT();
+  const tOr = useTranslateOr();
+  const { user, signOut } = useSession();
+  const roleLabel = useRoleLabel(user?.role);
+  const [menuCounts, setMenuCounts] = useState<Record<string, number>>({});
+
+  const pathname = usePathname();
+
+  // Counts on the sidebar menu (e.g. Approval queue), as in the Option B example. They are loaded
+  // again on every page change, so approving a tree lowers the number at once. Live numbers from
+  // the finished modules (WR-02) replace the sample ones.
+  const portal = isPortalRole(user?.role);
+  useEffect(() => {
+    if (!user || portal) return; // customers have no staff counts
+    let active = true;
+    Promise.all([getMenuCounts(), getLiveMenuCounts()])
+      .then(([sample, live]) => {
+        if (active) setMenuCounts({ ...sample, ...live });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [user, portal, pathname]);
+
+  // Customers get their own small menu; staff get the menu their role may open.
+  const groups = useMemo(
+    () => (portal ? PORTAL_NAVIGATION : filterNavigation(NAVIGATION, user?.permissions)),
+    [portal, user?.permissions],
+  );
+  const shellUser = user
+    ? { name: user.fullName, role: roleLabel, initials: initialsOf(user.fullName), site: user.siteTeam }
+    : null;
+  const onTimeout = useCallback(() => void signOut('timeout'), [signOut]);
+
+  return (
+    <div className={styles.shell}>
+      <Sidebar groups={groups} user={shellUser ?? undefined} badges={menuCounts} t={tOr} />
+      <div className={styles.main}>
+        <Topbar
+          user={shellUser}
+          t={tOr}
+          languageSwitcher={<LanguageSwitcher />}
+          notifications={<NotificationCenter t={t} />}
+          showSearch={!portal}
+          showNotifications={!portal}
+          onSignOut={() => void signOut('signedOut')}
+        />
+        <main className={styles.content} id="main-content">
+          <RouteGuard>{children}</RouteGuard>
+        </main>
+      </div>
+      {user && <SessionTimeoutDialog onTimeout={onTimeout} />}
+    </div>
+  );
+}
