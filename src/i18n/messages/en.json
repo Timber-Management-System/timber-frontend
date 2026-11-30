@@ -359,32 +359,32 @@
     }
   },
   "replanting": {
-  "form": {
-    "eyebrow": "Replanting Records",
-    "addTitle": "Add Replanting Record",
-    "editTitle": "Edit Replanting Record",
-    "description": "Enter the replanting record information.",
-    "sectionTitle": "Planting Information",
-    "sectionDescription": "Provide the details of the planting activity.",
-    "saveError": "Could not save the replanting record. Please try again."
+    "form": {
+      "eyebrow": "Replanting Records",
+      "addTitle": "Add Replanting Record",
+      "editTitle": "Edit Replanting Record",
+      "description": "Enter the replanting record information.",
+      "sectionTitle": "Planting Information",
+      "sectionDescription": "Provide the details of the planting activity.",
+      "saveError": "Could not save the replanting record. Please try again."
+    },
+    "details": {
+      "title": "Replanting Record Details",
+      "description": "View the details of this replanting record.",
+      "sectionTitle": "Planting Information"
+    },
+    "fields": {
+      "recordId": "Record ID",
+      "plantingDate": "Planting Date",
+      "site": "Site",
+      "species": "Tree Species",
+      "treeCount": "Number of Trees",
+      "treeCountPlaceholder": "Enter number of trees",
+      "responsibleTeam": "Responsible Team",
+      "responsibleTeamPlaceholder": "Enter responsible team",
+      "status": "Status"
+    }
   },
-  "details": {
-    "title": "Replanting Record Details",
-    "description": "View the details of this replanting record.",
-    "sectionTitle": "Planting Information"
-  },
-  "fields": {
-    "recordId": "Record ID",
-    "plantingDate": "Planting Date",
-    "site": "Site",
-    "species": "Tree Species",
-    "treeCount": "Number of Trees",
-    "treeCountPlaceholder": "Enter number of trees",
-    "responsibleTeam": "Responsible Team",
-    "responsibleTeamPlaceholder": "Enter responsible team",
-    "status": "Status"
-  }
-},
   "notifications": {
     "title": "Notifications",
     "bell": "Notifications, {count} unread",
