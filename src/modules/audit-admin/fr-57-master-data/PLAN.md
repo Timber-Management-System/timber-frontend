@@ -38,6 +38,10 @@ this module's public exports (`index.ts`).
 
 ### Phase 1: hub, species and deactivate (S-12.3, S-22.1, S-22.2, S-18.21, S-22.9)
 
+**Status: built.** Check against Figma: S-22.1 hub and S-22.2 species detail were built from the wireframes. The species list (S-12.3), Add species (S-18.21) and Deactivate (S-22.9) were **not read from Figma** (tool limit reached); they follow the FR template and must be compared with those screens before this phase is merged.
+
+Known gaps for later phases: the other seven hub cards and the Import / Change history buttons are disabled; the Grades & prices, Used in and History tabs are disabled; grade names and trade groups are fixed lists (phases 2 and 3); the "Used in" numbers are sample data; Sinhala and Tamil text for this module is not translated yet (English is used).
+
 - Master data hub: a card per list with counts, links to each list.
 - Species list with search and filters, **Add species** popup, species detail, edit.
 - **Deactivate species in use** popup shows where it is used and needs a reason (BR-09: no Delete anywhere).
