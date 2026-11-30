@@ -3,9 +3,9 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 import { parseAuditParams } from '../schemas/auditLogParams';
 import { AUDIT_ACTIONS, type AuditFilters } from '../types/auditLog';
-import { ACTION_BADGE } from './ActionBadge';
 import styles from './AuditFilterBar.module.css';
 
 const ICONS = { search: 'search', filters: 'sliders' } as const satisfies Record<string, IconName>;
@@ -13,10 +13,8 @@ const ICONS = { search: 'search', filters: 'sliders' } as const satisfies Record
 // TODO: confirm the module list with the backend team.
 const MODULES = ['Felling', 'Inventory', 'Permits', 'Production', 'Sales', 'System', 'Users'];
 
-const ACTION_TABS = [
-  { value: '', label: 'All' },
-  ...AUDIT_ACTIONS.map((action) => ({ value: action as string, label: ACTION_BADGE[action].label })),
-];
+// The tab labels come from i18n: auditLog.filters.all and auditLog.actions.<ACTION>.
+const ACTION_TABS: string[] = ['', ...AUDIT_ACTIONS];
 
 const countPanelFilters = (filters: AuditFilters) =>
   [filters.dateFrom || filters.dateTo, filters.module, filters.user, filters.recordId].filter(Boolean).length;
@@ -28,6 +26,7 @@ interface AuditFilterBarProps {
 }
 
 export function AuditFilterBar({ filters, onApply, onClear }: AuditFilterBarProps) {
+  const t = useT();
   const panelCount = countPanelFilters(filters);
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(panelCount > 0);
@@ -44,7 +43,7 @@ export function AuditFilterBar({ filters, onApply, onClear }: AuditFilterBarProp
     const next = parseAuditParams(params).filters;
 
     if (next.dateFrom && next.dateTo && next.dateFrom > next.dateTo) {
-      setError('The “From” date must be on or before the “To” date.');
+      setError(t('auditLog.filters.dateError'));
       return;
     }
 
@@ -61,7 +60,7 @@ export function AuditFilterBar({ filters, onApply, onClear }: AuditFilterBarProp
     <form key={JSON.stringify(filters)} className={styles.bar} onSubmit={handleSubmit}>
       <div className={styles.top}>
         <label className={styles.search}>
-          <span className={styles.srOnly}>Search user, record ID or summary</span>
+          <span className={styles.srOnly}>{t('auditLog.filters.searchLabel')}</span>
           <span className={styles.searchIcon} aria-hidden="true">
             <Icon name={ICONS.search} size={18} />
           </span>
@@ -69,25 +68,25 @@ export function AuditFilterBar({ filters, onApply, onClear }: AuditFilterBarProp
             className={styles.searchInput}
             type="search"
             name="q"
-            placeholder="Search user, record ID or summary…"
+            placeholder={t('auditLog.filters.searchPlaceholder')}
             defaultValue={filters.q}
             autoComplete="off"
           />
         </label>
 
         <fieldset className={styles.tabs}>
-          <legend className={styles.srOnly}>Action</legend>
-          {ACTION_TABS.map((tab) => (
-            <label key={tab.value} className={styles.tab}>
+          <legend className={styles.srOnly}>{t('auditLog.table.col.action')}</legend>
+          {ACTION_TABS.map((value) => (
+            <label key={value} className={styles.tab}>
               <input
                 className={styles.tabInput}
                 type="radio"
                 name="action"
-                value={tab.value}
-                defaultChecked={(filters.action ?? '') === tab.value}
+                value={value}
+                defaultChecked={(filters.action ?? '') === value}
                 onChange={(event) => event.currentTarget.form?.requestSubmit()}
               />
-              <span className={styles.tabLabel}>{tab.label}</span>
+              <span className={styles.tabLabel}>{value ? t(`auditLog.actions.${value}`) : t('common.all')}</span>
             </label>
           ))}
         </fieldset>
@@ -99,7 +98,7 @@ export function AuditFilterBar({ filters, onApply, onClear }: AuditFilterBarProp
           aria-controls={panelId}
           onClick={() => setIsOpen((open) => !open)}
         >
-          Filters
+          {t('auditLog.filters.title')}
           {panelCount > 0 && <span className={styles.badge}>{panelCount}</span>}
         </Button>
       </div>
@@ -108,46 +107,46 @@ export function AuditFilterBar({ filters, onApply, onClear }: AuditFilterBarProp
       <div id={panelId} className={styles.panel} hidden={!isOpen}>
         <div className={styles.fields}>
           <label className={styles.field}>
-            <span className={styles.label}>From</span>
+            <span className={styles.label}>{t('auditLog.filters.from')}</span>
             <input className={styles.input} type="date" name="dateFrom" defaultValue={filters.dateFrom} />
           </label>
 
           <label className={styles.field}>
-            <span className={styles.label}>To</span>
+            <span className={styles.label}>{t('auditLog.filters.to')}</span>
             <input className={styles.input} type="date" name="dateTo" defaultValue={filters.dateTo} />
           </label>
 
           <label className={styles.field}>
-            <span className={styles.label}>Module</span>
+            <span className={styles.label}>{t('auditLog.table.col.module')}</span>
             <select className={styles.input} name="module" defaultValue={filters.module ?? ''}>
-              <option value="">All modules</option>
+              <option value="">{t('auditLog.filters.allModules')}</option>
               {MODULES.map((module) => (
                 <option key={module} value={module}>
-                  {module}
+                  {t(`auditLog.modules.${module}`)}
                 </option>
               ))}
             </select>
           </label>
 
           <label className={styles.field}>
-            <span className={styles.label}>User</span>
+            <span className={styles.label}>{t('auditLog.table.col.user')}</span>
             <input
               className={styles.input}
               type="text"
               name="user"
-              placeholder="Any user"
+              placeholder={t('auditLog.filters.anyUser')}
               defaultValue={filters.user}
               autoComplete="off"
             />
           </label>
 
           <label className={styles.field}>
-            <span className={styles.label}>Record ID</span>
+            <span className={styles.label}>{t('auditLog.filters.recordId')}</span>
             <input
               className={`${styles.input} tabular-id`}
               type="text"
               name="recordId"
-              placeholder="e.g. PER-010"
+              placeholder={t('auditLog.filters.recordPlaceholder')}
               defaultValue={filters.recordId}
               autoComplete="off"
             />
@@ -156,9 +155,9 @@ export function AuditFilterBar({ filters, onApply, onClear }: AuditFilterBarProp
 
         <div className={styles.actions}>
           <Button variant="secondary" className={styles.reset} onClick={handleClear}>
-            Reset
+            {t('auditLog.filters.reset')}
           </Button>
-          <Button type="submit">Apply</Button>
+          <Button type="submit">{t('common.apply')}</Button>
         </div>
       </div>
 
