@@ -1,0 +1,1 @@
+export { SpeciesTable } from './components/SpeciesTable';

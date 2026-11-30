@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { SiteLotPage } from '@/modules/site-tree/fr-10-site-lot';
 
 export default function Page() {
-  return <PagePlaceholder title="Sites & lots" requirement="FR-10" codeFolder="src/modules/site-tree/fr-10-site-lot" />;
+  return <SiteLotPage />;
 }
