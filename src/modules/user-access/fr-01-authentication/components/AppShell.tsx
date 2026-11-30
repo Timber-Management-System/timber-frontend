@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { NotificationCenter } from '@/shared/components/layout/NotificationCenter';
@@ -8,8 +8,9 @@ import { Sidebar } from '@/shared/components/layout/Sidebar';
 import { Topbar } from '@/shared/components/layout/Topbar';
 import { SessionProvider, useSession, type SignOutReason } from '@/shared/lib/auth/SessionProvider';
 import { initialsOf } from '@/shared/lib/auth/session';
-import { filterNavigation, NAVIGATION } from '@/shared/config/navigation';
+import { filterNavigation, isPortalRole, NAVIGATION, PORTAL_NAVIGATION } from '@/shared/config/navigation';
 import { getMenuCounts } from '@/shared/lib/notifications.api';
+import { getLiveMenuCounts } from '@/web-requirements/wr-02-role-dashboards';
 import { LanguageSwitcher, useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 
 import { getCurrentUser, logout } from '../api/auth.api';
@@ -55,21 +56,30 @@ function Shell({ children }: { children: ReactNode }) {
   const roleLabel = useRoleLabel(user?.role);
   const [menuCounts, setMenuCounts] = useState<Record<string, number>>({});
 
-  // Counts on the sidebar menu (e.g. Approval queue 9), as in the Option B example.
+  const pathname = usePathname();
+
+  // Counts on the sidebar menu (e.g. Approval queue), as in the Option B example. They are loaded
+  // again on every page change, so approving a tree lowers the number at once. Live numbers from
+  // the finished modules (WR-02) replace the sample ones.
+  const portal = isPortalRole(user?.role);
   useEffect(() => {
-    if (!user) return;
+    if (!user || portal) return; // customers have no staff counts
     let active = true;
-    getMenuCounts()
-      .then((counts) => {
-        if (active) setMenuCounts(counts);
+    Promise.all([getMenuCounts(), getLiveMenuCounts()])
+      .then(([sample, live]) => {
+        if (active) setMenuCounts({ ...sample, ...live });
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, portal, pathname]);
 
-  const groups = useMemo(() => filterNavigation(NAVIGATION, user?.permissions), [user?.permissions]);
+  // Customers get their own small menu; staff get the menu their role may open.
+  const groups = useMemo(
+    () => (portal ? PORTAL_NAVIGATION : filterNavigation(NAVIGATION, user?.permissions)),
+    [portal, user?.permissions],
+  );
   const shellUser = user
     ? { name: user.fullName, role: roleLabel, initials: initialsOf(user.fullName), site: user.siteTeam }
     : null;
@@ -84,6 +94,8 @@ function Shell({ children }: { children: ReactNode }) {
           t={tOr}
           languageSwitcher={<LanguageSwitcher />}
           notifications={<NotificationCenter t={t} />}
+          showSearch={!portal}
+          showNotifications={!portal}
           onSignOut={() => void signOut('signedOut')}
         />
         <main className={styles.content} id="main-content">

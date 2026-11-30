@@ -106,12 +106,22 @@ export function can(permissions: PermissionSet | undefined, area: Area, action: 
 }
 
 /** Pages every signed-in user may open, whatever their role. */
-const OPEN_TO_ALL = ['/dashboard', '/search', '/user-access/profile', '/audit-admin/notifications'];
+const OPEN_TO_ALL = ['/dashboard', '/search', '/user-access/profile'];
+
+/**
+ * Pages open to everyone, matched exactly (sub-pages are NOT open). Each person reads and sets up their
+ * own notifications (FR-56); rules, templates, channels and the delivery log need `users-settings`.
+ */
+const OPEN_EXACT = [
+  '/audit-admin/notifications',
+  '/audit-admin/notifications/inbox',
+  '/audit-admin/notifications/preferences',
+];
 
 /** Which permission area a page belongs to. `null` = open to every signed-in user. */
 export function areaForPath(pathname: string): Area | null {
   const is = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
-  if (OPEN_TO_ALL.some(is)) return null;
+  if (OPEN_TO_ALL.some(is) || OPEN_EXACT.includes(pathname.replace(/\/$/, ''))) return null;
   if (is('/user-access') || is('/audit-admin')) return 'users-settings';
   if (is('/licence-permit')) return 'licences-permits';
   if (is('/site-tree') || is('/felling')) return 'trees-felling';
