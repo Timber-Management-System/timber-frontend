@@ -1,41 +1,166 @@
-/* TEMPLATE – tokens only (src/styles/tokens/). Never write a hex value here. */
+/* FR-43 Export Sales – scoped styles. Tokens only, no hex values. */
+
+/* ── Page shell ──────────────────────────────────────────────── */
 .page {
   padding: 24px 28px 36px;
 }
 
+/* ── Header row: title + action button ───────────────────────── */
 .head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .kicker {
-  margin: 0 0 4px;
+  margin: 0;
   color: var(--tt-wood-800);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .title {
   margin: 0;
   color: var(--tt-text-primary);
+  font-family: var(--font-heading);
   font-size: var(--text-2xl);
   font-weight: 800;
 }
 
+/* ── Summary KPI strip ───────────────────────────────────────── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.statCard {
+  padding: 16px 18px;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.statLabel {
+  margin: 0 0 4px;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statValue {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+.statSub {
+  margin: 2px 0 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* ── BR-12 warning banner ────────────────────────────────────── */
+.docWarning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius-control);
+  color: var(--warn-fg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* ── Filter / search bar ─────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.searchWrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tt-text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 8px 12px 8px 36px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.searchInput::placeholder {
+  color: var(--tt-text-placeholder);
+}
+
+.searchInput:focus {
+  border-color: var(--tt-green-500);
+}
+
+.filterSelect {
+  padding: 8px 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  outline: none;
+  cursor: pointer;
+}
+
+.filterSelect:focus {
+  border-color: var(--tt-green-500);
+}
+
+/* ── Main table card ─────────────────────────────────────────── */
 .card {
-  padding: 22px;
+  padding: 0;
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-card);
   background: var(--tt-surface-card);
   box-shadow: var(--shadow-card);
-}
-
-.muted {
-  color: var(--tt-text-muted);
+  overflow: hidden;
 }
 
 .table {
@@ -45,47 +170,100 @@
 }
 
 .table th {
-  padding: 11px 14px;
+  padding: 11px 16px;
   background: var(--tt-surface-header);
   color: var(--tt-text-secondary);
   font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .table td {
-  padding: 14px;
+  padding: 14px 16px;
   border-top: 1px solid var(--tt-divider);
   color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  vertical-align: middle;
 }
 
+.table tbody tr:hover td {
+  background: var(--tt-surface-subtle);
+}
+
+/* Reference ID cell */
 .ref {
   color: var(--tt-text-primary);
   font-family: var(--font-mono);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.status {
+/* Volume / value cells */
+.numeric {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--tt-text-secondary);
+  text-align: right;
+}
+
+/* Country cell */
+.country {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tt-text-secondary);
+}
+
+/* ── Status badges ───────────────────────────────────────────── */
+.badge {
   display: inline-block;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
   font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
-.ok {
-  background: var(--ok-bg);
-  color: var(--ok-fg);
+/* Order status colours */
+.statusDraft      { background: var(--tt-surface-muted);  color: var(--tt-text-muted); }
+.statusPendingDoc { background: var(--warn-bg);            color: var(--warn-fg); }
+.statusDocsReady  { background: var(--tt-green-100);       color: var(--tt-green-700); }
+.statusDispatched { background: var(--tt-green-50);        color: var(--tt-green-500); }
+.statusDelivered  { background: var(--ok-bg);              color: var(--ok-fg); }
+.statusCancelled  { background: var(--crit-bg);            color: var(--crit-fg); }
+
+/* Document status colours (BR-12) */
+.docMissing { background: var(--crit-bg);  color: var(--crit-fg); }
+.docPending { background: var(--warn-bg);  color: var(--warn-fg); }
+.docApproved{ background: var(--ok-bg);    color: var(--ok-fg); }
+
+/* ── Empty / loading / error states ─────────────────────────── */
+.muted {
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
 }
 
-.warn {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
+.empty {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
 }
 
-.crit {
-  background: var(--crit-bg);
+.errorMsg {
+  padding: 24px;
   color: var(--crit-fg);
+  font-size: var(--text-sm);
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 760px) {
@@ -97,4 +275,14 @@
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Hide lower-priority columns on mobile */
+  .hideOnMobile {
+    display: none;
+  }
 }
+
