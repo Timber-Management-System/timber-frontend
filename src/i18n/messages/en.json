@@ -329,85 +329,6 @@
       "UNKNOWN": "Something went wrong. Please try again."
     }
   },
-  "dashboard": {
-    "home": "Home",
-    "keyFigures": "Key figures",
-    "trace": "Trace",
-    "comingWith": "Coming with {requirement}.",
-    "atAGlance": "At a glance",
-    "sampleData": "Sample data",
-    "critical": "Critical",
-    "criticalCount": "{count} critical",
-    "updateCount": "{count} updates",
-    "updateCountOne": "{count} update",
-    "greeting": {
-      "morning": "Good morning, {name}",
-      "afternoon": "Good afternoon, {name}",
-      "evening": "Good evening, {name}"
-    }
-  },
-  "replanting": {
-  "form": {
-    "eyebrow": "Replanting Records",
-    "addTitle": "Add Replanting Record",
-    "editTitle": "Edit Replanting Record",
-    "description": "Enter the replanting record information.",
-    "sectionTitle": "Planting Information",
-    "sectionDescription": "Provide the details of the planting activity.",
-    "saveError": "Could not save the replanting record. Please try again."
-  },
-  "details": {
-    "title": "Replanting Record Details",
-    "description": "View the details of this replanting record.",
-    "sectionTitle": "Planting Information"
-  },
-  "fields": {
-    "recordId": "Record ID",
-    "plantingDate": "Planting Date",
-    "site": "Site",
-    "species": "Tree Species",
-    "treeCount": "Number of Trees",
-    "treeCountPlaceholder": "Enter number of trees",
-    "responsibleTeam": "Responsible Team",
-    "responsibleTeamPlaceholder": "Enter responsible team",
-    "status": "Status"
-  }
-},
-  "notifications": {
-    "title": "Notifications",
-    "bell": "Notifications, {count} unread",
-    "bellCritical": "Notifications, {count} unread, {critical} critical",
-    "caughtUp": "You're all caught up",
-    "unread": "{count} unread",
-    "unreadCritical": "{count} unread · {critical} critical",
-    "markAllRead": "Mark all as read",
-    "filter": "Filter notifications",
-    "tabs": {
-      "all": "All",
-      "unread": "Unread",
-      "critical": "Critical"
-    },
-    "clear": "Clear all",
-    "empty": {
-      "all": "No notifications yet.",
-      "unread": "No unread notifications.",
-      "critical": "No critical alerts."
-    },
-    "level": {
-      "critical": "Critical",
-      "warn": "Warning",
-      "ok": "Done",
-      "info": "Info"
-    },
-    "time": {
-      "justNow": "Just now",
-      "minutes": "{n} min ago",
-      "hours": "{n} h ago",
-      "days": "{n} days ago"
-    },
-    "viewAll": "View all notifications",
-    "unreadMark": "Unread"
-  },
   "permitDocs": {
     "eyebrow": "Licence & Permit",
     "breadcrumb": "Licences & Permits",
@@ -617,6 +538,139 @@
       }
     }
   },
+  "dashboard": {
+    "home": "Home",
+    "keyFigures": "Key figures",
+    "trace": "Trace",
+    "comingWith": "Coming with {requirement}.",
+    "atAGlance": "At a glance",
+    "sampleData": "Sample data",
+    "critical": "Critical",
+    "criticalCount": "{count} critical",
+    "updateCount": "{count} updates",
+    "updateCountOne": "{count} update",
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    }
+  },
+  "replanting": {
+    "form": {
+      "eyebrow": "Replanting Records",
+      "addTitle": "Add Replanting Record",
+      "editTitle": "Edit Replanting Record",
+      "description": "Enter the replanting record information.",
+      "sectionTitle": "Planting Information",
+      "sectionDescription": "Provide the details of the planting activity.",
+      "saveError": "Could not save the replanting record. Please try again."
+    },
+    "details": {
+      "title": "Replanting Record Details",
+      "description": "View the details of this replanting record.",
+      "sectionTitle": "Planting Information"
+    },
+    "fields": {
+      "recordId": "Record ID",
+      "plantingDate": "Planting Date",
+      "site": "Site",
+      "species": "Tree Species",
+      "treeCount": "Number of Trees",
+      "treeCountPlaceholder": "Enter number of trees",
+      "responsibleTeam": "Responsible Team",
+      "responsibleTeamPlaceholder": "Enter responsible team",
+      "status": "Status"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "Notifications, {count} unread",
+    "bellCritical": "Notifications, {count} unread, {critical} critical",
+    "caughtUp": "You're all caught up",
+    "unread": "{count} unread",
+    "unreadCritical": "{count} unread · {critical} critical",
+    "markAllRead": "Mark all as read",
+    "filter": "Filter notifications",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread",
+      "critical": "Critical"
+    },
+    "clear": "Clear all",
+    "empty": {
+      "all": "No notifications yet.",
+      "unread": "No unread notifications.",
+      "critical": "No critical alerts."
+    },
+    "level": {
+      "critical": "Critical",
+      "warn": "Warning",
+      "ok": "Done",
+      "info": "Info"
+    },
+    "time": {
+      "justNow": "Just now",
+      "minutes": "{n} min ago",
+      "hours": "{n} h ago",
+      "days": "{n} days ago"
+    },
+    "viewAll": "View all notifications",
+    "unreadMark": "Unread",
+    "sections": "Notification pages",
+    "centre": {
+      "tab": "My notifications",
+      "module": "Module",
+      "searchPlaceholder": "Search notifications",
+      "noMatches": "No notifications match your filters.",
+      "open": "Open",
+      "markRead": "Mark as read",
+      "showMore": "Show {count} more"
+    },
+    "modules": {
+      "licence": "Licences and permits",
+      "site": "Trees and felling",
+      "transport": "Transport",
+      "inventory": "Inventory",
+      "sales": "Sales",
+      "system": "System"
+    },
+    "channels": {
+      "inApp": "In-app",
+      "email": "Email",
+      "sms": "SMS"
+    },
+    "events": {
+      "permit-expiry": "Permit expiring soon",
+      "quota-used": "Permit quota nearly used",
+      "felling-blocked": "Felling blocked",
+      "approval-waiting": "Waiting for my approval",
+      "entry-deadline": "Record entry deadline close",
+      "logs-missing": "Logs missing on arrival",
+      "low-stock": "Low stock",
+      "credit-limit": "Customer credit limit nearly reached",
+      "order-dispatch": "Orders ready for dispatch",
+      "sync-failed": "Offline sync failed"
+    },
+    "prefs": {
+      "tab": "My preferences",
+      "title": "My notification preferences",
+      "description": "Choose how you want to hear about each kind of event. These choices only apply to you.",
+      "events": "Events and channels",
+      "event": "Event",
+      "criticalNote": "Critical alerts always appear in the app and ignore quiet hours. Email and SMS use the details in your profile.",
+      "quietHours": "Quiet hours",
+      "quietHoursHint": "During quiet hours email and SMS wait until the period ends. Critical alerts are still sent.",
+      "quietHoursOn": "Hold email and SMS during quiet hours",
+      "from": "From",
+      "to": "Until",
+      "reset": "Reset to defaults",
+      "saved": "Your preferences were saved.",
+      "errors": {
+        "invalidTime": "Enter the quiet hours as times, for example 20:00.",
+        "sameTime": "Quiet hours cannot start and end at the same time."
+      }
+    }
+  },
   "siteLot": {
     "module": "Site & Trees",
     "title": "Sites & lots",
@@ -701,6 +755,58 @@
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
       "longitude": "Longitude must be between -180 and 180."
+    }
+  },
+  "treeApproval": {
+    "title": "Tree approval queue",
+    "description": "{count} trees are waiting for a decision.",
+    "col": {
+      "tree": "Tree",
+      "species": "Species",
+      "lot": "Lot",
+      "volume": "Volume (m³)",
+      "permit": "Permit",
+      "status": "Status"
+    },
+    "reasonLabel": "Reason",
+    "approved": "{tree} was approved for felling.",
+    "rejected": "{tree} was rejected.",
+    "rejectTitle": "Reject {tree}",
+    "rejectDescription": "Tell the surveyor why this tree cannot be felled. The reason is kept in the audit log.",
+    "errors": {
+      "NOT_FOUND": "That tree could not be found.",
+      "PROTECTED_SPECIES": "{tree} cannot be approved: its species is protected (BR-02).",
+      "QUOTA_EXCEEDED": "{tree} cannot be approved: it would exceed the permit quota (BR-01).",
+      "REASON_REQUIRED": "Enter a reason.",
+      "FAILED": "Could not complete the action. Please try again."
+    }
+  },
+  "protectedSpecies": {
+    "eyebrow": "Trees and felling",
+    "title": "Protected species",
+    "description": "Species that cannot be approved for felling (BR-02). Species are never deleted: deactivate them with a reason.",
+    "add": "Add species",
+    "addTitle": "Add protected species",
+    "added": "{name} was added to the protected list.",
+    "name": "Species name",
+    "reason": "Why it is protected",
+    "reasonHint": "For example: endangered, restricted by forest law.",
+    "status": "Status",
+    "protected": "Protected",
+    "inactive": "Not protected",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate {name}",
+    "deactivateDescription": "Trees of this species can be approved for felling again. The reason is kept in the audit log.",
+    "deactivated": "{name} is no longer protected.",
+    "reactivated": "{name} is protected again.",
+    "deactivatedBecause": "Deactivated: {reason}",
+    "errors": {
+      "NAME_REQUIRED": "Enter the species name.",
+      "DUPLICATE": "This species is already on the list.",
+      "REASON_REQUIRED": "Enter a reason.",
+      "NOT_FOUND": "That species could not be found.",
+      "FAILED": "Could not save. Please try again."
     }
   }
 }

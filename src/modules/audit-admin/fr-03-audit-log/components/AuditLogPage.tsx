@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 import { useAuditExport } from '../hooks/useAuditExport';
 import { useAuditLogs } from '../hooks/useAuditLogs';
 import { useAuditSummary } from '../hooks/useAuditSummary';
@@ -16,6 +17,7 @@ import { AuditSummaryCards } from './AuditSummaryCards';
 import { DownloadIcon } from './DownloadIcon';
 
 export function AuditLogPage() {
+  const t = useT();
   const { filters, page, totalPages, data, isLoading, hasError, applyFilters, clearFilters, goToPage, retry } =
     useAuditLogs();
   const { summary, isLoading: isSummaryLoading } = useAuditSummary(filters);
@@ -32,20 +34,20 @@ export function AuditLogPage() {
           </span>
           <div>
             <h1 id="audit-log-title" className={styles.title}>
-              Audit log
+              {t('auditLog.title')}
             </h1>
-            <p className={styles.subtitle}>Every change across the system, traceable to a person and a record.</p>
+            <p className={styles.subtitle}>{t('auditLog.subtitle')}</p>
           </div>
         </div>
 
         <div className={styles.headerActions}>
           {exportError && (
             <p className={styles.exportError} role="alert">
-              Couldn’t export. Please try again.
+              {t('auditLog.exportError')}
             </p>
           )}
           <Button rightIcon={<DownloadIcon />} loading={isExporting} onClick={exportCsv}>
-            Export CSV
+            {t('auditLog.exportCsv')}
           </Button>
         </div>
       </header>
@@ -56,9 +58,9 @@ export function AuditLogPage() {
 
       {isPageOutOfRange ? (
         <div className={styles.notice}>
-          <p>This page doesn’t exist. There are {totalPages} pages in total.</p>
+          <p>{t('auditLog.outOfRange', { pages: totalPages })}</p>
           <Button variant="secondary" onClick={() => goToPage(totalPages)}>
-            Go to the last page
+            {t('auditLog.lastPage')}
           </Button>
         </div>
       ) : (
