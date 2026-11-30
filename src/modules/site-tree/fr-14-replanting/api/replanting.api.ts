@@ -67,3 +67,24 @@ export async function getReplantingRecord(
 
   throw new Error('Backend API is not available yet.');
 }
+
+
+export async function updateReplantingRecord(
+  id: string,
+  input: ReplantingCreateInput
+): Promise<ReplantingRecord> {
+  if (USE_MOCK) {
+    const index = MOCK_RECORDS.findIndex((record) => record.id === id);
+
+    if (index === -1) {
+      throw new Error('Replanting record not found.');
+    }
+
+    const updated: ReplantingRecord = { ...MOCK_RECORDS[index], ...input, id };
+    MOCK_RECORDS[index] = updated;
+
+    return updated;
+  }
+
+  throw new Error('Backend API is not available yet.');
+}

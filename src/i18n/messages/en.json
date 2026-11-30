@@ -24,6 +24,9 @@
     "approve": "Approve",
     "reject": "Reject",
     "save": "Save",
+    "saving": "Saving...",
+    "select": "Select",
+    "notSpecified": "Not specified",
     "reason": "Reason",
     "details": "Details",
     "moreActions": "More actions for {name}",
@@ -40,7 +43,8 @@
     "email": "Enter a valid email address.",
     "minLength": "Enter at least {min} characters.",
     "positiveNumber": "Enter a number greater than 0.",
-    "tooLong": "Use {max} characters or fewer."
+    "tooLong": "Use {max} characters or fewer.",
+    "positiveInteger": "Enter a whole number greater than 0."
   },
   "status": {
     "pending": "Pending",
@@ -354,6 +358,33 @@
       "evening": "Good evening, {name}"
     }
   },
+  "replanting": {
+  "form": {
+    "eyebrow": "Replanting Records",
+    "addTitle": "Add Replanting Record",
+    "editTitle": "Edit Replanting Record",
+    "description": "Enter the replanting record information.",
+    "sectionTitle": "Planting Information",
+    "sectionDescription": "Provide the details of the planting activity.",
+    "saveError": "Could not save the replanting record. Please try again."
+  },
+  "details": {
+    "title": "Replanting Record Details",
+    "description": "View the details of this replanting record.",
+    "sectionTitle": "Planting Information"
+  },
+  "fields": {
+    "recordId": "Record ID",
+    "plantingDate": "Planting Date",
+    "site": "Site",
+    "species": "Tree Species",
+    "treeCount": "Number of Trees",
+    "treeCountPlaceholder": "Enter number of trees",
+    "responsibleTeam": "Responsible Team",
+    "responsibleTeamPlaceholder": "Enter responsible team",
+    "status": "Status"
+  }
+},
   "notifications": {
     "title": "Notifications",
     "bell": "Notifications, {count} unread",
@@ -651,6 +682,92 @@
     },
     "validation": {
       "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
+    }
+  },
+  "siteLot": {
+    "module": "Site & Trees",
+    "title": "Sites & lots",
+    "register": "Register site",
+    "searchPlaceholder": "Site, lot, owner…",
+    "showing": "Showing {from}–{to} of {total}",
+    "createdMsg": "{name} registered.",
+    "updatedMsg": "{name} updated.",
+    "viewFor": "View {name}",
+    "editFor": "Edit {name}",
+    "col": {
+      "siteLot": "Site / Lot",
+      "area": "Area (ha)",
+      "permits": "Permits",
+      "trees": "Trees",
+      "status": "Status",
+      "gps": "GPS"
+    },
+    "field": {
+      "siteName": "Site name",
+      "lotNumber": "Lot number",
+      "district": "District",
+      "gnDivision": "GN division / town",
+      "owner": "Owner",
+      "ownership": "Ownership",
+      "ownershipType": "Ownership type",
+      "area": "Area (ha)",
+      "permit": "Permit",
+      "linkedPermit": "Linked permit(s)",
+      "accessNotes": "Access notes",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
+    },
+    "ownership": {
+      "STATE": "State",
+      "PRIVATE": "Private",
+      "LEASED": "Leased"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "QUOTA_USED": "Quota used",
+      "SURVEY_PENDING": "Survey pending"
+    },
+    "step": {
+      "details": "Site details",
+      "location": "Location",
+      "review": "Review"
+    },
+    "section": {
+      "siteLot": "Site and lot",
+      "ownership": "Owner and area",
+      "location": "Location",
+      "review": "Check and save",
+      "details": "Site details"
+    },
+    "map": {
+      "list": "Map – site boundaries & tree pins (coming with WR-06)",
+      "form": "Map to pick a point / draw a boundary (coming with WR-06)",
+      "detail": "Map – lot boundary and tree pins (coming with WR-06)"
+    },
+    "form": {
+      "newTitle": "Register site / lot",
+      "editTitle": "Edit {name}",
+      "description": "Fill in the site details and its location.",
+      "save": "Save site",
+      "selectDistrict": "Select district",
+      "selectPermit": "Select permit",
+      "ownerHint": "Owner or authority",
+      "accessHint": "Road access, seasonal limits…",
+      "gpsHint": "Use your device GPS, or type the coordinates.",
+      "useMyLocation": "Use my location",
+      "locationFound": "Location found (±{accuracy} m).",
+      "locationBlocked": "Location is not available. Enter the coordinates manually.",
+      "reviewHint": "Check the details below, then save."
+    },
+    "view": {
+      "description": "Site and lot details.",
+      "edit": "Edit site",
+      "treesSurveyed": "Trees surveyed"
+    },
+    "errors": {
+      "duplicate": "This site already has a lot with this number.",
+      "latitude": "Latitude must be between -90 and 90.",
+      "longitude": "Longitude must be between -180 and 180."
     }
   }
 }
