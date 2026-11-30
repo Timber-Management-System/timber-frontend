@@ -1,19 +1,17 @@
-
 import styles from './ReplantingRecordsTable.module.css';
 import { Button } from '@/shared/components/ui/Button';
 import type { ReplantingRecord } from '../types/replanting.types';
+import { useRouter } from 'next/navigation';
+
 
 type ReplantingRecordsTableProps = {
   records: ReplantingRecord[];
-  onView: (record: ReplantingRecord) => void;
-  onEdit: (record: ReplantingRecord) => void;
 };
 
 export function ReplantingRecordsTable({
   records,
-  onView,
-  onEdit,
 }: ReplantingRecordsTableProps) {
+  const router = useRouter();
   return (
     <section className={styles.card} aria-label="Replanting records">
       <h2 className={styles.title}>Replanting Records List</h2>
@@ -67,7 +65,9 @@ export function ReplantingRecordsTable({
                       <Button
                         variant="secondary"
                         size="sm"
-                        onClick={() => onView(record)}
+                        onClick={() =>
+                          router.push(`/site-tree/replanting/${record.id}`)
+                        }
                       >
                         View
                       </Button>
@@ -76,7 +76,7 @@ export function ReplantingRecordsTable({
                         type="button"
                         variant="secondary"
                         size="sm"
-                        onClick={() => onEdit(record)}
+                        disabled
                       >
                         Edit
                       </Button>

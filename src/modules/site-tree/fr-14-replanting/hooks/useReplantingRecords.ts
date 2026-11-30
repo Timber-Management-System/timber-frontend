@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -30,19 +29,5 @@ export function useReplantingRecords() {
     };
   }, []);
 
-  function upsertRecord(record: ReplantingRecord) {
-    setItems((currentItems) => {
-      const exists = currentItems.some((item) => item.id === record.id);
-
-      if (exists) {
-        return currentItems.map((item) =>
-          item.id === record.id ? record : item,
-        );
-      }
-
-      return [record, ...currentItems];
-    });
-  }
-
-  return { items, loading, error, upsertRecord };
+  return { items, loading, error };
 }
