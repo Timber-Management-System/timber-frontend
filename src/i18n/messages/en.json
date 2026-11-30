@@ -359,32 +359,32 @@
     }
   },
   "replanting": {
-  "form": {
-    "eyebrow": "Replanting Records",
-    "addTitle": "Add Replanting Record",
-    "editTitle": "Edit Replanting Record",
-    "description": "Enter the replanting record information.",
-    "sectionTitle": "Planting Information",
-    "sectionDescription": "Provide the details of the planting activity.",
-    "saveError": "Could not save the replanting record. Please try again."
+    "form": {
+      "eyebrow": "Replanting Records",
+      "addTitle": "Add Replanting Record",
+      "editTitle": "Edit Replanting Record",
+      "description": "Enter the replanting record information.",
+      "sectionTitle": "Planting Information",
+      "sectionDescription": "Provide the details of the planting activity.",
+      "saveError": "Could not save the replanting record. Please try again."
+    },
+    "details": {
+      "title": "Replanting Record Details",
+      "description": "View the details of this replanting record.",
+      "sectionTitle": "Planting Information"
+    },
+    "fields": {
+      "recordId": "Record ID",
+      "plantingDate": "Planting Date",
+      "site": "Site",
+      "species": "Tree Species",
+      "treeCount": "Number of Trees",
+      "treeCountPlaceholder": "Enter number of trees",
+      "responsibleTeam": "Responsible Team",
+      "responsibleTeamPlaceholder": "Enter responsible team",
+      "status": "Status"
+    }
   },
-  "details": {
-    "title": "Replanting Record Details",
-    "description": "View the details of this replanting record.",
-    "sectionTitle": "Planting Information"
-  },
-  "fields": {
-    "recordId": "Record ID",
-    "plantingDate": "Planting Date",
-    "site": "Site",
-    "species": "Tree Species",
-    "treeCount": "Number of Trees",
-    "treeCountPlaceholder": "Enter number of trees",
-    "responsibleTeam": "Responsible Team",
-    "responsibleTeamPlaceholder": "Enter responsible team",
-    "status": "Status"
-  }
-},
   "notifications": {
     "title": "Notifications",
     "bell": "Notifications, {count} unread",
@@ -714,6 +714,85 @@
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
       "longitude": "Longitude must be between -180 and 180."
+    }
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "subtitle": "Every change across the system, traceable to a person and a record.",
+    "exportCsv": "Export CSV",
+    "exportError": "Couldn’t export. Please try again.",
+    "outOfRange": "This page doesn’t exist. There are {pages} pages in total.",
+    "lastPage": "Go to the last page",
+    "overview": "Audit overview",
+    "cards": {
+      "events": "Events",
+      "users": "Active users",
+      "updates": "Updates",
+      "approvals": "Approvals"
+    },
+    "actions": {
+      "CREATE": "Create",
+      "UPDATE": "Update",
+      "DELETE": "Delete",
+      "APPROVE": "Approve",
+      "LOGIN": "Login"
+    },
+    "modules": {
+      "Felling": "Felling",
+      "Inventory": "Inventory",
+      "Permits": "Permits",
+      "Production": "Production",
+      "Sales": "Sales",
+      "System": "System",
+      "Users": "Users"
+    },
+    "pagination": {
+      "label": "Audit log pages",
+      "showing": "Showing {from}–{to} of {total} entries",
+      "page": "Page {page} of {pages}"
+    },
+    "filters": {
+      "title": "Filters",
+      "searchLabel": "Search user, record ID or summary",
+      "searchPlaceholder": "Search user, record ID or summary…",
+      "from": "From",
+      "to": "To",
+      "allModules": "All modules",
+      "anyUser": "Any user",
+      "recordId": "Record ID",
+      "recordPlaceholder": "e.g. PER-010",
+      "reset": "Reset",
+      "dateError": "The “From” date must be on or before the “To” date."
+    },
+    "table": {
+      "caption": "Audit log entries",
+      "details": "Details",
+      "viewAria": "View details of entry {id}",
+      "loadError": "Couldn’t load audit entries",
+      "loadErrorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "empty": "No entries found",
+      "emptyText": "Try changing or clearing the filters.",
+      "col": {
+        "timestamp": "Timestamp",
+        "user": "User",
+        "role": "Role",
+        "module": "Module",
+        "action": "Action",
+        "record": "Record",
+        "summary": "Summary"
+      }
+    },
+    "drawer": {
+      "title": "Audit entry",
+      "ip": "IP address",
+      "changes": "Changes",
+      "noChanges": "No field changes were recorded for this action.",
+      "field": "Field",
+      "oldValue": "Old value",
+      "newValue": "New value",
+      "reason": "Reason / note",
+      "viewAll": "View all changes to {id}"
     }
   }
 }
