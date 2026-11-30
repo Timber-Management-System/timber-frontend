@@ -24,6 +24,9 @@
     "approve": "Approve",
     "reject": "Reject",
     "save": "Save",
+    "saving": "Saving...",
+    "select": "Select",
+    "notSpecified": "Not specified",
     "reason": "Reason",
     "details": "Details",
     "moreActions": "More actions for {name}",
@@ -40,7 +43,8 @@
     "email": "Enter a valid email address.",
     "minLength": "Enter at least {min} characters.",
     "positiveNumber": "Enter a number greater than 0.",
-    "tooLong": "Use {max} characters or fewer."
+    "tooLong": "Use {max} characters or fewer.",
+    "positiveInteger": "Enter a whole number greater than 0."
   },
   "status": {
     "pending": "Pending",
@@ -342,6 +346,33 @@
       "evening": "Good evening, {name}"
     }
   },
+  "replanting": {
+  "form": {
+    "eyebrow": "Replanting Records",
+    "addTitle": "Add Replanting Record",
+    "editTitle": "Edit Replanting Record",
+    "description": "Enter the replanting record information.",
+    "sectionTitle": "Planting Information",
+    "sectionDescription": "Provide the details of the planting activity.",
+    "saveError": "Could not save the replanting record. Please try again."
+  },
+  "details": {
+    "title": "Replanting Record Details",
+    "description": "View the details of this replanting record.",
+    "sectionTitle": "Planting Information"
+  },
+  "fields": {
+    "recordId": "Record ID",
+    "plantingDate": "Planting Date",
+    "site": "Site",
+    "species": "Tree Species",
+    "treeCount": "Number of Trees",
+    "treeCountPlaceholder": "Enter number of trees",
+    "responsibleTeam": "Responsible Team",
+    "responsibleTeamPlaceholder": "Enter responsible team",
+    "status": "Status"
+  }
+},
   "notifications": {
     "title": "Notifications",
     "bell": "Notifications, {count} unread",
