@@ -2,6 +2,31 @@ import type { NavGroup } from '@/shared/components/layout/Sidebar';
 import { AREAS, can, canOpenPath, type Area, type PermissionSet } from '@/shared/lib/auth/permissions';
 
 /**
+ * Menu for customers signed in to the customer portal (FR-42 / WR-09). Customers never see the
+ * staff menu below. Flat ids (`portal-orders`) give the i18n keys `nav.portal-orders.label`.
+ */
+export const PORTAL_NAVIGATION: NavGroup[] = [
+  {
+    id: 'portal',
+    items: [
+      { id: 'portal-home', label: 'Home', icon: 'grid', href: '/portal', requirement: 'FR-42' },
+      { id: 'portal-orders', label: 'My orders', icon: 'clipboard', href: '/portal/orders', requirement: 'FR-42' },
+      {
+        id: 'portal-deliveries',
+        label: 'Delivery status',
+        icon: 'truck',
+        href: '/portal/deliveries',
+        requirement: 'FR-42',
+      },
+      { id: 'portal-invoices', label: 'My invoices', icon: 'wallet', href: '/portal/invoices', requirement: 'FR-42' },
+    ],
+  },
+];
+
+/** True for people who use the customer portal instead of the staff app. */
+export const isPortalRole = (role: string | undefined) => role === 'CUSTOMER';
+
+/**
  * Sidebar menu (navigation Option B). One link per requirement: each href is the route of
  * that FR's page in src/app/(app)/<domain>/<feature>/, which wraps src/modules/<domain>/fr-xx-<name>/.
  *

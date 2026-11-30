@@ -288,6 +288,18 @@
       "backup-config": {
         "label": "උපස්ථ සහ වින්‍යාසය"
       }
+    },
+    "portal-home": {
+      "label": "මුල් පිටුව"
+    },
+    "portal-orders": {
+      "label": "මගේ ඇණවුම්"
+    },
+    "portal-deliveries": {
+      "label": "බෙදාහැරීමේ තත්ත්වය"
+    },
+    "portal-invoices": {
+      "label": "මගේ ඉන්වොයිස්"
     }
   },
   "areas": {

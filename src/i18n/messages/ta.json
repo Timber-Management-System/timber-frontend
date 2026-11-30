@@ -288,6 +288,18 @@
       "backup-config": {
         "label": "காப்புப்பிரதி மற்றும் உள்ளமைவு"
       }
+    },
+    "portal-home": {
+      "label": "முகப்பு"
+    },
+    "portal-orders": {
+      "label": "எனது ஆர்டர்கள்"
+    },
+    "portal-deliveries": {
+      "label": "விநியோக நிலை"
+    },
+    "portal-invoices": {
+      "label": "எனது விலைப்பட்டியல்கள்"
     }
   },
   "areas": {
