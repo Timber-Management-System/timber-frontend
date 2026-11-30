@@ -1,0 +1,330 @@
+'use client';
+
+/**
+ * FR-43 Export Sales - create / edit popup with steps (standard template layout):
+ *   Step 1: Order & Buyer (reference, order date, customer name, destination country)
+ *   Step 2: Volume & Valuation (volume m³, total value LKR, note)
+ *   Step 3: Review & BR-12 compliance summary
+ */
+import { useState, type FormEvent } from 'react';
+
+import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { Dialog } from '@/shared/components/ui/Dialog';
+import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { Stepper } from '@/shared/components/ui/Stepper';
+import { TextField } from '@/shared/components/ui/TextField';
+import { formatDate } from '@/shared/lib/format';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
+
+import { createExportSale, updateExportSale } from '../api/export-sales.api';
+import {
+  DRAFT_FIELDS,
+  NAME_MAX,
+  STEP_FIELDS,
+  firstStepWithError,
+  toExportSaleInput,
+  validateExportSale,
+  type FieldErrors,
+} from '../schemas/export-sales.schema';
+import type { ExportSaleFormValues, ExportSaleItem } from '../types/export-sales.types';
+
+import styles from './ExportSalesPage.module.css';
+
+/** TODO: load approved export destination countries from backend master data. */
+const DESTINATION_OPTIONS = [
+  'UAE',
+  'UK',
+  'Germany',
+  'Australia',
+  'Norway',
+  'United States',
+  'Japan',
+  'India',
+].map((country) => ({ value: country, label: country }));
+
+const FORM_ID = 'export-sale-form';
+const LAST_STEP = STEP_FIELDS.length - 1;
+
+/** Today as YYYY-MM-DD in the user's local time zone. */
+function today(): string {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+}
+
+function toDateInput(value: string | undefined): string {
+  return value ? value.slice(0, 10) : today();
+}
+
+function formatLkr(value: number): string {
+  return `LKR ${Math.round(value).toLocaleString('en-LK')}`;
+}
+
+export interface SavedInfo {
+  created: boolean;
+  draft: boolean;
+}
+
+export function ExportSaleFormDialog({
+  item,
+  onClose,
+  onSaved,
+}: {
+  /** The order to edit; leave out to create a new one. */
+  item?: ExportSaleItem;
+  onClose: () => void;
+  onSaved: (item: ExportSaleItem, info: SavedInfo) => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const [step, setStep] = useState(0);
+  const [values, setValues] = useState<ExportSaleFormValues>({
+    orderDate: toDateInput(item?.orderDate),
+    customerName: item?.customerName ?? '',
+    destinationCountry: item?.destinationCountry ?? '',
+    volumeM3: item?.volumeM3 === undefined ? '' : String(item.volumeM3),
+    totalValueLkr: item?.totalValueLkr === undefined ? '' : String(item.totalValueLkr),
+    note: item?.note ?? '',
+  });
+  const [errors, setErrors] = useState<FieldErrors<ExportSaleFormValues>>({});
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState<'draft' | 'final' | null>(null);
+
+  const isDraft = !item || item.orderStatus === 'DRAFT';
+  const steps = [
+    t('exportSales.step.information'),
+    t('exportSales.step.valuation'),
+    t('exportSales.step.review'),
+  ];
+
+  const parsedVolume = Number(values.volumeM3);
+  const parsedValue = Number(values.totalValueLkr);
+  const hasValidVolume = values.volumeM3.trim() !== '' && Number.isFinite(parsedVolume) && parsedVolume > 0;
+  const hasValidValue = values.totalValueLkr.trim() !== '' && Number.isFinite(parsedValue) && parsedValue > 0;
+  const unitRateLkr = hasValidVolume && hasValidValue ? parsedValue / parsedVolume : null;
+
+  const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string } }) => {
+    setValues((v) => ({ ...v, [field]: e.target.value }));
+    if (errors[field]) setErrors((errs) => ({ ...errs, [field]: undefined }));
+  };
+
+  const errorText = (field: keyof ExportSaleFormValues) => errors[field] && t(errors[field], { max: NAME_MAX });
+
+  /** Validate only the current step before moving forward. */
+  function next() {
+    const found = validateExportSale(values, STEP_FIELDS[step]);
+    setErrors(found);
+    if (Object.keys(found).length === 0) setStep((s) => s + 1);
+  }
+
+  async function save(draft: boolean) {
+    const found = validateExportSale(values, draft ? DRAFT_FIELDS : undefined);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setStep(Math.max(0, firstStepWithError(found)));
+      return;
+    }
+    setSaving(draft ? 'draft' : 'final');
+    setFailed(false);
+    try {
+      const input = toExportSaleInput(values);
+      const result = item
+        ? await updateExportSale(item.id, input, { draft })
+        : await createExportSale(input, { draft });
+      onSaved(result, { created: !item, draft });
+      onClose();
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (step < LAST_STEP) next();
+    else void save(false);
+  }
+
+  const busy = saving !== null;
+  const finalLabel = isDraft ? t('exportSales.submit') : t('common.saveChanges');
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      size="lg"
+      bodyTone="sections"
+      eyebrow={t('exportSales.eyebrow')}
+      title={item ? t('exportSales.editTitle', { ref: item.reference }) : t('exportSales.createTitle')}
+      description={t('exportSales.formDescription')}
+      subheader={
+        <Stepper
+          steps={steps}
+          current={step}
+          label={t('common.progress')}
+          completedLabel={t('common.completed')}
+          onStepClick={busy ? undefined : setStep}
+        />
+      }
+      closeLabel={t('common.close')}
+      dismissible={!busy}
+      footerStart={
+        <Button variant="ghost" onClick={onClose} disabled={busy}>
+          {t('common.cancel')}
+        </Button>
+      }
+      footer={
+        <>
+          {step > 0 && (
+            <Button variant="secondary" onClick={() => setStep((s) => s - 1)} disabled={busy}>
+              {t('common.back')}
+            </Button>
+          )}
+          {isDraft && (
+            <Button
+              variant="secondary"
+              onClick={() => void save(true)}
+              loading={saving === 'draft'}
+              disabled={saving === 'final'}
+            >
+              {t('common.saveDraft')}
+            </Button>
+          )}
+          <Button type="submit" form={FORM_ID} loading={saving === 'final'} disabled={saving === 'draft'}>
+            {step < LAST_STEP ? t('common.continue') : finalLabel}
+          </Button>
+        </>
+      }
+    >
+      <form id={FORM_ID} onSubmit={onSubmit} noValidate className={styles.form}>
+        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+
+        {step === 0 && (
+          <>
+            <FormSection number="01" title={t('exportSales.section.order')}>
+              <TextField
+                label={t('exportSales.field.reference')}
+                value={item?.reference ?? t('exportSales.autoRef')}
+                readOnly
+                hint={t('exportSales.autoRefHint')}
+                inputClassName={item ? styles.mono : undefined}
+              />
+              <TextField
+                label={t('exportSales.field.orderDate')}
+                type="date"
+                value={values.orderDate}
+                onChange={set('orderDate')}
+                error={errorText('orderDate')}
+                required
+                autoFocus
+              />
+            </FormSection>
+
+            <FormSection number="02" title={t('exportSales.section.buyer')}>
+              <TextField
+                label={t('exportSales.field.customerName')}
+                value={values.customerName}
+                onChange={set('customerName')}
+                error={errorText('customerName')}
+                maxLength={NAME_MAX}
+                required
+              />
+              <SelectField
+                label={t('exportSales.field.destinationCountry')}
+                options={DESTINATION_OPTIONS}
+                placeholder={t('exportSales.selectDestination')}
+                value={values.destinationCountry}
+                onChange={set('destinationCountry')}
+                error={errorText('destinationCountry')}
+                required
+              />
+            </FormSection>
+          </>
+        )}
+
+        {step === 1 && (
+          <FormSection number="03" title={t('exportSales.section.valuation')}>
+            <TextField
+              label={t('exportSales.field.volumeM3')}
+              type="number"
+              inputMode="decimal"
+              min={0.01}
+              step="0.01"
+              value={values.volumeM3}
+              onChange={set('volumeM3')}
+              error={errorText('volumeM3')}
+              required
+              autoFocus
+            />
+            <TextField
+              label={t('exportSales.field.totalValueLkr')}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              step="1"
+              value={values.totalValueLkr}
+              onChange={set('totalValueLkr')}
+              error={errorText('totalValueLkr')}
+              hint={
+                unitRateLkr !== null
+                  ? t('exportSales.unitRateHint', { rate: formatLkr(unitRateLkr) })
+                  : t('exportSales.unitRateAutoHint')
+              }
+              required
+            />
+            <FullWidth>
+              <TextField
+                label={t('exportSales.field.note')}
+                value={values.note}
+                onChange={set('note')}
+              />
+            </FullWidth>
+          </FormSection>
+        )}
+
+        {step === LAST_STEP && (
+          <>
+            <FormSection
+              number="04"
+              title={t('exportSales.section.review')}
+              description={t('exportSales.reviewHint')}
+              columns={1}
+            >
+              <dl className={styles.details}>
+                {[
+                  [
+                    t('exportSales.field.orderDate'),
+                    values.orderDate ? formatDate(values.orderDate, locale) : '—',
+                  ],
+                  [t('exportSales.field.customerName'), values.customerName.trim() || '—'],
+                  [t('exportSales.field.destinationCountry'), values.destinationCountry || '—'],
+                  [
+                    t('exportSales.field.volumeM3'),
+                    hasValidVolume ? `${parsedVolume.toFixed(2)} m³` : '—',
+                  ],
+                  [
+                    t('exportSales.field.totalValueLkr'),
+                    hasValidValue ? formatLkr(parsedValue) : '—',
+                  ],
+                  ...(unitRateLkr !== null
+                    ? [[t('exportSales.field.unitRate'), `${formatLkr(unitRateLkr)} / m³`]]
+                    : []),
+                  [t('exportSales.field.note'), values.note.trim() || '—'],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </FormSection>
+
+            <Callout tone="warn">{t('exportSales.br12ReviewNotice')}</Callout>
+          </>
+        )}
+      </form>
+    </Dialog>
+  );
+}

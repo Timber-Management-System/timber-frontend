@@ -1,26 +1,26 @@
 /* FR-43 Export Sales – scoped styles. Tokens only, no hex values. */
 
 /* ── Page shell ──────────────────────────────────────────────── */
-.page {
+/* .page {
   padding: 24px 28px 36px;
-}
+} */
 
 /* ── Header row: title + action button ───────────────────────── */
-.head {
+/* .head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 20px;
-}
+} */
 
-.headText {
+/* .headText {
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
+} */
 
-.kicker {
+/* .kicker {
   margin: 0;
   color: var(--tt-wood-800);
   font-family: var(--font-mono);
@@ -28,18 +28,18 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
+} */
 
-.title {
+/* .title {
   margin: 0;
   color: var(--tt-text-primary);
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
   font-weight: 800;
-}
+} */
 
 /* ── Summary KPI strip ───────────────────────────────────────── */
-.stats {
+/* .stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
@@ -75,10 +75,10 @@
   margin: 2px 0 0;
   color: var(--tt-text-muted);
   font-size: var(--text-xs);
-}
+} */
 
 /* ── BR-12 warning banner ────────────────────────────────────── */
-.docWarning {
+/* .docWarning {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -90,10 +90,10 @@
   color: var(--warn-fg);
   font-size: var(--text-sm);
   font-weight: 500;
-}
+} */
 
 /* ── Filter / search bar ─────────────────────────────────────── */
-.toolbar {
+/* .toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -105,9 +105,9 @@
   position: relative;
   flex: 1;
   min-width: 200px;
-}
+} */
 
-.searchIcon {
+/* .searchIcon {
   position: absolute;
   left: 11px;
   top: 50%;
@@ -151,10 +151,10 @@
 
 .filterSelect:focus {
   border-color: var(--tt-green-500);
-}
+} */
 
 /* ── Main table card ─────────────────────────────────────────── */
-.card {
+/* .card {
   padding: 0;
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-card);
@@ -190,34 +190,34 @@
 
 .table tbody tr:hover td {
   background: var(--tt-surface-subtle);
-}
+} */
 
 /* Reference ID cell */
-.ref {
+/* .ref {
   color: var(--tt-text-primary);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: 600;
-}
+} */
 
 /* Volume / value cells */
-.numeric {
+/* .numeric {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--tt-text-secondary);
   text-align: right;
-}
+} */
 
 /* Country cell */
-.country {
+/* .country {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--tt-text-secondary);
-}
+} */
 
 /* ── Status badges ───────────────────────────────────────────── */
-.badge {
+/* .badge {
   display: inline-block;
   padding: 3px 10px;
   border-radius: var(--radius-full);
@@ -225,23 +225,23 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   white-space: nowrap;
-}
+} */
 
 /* Order status colours */
-.statusDraft      { background: var(--tt-surface-muted);  color: var(--tt-text-muted); }
+/* .statusDraft      { background: var(--tt-surface-muted);  color: var(--tt-text-muted); }
 .statusPendingDoc { background: var(--warn-bg);            color: var(--warn-fg); }
 .statusDocsReady  { background: var(--tt-green-100);       color: var(--tt-green-700); }
 .statusDispatched { background: var(--tt-green-50);        color: var(--tt-green-500); }
 .statusDelivered  { background: var(--ok-bg);              color: var(--ok-fg); }
-.statusCancelled  { background: var(--crit-bg);            color: var(--crit-fg); }
+.statusCancelled  { background: var(--crit-bg);            color: var(--crit-fg); } */
 
 /* Document status colours (BR-12) */
-.docMissing { background: var(--crit-bg);  color: var(--crit-fg); }
+/* .docMissing { background: var(--crit-bg);  color: var(--crit-fg); }
 .docPending { background: var(--warn-bg);  color: var(--warn-fg); }
-.docApproved{ background: var(--ok-bg);    color: var(--ok-fg); }
+.docApproved{ background: var(--ok-bg);    color: var(--ok-fg); } */
 
 /* ── Empty / loading / error states ─────────────────────────── */
-.muted {
+/* .muted {
   color: var(--tt-text-muted);
   font-size: var(--text-sm);
 }
@@ -251,18 +251,283 @@
   text-align: center;
   color: var(--tt-text-muted);
   font-size: var(--text-sm);
-}
+} */
 
-.errorMsg {
+/* .errorMsg {
   padding: 24px;
   color: var(--crit-fg);
   font-size: var(--text-sm);
-}
+} */
 
 /* ── Responsive ──────────────────────────────────────────────── */
-@media (max-width: 1024px) {
+/* @media (max-width: 1024px) {
   .stats {
     grid-template-columns: repeat(2, 1fr);
+  }
+} */
+
+/* @media (max-width: 760px) {
+  .page {
+    padding: 18px 14px 28px;
+  } */
+
+  /* .head {
+    flex-direction: column;
+    align-items: flex-start;
+  } */
+/* 
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  } */
+
+  /* Hide lower-priority columns on mobile */
+  /* .hideOnMobile {
+    display: none;
+  } */
+/*}*/
+
+/* FR-43 Export Sales - tokens only (src/styles/tokens/). Never write a hex value here. */
+.page {
+  padding: 24px 28px 36px;
+}
+
+.message:not(:empty),
+.banner {
+  margin-bottom: 16px;
+}
+
+/* KPI strip */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.statCard {
+  padding: 16px 18px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.statLabel {
+  margin: 0 0 4px;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.statValue {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.statSub {
+  margin: 4px 0 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Search & filter toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.searchWrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  color: var(--tt-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.searchInput,
+.filterSelect {
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+}
+
+.searchInput {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px 8px 36px;
+}
+
+.searchInput::placeholder {
+  color: var(--tt-text-placeholder);
+}
+
+.filterSelect {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.searchInput:focus-visible,
+.filterSelect:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+/* Main table card */
+.card {
+  overflow: hidden;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card > p {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+}
+
+/* Wide tables scroll sideways on phones instead of breaking the layout (WR-01). */
+.tableWrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table tbody tr:hover td {
+  background: var(--tt-surface-subtle);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  width: 56px;
+  text-align: right;
+}
+
+/* The reference opens the review popup: looks like a code, behaves like a link. */
+.ref {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--tt-text-link);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ref:hover {
+  text-decoration-thickness: 2px;
+}
+
+.ref:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Popup form */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Popup details list */
+.detailsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.details div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.details dt {
+  color: var(--tt-text-muted);
+}
+
+.details dd {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-weight: 600;
+  text-align: right;
+}
+
+@media (max-width: 1024px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -271,18 +536,8 @@
     padding: 18px 14px 28px;
   }
 
-  .head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
   .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  /* Hide lower-priority columns on mobile */
-  .hideOnMobile {
-    display: none;
+    grid-template-columns: 1fr;
   }
 }
 

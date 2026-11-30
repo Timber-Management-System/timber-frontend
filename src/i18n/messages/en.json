@@ -388,5 +388,87 @@
     },
     "viewAll": "View all notifications",
     "unreadMark": "Unread"
+  },
+
+  "exportSales": {
+    "title": "Export sales",
+    "description": "Create, review and approve international timber orders and export documents without leaving this page.",
+    "new": "New export order",
+    "eyebrow": "Export sales",
+    "createTitle": "New export order",
+    "editTitle": "Edit {ref}",
+    "viewTitle": "Export order {ref}",
+    "formDescription": "Fill in the buyer, destination and valuation details. You can save a draft and finish later.",
+    "submit": "Create export order",
+    "selectDestination": "Select a destination country",
+    "autoRef": "Assigned when saved",
+    "autoRefHint": "Generated automatically.",
+    "unitRateHint": "Avg. rate: {rate} / m³",
+    "unitRateAutoHint": "Unit rate per m³ calculates automatically.",
+    "reviewHint": "Check the order details before saving. Use Back to change anything.",
+    "br12ReviewNotice": "BR-12 Export Compliance: New orders cannot be dispatched until the Forest Department Export Permit, Customs Declaration (CusDec), and Phytosanitary Certificate are approved.",
+    "br12DetailWarning": "BR-12: This order cannot be dispatched until its export documents are approved.",
+    "br12Banner": "BR-12: {count} active export order(s) cannot be dispatched until export documents are approved.",
+    "statsLabel": "Export sales summary",
+    "searchPlaceholder": "Search by reference, customer or destination…",
+    "searchAria": "Search export orders",
+    "filterAria": "Filter by order status",
+    "allStatuses": "All statuses",
+    "stat": {
+      "totalOrders": "Total orders",
+      "dispatched": "Dispatched / Delivered",
+      "pendingDocs": "Docs pending",
+      "br12Sub": "BR-12: required before dispatch",
+      "totalValue": "Total value"
+    },
+    "step": {
+      "information": "Order & buyer",
+      "valuation": "Volume & value",
+      "review": "Review"
+    },
+    "section": {
+      "order": "Order information",
+      "buyer": "Buyer and destination",
+      "valuation": "Timber volume and valuation",
+      "review": "Order summary"
+    },
+    "approveTitle": "Approve documents for {ref}?",
+    "approveText": "Approving marks export documents as verified (BR-12) and locks the order for dispatch.",
+    "rejectTitle": "Cancel / reject {ref}?",
+    "rejectText": "Explain why this export order is being rejected so the reason is recorded in the audit log.",
+    "reasonOptional": "Optional. Saved in the audit log.",
+    "createdMsg": "{ref} was created and sent for document approval.",
+    "updatedMsg": "{ref} was saved.",
+    "draftMsg": "{ref} was saved as a draft.",
+    "approvedMsg": "{ref} export documents were approved.",
+    "rejectedMsg": "{ref} was cancelled.",
+    "orderStatus": {
+      "DRAFT": "Draft",
+      "PENDING_DOCS": "Pending docs",
+      "DOCS_READY": "Docs ready",
+      "DISPATCHED": "Dispatched",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "docStatus": {
+      "MISSING": "Missing",
+      "PENDING": "Pending",
+      "APPROVED": "Approved"
+    },
+    "field": {
+      "reference": "Reference",
+      "orderDate": "Order date",
+      "dispatchDate": "Dispatch date",
+      "customerName": "Customer",
+      "destinationCountry": "Destination",
+      "volumeM3": "Volume (m³)",
+      "totalValueLkr": "Value (LKR)",
+      "unitRate": "Avg. unit rate",
+      "note": "Note",
+      "orderStatus": "Order status",
+      "documentStatus": "Documents",
+      "updatedAt": "Last updated",
+      "decisionReason": "Decision note"
+    }
   }
 }
