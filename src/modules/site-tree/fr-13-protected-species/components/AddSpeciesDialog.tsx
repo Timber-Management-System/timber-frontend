@@ -1,69 +1,84 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+
 import { Button } from '@/shared/components/ui/Button';
-import styles from './AddSpeciesDialog.module.css';
+import { Callout } from '@/shared/components/ui/Callout';
+import { Dialog } from '@/shared/components/ui/Dialog';
+import { TextField } from '@/shared/components/ui/TextField';
+import { useT } from '@/web-requirements/wr-08-multi-language';
+
+import type { SpeciesErrorCode } from '../api/species';
 
 interface AddSpeciesDialogProps {
-  error: string | null;
-  onSubmit: (name: string, reason: string) => void;
+  open: boolean;
   onClose: () => void;
+  /** Resolves to null when saved, or the reason it was refused. */
+  onSubmit: (name: string, reason: string) => Promise<SpeciesErrorCode | 'FAILED' | null>;
 }
 
-export function AddSpeciesDialog({
-  error,
-  onSubmit,
-  onClose,
-}: AddSpeciesDialogProps) {
+export function AddSpeciesDialog({ open, onClose, onSubmit }: AddSpeciesDialogProps) {
+  const t = useT();
   const [name, setName] = useState('');
   const [reason, setReason] = useState('');
+  const [problem, setProblem] = useState<SpeciesErrorCode | 'FAILED' | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Start clean every time the popup opens.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setName('');
+      setReason('');
+      setProblem(null);
+    }
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    const result = await onSubmit(name, reason);
+    setSaving(false);
+    setProblem(result);
+  }
 
   return (
-    <div className={styles.overlay}>
-      <div className={styles.dialog} role="dialog" aria-modal="true">
-        <div className={styles.header}>
-          <h3 className={styles.title}>Add protected species</h3>
-          <button
-            type="button"
-            className={styles.close}
-            onClick={onClose}
-            aria-label="Close"
-          >
-            ✕
-          </button>
-        </div>
-
-        {error && <div className={styles.error}>{error}</div>}
-
-        <label className={styles.label} htmlFor="species-name">
-          Species name
-        </label>
-        <input
-          id="species-name"
-          className={styles.input}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      eyebrow={t('protectedSpecies.eyebrow')}
+      title={t('protectedSpecies.addTitle')}
+      closeLabel={t('common.close')}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit" form="add-species-form" loading={saving}>
+            {t('protectedSpecies.add')}
+          </Button>
+        </>
+      }
+    >
+      <form id="add-species-form" onSubmit={submit} noValidate style={{ display: 'grid', gap: 16 }}>
+        {problem && <Callout tone="crit">{t(`protectedSpecies.errors.${problem}`)}</Callout>}
+        <TextField
+          label={t('protectedSpecies.name')}
           value={name}
+          required
+          autoFocus
+          error={problem === 'NAME_REQUIRED' ? t('protectedSpecies.errors.NAME_REQUIRED') : undefined}
           onChange={(e) => setName(e.target.value)}
         />
-
-        <label className={styles.label} htmlFor="species-reason">
-          Reason
-        </label>
-        <textarea
-          id="species-reason"
-          className={styles.textarea}
+        <TextField
+          label={t('protectedSpecies.reason')}
           value={reason}
+          hint={t('protectedSpecies.reasonHint')}
           onChange={(e) => setReason(e.target.value)}
         />
-
-        <div className={styles.footer}>
-          <Button size="sm" variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button size="sm" onClick={() => onSubmit(name, reason)}>
-            Add
-          </Button>
-        </div>
-      </div>
-    </div>
+      </form>
+    </Dialog>
   );
 }
