@@ -150,6 +150,170 @@
     "sections": "Administration sections",
     "auditLog": "Audit log"
   },
+  "masterData": {
+    "title": "Master data",
+    "admin": "Administration",
+    "import": "Import",
+    "history": "Change history",
+    "notice": "Every module reads these lists. Changes that affect calculations or legality need approval (BR-07) and take effect from a set date.",
+    "open": "Open",
+    "soon": "Coming in a later phase",
+    "yes": "Yes",
+    "no": "No",
+    "approval": {
+      "approved": "Approved",
+      "pending": "Pending approval"
+    },
+    "cards": {
+      "species": {
+        "title": "Species",
+        "summary": "{count} species · {protected} protected"
+      },
+      "grades": {
+        "title": "Grades & quality rules",
+        "summary": "{count} grades"
+      },
+      "products": {
+        "title": "Products & sizes",
+        "summary": "{count} standard sizes"
+      },
+      "units": {
+        "title": "Units & conversions",
+        "summary": "{count} units"
+      },
+      "locations": {
+        "title": "Storage locations",
+        "summary": "{count} locations"
+      },
+      "tax": {
+        "title": "Tax rates",
+        "summary": "{count} active"
+      },
+      "volume": {
+        "title": "Volume method",
+        "summary": "Smalian · under-bark · locked"
+      },
+      "reasons": {
+        "title": "Reason codes",
+        "summary": "Adjustments, downtime, complaints"
+      }
+    },
+    "species": {
+      "title": "Species",
+      "add": "Add species",
+      "addDescription": "Add a tree species. You can fill in the calculation properties on its detail page.",
+      "searchLabel": "Search species",
+      "searchPlaceholder": "Code, name or scientific name",
+      "filter": {
+        "status": "Status",
+        "protection": "Protection"
+      },
+      "statusOption": {
+        "all": "All statuses",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "protectionOption": {
+        "all": "All species",
+        "protected": "Protected only",
+        "other": "Not protected"
+      },
+      "col": {
+        "code": "Code",
+        "name": "Species",
+        "group": "Trade group",
+        "protection": "Protection",
+        "status": "Status",
+        "updated": "Last updated"
+      },
+      "protected": "Protected",
+      "active": "Active",
+      "inactive": "Inactive",
+      "showing": "Showing {from}–{to} of {total}",
+      "empty": "No species match these filters.",
+      "none": "No species yet.",
+      "menu": {
+        "open": "View / edit",
+        "deactivate": "Deactivate",
+        "reactivate": "Reactivate"
+      },
+      "createdMsg": "{name} was added.",
+      "savedMsg": "{name} was saved.",
+      "deactivatedMsg": "{name} was deactivated.",
+      "reactivatedMsg": "{name} is active again.",
+      "deactivate": {
+        "title": "Deactivate {name}?",
+        "text": "The species can no longer be picked for new records. Existing records and reports keep it, and you can reactivate it later. Species are never deleted (BR-09).",
+        "usage": "Where it is used",
+        "unused": "It is not used anywhere yet.",
+        "reason": "Reason",
+        "confirm": "Deactivate"
+      },
+      "reactivate": {
+        "title": "Reactivate {name}?",
+        "text": "The species can be picked for new records again.",
+        "confirm": "Reactivate"
+      },
+      "detail": {
+        "back": "Back to species",
+        "notFound": "This species was not found.",
+        "inactive": "This species is deactivated. Reason: {reason}",
+        "tab": {
+          "details": "Details",
+          "grades": "Grades & prices",
+          "usedIn": "Used in",
+          "history": "History"
+        },
+        "names": "Names",
+        "calc": "Properties used in calculations",
+        "legal": "Legal status",
+        "usedIn": "Used in",
+        "note": "NOTE — A species in use cannot be deleted, only deactivated (BR-09). Deactivated species stay in reports."
+      },
+      "field": {
+        "code": "Code",
+        "codeHint": "Cannot be changed after it is created.",
+        "scientific": "Scientific name",
+        "english": "English",
+        "sinhala": "සිංහල",
+        "tamil": "தமிழ்",
+        "group": "Trade group",
+        "selectGroup": "Select a trade group",
+        "density": "Air-dry density (kg/m³)",
+        "yield": "Typical yield target (min %)",
+        "grades": "Allowed grades",
+        "protected": "Protected species",
+        "permit": "Felling needs special permit",
+        "reference": "Legal reference",
+        "referencePlaceholder": "e.g. Forest Conservation Ordinance"
+      },
+      "usage": {
+        "fellingPermits": "Felling permits",
+        "surveyedTrees": "Surveyed trees",
+        "logsInYard": "Logs in yard",
+        "stockItems": "Stock items",
+        "priceListLines": "Price list lines"
+      },
+      "section": {
+        "names": "Names",
+        "legal": "Legal status"
+      },
+      "errors": {
+        "codeFormat": "Use 2–6 capital letters or numbers.",
+        "percent": "Enter a percentage between 1 and 100.",
+        "DUPLICATE_CODE": "A species with this code already exists.",
+        "NOT_FOUND": "This species was not found.",
+        "UNKNOWN": "Could not save. Please try again."
+      },
+      "tradeGroup": {
+        "hardwood1": "Hardwood – class 1",
+        "hardwood2": "Hardwood – class 2",
+        "softwood": "Softwood",
+        "plantation": "Plantation",
+        "other": "Other"
+      }
+    }
+  },
   "auth": {
     "footer": "© Quick Solutions (Pvt) Ltd · Help · Privacy",
     "backToSignIn": "Back to sign in",
