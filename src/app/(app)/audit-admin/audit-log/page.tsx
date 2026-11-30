@@ -1,5 +1,10 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { Suspense } from 'react';
+import { AuditLogPage } from '@/modules/audit-admin/fr-03-audit-log';
 
 export default function Page() {
-  return <PagePlaceholder title="Audit log" requirement="FR-03" codeFolder="src/modules/audit-admin/fr-03-audit-log" />;
+  return (
+    <Suspense fallback={null}>
+      <AuditLogPage />
+    </Suspense>
+  );
 }
