@@ -1,1 +1,688 @@
-{}
+{
+  "common": {
+    "actions": "Actions",
+    "all": "All",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "close": "Close",
+    "edit": "Edit",
+    "export": "Export",
+    "language": "Language",
+    "loadError": "Could not load the data. Please try again.",
+    "loading": "Loading…",
+    "next": "Next",
+    "off": "Off",
+    "on": "On",
+    "pagination": "Pages",
+    "prev": "Prev",
+    "saveChanges": "Save changes",
+    "savedOk": "Saved.",
+    "search": "Search",
+    "undo": "Undo",
+    "viewAll": "View all",
+    "view": "View",
+    "approve": "Approve",
+    "reject": "Reject",
+    "save": "Save",
+    "reason": "Reason",
+    "details": "Details",
+    "moreActions": "More actions for {name}",
+    "saveError": "Could not save. Please try again.",
+    "noRecords": "No records found.",
+    "back": "Back",
+    "continue": "Continue",
+    "saveDraft": "Save as draft",
+    "progress": "Progress",
+    "completed": "completed"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "minLength": "Enter at least {min} characters.",
+    "positiveNumber": "Enter a number greater than 0.",
+    "tooLong": "Use {max} characters or fewer."
+  },
+  "status": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "draft": "Draft"
+  },
+  "time": {
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "topbar": {
+    "search": "Search",
+    "searchPlaceholder": "Search logs, permits, customers, orders…",
+    "online": "Online",
+    "offline": "Offline",
+    "notifications": "Notifications",
+    "profile": "My profile",
+    "signOut": "Sign out",
+    "notificationPrefs": "Notification preferences"
+  },
+  "nav": {
+    "aria": "Main navigation",
+    "pageCount": "{n} pages",
+    "brand": {
+      "tagline": "Management system"
+    },
+    "portal-home": {
+      "label": "Home"
+    },
+    "portal-orders": {
+      "label": "My orders"
+    },
+    "portal-deliveries": {
+      "label": "Delivery status"
+    },
+    "portal-invoices": {
+      "label": "My invoices"
+    }
+  },
+  "areas": {
+    "users-settings": "Users & settings",
+    "licences-permits": "Licences & permits",
+    "trees-felling": "Trees & felling",
+    "transport": "Transport",
+    "production": "Production",
+    "inventory": "Inventory",
+    "customers-sales": "Customers & sales",
+    "invoices-payments": "Invoices & payments",
+    "procurement": "Procurement",
+    "reports": "Reports"
+  },
+  "roles": {
+    "ADMIN": "Administrator",
+    "MANAGEMENT": "Management",
+    "OWNER": "Company Owner",
+    "COMPLIANCE": "Compliance Officer",
+    "FORESTRY_SUPERVISOR": "Forestry Supervisor",
+    "FIELD_TEAM": "Field Team",
+    "TRANSPORT": "Transport Coordinator",
+    "YARD_MANAGER": "Yard / Mill Manager",
+    "SAWMILL_MANAGER": "Sawmill Manager",
+    "SALES": "Sales Officer",
+    "ACCOUNTANT": "Accountant",
+    "PURCHASING": "Purchasing Officer",
+    "CUSTOMER": "Customer (portal)",
+    "AUDITOR": "Auditor / Regulator",
+    "title": "Roles & permissions",
+    "list": "Roles",
+    "userCount": "{count} users",
+    "userCountOne": "{count} user",
+    "external": "External",
+    "readOnly": "Read-only",
+    "matrixTitle": "Permission matrix – {role}",
+    "legend": "C = create · R = read · U = update · A = approve · D = delete",
+    "area": "Area",
+    "actions": {
+      "C": "Create",
+      "R": "Read",
+      "U": "Update",
+      "A": "Approve",
+      "D": "Delete"
+    },
+    "deleteOff": "Delete is always off: records are deactivated or corrected by a logged adjustment (BR-09).",
+    "deleteNote": "Pre-filled from proposal section 12. Delete stays off for permit-linked records (BR-09). Changes apply at the user's next sign-in.",
+    "saved": "Permissions saved. They apply at each user's next sign-in.",
+    "customerNote": "Customers only see their own orders, invoices and delivery status in the portal.",
+    "new": {
+      "title": "New role",
+      "note": "Permissions are then set in the matrix.",
+      "name": "Role name",
+      "namePlaceholder": "e.g. Quality Inspector",
+      "copyFrom": "Copy permissions from",
+      "startEmpty": "Start with no permissions",
+      "description": "Description",
+      "descriptionPlaceholder": "What this role is for",
+      "mfa": "Require MFA for this role",
+      "create": "Create role"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "sections": "Administration sections",
+    "auditLog": "Audit log"
+  },
+  "auth": {
+    "footer": "© Quick Solutions (Pvt) Ltd · Help · Privacy",
+    "backToSignIn": "Back to sign in",
+    "signOut": "Sign out",
+    "login": {
+      "title": "Sign in",
+      "intro": "Use your company account. What you can see depends on your role.",
+      "identifier": "Username or email",
+      "password": "Password",
+      "remember": "Remember this device",
+      "forgot": "Forgot password?",
+      "submit": "Sign in",
+      "timedOut": "You were signed out because of inactivity. Unsaved field records are still on this device.",
+      "signedOut": "You have signed out."
+    },
+    "mfa": {
+      "title": "Two-step verification",
+      "intro": "Enter the 6-digit code from your authenticator app.",
+      "introBackup": "Enter one of your backup codes.",
+      "codeLabel": "Verification code",
+      "backupLabel": "Backup code",
+      "codeInvalid": "Enter the 6-digit code.",
+      "backupInvalid": "Enter your backup code.",
+      "trust": "Trust this device for 30 days",
+      "submit": "Verify",
+      "useBackup": "Use a backup code instead",
+      "useApp": "Use the authenticator app instead"
+    },
+    "reset": {
+      "title": "Reset password",
+      "introRequest": "Enter your company email. We will send you a code to reset your password.",
+      "introCode": "If {email} has an account, a code has been sent to it. Enter the code and choose a new password.",
+      "email": "Email",
+      "sendCode": "Send code",
+      "code": "Code",
+      "submit": "Reset password",
+      "resend": "Send a new code",
+      "doneTitle": "Password changed",
+      "doneText": "You can now sign in with your new password."
+    },
+    "password": {
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "show": "Show password",
+      "rulesTitle": "Password rules",
+      "ruleLength": "At least 8 characters",
+      "ruleNumber": "At least one number",
+      "ruleSymbol": "At least one symbol",
+      "ruleMet": "(done)",
+      "ruleNotMet": "(not yet)",
+      "notStrong": "The password does not meet all the rules.",
+      "mismatch": "The passwords do not match."
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "The username or password is wrong. After 5 failed attempts the account is locked.",
+      "ACCOUNT_LOCKED": "This account is locked after 5 failed sign-in attempts. Ask an administrator to unlock it, or reset your password.",
+      "ACCOUNT_DEACTIVATED": "This account has been deactivated. Ask an administrator if you need access.",
+      "INVALID_CODE": "The code is wrong or has expired. Try again.",
+      "PASSWORD_POLICY": "The password does not meet all the rules.",
+      "WRONG_CURRENT_PASSWORD": "Your current password is wrong.",
+      "ROLE_EXISTS": "A role with this name already exists.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    },
+    "denied": {
+      "title": "You do not have access to this page",
+      "text": "Your role ({role}) cannot open {area}. Ask an administrator if you need access.",
+      "thisPage": "this page",
+      "back": "Back to dashboard"
+    },
+    "timeout": {
+      "title": "Still there?",
+      "text": "You will be signed out in {seconds} seconds because of inactivity. Unsaved field records stay on this device and will sync after you sign in again.",
+      "stay": "Stay signed in"
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "details": "Personal details",
+    "fullName": "Full name",
+    "employeeId": "Employee ID",
+    "email": "Email",
+    "role": "Role",
+    "siteTeam": "Site / team",
+    "adminManaged": "Name, email, role and site are managed by an administrator.",
+    "mobile": "Mobile",
+    "mobileHint": "Used for SMS alerts.",
+    "notifyBy": "Receive alerts by",
+    "notifyInApp": "In-app",
+    "notifyEmail": "Email",
+    "notifySms": "SMS",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "updatePassword": "Update password",
+    "passwordChanged": "Your password has been changed.",
+    "mustChangeTitle": "Please change your password",
+    "mustChangeText": "You signed in with a temporary password. Choose a new password to continue.",
+    "sessions": "Active sessions",
+    "device": "Device",
+    "location": "Location",
+    "lastActive": "Last active",
+    "thisDevice": "This device",
+    "when": {
+      "now": "Now",
+      "yesterday": "Yesterday"
+    }
+  },
+  "users": {
+    "title": "Users",
+    "add": "Add user",
+    "searchPlaceholder": "Name, email or phone",
+    "empty": "No users match these filters.",
+    "neverSignedIn": "Never",
+    "showing": "Showing {from}–{to} of {total}",
+    "menuFor": "Actions for {name}",
+    "col": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "siteTeam": "Site / team",
+      "lastLogin": "Last login",
+      "mfa": "MFA",
+      "status": "Status"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "LOCKED": "Locked",
+      "DEACTIVATED": "Deactivated",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "deactivateTitle": "Deactivate user?",
+      "reactivateTitle": "Reactivate user?",
+      "deactivateText": "{name} will no longer be able to sign in. Records and audit history stay unchanged, and the user can be reactivated later.",
+      "reactivateText": "{name} will be able to sign in again with their existing role.",
+      "openItems": "Open items",
+      "noOpenItems": "None",
+      "reason": "Reason",
+      "deactivatedMsg": "{name} has been deactivated.",
+      "reactivatedMsg": "{name} has been reactivated."
+    },
+    "openItems": {
+      "plannedTrips": "{count} planned trips will need a new owner",
+      "workOrders": "{count} open work orders will need a new owner"
+    },
+    "form": {
+      "addTitle": "Add user",
+      "editTitle": "Edit user · {name}",
+      "note": "Permissions come from the role. Per-user overrides are out of scope for Phase 1.",
+      "fullName": "Full name",
+      "employeeId": "Employee ID",
+      "email": "Email",
+      "mobile": "Mobile (for SMS alerts)",
+      "mobileInvalid": "Enter a Sri Lankan mobile number, e.g. +94 77 123 4567.",
+      "role": "Role",
+      "selectRole": "Select role",
+      "siteTeam": "Site / team",
+      "selectSite": "Select or type a site / team",
+      "language": "Preferred language",
+      "status": "Status",
+      "inactive": "Inactive",
+      "security": "Security",
+      "sendInvite": "Send invite email with temporary password",
+      "forceChange": "Force password change at first login",
+      "requireMfa": "Require MFA",
+      "mfaMandatory": "Mandatory for this role.",
+      "create": "Add user",
+      "created": "User added.",
+      "updated": "User updated."
+    },
+    "reset": {
+      "action": "Reset password",
+      "title": "Reset password · {name}",
+      "method": "Method",
+      "methodLink": "Email a reset link",
+      "methodTemp": "Set a temporary password",
+      "sendTo": "Send to {email}",
+      "tempPassword": "Temporary password",
+      "unlock": "Unlock the account",
+      "isLocked": "This account is locked after failed sign-ins.",
+      "forceChange": "Force password change at next login",
+      "submit": "Reset password",
+      "linkSent": "A reset link has been sent to {name}.",
+      "tempSet": "A temporary password has been set for {name}."
+    },
+    "errors": {
+      "EMAIL_TAKEN": "Another user already has this email.",
+      "EMPLOYEE_ID_TAKEN": "Another user already has this employee ID.",
+      "LAST_ADMIN": "This is the last active administrator. Add another administrator first.",
+      "PASSWORD_POLICY": "The password does not meet all the rules.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    }
+  },
+  "dashboard": {
+    "home": "Home",
+    "keyFigures": "Key figures",
+    "trace": "Trace",
+    "comingWith": "Coming with {requirement}.",
+    "atAGlance": "At a glance",
+    "sampleData": "Sample data",
+    "critical": "Critical",
+    "criticalCount": "{count} critical",
+    "updateCount": "{count} updates",
+    "updateCountOne": "{count} update",
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "Notifications, {count} unread",
+    "bellCritical": "Notifications, {count} unread, {critical} critical",
+    "caughtUp": "You're all caught up",
+    "unread": "{count} unread",
+    "unreadCritical": "{count} unread · {critical} critical",
+    "markAllRead": "Mark all as read",
+    "filter": "Filter notifications",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread",
+      "critical": "Critical"
+    },
+    "clear": "Clear all",
+    "empty": {
+      "all": "No notifications yet.",
+      "unread": "No unread notifications.",
+      "critical": "No critical alerts."
+    },
+    "level": {
+      "critical": "Critical",
+      "warn": "Warning",
+      "ok": "Done",
+      "info": "Info"
+    },
+    "time": {
+      "justNow": "Just now",
+      "minutes": "{n} min ago",
+      "hours": "{n} h ago",
+      "days": "{n} days ago"
+    },
+    "viewAll": "View all notifications",
+    "unreadMark": "Unread"
+  },
+  "stockTake": {
+    "title": "Low-Stock Alerts, Stock Take & Reconciliation",
+    "description": "Monitor minimum stock thresholds, conduct physical yard counts, and reconcile variances with approval.",
+    "breadcrumbInventory": "Inventory",
+    "breadcrumbCurrent": "Alerts & Stock Take",
+    "configureThresholds": "Configure Thresholds",
+    "newStockTake": "New Stock Take",
+    "exportCsv": "Export CSV",
+    "kpi": {
+      "lowStock": "Low-Stock Alerts",
+      "lowStockValue": "{count} Items",
+      "lowStockHint": "Below minimum reorder level",
+      "activeSessions": "Active Stock Takes",
+      "activeSessionsValue": "{count} Sessions",
+      "activeSessionsHint": "Yard A & Finished Shed",
+      "pendingRecon": "Pending Reconciliation",
+      "pendingReconValue": "{count} Variances",
+      "pendingReconHint": "Awaiting Yard Manager approval",
+      "lastReconciled": "Last Reconciled",
+      "lastReconciledValue": "12 Nov 2026",
+      "lastReconciledHint": "99.4% inventory accuracy"
+    },
+    "tab": {
+      "alerts": "Low-Stock Alerts ({count})",
+      "stockTake": "Stock Take & Reconciliation"
+    },
+    "filter": {
+      "session": "Stock Take Session",
+      "sessionSearchPlaceholder": "Type session ID, date or yard...",
+      "noSessions": "No matching sessions found",
+      "location": "Storage Location",
+      "allLocations": "All Locations",
+      "species": "Species",
+      "allSpecies": "All Species",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "reset": "Reset"
+    },
+    "col": {
+      "itemCode": "Item Code",
+      "speciesSize": "Species & Timber Size",
+      "grade": "Grade",
+      "location": "Location",
+      "systemVol": "System (m³)",
+      "physicalVol": "Physical (m³)",
+      "variance": "Variance (m³)",
+      "threshold": "Threshold",
+      "status": "Status",
+      "action": "Action"
+    },
+    "status": {
+      "LOW_STOCK": "Low Stock",
+      "VARIANCE": "Variance",
+      "MATCHED": "Matched",
+      "PENDING_APPROVAL": "Pending Appr."
+    },
+    "action": {
+      "reconcile": "Reconcile",
+      "createPo": "Create PO",
+      "view": "View"
+    },
+    "footer": {
+      "showing": "Showing 1–{count} of {total} inventory items | Inventory Policy: Stock levels cannot go negative",
+      "rowsPerPage": "Rows per page: 10",
+      "prev": "Prev",
+      "next": "Next"
+    },
+    "dialog": {
+      "eyebrow": "Inventory Control",
+      "reconcileTitle": "Reconcile Stock Variance",
+      "viewTitle": "Stock Take Record Details",
+      "metaSubtitle": "{recordId} | Stock Take: {sessionId}",
+      "adjustmentDetails": "Adjustment Details",
+      "adjustmentType": "Adjustment Type",
+      "adjWriteOff": "Stock Take Variance Write-Off / Shrinkage",
+      "adjRecount": "Physical Recount Correction",
+      "adjDamage": "Defect / Damage Scrap",
+      "reasonCode": "Reason Code",
+      "reasonTrimming": "Trimming loss / moisture shrinkage",
+      "reasonRelocated": "Misplaced stack relocated",
+      "reasonRounding": "Measurement unit rounding",
+      "auditNote": "Audit Note / Justification",
+      "notifyLowStock": "Send SMS/Email alert if stock falls below threshold",
+      "thresholdTitle": "Low-Stock Threshold Check",
+      "thresholdSummary": "Min Threshold: {min} m³ | New Balance: {balance} m³ ({state})",
+      "approvalStatus": "Approval Status: Pending Yard Manager Approval",
+      "auditTrailNote": "Logged adjustment creates an immutable audit trail entry.",
+      "approveBtn": "Approve & Reconcile",
+      "rejectBtn": "Reject",
+      "rejectTitle": "Reject Variance {ref}?",
+      "rejectDescription": "Provide a reason for rejecting this physical count adjustment. The reason is recorded in the audit log.",
+      "rejectReasonLabel": "Rejection Reason",
+      "rejectDefault": "Rejected by Yard Manager",
+      "newSessionTitle": "Start New Stock Take Session",
+      "newSessionDesc": "Create a physical yard count session for a specific storage zone.",
+      "sessionArea": "Target Yard / Storage Zone",
+      "sessionDate": "Count Date",
+      "sessionAssignee": "Assigned Counter",
+      "startSessionBtn": "Start Session",
+      "thresholdModalTitle": "Configure Minimum Stock Thresholds",
+      "thresholdModalDesc": "Update reorder alert thresholds (m³) for inventory items.",
+      "saveThresholdsBtn": "Save Thresholds",
+      "poTitle": "Create Purchase Order Request",
+      "poDesc": "Raise a replenishment request for low-stock timber.",
+      "poQtyLabel": "Order Quantity (m³)",
+      "poSupplierLabel": "Preferred Supplier",
+      "submitPoBtn": "Submit PO Request"
+    },
+    "field": {
+      "itemCode": "Item Code",
+      "location": "Storage Location",
+      "countedBy": "Counted By",
+      "systemStock": "System Stock",
+      "physicalCount": "Physical Count",
+      "variance": "Variance"
+    },
+    "msg": {
+      "reconciled": "{ref} variance reconciled and inventory updated.",
+      "rejected": "{ref} variance adjustment was rejected.",
+      "sessionCreated": "Stock take session {id} created.",
+      "thresholdsSaved": "Minimum stock thresholds updated.",
+      "poSubmitted": "Purchase order request submitted for {code}."
+    },
+    "validation": {
+      "auditNoteRequired": "Audit note is required for stock reconciliation.",
+      "negativeStock": "Physical volume cannot result in negative stock."
+    }
+  },
+  "traceability": {
+    "title": "Timber Traceability",
+    "description": "Trace any log, sawn batch, or finished product back to its standing tree survey, permit, and full chain of custody.",
+    "breadcrumbInventory": "Inventory",
+    "breadcrumbCurrent": "Timber Traceability",
+    "scanQr": "Scan QR Code",
+    "exportPdf": "Export Traceability PDF",
+    "search": {
+      "queryLabel": "Log ID, QR Tag, Batch ID, or Permit Reference",
+      "queryPlaceholder": "Enter LOG-001, QR-LOG-001, FT-0102, or PER-010...",
+      "entityTypeLabel": "Entity Type",
+      "typeAll": "All Traceable Entities",
+      "typeLog": "Round Log (LOG)",
+      "typeBatch": "Sawmill Batch (BATCH)",
+      "typeFinished": "Finished Product (FT)",
+      "typePermit": "Felling Permit (PER)",
+      "traceBtn": "Trace Record",
+      "resetBtn": "Reset",
+      "quickPicks": "Recent Trace Records:",
+      "notFound": "No traceability record matched \"{query}\". Try LOG-001, FT-0102, or PER-010."
+    },
+    "custody": {
+      "heading": "End-to-End Chain of Custody",
+      "activeRef": "Active Reference: {ref} ({species})",
+      "statusCompleted": "Completed",
+      "statusInProgress": "In Progress",
+      "statusPending": "Pending",
+      "step": {
+        "permit": "1. Permit & Quota",
+        "survey": "2. Tree Survey",
+        "felling": "3. Felling & Tag",
+        "transport": "4. Transport",
+        "sawmill": "5. Sawmill",
+        "inventory": "6. Yard & Sale"
+      }
+    },
+    "origin": {
+      "heading": "Source Origin & Legal Compliance",
+      "treeId": "Standing Tree ID",
+      "species": "Species & Scientific Name",
+      "siteLot": "Forest Site & Lot",
+      "gps": "Survey GPS Coordinates",
+      "girth": "Survey Girth & Height",
+      "fellingPermit": "Felling Permit",
+      "transportPermit": "Transport Permit",
+      "officer": "Approving Forestry Officer",
+      "complianceBadge": "Verified Legal Origin",
+      "viewTreeBtn": "View Tree Photo & GPS",
+      "auditReportBtn": "Generate Audit Report"
+    },
+    "timeline": {
+      "heading": "Lifecycle Event History",
+      "countBadge": "{count} Verified Events",
+      "col": {
+        "stage": "Stage",
+        "timestamp": "Date & Time",
+        "location": "Location",
+        "actor": "Recorded By",
+        "reference": "Reference ID",
+        "volume": "Volume / Yield"
+      }
+    },
+    "dialog": {
+      "eyebrow": "Timber Traceability",
+      "treeModalTitle": "Standing Tree Survey & GPS Verification",
+      "treeModalDesc": "Geo-tagged field inspection record for {treeId} at {siteLot}.",
+      "surveyDate": "Survey Date",
+      "gpsCoordinates": "GPS Coordinates",
+      "speciesInfo": "Species",
+      "measurements": "Girth & Est. Height",
+      "permitRef": "Linked Permit",
+      "gpsVerifiedNote": "GPS coordinates verified against approved forest coupe boundary.",
+      "qrModalTitle": "Scan or Enter Log QR Tag",
+      "qrModalDesc": "Scan a physical log barcode/QR tag or enter the tag code manually to load its chain of custody.",
+      "qrInputLabel": "QR Tag / Log ID",
+      "qrInputPlaceholder": "e.g. QR-LOG-001 or FT-0102",
+      "qrLookupBtn": "Load Trace Record"
+    },
+    "validation": {
+      "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
+    }
+  },
+  "siteLot": {
+    "module": "Site & Trees",
+    "title": "Sites & lots",
+    "register": "Register site",
+    "searchPlaceholder": "Site, lot, owner…",
+    "showing": "Showing {from}–{to} of {total}",
+    "createdMsg": "{name} registered.",
+    "updatedMsg": "{name} updated.",
+    "viewFor": "View {name}",
+    "editFor": "Edit {name}",
+    "col": {
+      "siteLot": "Site / Lot",
+      "area": "Area (ha)",
+      "permits": "Permits",
+      "trees": "Trees",
+      "status": "Status",
+      "gps": "GPS"
+    },
+    "field": {
+      "siteName": "Site name",
+      "lotNumber": "Lot number",
+      "district": "District",
+      "gnDivision": "GN division / town",
+      "owner": "Owner",
+      "ownership": "Ownership",
+      "ownershipType": "Ownership type",
+      "area": "Area (ha)",
+      "permit": "Permit",
+      "linkedPermit": "Linked permit(s)",
+      "accessNotes": "Access notes",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
+    },
+    "ownership": {
+      "STATE": "State",
+      "PRIVATE": "Private",
+      "LEASED": "Leased"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "QUOTA_USED": "Quota used",
+      "SURVEY_PENDING": "Survey pending"
+    },
+    "step": {
+      "details": "Site details",
+      "location": "Location",
+      "review": "Review"
+    },
+    "section": {
+      "siteLot": "Site and lot",
+      "ownership": "Owner and area",
+      "location": "Location",
+      "review": "Check and save",
+      "details": "Site details"
+    },
+    "map": {
+      "list": "Map – site boundaries & tree pins (coming with WR-06)",
+      "form": "Map to pick a point / draw a boundary (coming with WR-06)",
+      "detail": "Map – lot boundary and tree pins (coming with WR-06)"
+    },
+    "form": {
+      "newTitle": "Register site / lot",
+      "editTitle": "Edit {name}",
+      "description": "Fill in the site details and its location.",
+      "save": "Save site",
+      "selectDistrict": "Select district",
+      "selectPermit": "Select permit",
+      "ownerHint": "Owner or authority",
+      "accessHint": "Road access, seasonal limits…",
+      "gpsHint": "Use your device GPS, or type the coordinates.",
+      "useMyLocation": "Use my location",
+      "locationFound": "Location found (±{accuracy} m).",
+      "locationBlocked": "Location is not available. Enter the coordinates manually.",
+      "reviewHint": "Check the details below, then save."
+    },
+    "view": {
+      "description": "Site and lot details.",
+      "edit": "Edit site",
+      "treesSurveyed": "Trees surveyed"
+    },
+    "errors": {
+      "duplicate": "This site already has a lot with this number.",
+      "latitude": "Latitude must be between -90 and 90.",
+      "longitude": "Longitude must be between -180 and 180."
+    }
+  }
+}

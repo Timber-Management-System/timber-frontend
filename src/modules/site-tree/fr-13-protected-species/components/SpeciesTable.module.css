@@ -1,0 +1,44 @@
+.card {
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.title {
+  color: var(--tt-text-primary);
+  font-family: var(--font-heading);
+  margin: 0;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--tt-text-primary);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--tt-border-default);
+}
+
+.error {
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  margin-bottom: 12px;
+}
