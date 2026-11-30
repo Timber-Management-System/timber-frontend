@@ -58,22 +58,23 @@ Open <http://localhost:3000>. You are sent to the sign-in page.
 
 Until the backend is ready, `NEXT_PUBLIC_USE_MOCK_API=true` runs the app on built-in sample data. Records are kept in your browser; user accounts are kept in memory only (no passwords are saved in the browser), so a page refresh resets them. Every demo account uses the password **`Timber@123`**:
 
-| Email                   | Role                  | Notes                                                        |
-| ----------------------- | --------------------- | ------------------------------------------------------------ |
-| `admin@timberco.lk`     | Administrator         | Asks for the MFA code **`123456`** (backup code `ABCD-1234`) |
-| `nimal@timberco.lk`     | Compliance Officer    | MFA on: code `123456`                                        |
-| `anura@timberco.lk`     | Management            |                                                              |
-| `owner@timberco.lk`     | Company Owner         |                                                              |
-| `asela@timberco.lk`     | Forestry Supervisor   |                                                              |
-| `kasun@timberco.lk`     | Field Team            |                                                              |
-| `dilini@timberco.lk`    | Yard / Mill Manager   |                                                              |
-| `mahesh@timberco.lk`    | Sawmill Manager       |                                                              |
-| `nuwan@timberco.lk`     | Transport Coordinator |                                                              |
-| `amali@timberco.lk`     | Sales Officer         |                                                              |
-| `tharindu@timberco.lk`  | Accountant            |                                                              |
-| `priyanka@timberco.lk`  | Purchasing Officer    |                                                              |
-| `auditor@forest.gov.lk` | Auditor / Regulator   | Read-only                                                    |
-| `ruwan@timberco.lk`     | Sales Officer         | **Locked**: unlock it from Users › Reset password            |
+| Email                     | Role                  | Notes                                                        |
+| ------------------------- | --------------------- | ------------------------------------------------------------ |
+| `admin@timberco.lk`       | Administrator         | Asks for the MFA code **`123456`** (backup code `ABCD-1234`) |
+| `nimal@timberco.lk`       | Compliance Officer    | MFA on: code `123456`                                        |
+| `anura@timberco.lk`       | Management            |                                                              |
+| `owner@timberco.lk`       | Company Owner         |                                                              |
+| `asela@timberco.lk`       | Forestry Supervisor   |                                                              |
+| `kasun@timberco.lk`       | Field Team            |                                                              |
+| `dilini@timberco.lk`      | Yard / Mill Manager   |                                                              |
+| `mahesh@timberco.lk`      | Sawmill Manager       |                                                              |
+| `nuwan@timberco.lk`       | Transport Coordinator |                                                              |
+| `amali@timberco.lk`       | Sales Officer         |                                                              |
+| `tharindu@timberco.lk`    | Accountant            |                                                              |
+| `priyanka@timberco.lk`    | Purchasing Officer    |                                                              |
+| `auditor@forest.gov.lk`   | Auditor / Regulator   | Read-only                                                    |
+| `customer@abcbuilders.lk` | Customer (portal)     | Opens the customer portal with its own side menu             |
+| `ruwan@timberco.lk`       | Sales Officer         | **Locked**: unlock it from Users › Reset password            |
 
 Each role sees its own dashboard and only the menu items it may open. To start from fresh sample data, clear the site's local storage in your browser's dev tools.
 
