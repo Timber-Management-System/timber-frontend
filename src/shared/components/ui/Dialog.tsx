@@ -35,6 +35,7 @@ export interface DialogProps {
   closeLabel?: string;
   /** Set false for dialogs that must not close by accident (e.g. while saving). */
   dismissible?: boolean;
+  closeOnEscape?: boolean;
 }
 
 export function Dialog({
@@ -51,6 +52,7 @@ export function Dialog({
   size = 'md',
   closeLabel = 'Close',
   dismissible = true,
+  closeOnEscape = true,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -71,9 +73,9 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(e) => {
-        e.preventDefault();
-        if (dismissible) onClose();
-      }}
+  e.preventDefault();
+  if (dismissible && closeOnEscape) onClose();
+}}
     >
       {open && (
         <div className={styles.panel}>
