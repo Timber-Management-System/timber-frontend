@@ -119,3 +119,39 @@
     padding: 16px;
   }
 }
+
+/* Compact details inside the modal */
+dialog .header {
+  display: none;
+}
+
+dialog .card {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+
+dialog .cardHeader {
+  padding-bottom: 12px;
+}
+
+dialog .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin: 16px 0;
+}
+
+dialog .field {
+  gap: 6px;
+}
+
+dialog .actions {
+  padding-top: 12px;
+}
+
+/* Responsive modal details */
+@media (max-width: 760px) {
+  dialog .grid {
+    grid-template-columns: 1fr;
+  }
+}

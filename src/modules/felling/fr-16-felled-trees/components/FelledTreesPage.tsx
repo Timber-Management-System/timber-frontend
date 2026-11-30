@@ -10,20 +10,22 @@ import { FelledTreeDetails } from './FelledTreeDetails';
 import type { FelledTree } from '../types/felled-trees.types';
 
 import { useFelledTrees } from '../hooks/useFelledTrees';
-import type { FellingStatus } from '../types/felled-trees.types';
+import { updateFelledTree } from '../api/felled-trees.api';
+import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import { Badge } from '@/shared/components/ui/Badge';
 
 import styles from './FelledTreesPage.module.css';
-
-const STATUS_CLASS: Record<FellingStatus, string> = {
-  PENDING: styles.warn,
-  COMPLETED: styles.ok,
-};
 
 export function FelledTreesPage() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [selectedRecord, setSelectedRecord] =
   useState<FelledTree | null>(null);
+  const [editingRecord, setEditingRecord] =
+  useState<FelledTree | null>(null);
   const { items, loading, error, setItems } = useFelledTrees();
+  const canCreate = usePermission('trees-felling', 'C');
+  const canEdit = usePermission('trees-felling', 'U');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [siteLocation, setSiteLocation] = useState('');
@@ -53,6 +55,29 @@ export function FelledTreesPage() {
 
     handleReset();
     setShowAddForm(false);
+  }
+
+  // Update the selected record
+  async function handleUpdateRecord(values: FelledTreeCreateInput) {
+    if (!editingRecord) return;
+
+    const updatedRecord = await updateFelledTree(
+      editingRecord.id,
+      values,
+    );
+
+    if (!updatedRecord) {
+      throw new Error('Record not found.');
+    }
+
+    setItems((previous) =>
+      previous.map((item) =>
+        item.id === updatedRecord.id ? updatedRecord : item,
+      ),
+    );
+
+    setSelectedRecord(updatedRecord);
+    setEditingRecord(null);
   }
 
   // Validate and apply selected filters.
@@ -117,30 +142,25 @@ export function FelledTreesPage() {
         ))
     );
   });
+    function actionsFor(item: FelledTree): RowMenuItem[] {
+    const actions: RowMenuItem[] = [
+      {
+        label: 'View',
+        icon: 'eye',
+        onSelect: () => setSelectedRecord(item),
+      },
+    ];
 
-  
-  if (selectedRecord) {
-    return (
-      <section className={styles.page}>
-        <FelledTreeDetails
-          record={selectedRecord}
-          onBack={() => setSelectedRecord(null)}
-          onEdit={() => {}}
-        />
-      </section>
-    );
-}
-  if (showAddForm) {
-  return (
-    <section className={styles.page}>
-      <FelledTreeForm
-        mode="add"
-        onSubmit={handleCreateRecord}
-        onCancel={() => setShowAddForm(false)}
-      />
-    </section>
-  );
-}
+    if (canEdit) {
+      actions.push({
+        label: 'Edit',
+        icon: 'edit',
+        onSelect: () => setEditingRecord(item),
+      });
+    }
+
+    return actions;
+  }
 
 return (
   <section className={styles.page} aria-labelledby="felled-trees-title">
@@ -152,12 +172,14 @@ return (
           </h1>
         </div>
 
-        <Button
+        {canCreate && (
+          <Button
           leftIcon={<Icon name="plus" />}
           onClick={() => setShowAddForm(true)}
->
-          Add Felled Tree
-        </Button>
+          >
+            Add Felled Tree
+          </Button>
+        )}
       </header>
 
       <div className={styles.filterCard}>
@@ -302,29 +324,16 @@ return (
                       <td>{item.fellingTeam}</td>
 
                       <td>
-                        <span
-                          className={`${styles.status} ${STATUS_CLASS[item.status]}`}
-                        >
-                          {item.status === 'COMPLETED'
-                            ? 'Completed'
-                            : 'Pending'}
-                        </span>
+                        <Badge tone={item.status === 'COMPLETED' ? 'ok' : 'warn'}>
+                          {item.status === 'COMPLETED' ? 'Completed' : 'Pending'}
+                        </Badge>
                       </td>
 
                       <td>
-                        <div className={styles.actions}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setSelectedRecord(item)}
-                            >
-                              View
-                          </Button>
-
-                          <Button variant="ghost" size="sm" disabled>
-                            Edit
-                          </Button>
-                        </div>
+                        <RowMenu
+                          label={`Actions for ${item.recordId}`}
+                          items={actionsFor(item)}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -344,6 +353,30 @@ return (
           </>
         )}
       </div>
+
+      {selectedRecord && !editingRecord && (
+        <FelledTreeDetails
+          record={selectedRecord}
+          onBack={() => setSelectedRecord(null)}
+          onEdit={canEdit ? () => setEditingRecord(selectedRecord) : undefined}
+        />
+      )}
+
+      {canEdit && editingRecord && (
+        <FelledTreeForm
+          mode="edit"
+          initialValues={editingRecord}
+          onSubmit={handleUpdateRecord}
+          onCancel={() => setEditingRecord(null)}
+        />
+      )}
+      {canCreate && showAddForm && (
+        <FelledTreeForm
+          mode="add"
+          onSubmit={handleCreateRecord}
+          onCancel={() => setShowAddForm(false)}
+        />
+      )}
     </section>
   );
 }
