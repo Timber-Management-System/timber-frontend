@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { EquipmentSafetyPage } from '@/modules/felling/fr-18-equipment-safety';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Equipment, labour & safety"
-      requirement="FR-18"
-      codeFolder="src/modules/felling/fr-18-equipment-safety"
-    />
-  );
+  return <EquipmentSafetyPage />;
 }
