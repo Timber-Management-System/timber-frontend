@@ -1,0 +1,156 @@
+import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import type {
+  ReconciliationPayload,
+  StockTakeRecord,
+  StockTakeSessionOption,
+} from '../types/stockTake.types';
+
+const ENDPOINT = '/inventory/stock-take';
+
+export const INITIAL_SESSIONS: StockTakeSessionOption[] = [
+  { id: 'ST-2026-014', date: '13 Nov 2026', area: 'Yard A & Finished Shed', status: 'Active' },
+  { id: 'ST-2026-013', date: '01 Nov 2026', area: 'All Locations', status: 'Completed' },
+  { id: 'ST-2026-012', date: '15 Oct 2026', area: 'Sawmill WIP Zone', status: 'Completed' },
+  { id: 'ST-2026-011', date: '01 Oct 2026', area: 'Yard B Round Logs', status: 'Completed' },
+  { id: 'ST-2026-010', date: '15 Sep 2026', area: 'Finished Timber Racks', status: 'Completed' },
+];
+
+export const INITIAL_RECORDS: StockTakeRecord[] = [
+  {
+    id: 'REC-2026-088',
+    sessionId: 'ST-2026-014',
+    itemCode: 'FT-0110',
+    speciesAndSize: 'Mahogany Planks 50x100',
+    grade: 'Gr-B',
+    location: 'Rack 18',
+    systemVolumeM3: 3.0,
+    physicalVolumeM3: 3.0,
+    varianceM3: 0.0,
+    variancePercent: 0.0,
+    minThresholdM3: 10.0,
+    status: 'LOW_STOCK',
+    countedBy: 'N. Fernando',
+    countedAt: '13 Nov 2026',
+  },
+  {
+    id: 'REC-2026-089',
+    sessionId: 'ST-2026-014',
+    itemCode: 'FT-0102',
+    speciesAndSize: 'Teak Sawn 25x100',
+    grade: 'Gr-A',
+    location: 'Rack 17',
+    systemVolumeM3: 35.0,
+    physicalVolumeM3: 33.5,
+    varianceM3: -1.5,
+    variancePercent: -4.29,
+    minThresholdM3: 10.0,
+    status: 'VARIANCE',
+    countedBy: 'N. Fernando',
+    countedAt: '13 Nov 2026',
+  },
+  {
+    id: 'REC-2026-090',
+    sessionId: 'ST-2026-014',
+    itemCode: 'LOG-001',
+    speciesAndSize: 'Teak Round Log (5.0m)',
+    grade: 'Raw',
+    location: 'Yard A',
+    systemVolumeM3: 0.63,
+    physicalVolumeM3: 0.63,
+    varianceM3: 0.0,
+    variancePercent: 0.0,
+    minThresholdM3: 5.0,
+    status: 'MATCHED',
+    countedBy: 'N. Fernando',
+    countedAt: '13 Nov 2026',
+  },
+  {
+    id: 'REC-2026-091',
+    sessionId: 'ST-2026-014',
+    itemCode: 'FT-0108',
+    speciesAndSize: 'Jak Planks 25x150',
+    grade: 'Gr-A',
+    location: 'Rack 12',
+    systemVolumeM3: 4.2,
+    physicalVolumeM3: 4.2,
+    varianceM3: 0.0,
+    variancePercent: 0.0,
+    minThresholdM3: 8.0,
+    status: 'LOW_STOCK',
+    countedBy: 'N. Fernando',
+    countedAt: '13 Nov 2026',
+  },
+  {
+    id: 'REC-2026-092',
+    sessionId: 'ST-2026-014',
+    itemCode: 'WIP-007',
+    speciesAndSize: 'Teak WIP Beams',
+    grade: 'WIP',
+    location: 'Sawmill',
+    systemVolumeM3: 12.5,
+    physicalVolumeM3: 11.8,
+    varianceM3: -0.7,
+    variancePercent: -5.6,
+    minThresholdM3: 5.0,
+    status: 'PENDING_APPROVAL',
+    countedBy: 'N. Fernando',
+    countedAt: '13 Nov 2026',
+  },
+  {
+    id: 'REC-2026-093',
+    sessionId: 'ST-2026-014',
+    itemCode: 'LOG-014',
+    speciesAndSize: 'Mahogany Round Log',
+    grade: 'Raw',
+    location: 'Yard B',
+    systemVolumeM3: 1.45,
+    physicalVolumeM3: 1.45,
+    varianceM3: 0.0,
+    variancePercent: 0.0,
+    minThresholdM3: 4.0,
+    status: 'MATCHED',
+    countedBy: 'N. Fernando',
+    countedAt: '13 Nov 2026',
+  },
+];
+
+export async function fetchStockTakeRecords(sessionId?: string): Promise<StockTakeRecord[]> {
+  if (USE_MOCK_API) {
+    return INITIAL_RECORDS;
+  }
+  return api.get<StockTakeRecord[]>(`${ENDPOINT}/records`, {
+    query: sessionId ? { sessionId } : undefined,
+  });
+}
+
+export async function approveReconciliation(
+  record: StockTakeRecord,
+  payload: ReconciliationPayload
+): Promise<StockTakeRecord> {
+  if (USE_MOCK_API) {
+    const isLow = record.physicalVolumeM3 < record.minThresholdM3;
+    return {
+      ...record,
+      systemVolumeM3: record.physicalVolumeM3,
+      varianceM3: 0,
+      variancePercent: 0,
+      status: isLow ? 'LOW_STOCK' : 'MATCHED',
+      decisionReason: payload.auditNote,
+    };
+  }
+  return api.post<StockTakeRecord>(`${ENDPOINT}/records/${record.id}/approve`, payload);
+}
+
+export async function rejectReconciliation(
+  record: StockTakeRecord,
+  reason: string
+): Promise<StockTakeRecord> {
+  if (USE_MOCK_API) {
+    return {
+      ...record,
+      status: 'PENDING_APPROVAL',
+      decisionReason: reason,
+    };
+  }
+  return api.post<StockTakeRecord>(`${ENDPOINT}/records/${record.id}/reject`, { reason });
+}

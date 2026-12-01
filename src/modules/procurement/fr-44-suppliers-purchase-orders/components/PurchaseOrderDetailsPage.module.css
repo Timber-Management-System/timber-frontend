@@ -1,0 +1,142 @@
+﻿.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 28px 36px;
+}
+
+.card {
+  padding: 24px;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.eyebrow {
+  display: block;
+  color: var(--color-text-muted, #6b7280);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 7px;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sectionTitle {
+  margin: 0 0 20px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 28px;
+  padding-top: 22px;
+}
+
+.infoGrid div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.infoGrid span {
+  color: var(--color-text-muted, #6b7280);
+  font-size: 13px;
+}
+
+.infoGrid strong {
+  color: var(--color-text, #202820);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.table th {
+  padding: 13px 14px;
+  background: var(--color-surface-subtle, #f8f8f6);
+  color: var(--color-text-muted, #667064);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.amount {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.table tfoot td {
+  font-weight: 700;
+  background: var(--color-surface-subtle, #f8f8f6);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.backLink {
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 17px;
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .backLink {
+    width: 100%;
+  }
+}
+
+@media print {
+  .actions {
+    display: none;
+  }
+
+  .page {
+    padding: 0;
+  }
+}
