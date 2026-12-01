@@ -1,0 +1,52 @@
+{
+  "purchaseOrders": {
+    "title": "Purchase Orders",
+    "description": "Create and manage supplier purchase orders.",
+    "create": "Create Purchase Order",
+    "searchPlaceholder": "Search by PO number or supplier",
+    "allStatuses": "All Statuses",
+    "search": "Search",
+    "reset": "Reset",
+    "totalOrders": "Total Purchase Orders",
+    "pendingOrders": "Pending Orders",
+    "approvedOrders": "Approved Orders",
+    "completedOrders": "Completed Orders",
+    "poNumber": "PO Number",
+    "supplier": "Supplier",
+    "orderDate": "Order Date",
+    "expectedDate": "Expected Date",
+    "totalAmount": "Total Amount",
+    "status": "Status",
+    "action": "Action",
+    "view": "View"
+  },
+  "suppliers": {
+    "title": "Supplier Management",
+    "description": "Manage supplier information and supplier records.",
+    "add": "Add New Supplier",
+    "searchPlaceholder": "Search supplier name or ID",
+    "allCategories": "All Categories",
+    "allStatuses": "All Statuses",
+    "totalSuppliers": "Total Suppliers",
+    "activeSuppliers": "Active Suppliers",
+    "inactiveSuppliers": "Inactive Suppliers",
+    "supplierCategories": "Supplier Categories",
+    "supplierId": "Supplier ID",
+    "supplierName": "Supplier Name",
+    "category": "Category",
+    "contactNumber": "Contact Number",
+    "status": "Status",
+    "view": "View",
+    "edit": "Edit"
+  },
+  "common": {
+    "dashboard": "Dashboard",
+    "procurement": "Procurement",
+    "actions": "Actions",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page",
+    "of": "of",
+    "noRecords": "No records found."
+  }
+}
