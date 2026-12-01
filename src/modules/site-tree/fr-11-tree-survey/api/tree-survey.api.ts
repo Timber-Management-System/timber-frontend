@@ -10,7 +10,7 @@ import type { SurveyTree, SurveyTreeInput, TreeStatus, TreeSurveyFilters } from 
 
 /** TODO: confirm the path with the backend contract (docs/api/). */
 const ENDPOINT = '/site-tree/trees';
-const MOCK_KEY = 'site-tree.fr11.trees';
+const MOCK_KEY = 'site-tree.fr11.trees.v2';
 
 /** TODO: load species and the protected list from master data (FR-57) / FR-13 when they are ready. */
 export const SPECIES: { name: string; protected?: boolean }[] = [
@@ -49,13 +49,14 @@ function tree(
   longitude: number,
   surveyedBy: string,
   status: TreeStatus,
+  site: { id: string; name: string } = { id: '1', name: 'Site A / Lot 4' },
   photo = 'photo.jpg',
 ): SurveyTree {
   return {
     id,
     treeId,
-    siteLotId: '1',
-    siteLot: 'Site A / Lot 4',
+    siteLotId: site.id,
+    siteLot: site.name,
     species,
     girth,
     height,
@@ -70,14 +71,69 @@ function tree(
   };
 }
 
+/** Sample sites (same ids and places as the FR-10 sample data) with how many sample trees to scatter on each. */
+const SAMPLE_SITES = [
+  { id: '1', name: 'Site A / Lot 4', latitude: 7.0447, longitude: 80.2551, trees: 0 },
+  { id: '2', name: 'Site A / Lot 6', latitude: 7.0461, longitude: 80.2603, trees: 7 },
+  { id: '3', name: 'Site B / Lot 1', latitude: 6.6233, longitude: 80.5422, trees: 8 },
+  { id: '5', name: 'Site D / Lot 3', latitude: 7.1502, longitude: 80.7712, trees: 6 },
+  { id: '6', name: 'Site E / Lot 1', latitude: 6.3012, longitude: 80.3234, trees: 6 },
+  { id: '7', name: 'Site F / Lot 5', latitude: 7.3331, longitude: 80.3008, trees: 5 },
+];
+
+/** A small repeatable "random" generator, so the sample trees are the same on every load. */
+function sampleRandom(seedValue: number) {
+  let a = seedValue;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const SAMPLE_STATUSES: TreeStatus[] = [
+  'APPROVED',
+  'PENDING_APPROVAL',
+  'APPROVED',
+  'PENDING_APPROVAL',
+  'REJECTED',
+  'FELLED',
+];
+const SAMPLE_SURVEYORS = ['K. Perera', 'A. Silva', 'N. Fernando'];
+
 function seed(): SurveyTree[] {
-  return [
+  const trees = [
     tree('1', 'TREE-025', 'Teak', 148, 18.5, 7.0441, 80.2549, 'K. Perera', 'FELLED'),
     tree('2', 'TREE-031', 'Teak', 176, 21, 7.0443, 80.2553, 'K. Perera', 'APPROVED'),
     tree('3', 'TREE-032', 'Mahogany', 132, 16, 7.0449, 80.2556, 'A. Silva', 'PENDING_APPROVAL'),
     tree('4', 'TREE-033', 'Ebony (Kaluwara)', 95, 12, 7.0452, 80.2551, 'A. Silva', 'PROTECTED'),
     tree('5', 'TREE-034', 'Teak', 120, 15.5, 7.0447, 80.2559, 'A. Silva', 'REJECTED'),
   ];
+  // Random-looking sample trees spread around each of the other sample sites (about 300 m across).
+  const random = sampleRandom(2026);
+  for (const site of SAMPLE_SITES) {
+    for (let i = 0; i < site.trees; i++) {
+      const n = trees.length + 1;
+      const species = SPECIES[Math.floor(random() * SPECIES.length)];
+      const status = species.protected ? 'PROTECTED' : SAMPLE_STATUSES[Math.floor(random() * SAMPLE_STATUSES.length)];
+      trees.push(
+        tree(
+          String(n),
+          `TREE-${String(n + 25).padStart(3, '0')}`,
+          species.name,
+          Math.round(80 + random() * 110),
+          Math.round((10 + random() * 14) * 2) / 2,
+          Number((site.latitude + (random() - 0.5) * 0.006).toFixed(6)),
+          Number((site.longitude + (random() - 0.5) * 0.006).toFixed(6)),
+          SAMPLE_SURVEYORS[Math.floor(random() * SAMPLE_SURVEYORS.length)],
+          status,
+          { id: site.id, name: site.name },
+        ),
+      );
+    }
+  }
+  return trees;
 }
 
 function matches(t: SurveyTree, f: TreeSurveyFilters): boolean {

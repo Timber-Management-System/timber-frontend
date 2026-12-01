@@ -38,6 +38,10 @@
     "progress": "Progress",
     "completed": "completed"
   },
+  "map": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
   "validation": {
     "required": "This field is required.",
     "email": "Enter a valid email address.",
@@ -903,9 +907,10 @@
       "details": "Site details"
     },
     "map": {
-      "list": "Map – site boundaries & tree pins (coming with WR-06)",
-      "form": "Map to pick a point / draw a boundary (coming with WR-06)",
-      "detail": "Map – lot boundary and tree pins (coming with WR-06)"
+      "list": "Map of sites and lots. Pins are coloured by status; select a pin to see its name.",
+      "form": "Map – click to set the site location",
+      "detail": "Map – location of this site",
+      "picked": "Selected location"
     },
     "form": {
       "newTitle": "Register site / lot",
@@ -1014,6 +1019,13 @@
     "errors": {
       "latitude": "Latitude must be between -90 and 90.",
       "longitude": "Longitude must be between -180 and 180."
+    },
+    "map": {
+      "title": "Tree map",
+      "hint": "{count} surveyed trees shown. Select a pin to see the tree.",
+      "detail": "Map – location of this tree",
+      "form": "Map – click to set the tree location",
+      "picked": "Selected location"
     }
   },
   "treeApproval": {
