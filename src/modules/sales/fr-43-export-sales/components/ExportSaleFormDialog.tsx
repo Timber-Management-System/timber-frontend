@@ -6,7 +6,7 @@
  *   Step 2: Timber & Valuation (species/grade, currency, volume m³, total value, note)
  *   Step 3: Review & BR-12 compliance summary
  */
-import { useState, type FormEvent } from 'react';
+import { useState, type KeyboardEvent, type SubmitEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -22,8 +22,10 @@ import { createExportSale, updateExportSale } from '../api/export-sales.api';
 import {
   DRAFT_FIELDS,
   NAME_MAX,
+  NOTE_MAX,
   STEP_FIELDS,
   firstStepWithError,
+  isoDateOffset,
   toExportSaleInput,
   validateExportSale,
   type FieldErrors,
@@ -76,9 +78,8 @@ const CURRENCY_OPTIONS: { value: ExportCurrency; label: string }[] = [
 const FORM_ID = 'export-sale-form';
 const LAST_STEP = STEP_FIELDS.length - 1;
 
-function today(): string {
-  const d = new Date();
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+function blockInvalidNumericKey(e: KeyboardEvent<HTMLInputElement>) {
+  if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault();
 }
 
 function toDateInput(value: string | undefined, fallback = ''): string {
@@ -103,8 +104,9 @@ export function ExportSaleFormDialog({
   const t = useT();
   const locale = useLocale();
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState<ExportSaleFormValues>({
-    orderDate: toDateInput(item?.orderDate, today()),
+  const [initialValues] = useState<ExportSaleFormValues>(() => ({
+    orderDate: toDateInput(item?.orderDate, isoDateOffset(0)),
+
     etd: toDateInput(item?.etd),
     customerName: item?.customerName ?? '',
     destinationCountry: item?.destinationCountry ?? '',
@@ -115,10 +117,22 @@ export function ExportSaleFormDialog({
     volumeM3: item?.volumeM3 === undefined ? '' : String(item.volumeM3),
     totalValue: item?.totalValue === undefined ? '' : String(item.totalValue),
     note: item?.note ?? '',
-  });
+  }));
+  const [values, setValues] = useState<ExportSaleFormValues>(initialValues);
   const [errors, setErrors] = useState<FieldErrors<ExportSaleFormValues>>({});
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState<'draft' | 'final' | null>(null);
+  const busy = saving !== null;
+  const isDirty = (Object.keys(initialValues) as (keyof ExportSaleFormValues)[]).some(
+    (k) => values[k] !== initialValues[k],
+  );
+
+  const originalOrderDate = item?.orderDate ? item.orderDate.slice(0, 10) : undefined;
+  const originalEtd = item?.etd ? item.etd.slice(0, 10) : undefined;
+  const minOrderDate =
+    originalOrderDate && originalOrderDate < isoDateOffset(-7) ? originalOrderDate : isoDateOffset(-7);
+  const minEtdDate = values.orderDate && values.orderDate > isoDateOffset(0) ? values.orderDate : isoDateOffset(0);
 
   const isDraft = !item || item.orderStatus === 'DRAFT';
   const steps = [t('exportSales.step.information'), t('exportSales.step.valuation'), t('exportSales.step.review')];
@@ -130,20 +144,38 @@ export function ExportSaleFormDialog({
   const unitRate = hasValidVolume && hasValidValue ? parsedValue / parsedVolume : null;
 
   const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string } }) => {
+    setConfirmDiscard(false);
     setValues((v) => ({ ...v, [field]: e.target.value }));
     if (errors[field]) setErrors((errs) => ({ ...errs, [field]: undefined }));
   };
 
   const errorText = (field: keyof ExportSaleFormValues) => errors[field] && t(errors[field], { max: NAME_MAX });
-
+  function requestClose() {
+    if (busy) return;
+    if (isDirty) {
+      setConfirmDiscard(true);
+      return;
+    }
+    onClose();
+  }
   function next() {
-    const found = validateExportSale(values, STEP_FIELDS[step]);
+    setConfirmDiscard(false);
+    const found = validateExportSale(values, STEP_FIELDS[step], {
+      originalOrderDate,
+      originalEtd,
+      isDraft: false,
+    });
     setErrors(found);
     if (Object.keys(found).length === 0) setStep((s) => s + 1);
   }
 
   async function save(draft: boolean) {
-    const found = validateExportSale(values, draft ? DRAFT_FIELDS : undefined);
+    setConfirmDiscard(false);
+    const found = validateExportSale(values, draft ? DRAFT_FIELDS : undefined, {
+      originalOrderDate,
+      originalEtd,
+      isDraft: draft,
+    });
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setStep(Math.max(0, firstStepWithError(found)));
@@ -165,19 +197,18 @@ export function ExportSaleFormDialog({
     }
   }
 
-  function onSubmit(e: FormEvent) {
+  function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (step < LAST_STEP) next();
     else void save(false);
   }
 
-  const busy = saving !== null;
   const finalLabel = isDraft ? t('exportSales.submit') : t('common.saveChanges');
 
   return (
     <Dialog
       open
-      onClose={onClose}
+      onClose={requestClose}
       size="lg"
       bodyTone="sections"
       eyebrow={t('exportSales.eyebrow')}
@@ -195,10 +226,11 @@ export function ExportSaleFormDialog({
       closeLabel={t('common.close')}
       dismissible={!busy}
       footerStart={
-        <Button variant="ghost" onClick={onClose} disabled={busy}>
+        <Button variant="ghost" onClick={requestClose} disabled={busy}>
           {t('common.cancel')}
         </Button>
       }
+
       footer={
         <>
           {step > 0 && (
@@ -223,8 +255,20 @@ export function ExportSaleFormDialog({
       }
     >
       <form id={FORM_ID} onSubmit={onSubmit} noValidate className={styles.form}>
+        {confirmDiscard && (
+          <div className={styles.discardBar} role="alert">
+            <span>{t('exportSales.discardTitle')}</span>
+            <div className={styles.discardActions}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmDiscard(false)}>
+                {t('exportSales.keepEditing')}
+              </Button>
+              <Button type="button" variant="danger" size="sm" onClick={onClose}>
+                {t('exportSales.discard')}
+              </Button>
+            </div>
+          </div>
+        )}
         {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
-
         {step === 0 && (
           <>
             <FormSection number="01" title={t('exportSales.section.order')}>
@@ -238,6 +282,7 @@ export function ExportSaleFormDialog({
               <TextField
                 label={t('exportSales.field.orderDate')}
                 type="date"
+                min={minOrderDate}
                 value={values.orderDate}
                 onChange={set('orderDate')}
                 error={errorText('orderDate')}
@@ -247,9 +292,12 @@ export function ExportSaleFormDialog({
               <TextField
                 label={t('exportSales.field.etd')}
                 type="date"
+                min={minEtdDate}
                 value={values.etd}
                 onChange={set('etd')}
+                error={errorText('etd')}
                 hint={t('exportSales.etdHint')}
+                required
               />
               <SelectField
                 label={t('exportSales.field.container')}
@@ -265,7 +313,7 @@ export function ExportSaleFormDialog({
                 value={values.customerName}
                 onChange={set('customerName')}
                 error={errorText('customerName')}
-                maxLength={NAME_MAX}
+                hint={`${values.customerName.trim().length} / ${NAME_MAX}`}
                 required
               />
               <SelectField
@@ -315,8 +363,10 @@ export function ExportSaleFormDialog({
               type="number"
               inputMode="decimal"
               min={0.01}
+              step="0.01"
               value={values.volumeM3}
               onChange={set('volumeM3')}
+              onKeyDown={blockInvalidNumericKey}
               error={errorText('volumeM3')}
               hint={t('exportSales.volumeBasisHint')}
               required
@@ -325,10 +375,12 @@ export function ExportSaleFormDialog({
             <TextField
               label={t('exportSales.field.totalValue', { currency: values.currency })}
               type="number"
-              inputMode="numeric"
+              inputMode="decimal"
               min={1}
+              step="0.01"
               value={values.totalValue}
               onChange={set('totalValue')}
+              onKeyDown={blockInvalidNumericKey}
               error={errorText('totalValue')}
               hint={
                 unitRate !== null
@@ -338,7 +390,13 @@ export function ExportSaleFormDialog({
               required
             />
             <FullWidth>
-              <TextField label={t('exportSales.field.note')} value={values.note} onChange={set('note')} />
+              <TextField
+                label={t('exportSales.field.note')}
+                value={values.note}
+                onChange={set('note')}
+                error={errorText('note')}
+                hint={`${values.note.trim().length} / ${NOTE_MAX}`}
+              />
             </FullWidth>
           </FormSection>
         )}

@@ -406,17 +406,54 @@ export async function uploadExportDocument(
   });
 }
 
+/** Removes an uploaded export document from an editable order and recalculates BR-12 readiness. */
+export async function removeExportDocument(
+  id: string,
+  docType: ExportDocType,
+): Promise<ExportSaleItem> {
+  if (!USE_MOCK_API) {
+    // TODO: confirm exact document removal endpoint with backend team
+    return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}/remove`, {});
+  }
+  await mockDelay();
+  return changeMockItem(id, (item) => {
+    if (!isEditable(item.orderStatus)) {
+      throw new MockApiError('NOT_EDITABLE', 409);
+    }
+    const documents = item.documents.map((doc) =>
+      doc.type === docType
+        ? {
+            ...doc,
+            number: undefined,
+            fileName: undefined,
+            status: (doc.requiredBeforeDispatch ? 'MISSING' : 'PENDING') as ExportDocument['status'],
+          }
+        : doc,
+    );
+    return {
+      ...item,
+      documents,
+      documentStatus: computeDocumentStatus(documents),
+    };
+  });
+}
+
 /**
  * Release for dispatch (BR-12 -> DOCS_READY) or cancel/reject with an audit reason (FR-03 / BR-09).
  */
+
 export async function decideExportSale(
   id: string,
   decision: ExportSaleDecision,
   reason: string,
 ): Promise<ExportSaleItem> {
+  const cleanReason = reason.trim();
+  if (decision === 'REJECTED' && !cleanReason) {
+    throw new MockApiError('REASON_REQUIRED', 400);
+  }
   if (!USE_MOCK_API) {
     const action = decision === 'APPROVED' ? 'approve' : 'reject';
-    return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/${action}`, { reason });
+    return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/${action}`, { reason: cleanReason });
   }
   await mockDelay();
   return changeMockItem(id, (item) => {
@@ -428,7 +465,7 @@ export async function decideExportSale(
       ...item,
       orderStatus: decision === 'APPROVED' ? 'DOCS_READY' : 'CANCELLED',
       documentStatus: decision === 'APPROVED' ? 'APPROVED' : item.documentStatus,
-      decisionReason: reason || undefined,
+      decisionReason: cleanReason || undefined,
     };
   });
 }

@@ -19,7 +19,7 @@ import { Dialog } from '@/shared/components/ui/Dialog';
 import { formatDate } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { uploadExportDocument } from '../api/export-sales.api';
+import { removeExportDocument, uploadExportDocument } from '../api/export-sales.api';
 import type { ExportDocType, ExportSaleItem } from '../types/export-sales.types';
 
 import styles from './ExportSalesPage.module.css';
@@ -43,7 +43,8 @@ const DOC_PREFIX: Record<ExportDocType, string> = {
   CERTIFICATE_OF_ORIGIN: 'CO',
   BILL_OF_LADING: 'BL',
 };
-
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB (D-10)
+const ALLOWED_FILE_EXT = /\.(pdf|jpe?g|png)$/i;
 const LIFECYCLE_STEPS = ['DRAFT', 'PENDING_DOCS', 'DOCS_READY', 'DISPATCHED'] as const;
 
 function lifecycleIndex(status: ExportSaleItem['orderStatus']): number {
@@ -71,8 +72,8 @@ export function ExportSaleDetailsDialog({
   const locale = useLocale();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeDocType, setActiveDocType] = useState<ExportDocType | null>(null);
-  const [uploadingType, setUploadingType] = useState<ExportDocType | null>(null);
-  const [uploadError, setUploadError] = useState(false);
+  const [busyDocType, setBusyDocType] = useState<ExportDocType | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const decidable = isDecidable(item.orderStatus);
   const editable = isEditable(item.orderStatus);
@@ -89,7 +90,7 @@ export function ExportSaleDetailsDialog({
 
   function triggerUpload(docType: ExportDocType) {
     setActiveDocType(docType);
-    setUploadError(false);
+    setUploadError(null);
     fileInputRef.current?.click();
   }
 
@@ -98,11 +99,24 @@ export function ExportSaleDetailsDialog({
     e.target.value = '';
     if (!file || !activeDocType || !onUpdated) return;
 
+    if (!ALLOWED_FILE_EXT.test(file.name)) {
+      setUploadError(t('exportSales.validation.fileType'));
+      setActiveDocType(null);
+      return;
+    }
+
+    if (file.size > MAX_FILE_BYTES) {
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      setUploadError(t('exportSales.validation.fileTooLarge', { size: sizeMb }));
+      setActiveDocType(null);
+      return;
+    }
+
     const seq = item.reference.replace(/\D/g, '').padStart(4, '0');
     const docNumber = `${DOC_PREFIX[activeDocType]}-${seq}`;
 
-    setUploadingType(activeDocType);
-    setUploadError(false);
+    setBusyDocType(activeDocType);
+    setUploadError(null);
     try {
       const updated = await uploadExportDocument(item.id, activeDocType, {
         number: docNumber,
@@ -110,13 +124,25 @@ export function ExportSaleDetailsDialog({
       });
       onUpdated(updated);
     } catch {
-      setUploadError(true);
+      setUploadError(t('common.saveError'));
     } finally {
-      setUploadingType(null);
+      setBusyDocType(null);
       setActiveDocType(null);
     }
   }
-
+  async function handleRemoveDocument(docType: ExportDocType) {
+    if (!onUpdated) return;
+    setBusyDocType(docType);
+    setUploadError(null);
+    try {
+      const updated = await removeExportDocument(item.id, docType);
+      onUpdated(updated);
+    } catch {
+      setUploadError(t('common.saveError'));
+    } finally {
+      setBusyDocType(null);
+    }
+  }
   const shipmentRows: [string, ReactNode][] = [
     [
       t('exportSales.field.salesOrder'),
@@ -129,7 +155,7 @@ export function ExportSaleDetailsDialog({
     [
       t('exportSales.field.volume'),
       item.volumeM3 !== undefined
-        ? `${item.volumeM3.toFixed(item.volumeM3 % 1 === 0 ? 0 : 2)} m³ ${item.speciesGrade}`.trim()
+        ? `${item.volumeM3.toFixed(2)} m³ ${item.speciesGrade}`.trim()
         : item.speciesGrade || '—',
     ],
     [
@@ -231,79 +257,103 @@ export function ExportSaleDetailsDialog({
         {br12Blocked && <Callout tone="crit">{t('exportSales.br12MissingSpecific', { docs: missingList })}</Callout>}
 
         {!br12Blocked && item.orderStatus === 'PENDING_DOCS' && (
-          <Callout tone="ok">{t('exportSales.br12ReadyToRelease')}</Callout>
+          <Callout tone="ok">
+            {onApprove ? t('exportSales.br12ReadyForManagement') : t('exportSales.br12AwaitingManagement')}
+          </Callout>
         )}
 
-        {uploadError && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {uploadError && <Callout tone="crit">{uploadError}</Callout>}
 
-        {/* S-08.12 Two-column layout: Export documents table + Shipment summary card */}
-        <div className={styles.detailGrid}>
-          <section className={styles.panelCard} aria-labelledby="export-docs-heading">
-            <h3 id="export-docs-heading" className={styles.panelHeading}>
-              {t('exportSales.documentsHeading')}
-            </h3>
-            <div className={styles.tableWrap}>
-              <table className={styles.docTable}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('exportSales.docCol.document')}</th>
-                    <th scope="col">{t('exportSales.docCol.number')}</th>
-                    <th scope="col">{t('exportSales.docCol.issuedBy')}</th>
-                    <th scope="col">{t('exportSales.docCol.file')}</th>
-                    <th scope="col">{t('exportSales.docCol.status')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {item.documents.map((doc) => {
-                    const isUploading = uploadingType === doc.type;
-                    return (
-                      <tr key={doc.type}>
-                        <td className={styles.docName}>{t(docTypeKey(doc.type))}</td>
-                        <td className={styles.mono}>{doc.number ?? '—'}</td>
-                        <td>{doc.issuedBy}</td>
-                        <td>
-                          {doc.fileName ? (
-                            <span className={styles.docFile}>{doc.fileName}</span>
-                          ) : doc.afterLoading ? (
-                            <span className={styles.muted}>{t('exportSales.afterLoading')}</span>
-                          ) : canUpload ? (
-                            <button
-                              type="button"
-                              className={styles.uploadLink}
-                              onClick={() => triggerUpload(doc.type)}
-                              disabled={uploadingType !== null}
-                            >
-                              {isUploading ? t('exportSales.uploading') : t('exportSales.upload')}
-                            </button>
-                          ) : (
-                            <span className={styles.muted}>{t('exportSales.upload')}</span>
-                          )}
-                        </td>
-                        <td>
-                          <Badge tone={ITEM_DOC_TONE[doc.status]}>{t(itemDocStatusKey(doc.status))}</Badge>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
+        {/*Stacked full-width Shipment summary (2-col grid) above Export documents table */}
+        <section className={styles.panelCard} aria-labelledby="shipment-summary-heading">
+          <h3 id="shipment-summary-heading" className={styles.panelHeading}>
+            {t('exportSales.shipmentHeading')}
+          </h3>
+          <dl className={styles.shipmentGrid}>
+            {shipmentRows.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-          <aside className={styles.panelCard} aria-labelledby="shipment-summary-heading">
-            <h3 id="shipment-summary-heading" className={styles.panelHeading}>
-              {t('exportSales.shipmentHeading')}
-            </h3>
-            <dl className={styles.details}>
-              {shipmentRows.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </aside>
-        </div>
+        <section className={styles.panelCard} aria-labelledby="export-docs-heading">
+          <h3 id="export-docs-heading" className={styles.panelHeading}>
+            {t('exportSales.documentsHeading')}
+          </h3>
+          <div className={styles.tableWrap}>
+            <table className={styles.docTable}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('exportSales.docCol.document')}</th>
+                  <th scope="col">{t('exportSales.docCol.number')}</th>
+                  <th scope="col">{t('exportSales.docCol.issuedBy')}</th>
+                  <th scope="col">{t('exportSales.docCol.file')}</th>
+                  <th scope="col">{t('exportSales.docCol.status')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {item.documents.map((doc) => {
+                  const isBusy = busyDocType === doc.type;
+                  return (
+                    <tr key={doc.type}>
+                      <td className={styles.docName}>{t(docTypeKey(doc.type))}</td>
+                      <td className={styles.mono}>{doc.number ?? '—'}</td>
+                      <td>{doc.issuedBy}</td>
+                      <td>
+                        {doc.fileName ? (
+                          <div className={styles.fileCell}>
+                            <span className={styles.filePill} title={doc.fileName}>
+                              {doc.fileName}
+                            </span>
+                            {canUpload && (
+                              <span className={styles.fileActions}>
+                                <button
+                                  type="button"
+                                  className={styles.uploadLink}
+                                  onClick={() => triggerUpload(doc.type)}
+                                  disabled={busyDocType !== null}
+                                >
+                                  {t('exportSales.replace')}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.removeLink}
+                                  onClick={() => void handleRemoveDocument(doc.type)}
+                                  disabled={busyDocType !== null}
+                                >
+                                  {t('exportSales.remove')}
+                                </button>
+                              </span>
+                            )}
+                          </div>
+                        ) : doc.afterLoading ? (
+                          <span className={styles.muted}>{t('exportSales.afterLoading')}</span>
+                        ) : canUpload ? (
+                          <button
+                            type="button"
+                            className={styles.uploadLink}
+                            onClick={() => triggerUpload(doc.type)}
+                            disabled={busyDocType !== null}
+                          >
+                            {isBusy ? t('exportSales.uploading') : t('exportSales.upload')}
+                          </button>
+                        ) : (
+                          <span className={styles.muted}>{t('exportSales.upload')}</span>
+                        )}
+                      </td>
+                      <td>
+                        <Badge tone={ITEM_DOC_TONE[doc.status]}>{t(itemDocStatusKey(doc.status))}</Badge>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </Dialog>
   );

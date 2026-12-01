@@ -94,7 +94,11 @@ export function ExportSalesPage() {
   const viewedItem = popup?.kind === 'view' ? (items.find((i) => i.id === popup.itemId) ?? null) : null;
 
   async function decide(item: ExportSaleItem, decision: ExportSaleDecision, reason: string) {
-    const updated = await decideExportSale(item.id, decision, reason);
+    const cleanReason = reason.trim();
+    if (decision === 'REJECTED' && !cleanReason) {
+      throw new Error(t('validation.required'));
+    }
+    const updated = await decideExportSale(item.id, decision, cleanReason);
     saved(
       updated,
       t(decision === 'APPROVED' ? 'exportSales.approvedMsg' : 'exportSales.rejectedMsg', {
@@ -144,7 +148,7 @@ export function ExportSalesPage() {
       const matchQuick =
         quickFilter === 'ALL' ||
         (quickFilter === 'DISPATCHED' && (item.orderStatus === 'DISPATCHED' || item.orderStatus === 'DELIVERED')) ||
-        (quickFilter === 'BLOCKED' && item.orderStatus !== 'CANCELLED' && item.documentStatus !== 'APPROVED');
+        (quickFilter === 'BLOCKED' && item.orderStatus === 'PENDING_DOCS' && item.documentStatus !== 'APPROVED');
       return matchSearch && matchStatus && matchQuick;
     });
   }, [items, search, statusFilter, quickFilter]);
@@ -207,9 +211,10 @@ export function ExportSalesPage() {
 
   const totalOrders = items.length;
   const dispatched = items.filter((i) => i.orderStatus === 'DISPATCHED' || i.orderStatus === 'DELIVERED').length;
-  const blockedOrders = items.filter((i) => i.orderStatus !== 'CANCELLED' && i.documentStatus !== 'APPROVED').length;
-  const totalVolumeM3 = items.reduce((sum, i) => sum + (i.volumeM3 ?? 0), 0);
-
+  const blockedOrders = items.filter((i) => i.orderStatus === 'PENDING_DOCS' && i.documentStatus !== 'APPROVED').length;
+  const totalVolumeM3 = items
+    .filter((i) => i.orderStatus !== 'CANCELLED')
+    .reduce((sum, i) => sum + (i.volumeM3 ?? 0), 0);
   return (
     <div className={styles.page}>
       <PageHeader
@@ -261,22 +266,10 @@ export function ExportSalesPage() {
 
         <div className={styles.statCard}>
           <span className={styles.statLabel}>{t('exportSales.stat.totalVolume')}</span>
-          <span className={styles.statValue}>{totalVolumeM3.toFixed(1)} m³</span>
+          <span className={styles.statValue}>{totalVolumeM3.toFixed(2)} m³</span>
           <span className={styles.statSub}>{t('exportSales.stat.multiCurrencySub')}</span>
         </div>
       </div>
-
-      {/* Actionable BR-12 compliance banner */}
-      {blockedOrders > 0 && (
-        <div className={styles.bannerRow}>
-          <div className={styles.bannerMessage}>
-            <Callout tone="crit">{t('exportSales.br12Banner', { count: blockedOrders })}</Callout>
-          </div>
-          <Button variant="secondary" size="sm" onClick={() => applyQuickFilter('BLOCKED')}>
-            {quickFilter === 'BLOCKED' ? t('exportSales.showAllOrders') : t('exportSales.filterBlocked')}
-          </Button>
-        </div>
-      )}
 
       {/* Search + status filter + CSV toolbar */}
       <div className={styles.toolbar}>
@@ -377,19 +370,27 @@ export function ExportSalesPage() {
                       <span className={styles.subMono}>{item.salesOrderRef}</span>
                     </td>
                     <td>
-                      <span className={styles.primaryText}>{item.customerName}</span>
+                      <span className={styles.customerClamp} title={item.customerName}>
+                        {item.customerName}
+                      </span>
                       <span className={styles.subText}>
-                        {item.speciesGrade} · {item.container}
+                        {[item.speciesGrade, item.container].filter(Boolean).join(' · ') || '—'}
                       </span>
                     </td>
                     <td>
                       <span className={styles.country}>
-                        <Icon name="arrowUpRight" size={14} />
-                        {item.destinationCountry || '—'}
+                        {item.destinationCountry ? (
+                          <>
+                            <Icon name="arrowUpRight" size={14} />
+                            {item.destinationCountry}
+                          </>
+                        ) : (
+                          '—'
+                        )}
                       </span>
-                      <span className={styles.subMono}>{item.incoterm}</span>
+                      <span className={`${styles.subMono} ${styles.nowrap}`}>{item.incoterm || '—'}</span>
                     </td>
-                    <td className={styles.num}>{item.volumeM3 !== undefined ? item.volumeM3.toFixed(1) : '—'}</td>
+                    <td className={styles.num}>{item.volumeM3 !== undefined ? item.volumeM3.toFixed(2) : '—'}</td>
                     <td className={styles.num}>
                       {item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '—'}
                     </td>

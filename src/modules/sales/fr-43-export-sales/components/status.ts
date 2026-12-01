@@ -55,7 +55,13 @@ export function computeDocumentStatus(documents: ExportDocument[]): DocumentStat
   return 'APPROVED';
 }
 
+/** Formats currency values up to 2 decimal places (D-04), omitting .00 on whole numbers. */
 export function formatMoney(value: number, currency: ExportCurrency): string {
-  const formatted = Math.round(value).toLocaleString('en-US');
+  const rounded = Math.round(value * 100) / 100;
+  const hasCents = !Number.isInteger(rounded);
+  const formatted = rounded.toLocaleString('en-US', {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
   return `${currency} ${formatted}`;
 }
