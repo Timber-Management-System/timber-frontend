@@ -23,7 +23,7 @@
 /* ---------- Table + map (S-03.1) ---------- */
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(200px, 0.8fr);
   gap: 16px;
   align-items: start;
 }
@@ -51,9 +51,20 @@
 
 .table th,
 .table td {
-  padding: 12px;
+  padding: 12px 10px;
   border-top: 1px solid var(--tt-divider);
   color: var(--tt-text-secondary);
+}
+
+/* First and last columns line up with the "Showing…" text below the table. */
+.table th:first-child,
+.table td:first-child {
+  padding-left: 16px !important;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 16px !important;
 }
 
 .table thead th {
@@ -69,8 +80,8 @@
   background: var(--tt-surface-subtle);
 }
 
+/* Numbers line up under their headings (left, like the other columns). */
 .num {
-  text-align: right !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -117,9 +128,20 @@
   outline-offset: 2px;
 }
 
+/* View and Edit always sit side by side, so every row has the same height. */
 .rowActions {
   display: flex;
   gap: 6px;
+  white-space: nowrap;
+}
+
+/* Long status names (Sinhala / Tamil) wrap inside the badge instead of running past the table edge. */
+.status {
+  min-width: 120px;
+}
+
+.status > span {
+  white-space: normal;
 }
 
 .pager {
@@ -198,6 +220,25 @@
   text-align: right;
 }
 
+/* Slightly tighter cells on laptop screens, so the longer Sinhala / Tamil labels fit beside the map. */
+@media (max-width: 1500px) {
+  .table th,
+  .table td {
+    padding: 12px 7px;
+  }
+}
+
+/* Map moves under the table when the screen is too narrow for both. */
+@media (max-width: 1400px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mapTall {
+    min-height: 200px;
+  }
+}
+
 @media (max-width: 1100px) {
   .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -205,10 +246,6 @@
 
   .apply {
     grid-column: 1 / -1;
-  }
-
-  .split {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

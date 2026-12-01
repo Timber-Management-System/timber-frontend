@@ -1,0 +1,303 @@
+'use client';
+
+/**
+ * FR-11 · S-18.6 Add tree (dialog) and S-03.4 Tree survey – mobile. Also used to edit a tree.
+ * Tree ID and estimated volume are filled in by the system. Choosing a protected species saves the
+ * tree as Protected and blocks it from felling (BR-02).
+ * Large inputs and buttons so it works on a phone in the field (WR-01).
+ */
+import { useEffect, useState, type FormEvent } from 'react';
+
+import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { Dialog } from '@/shared/components/ui/Dialog';
+import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
+import { Icon } from '@/shared/components/ui/Icon';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextField } from '@/shared/components/ui/TextField';
+import { useSession } from '@/shared/lib/auth/SessionProvider';
+import { useT } from '@/web-requirements/wr-08-multi-language';
+
+import {
+  SPECIES,
+  createTree,
+  estimateVolume,
+  isProtected,
+  listAllTrees,
+  nextTreeId,
+  updateTree,
+} from '../api/tree-survey.api';
+import { useOnline } from '../hooks/useOnline';
+import type { SiteLotOption } from '../hooks/useSiteLotOptions';
+import { toFormValues, toTreeInput, validateTree, type TreeErrors } from '../schemas/tree-survey.schema';
+import type { SurveyTree, TreeFormValues } from '../types/tree-survey.types';
+
+import styles from './TreeSurvey.module.css';
+
+const FORM_ID = 'tree-form';
+
+type GpsState = { status: 'idle' | 'loading' | 'ok' | 'error'; accuracy?: number };
+
+export function TreeFormDialog({
+  tree,
+  siteLots,
+  defaultSiteLotId,
+  onClose,
+  onSaved,
+}: {
+  /** The tree to edit; leave out to add a new one. */
+  tree?: SurveyTree;
+  siteLots: SiteLotOption[];
+  /** Site/lot picked in the page filter, so new trees start there. */
+  defaultSiteLotId?: string;
+  onClose: () => void;
+  onSaved: (tree: SurveyTree, created: boolean) => void;
+}) {
+  const t = useT();
+  const { user } = useSession();
+  const online = useOnline();
+  const [values, setValues] = useState<TreeFormValues>(() => toFormValues(tree ?? null, defaultSiteLotId));
+  const [errors, setErrors] = useState<TreeErrors>({});
+  const [newId, setNewId] = useState('');
+  const [gps, setGps] = useState<GpsState>({ status: 'idle' });
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [added, setAdded] = useState('');
+
+  // The next Tree ID, shown as "TREE-035 (auto)".
+  useEffect(() => {
+    if (tree) return;
+    listAllTrees()
+      .then((all) => setNewId(nextTreeId(all)))
+      .catch(() => setNewId(''));
+  }, [tree, added]);
+
+  const siteLotLabel = siteLots.find((s) => s.value === values.siteLotId)?.label ?? '';
+  const err = (key: keyof TreeFormValues) => (errors[key] ? t(errors[key]!) : undefined);
+  const set = <K extends keyof TreeFormValues>(key: K, value: TreeFormValues[K]) => {
+    setValues((v) => ({ ...v, [key]: value }));
+    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+
+  const girth = Number(values.girth);
+  const height = Number(values.height);
+  const volume = girth > 0 && height > 0 ? estimateVolume(girth, height) : null;
+
+  async function save(addAnother: boolean) {
+    const found = validateTree(values);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      const input = toTreeInput(values, siteLotLabel);
+      const result = tree ? await updateTree(tree.id, input) : await createTree(input, user?.fullName ?? '');
+      onSaved(result, !tree);
+      if (addAnother) {
+        // Same site/lot and species, ready for the next tree.
+        setValues({ ...toFormValues(null, values.siteLotId), species: values.species });
+        setGps({ status: 'idle' });
+        setAdded(result.treeId);
+      } else {
+        onClose();
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    void save(false);
+  }
+
+  // "Capture GPS" asks the browser for the device position (GPS on phones, Wi-Fi on laptops).
+  function captureGps() {
+    if (!('geolocation' in navigator)) {
+      setGps({ status: 'error' });
+      return;
+    }
+    setGps({ status: 'loading' });
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setValues((v) => ({
+          ...v,
+          latitude: pos.coords.latitude.toFixed(6),
+          longitude: pos.coords.longitude.toFixed(6),
+        }));
+        setErrors((e) => ({ ...e, latitude: undefined, longitude: undefined }));
+        setGps({ status: 'ok', accuracy: Math.round(pos.coords.accuracy) });
+      },
+      () => setGps({ status: 'error' }),
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  }
+
+  const title = tree
+    ? t('treeSurvey.form.editTitle', { id: tree.treeId })
+    : siteLotLabel
+      ? t('treeSurvey.form.newTitleAt', { site: siteLotLabel })
+      : t('treeSurvey.form.newTitle');
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      size="lg"
+      bodyTone="sections"
+      eyebrow={t('treeSurvey.module')}
+      title={title}
+      description={t('treeSurvey.form.description')}
+      closeLabel={t('common.close')}
+      dismissible={!saving}
+      footerStart={
+        <Button variant="ghost" onClick={onClose} disabled={saving}>
+          {t('common.cancel')}
+        </Button>
+      }
+      footer={
+        <>
+          {!tree && (
+            <Button variant="secondary" onClick={() => void save(true)} disabled={saving}>
+              {t('treeSurvey.form.saveAndAdd')}
+            </Button>
+          )}
+          <Button type="submit" form={FORM_ID} loading={saving}>
+            {tree ? t('common.saveChanges') : t('treeSurvey.form.save')}
+          </Button>
+        </>
+      }
+    >
+      <form id={FORM_ID} onSubmit={onSubmit} noValidate className={styles.form}>
+        {!online && <Callout tone="warn">{t('treeSurvey.form.offline')}</Callout>}
+        {added && <Callout tone="ok">{t('treeSurvey.createdMsg', { id: added })}</Callout>}
+        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+
+        <FormSection number="01" title={t('treeSurvey.section.tree')}>
+          <SelectField
+            label={t('treeSurvey.field.siteLot')}
+            value={values.siteLotId}
+            onChange={(e) => set('siteLotId', e.target.value)}
+            placeholder={t('treeSurvey.form.selectSiteLot')}
+            options={siteLots}
+            error={err('siteLotId')}
+            required
+          />
+          <TextField
+            label={t('treeSurvey.field.treeId')}
+            value={tree ? tree.treeId : newId ? t('treeSurvey.form.auto', { id: newId }) : '…'}
+            readOnly
+          />
+          <SelectField
+            label={t('treeSurvey.field.species')}
+            value={values.species}
+            onChange={(e) => set('species', e.target.value)}
+            placeholder={t('treeSurvey.form.selectSpecies')}
+            options={SPECIES.map((s) => ({
+              value: s.name,
+              label: s.protected ? `${s.name} – ${t('treeSurvey.form.protected')}` : s.name,
+            }))}
+            error={err('species')}
+            required
+          />
+          <TextField
+            label={t('treeSurvey.field.volume')}
+            value={volume !== null ? t('treeSurvey.form.calculated', { volume }) : t('treeSurvey.form.calculatedEmpty')}
+            readOnly
+          />
+          <TextField
+            label={t('treeSurvey.field.girth')}
+            inputMode="decimal"
+            placeholder="0"
+            value={values.girth}
+            onChange={(e) => set('girth', e.target.value)}
+            error={err('girth')}
+            required
+          />
+          <TextField
+            label={t('treeSurvey.field.height')}
+            inputMode="decimal"
+            placeholder="0.0"
+            value={values.height}
+            onChange={(e) => set('height', e.target.value)}
+            error={err('height')}
+            required
+          />
+          {isProtected(values.species) && (
+            <FullWidth>
+              <Callout tone="crit">{t('treeSurvey.form.protectedChosen')}</Callout>
+            </FullWidth>
+          )}
+        </FormSection>
+
+        <FormSection number="02" title={t('treeSurvey.section.location')}>
+          <TextField
+            label={t('treeSurvey.field.latitude')}
+            icon="mapPin"
+            inputMode="decimal"
+            placeholder="7.0000"
+            value={values.latitude}
+            onChange={(e) => set('latitude', e.target.value)}
+            error={err('latitude')}
+            required
+          />
+          <TextField
+            label={t('treeSurvey.field.longitude')}
+            icon="mapPin"
+            inputMode="decimal"
+            placeholder="80.0000"
+            value={values.longitude}
+            onChange={(e) => set('longitude', e.target.value)}
+            error={err('longitude')}
+            required
+          />
+          <FullWidth>
+            <Button
+              variant="secondary"
+              leftIcon={<Icon name="mapPin" />}
+              onClick={captureGps}
+              loading={gps.status === 'loading'}
+            >
+              {t('treeSurvey.form.captureGps')}
+            </Button>
+          </FullWidth>
+          {gps.status === 'ok' && (
+            <FullWidth>
+              <Callout tone="ok">{t('treeSurvey.form.gpsFound', { accuracy: gps.accuracy ?? 0 })}</Callout>
+            </FullWidth>
+          )}
+          {gps.status === 'error' && (
+            <FullWidth>
+              <Callout tone="warn">{t('treeSurvey.form.gpsBlocked')}</Callout>
+            </FullWidth>
+          )}
+          <FullWidth>
+            {/* On phones this opens the camera. Only the file name is kept until the upload endpoint exists. */}
+            <label className={styles.photo}>
+              <Icon name="file" size={20} />
+              <span>{values.photo || t('treeSurvey.form.photoHint')}</span>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="sr-only"
+                onChange={(e) => set('photo', e.target.files?.[0]?.name ?? '')}
+              />
+            </label>
+          </FullWidth>
+          <FullWidth>
+            <TextField
+              label={t('treeSurvey.field.notes')}
+              placeholder={t('treeSurvey.form.notesHint')}
+              value={values.notes}
+              onChange={(e) => set('notes', e.target.value)}
+            />
+          </FullWidth>
+        </FormSection>
+        {!isProtected(values.species) && <Callout tone="info">{t('treeSurvey.form.protectedInfo')}</Callout>}
+      </form>
+    </Dialog>
+  );
+}
