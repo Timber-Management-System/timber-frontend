@@ -71,6 +71,18 @@
     "pageCount": "{n} pages",
     "brand": {
       "tagline": "Management system"
+    },
+    "portal-home": {
+      "label": "Home"
+    },
+    "portal-orders": {
+      "label": "My orders"
+    },
+    "portal-deliveries": {
+      "label": "Delivery status"
+    },
+    "portal-invoices": {
+      "label": "My invoices"
     }
   },
   "areas": {
@@ -971,6 +983,295 @@
       "REASON_REQUIRED": "Enter a reason.",
       "NOT_FOUND": "That species could not be found.",
       "FAILED": "Could not save. Please try again."
+    }
+  },
+  "stockTake": {
+    "title": "Low-Stock Alerts, Stock Take & Reconciliation",
+    "description": "Monitor minimum stock thresholds, conduct physical yard counts, and reconcile variances with approval.",
+    "breadcrumbInventory": "Inventory",
+    "breadcrumbCurrent": "Alerts & Stock Take",
+    "configureThresholds": "Configure Thresholds",
+    "newStockTake": "New Stock Take",
+    "exportCsv": "Export CSV",
+    "kpi": {
+      "lowStock": "Low-Stock Alerts",
+      "lowStockValue": "{count} Items",
+      "lowStockHint": "Below minimum reorder level",
+      "activeSessions": "Active Stock Takes",
+      "activeSessionsValue": "{count} Sessions",
+      "activeSessionsHint": "Yard A & Finished Shed",
+      "pendingRecon": "Pending Reconciliation",
+      "pendingReconValue": "{count} Variances",
+      "pendingReconHint": "Awaiting Yard Manager approval",
+      "lastReconciled": "Last Reconciled",
+      "lastReconciledValue": "12 Nov 2026",
+      "lastReconciledHint": "99.4% inventory accuracy"
+    },
+    "tab": {
+      "alerts": "Low-Stock Alerts ({count})",
+      "stockTake": "Stock Take & Reconciliation"
+    },
+    "filter": {
+      "session": "Stock Take Session",
+      "sessionSearchPlaceholder": "Type session ID, date or yard...",
+      "noSessions": "No matching sessions found",
+      "location": "Storage Location",
+      "allLocations": "All Locations",
+      "species": "Species",
+      "allSpecies": "All Species",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "reset": "Reset"
+    },
+    "col": {
+      "itemCode": "Item Code",
+      "speciesSize": "Species & Timber Size",
+      "grade": "Grade",
+      "location": "Location",
+      "systemVol": "System (m³)",
+      "physicalVol": "Physical (m³)",
+      "variance": "Variance (m³)",
+      "threshold": "Threshold",
+      "status": "Status",
+      "action": "Action"
+    },
+    "status": {
+      "LOW_STOCK": "Low Stock",
+      "VARIANCE": "Variance",
+      "MATCHED": "Matched",
+      "PENDING_APPROVAL": "Pending Appr."
+    },
+    "action": {
+      "reconcile": "Reconcile",
+      "createPo": "Create PO",
+      "view": "View"
+    },
+    "footer": {
+      "showing": "Showing 1–{count} of {total} inventory items | Inventory Policy: Stock levels cannot go negative",
+      "rowsPerPage": "Rows per page: 10",
+      "prev": "Prev",
+      "next": "Next"
+    },
+    "dialog": {
+      "eyebrow": "Inventory Control",
+      "reconcileTitle": "Reconcile Stock Variance",
+      "viewTitle": "Stock Take Record Details",
+      "metaSubtitle": "{recordId} | Stock Take: {sessionId}",
+      "adjustmentDetails": "Adjustment Details",
+      "adjustmentType": "Adjustment Type",
+      "adjWriteOff": "Stock Take Variance Write-Off / Shrinkage",
+      "adjRecount": "Physical Recount Correction",
+      "adjDamage": "Defect / Damage Scrap",
+      "reasonCode": "Reason Code",
+      "reasonTrimming": "Trimming loss / moisture shrinkage",
+      "reasonRelocated": "Misplaced stack relocated",
+      "reasonRounding": "Measurement unit rounding",
+      "auditNote": "Audit Note / Justification",
+      "notifyLowStock": "Send SMS/Email alert if stock falls below threshold",
+      "thresholdTitle": "Low-Stock Threshold Check",
+      "thresholdSummary": "Min Threshold: {min} m³ | New Balance: {balance} m³ ({state})",
+      "approvalStatus": "Approval Status: Pending Yard Manager Approval",
+      "auditTrailNote": "Logged adjustment creates an immutable audit trail entry.",
+      "approveBtn": "Approve & Reconcile",
+      "rejectBtn": "Reject",
+      "rejectTitle": "Reject Variance {ref}?",
+      "rejectDescription": "Provide a reason for rejecting this physical count adjustment. The reason is recorded in the audit log.",
+      "rejectReasonLabel": "Rejection Reason",
+      "rejectDefault": "Rejected by Yard Manager",
+      "newSessionTitle": "Start New Stock Take Session",
+      "newSessionDesc": "Create a physical yard count session for a specific storage zone.",
+      "sessionArea": "Target Yard / Storage Zone",
+      "sessionDate": "Count Date",
+      "sessionAssignee": "Assigned Counter",
+      "startSessionBtn": "Start Session",
+      "thresholdModalTitle": "Configure Minimum Stock Thresholds",
+      "thresholdModalDesc": "Update reorder alert thresholds (m³) for inventory items.",
+      "saveThresholdsBtn": "Save Thresholds",
+      "poTitle": "Create Purchase Order Request",
+      "poDesc": "Raise a replenishment request for low-stock timber.",
+      "poQtyLabel": "Order Quantity (m³)",
+      "poSupplierLabel": "Preferred Supplier",
+      "submitPoBtn": "Submit PO Request"
+    },
+    "field": {
+      "itemCode": "Item Code",
+      "location": "Storage Location",
+      "countedBy": "Counted By",
+      "systemStock": "System Stock",
+      "physicalCount": "Physical Count",
+      "variance": "Variance"
+    },
+    "msg": {
+      "reconciled": "{ref} variance reconciled and inventory updated.",
+      "rejected": "{ref} variance adjustment was rejected.",
+      "sessionCreated": "Stock take session {id} created.",
+      "thresholdsSaved": "Minimum stock thresholds updated.",
+      "poSubmitted": "Purchase order request submitted for {code}."
+    },
+    "validation": {
+      "auditNoteRequired": "Audit note is required for stock reconciliation.",
+      "negativeStock": "Physical volume cannot result in negative stock."
+    }
+  },
+  "traceability": {
+    "title": "Timber Traceability",
+    "description": "Trace any log, sawn batch, or finished product back to its standing tree survey, permit, and full chain of custody.",
+    "breadcrumbInventory": "Inventory",
+    "breadcrumbCurrent": "Timber Traceability",
+    "scanQr": "Scan QR Code",
+    "exportPdf": "Export Traceability PDF",
+    "search": {
+      "queryLabel": "Log ID, QR Tag, Batch ID, or Permit Reference",
+      "queryPlaceholder": "Enter LOG-001, QR-LOG-001, FT-0102, or PER-010...",
+      "entityTypeLabel": "Entity Type",
+      "typeAll": "All Traceable Entities",
+      "typeLog": "Round Log (LOG)",
+      "typeBatch": "Sawmill Batch (BATCH)",
+      "typeFinished": "Finished Product (FT)",
+      "typePermit": "Felling Permit (PER)",
+      "traceBtn": "Trace Record",
+      "resetBtn": "Reset",
+      "quickPicks": "Recent Trace Records:",
+      "notFound": "No traceability record matched \"{query}\". Try LOG-001, FT-0102, or PER-010."
+    },
+    "custody": {
+      "heading": "End-to-End Chain of Custody",
+      "activeRef": "Active Reference: {ref} ({species})",
+      "statusCompleted": "Completed",
+      "statusInProgress": "In Progress",
+      "statusPending": "Pending",
+      "step": {
+        "permit": "1. Permit & Quota",
+        "survey": "2. Tree Survey",
+        "felling": "3. Felling & Tag",
+        "transport": "4. Transport",
+        "sawmill": "5. Sawmill",
+        "inventory": "6. Yard & Sale"
+      }
+    },
+    "origin": {
+      "heading": "Source Origin & Legal Compliance",
+      "treeId": "Standing Tree ID",
+      "species": "Species & Scientific Name",
+      "siteLot": "Forest Site & Lot",
+      "gps": "Survey GPS Coordinates",
+      "girth": "Survey Girth & Height",
+      "fellingPermit": "Felling Permit",
+      "transportPermit": "Transport Permit",
+      "officer": "Approving Forestry Officer",
+      "complianceBadge": "Verified Legal Origin",
+      "viewTreeBtn": "View Tree Photo & GPS",
+      "auditReportBtn": "Generate Audit Report"
+    },
+    "timeline": {
+      "heading": "Lifecycle Event History",
+      "countBadge": "{count} Verified Events",
+      "col": {
+        "stage": "Stage",
+        "timestamp": "Date & Time",
+        "location": "Location",
+        "actor": "Recorded By",
+        "reference": "Reference ID",
+        "volume": "Volume / Yield"
+      }
+    },
+    "dialog": {
+      "eyebrow": "Timber Traceability",
+      "treeModalTitle": "Standing Tree Survey & GPS Verification",
+      "treeModalDesc": "Geo-tagged field inspection record for {treeId} at {siteLot}.",
+      "surveyDate": "Survey Date",
+      "gpsCoordinates": "GPS Coordinates",
+      "speciesInfo": "Species",
+      "measurements": "Girth & Est. Height",
+      "permitRef": "Linked Permit",
+      "gpsVerifiedNote": "GPS coordinates verified against approved forest coupe boundary.",
+      "qrModalTitle": "Scan or Enter Log QR Tag",
+      "qrModalDesc": "Scan a physical log barcode/QR tag or enter the tag code manually to load its chain of custody.",
+      "qrInputLabel": "QR Tag / Log ID",
+      "qrInputPlaceholder": "e.g. QR-LOG-001 or FT-0102",
+      "qrLookupBtn": "Load Trace Record"
+    },
+    "validation": {
+      "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
+    }
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "subtitle": "Every change across the system, traceable to a person and a record.",
+    "exportCsv": "Export CSV",
+    "exportError": "Couldn’t export. Please try again.",
+    "outOfRange": "This page doesn’t exist. There are {pages} pages in total.",
+    "lastPage": "Go to the last page",
+    "overview": "Audit overview",
+    "cards": {
+      "events": "Events",
+      "users": "Active users",
+      "updates": "Updates",
+      "approvals": "Approvals"
+    },
+    "actions": {
+      "CREATE": "Create",
+      "UPDATE": "Update",
+      "DELETE": "Delete",
+      "APPROVE": "Approve",
+      "LOGIN": "Login"
+    },
+    "modules": {
+      "Felling": "Felling",
+      "Inventory": "Inventory",
+      "Permits": "Permits",
+      "Production": "Production",
+      "Sales": "Sales",
+      "System": "System",
+      "Users": "Users"
+    },
+    "pagination": {
+      "label": "Audit log pages",
+      "showing": "Showing {from}–{to} of {total} entries",
+      "page": "Page {page} of {pages}"
+    },
+    "filters": {
+      "title": "Filters",
+      "searchLabel": "Search user, record ID or summary",
+      "searchPlaceholder": "Search user, record ID or summary…",
+      "from": "From",
+      "to": "To",
+      "allModules": "All modules",
+      "anyUser": "Any user",
+      "recordId": "Record ID",
+      "recordPlaceholder": "e.g. PER-010",
+      "reset": "Reset",
+      "dateError": "The “From” date must be on or before the “To” date."
+    },
+    "table": {
+      "caption": "Audit log entries",
+      "details": "Details",
+      "viewAria": "View details of entry {id}",
+      "loadError": "Couldn’t load audit entries",
+      "loadErrorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "empty": "No entries found",
+      "emptyText": "Try changing or clearing the filters.",
+      "col": {
+        "timestamp": "Timestamp",
+        "user": "User",
+        "role": "Role",
+        "module": "Module",
+        "action": "Action",
+        "record": "Record",
+        "summary": "Summary"
+      }
+    },
+    "drawer": {
+      "title": "Audit entry",
+      "ip": "IP address",
+      "changes": "Changes",
+      "noChanges": "No field changes were recorded for this action.",
+      "field": "Field",
+      "oldValue": "Old value",
+      "newValue": "New value",
+      "reason": "Reason / note",
+      "viewAll": "View all changes to {id}"
     }
   }
 }
