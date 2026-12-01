@@ -319,6 +319,18 @@
       "backup-config": {
         "label": "උපස්ථ සහ වින්‍යාසය"
       }
+    },
+    "portal-home": {
+      "label": "මුල් පිටුව"
+    },
+    "portal-orders": {
+      "label": "මගේ ඇණවුම්"
+    },
+    "portal-deliveries": {
+      "label": "බෙදාහැරීමේ තත්ත්වය"
+    },
+    "portal-invoices": {
+      "label": "මගේ ඉන්වොයිස්"
     }
   },
   "areas": {
@@ -1133,6 +1145,216 @@
       "newValue": "නව අගය",
       "reason": "හේතුව / සටහන",
       "viewAll": "{id} සඳහා සියලු වෙනස්කම් බලන්න"
+    }
+  },
+  "stockTake": {
+    "title": "අඩු තොග ඇඟවීම්, තොග ගණනය සහ සැසඳීම",
+    "description": "අවම තොග සීමාවන් නිරීක්ෂණය කිරීම, භෞතික තොග ගණනය කිරීම සහ වෙනස්කම් අනුමැතිය ඇතිව සැසඳීම.",
+    "breadcrumbInventory": "තොගය",
+    "breadcrumbCurrent": "ඇඟවීම් සහ තොග ගණනය",
+    "configureThresholds": "අවම සීමාවන් සකසන්න",
+    "newStockTake": "නව තොග ගණනයක්",
+    "exportCsv": "CSV බාගන්න",
+    "kpi": {
+      "lowStock": "අඩු තොග ඇඟවීම්",
+      "lowStockValue": "අයිතම {count}",
+      "lowStockHint": "අවම ඇණවුම් මට්ටමට වඩා අඩුයි",
+      "activeSessions": "ක්‍රියාත්මක තොග ගණනයන්",
+      "activeSessionsValue": "වාර {count}",
+      "activeSessionsHint": "Yard A සහ නිමි භාණ්ඩ ගබඩාව",
+      "pendingRecon": "සැසඳීමට ඇති වෙනස්කම්",
+      "pendingReconValue": "වෙනස්කම් {count}",
+      "pendingReconHint": "අංගන කළමනාකරුගේ අනුමැතිය අපේක්ෂාවෙන්",
+      "lastReconciled": "අවසන් වරට සැසඳූ දිනය",
+      "lastReconciledValue": "12 Nov 2026",
+      "lastReconciledHint": "99.4% තොග නිරවද්‍යතාවය"
+    },
+    "tab": {
+      "alerts": "අඩු තොග ඇඟවීම් ({count})",
+      "stockTake": "තොග ගණනය සහ සැසඳීම"
+    },
+    "filter": {
+      "session": "තොග ගණන වාරය",
+      "sessionSearchPlaceholder": "වාර අංකය, දිනය හෝ අංගනය ටයිප් කරන්න...",
+      "noSessions": "ගැළපෙන වාර හමු නොවීය",
+      "location": "ගබඩා ස්ථානය",
+      "allLocations": "සියලුම ස්ථාන",
+      "species": "දැව වර්ගය",
+      "allSpecies": "සියලුම වර්ග",
+      "status": "තත්ත්වය",
+      "allStatuses": "සියලුම තත්ත්වයන්",
+      "reset": "යළි සකසන්න"
+    },
+    "col": {
+      "itemCode": "අයිතම කේතය",
+      "speciesSize": "දැව වර්ගය සහ ප්‍රමාණය",
+      "grade": "ශ්‍රේණිය",
+      "location": "ස්ථානය",
+      "systemVol": "පද්ධති පරිමාව (m³)",
+      "physicalVol": "භෞතික පරිමාව (m³)",
+      "variance": "වෙනස (m³)",
+      "threshold": "අවම සීමාව",
+      "status": "තත්ත්වය",
+      "action": "ක්‍රියාව"
+    },
+    "status": {
+      "LOW_STOCK": "තොග අඩුයි",
+      "VARIANCE": "වෙනසක් ඇත",
+      "MATCHED": "ගැළපේ",
+      "PENDING_APPROVAL": "අනුමැතියට"
+    },
+    "action": {
+      "reconcile": "සසඳන්න",
+      "createPo": "ඇණවුමක්",
+      "view": "බලන්න"
+    },
+    "footer": {
+      "showing": "තොග අයිතම {total} න් 1–{count} පෙන්වයි | තොග ප්‍රතිපත්තිය: තොග සෘණ විය නොහැක",
+      "rowsPerPage": "පිටුවකට පේළි: 10",
+      "prev": "පෙර",
+      "next": "ඊළඟ"
+    },
+    "dialog": {
+      "eyebrow": "තොග පාලනය",
+      "reconcileTitle": "තොග වෙනස සැසඳීම",
+      "viewTitle": "තොග ගණන් වාර්තා විස්තර",
+      "metaSubtitle": "{recordId} | තොග ගණන වාරය: {sessionId}",
+      "adjustmentDetails": "ගැළපුම් විස්තර",
+      "adjustmentType": "ගැළපුම් වර්ගය",
+      "adjWriteOff": "තොග හැකිළීම / කපා හැරීම",
+      "adjRecount": "භෞතික නැවත ගණනය කිරීමේ නිවැරදි කිරීම",
+      "adjDamage": "හානි වූ දැව ඉවත් කිරීම",
+      "reasonCode": "හේතු කේතය",
+      "reasonTrimming": "කප්පාදු අපතේ යාම / තෙතමනය හැකිළීම",
+      "reasonRelocated": "තොග ස්ථානය මාරු වීම",
+      "reasonRounding": "මිනුම් ඒකක වටයා ගැනීම",
+      "auditNote": "විගණන සටහන / පැහැදිලි කිරීම",
+      "notifyLowStock": "තොගය අවම සීමාවට වඩා අඩු වුවහොත් SMS/Email ඇඟවීමක් යවන්න",
+      "thresholdTitle": "අවම තොග සීමා පරීක්ෂාව",
+      "thresholdSummary": "අවම සීමාව: {min} m³ | නව ශේෂය: {balance} m³ ({state})",
+      "approvalStatus": "අනුමත තත්ත්වය: අංගන කළමනාකරුගේ අනුමැතිය අපේක්ෂාවෙන්",
+      "auditTrailNote": "මෙම ගැළපුම වෙනස් කළ නොහැකි විගණන වාර්තාවක් ලෙස සුරැකේ.",
+      "approveBtn": "අනුමත කර සසඳන්න",
+      "rejectBtn": "ප්‍රතික්ෂේප කරන්න",
+      "rejectTitle": "{ref} වෙනස ප්‍රතික්ෂේප කරන්නද?",
+      "rejectDescription": "මෙම ගැළපුම ප්‍රතික්ෂේප කිරීමට හේතුව සඳහන් කරන්න.",
+      "rejectReasonLabel": "ප්‍රතික්ෂේප කිරීමට හේතුව",
+      "rejectDefault": "අංගන කළමනාකරු විසින් ප්‍රතික්ෂේප කරන ලදී",
+      "newSessionTitle": "නව තොග ගණන වාරයක් අරඹන්න",
+      "newSessionDesc": "නිශ්චිත ගබඩා කලාපයක් සඳහා භෞතික තොග ගණනයක් සාදන්න.",
+      "sessionArea": "ගබඩා කලාපය",
+      "sessionDate": "ගණනය කරන දිනය",
+      "sessionAssignee": "ගණනය කරන නිලධාරියා",
+      "startSessionBtn": "වාරය අරඹන්න",
+      "thresholdModalTitle": "අවම තොග සීමාවන් සැකසීම",
+      "thresholdModalDesc": "තොග අයිතම සඳහා නැවත ඇණවුම් කිරීමේ අවම සීමාවන් (m³) යාවත්කාලීන කරන්න.",
+      "saveThresholdsBtn": "සීමාවන් සුරකින්න",
+      "poTitle": "මිලදී ගැනීමේ ඇණවුම් ඉල්ලීමක් සාදන්න",
+      "poDesc": "අඩු තොග දැව නැවත සැපයීම සඳහා ඉල්ලීමක් යොමු කරන්න.",
+      "poQtyLabel": "ඇණවුම් ප්‍රමාණය (m³)",
+      "poSupplierLabel": "සැපයුම්කරු",
+      "submitPoBtn": "ඇණවුම යොමු කරන්න"
+    },
+    "field": {
+      "itemCode": "අයිතම කේතය",
+      "location": "ගබඩා ස්ථානය",
+      "countedBy": "ගණනය කළේ",
+      "systemStock": "පද්ධති තොගය",
+      "physicalCount": "භෞතික ගණනය",
+      "variance": "වෙනස"
+    },
+    "msg": {
+      "reconciled": "{ref} තොග වෙනස සසඳා තොගය යාවත්කාලීන කරන ලදී.",
+      "rejected": "{ref} තොග වෙනස ප්‍රතික්ෂේප කරන ලදී.",
+      "sessionCreated": "{id} තොග ගණන වාරය සාදන ලදී.",
+      "thresholdsSaved": "අවම තොග සීමාවන් යාවත්කාලීන කරන ලදී.",
+      "poSubmitted": "{code} සඳහා මිලදී ගැනීමේ ඇණවුම් ඉල්ලීම යොමු කරන ලදී."
+    },
+    "validation": {
+      "auditNoteRequired": "තොග සැසඳීම සඳහා විගණන සටහන අත්‍යවශ්‍ය වේ.",
+      "negativeStock": "භෞතික පරිමාව සෘණ අගයක් විය නොහැක."
+    }
+  },
+  "traceability": {
+    "title": "සොයාගැනීමේ හැකියාව",
+    "description": "ඕනෑම දැව කොටයක්, ඉරූ දැව කාණ්ඩයක් හෝ නිමි භාණ්ඩයක් එහි මුල් ගස, බලපත්‍රය සහ සම්පූර්ණ ගමන් මග දක්වා පරීක්ෂා කරන්න.",
+    "breadcrumbInventory": "තොගය",
+    "breadcrumbCurrent": "සොයාගැනීමේ හැකියාව",
+    "scanQr": "QR කේතය පරිලෝකනය",
+    "exportPdf": "PDF වාර්තාව බාගන්න",
+    "search": {
+      "queryLabel": "දැව කොට අංකය, QR ටැගය, කාණ්ඩ අංකය හෝ බලපත්‍ර අංකය",
+      "queryPlaceholder": "LOG-001, QR-LOG-001, FT-0102, හෝ PER-010 ඇතුළත් කරන්න...",
+      "entityTypeLabel": "ඒකක වර්ගය",
+      "typeAll": "සියලුම දැව ඒකක",
+      "typeLog": "රවුම් දැව කොට (LOG)",
+      "typeBatch": "ලී මෝල් කාණ්ඩ (BATCH)",
+      "typeFinished": "නිමි දැව භාණ්ඩ (FT)",
+      "typePermit": "කැපුම් බලපත්‍ර (PER)",
+      "traceBtn": "සොයන්න",
+      "resetBtn": "යළි සකසන්න",
+      "quickPicks": "මෑතකදී පරීක්ෂා කළ වාර්තා:",
+      "notFound": "\"{query}\" සඳහා වාර්තාවක් හමු නොවීය. LOG-001, FT-0102, හෝ PER-010 උත්සාහ කරන්න."
+    },
+    "custody": {
+      "heading": "සම්පූර්ණ භාරකාරත්ව දාමය (Chain of Custody)",
+      "activeRef": "සක්‍රීය යොමුව: {ref} ({species})",
+      "statusCompleted": "සම්පූර්ණයි",
+      "statusInProgress": "ක්‍රියාත්මකයි",
+      "statusPending": "අපේක්ෂිතයි",
+      "step": {
+        "permit": "1. බලපත්‍රය සහ කෝටාව",
+        "survey": "2. ගස් සමීක්ෂණය",
+        "felling": "3. කැපීම සහ ටැග් කිරීම",
+        "transport": "4. ප්‍රවාහනය",
+        "sawmill": "5. ලී මෝල",
+        "inventory": "6. අංගනය සහ අලෙවිය"
+      }
+    },
+    "origin": {
+      "heading": "මූලාශ්‍රය සහ නීතිමය අනුකූලතාව",
+      "treeId": "ගසේ හැඳුනුම් අංකය",
+      "species": "දැව වර්ගය සහ විද්‍යාත්මක නාමය",
+      "siteLot": "වනාන්තර භූමිය සහ කොටස",
+      "gps": "GPS ඛණ්ඩාංක",
+      "girth": "වටප්‍රමාණය සහ උස",
+      "fellingPermit": "කැපුම් බලපත්‍රය",
+      "transportPermit": "ප්‍රවාහන බලපත්‍රය",
+      "officer": "අනුමත කළ වන නිලධාරියා",
+      "complianceBadge": "තහවුරු කළ නීත්‍යානුකූල මූලාශ්‍රයකි",
+      "viewTreeBtn": "ගසේ ඡායාරූපය සහ GPS බලන්න",
+      "auditReportBtn": "විගණන වාර්තාව සාදන්න"
+    },
+    "timeline": {
+      "heading": "ජීවන චක්‍ර සිදුවීම් ඉතිහාසය",
+      "countBadge": "තහවුරු කළ සිදුවීම් {count}",
+      "col": {
+        "stage": "අදියර",
+        "timestamp": "දිනය සහ වේලාව",
+        "location": "ස්ථානය",
+        "actor": "වාර්තා කළේ",
+        "reference": "යොමු අංකය",
+        "volume": "පරිමාව / ඵලදාව"
+      }
+    },
+    "dialog": {
+      "eyebrow": "දැව සොයාගැනීමේ හැකියාව",
+      "treeModalTitle": "ගස් සමීක්ෂණය සහ GPS තහවුරු කිරීම",
+      "treeModalDesc": "{siteLot} හි {treeId} සඳහා ක්ෂේත්‍ර පරීක්ෂණ වාර්තාව.",
+      "surveyDate": "සමීක්ෂණ දිනය",
+      "gpsCoordinates": "GPS ඛණ්ඩාංක",
+      "speciesInfo": "දැව වර්ගය",
+      "measurements": "වටප්‍රමාණය සහ ඇස්තමේන්තු උස",
+      "permitRef": "සම්බන්ධිත බලපත්‍රය",
+      "gpsVerifiedNote": "අනුමත වනාන්තර සීමාවන්ට අනුව GPS ඛණ්ඩාංක තහවුරු කර ඇත.",
+      "qrModalTitle": "QR ටැගය පරිලෝකනය හෝ ඇතුළත් කරන්න",
+      "qrModalDesc": "දැව කොටයේ QR කේතය ස්කෑන් කරන්න හෝ කේතය ටයිප් කරන්න.",
+      "qrInputLabel": "QR ටැගය / දැව කොට අංකය",
+      "qrInputPlaceholder": "උදා: QR-LOG-001 හෝ FT-0102",
+      "qrLookupBtn": "වාර්තාව පෙන්වන්න"
+    },
+    "validation": {
+      "queryRequired": "සෙවීම සඳහා දැව කොට අංකයක්, QR ටැගයක් හෝ බලපත්‍ර අංකයක් ඇතුළත් කරන්න."
     }
   }
 }
