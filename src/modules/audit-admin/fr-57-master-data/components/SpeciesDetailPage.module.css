@@ -1,0 +1,188 @@
+/* Tokens only (src/styles/tokens/). Also used by the deactivate popup (usage list). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 28px 36px;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--tt-border-default);
+  overflow-x: auto;
+}
+
+.tab {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--tt-text-muted);
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--tt-green-700);
+  color: var(--tt-green-700);
+  font-weight: 600;
+}
+
+.tab:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: -2px;
+}
+
+.messages:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 20px;
+  align-items: start;
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.card {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.cardTitle {
+  margin: 0 0 14px;
+  color: var(--tt-text-primary);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.fieldset {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.usedList,
+.usage {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.usedList div,
+.usage div {
+  display: flex;
+  gap: 12px;
+}
+
+.usedList dt,
+.usage dt {
+  width: 140px;
+  flex-shrink: 0;
+  color: var(--tt-text-muted);
+}
+
+.usedList dd,
+.usage dd {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-weight: 600;
+}
+
+.usage {
+  padding: 12px 14px;
+  border-radius: var(--radius-item);
+  background: var(--tt-surface-subtle);
+}
+
+.usageHeading {
+  margin: 0 0 8px;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.usageNone {
+  margin: 0;
+  color: var(--tt-text-muted);
+}
+
+.note {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--tt-wood-500);
+  border-radius: var(--radius-xs);
+  background: var(--tt-wood-100);
+  color: var(--tt-wood-800);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 18px 14px 28px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

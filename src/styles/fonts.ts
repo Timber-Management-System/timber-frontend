@@ -1,40 +1,50 @@
-import { Inter, JetBrains_Mono, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans } from 'next/font/google';
+﻿import localFont from 'next/font/local';
 
 /**
- * Confirmed fonts (Font Selection, Option A). Each one exposes a CSS variable that
- * src/styles/tokens/typography.css picks up (--ff-heading, --ff-body, ...).
- *
- * Iskoola Pota (Sinhala) is a Windows system font: it cannot be bundled, so it is referenced by
- * name in --font-sinhala and Noto Sans Sinhala below is the free fallback for every other device.
- *
- * Usage (src/app/layout.tsx):
- *   import { fontVariables } from '@/styles/fonts';
- *   <html lang={locale} className={fontVariables}>
+ * Confirmed fonts (Font Selection, Option A), self-hosted from src/styles/fonts/*.woff2.
+ * Local fonts avoid Google Fonts downloads during development and builds.
  */
-const heading = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
+
+const heading = localFont({
+  src: './fonts/PlusJakartaSans-latin.woff2',
+  weight: '500 800',
+  style: 'normal',
   variable: '--ff-heading',
   display: 'swap',
 });
-const body = Inter({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--ff-body', display: 'swap' });
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+
+const body = localFont({
+  src: './fonts/Inter-latin.woff2',
+  weight: '400 600',
+  style: 'normal',
+  variable: '--ff-body',
+  display: 'swap',
+});
+
+const mono = localFont({
+  src: './fonts/JetBrainsMono-latin.woff2',
+  weight: '400 600',
+  style: 'normal',
   variable: '--ff-mono',
   display: 'swap',
 });
-const sinhala = Noto_Sans_Sinhala({
-  subsets: ['sinhala'],
-  weight: ['400', '500', '600', '700'],
+
+const sinhala = localFont({
+  src: './fonts/NotoSansSinhala-sinhala.woff2',
+  weight: '400 700',
+  style: 'normal',
   variable: '--ff-sinhala',
   display: 'swap',
 });
-const tamil = Noto_Sans_Tamil({
-  subsets: ['tamil'],
-  weight: ['400', '500', '600', '700'],
+
+const tamil = localFont({
+  src: './fonts/NotoSansTamil-tamil.woff2',
+  weight: '400 700',
+  style: 'normal',
   variable: '--ff-tamil',
   display: 'swap',
 });
 
-export const fontVariables = [heading, body, mono, sinhala, tamil].map((f) => f.variable).join(' ');
+export const fontVariables = [heading, body, mono, sinhala, tamil]
+  .map((font) => font.variable)
+  .join(' ');
