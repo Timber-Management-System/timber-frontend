@@ -71,6 +71,18 @@
     "pageCount": "{n} pages",
     "brand": {
       "tagline": "Management system"
+    },
+    "portal-home": {
+      "label": "Home"
+    },
+    "portal-orders": {
+      "label": "My orders"
+    },
+    "portal-deliveries": {
+      "label": "Delivery status"
+    },
+    "portal-invoices": {
+      "label": "My invoices"
     }
   },
   "areas": {
@@ -137,6 +149,136 @@
     "title": "Administration",
     "sections": "Administration sections",
     "auditLog": "Audit log"
+  },
+  "exportSales": {
+    "title": "Export sales",
+    "description": "Manage international timber orders, export documents (BR-12), and dispatch releases without leaving this page.",
+    "new": "New export order",
+    "eyebrow": "Customers & Sales · Export sales",
+    "createTitle": "New export order",
+    "editTitle": "Edit {ref}",
+    "viewTitle": "Export sale {ref}",
+    "viewTitleWithCustomer": "Export sale {ref} · {customer}",
+    "formDescription": "Fill in shipment, timber, and valuation details. You can save a draft and upload export documents afterwards.",
+    "submit": "Create export order",
+    "releaseForDispatch": "Release for dispatch",
+    "selectDestination": "Select a destination country",
+    "selectIncoterm": "Select an incoterm",
+    "selectSpeciesGrade": "Select species & grade",
+    "autoRef": "Assigned when saved",
+    "autoRefHint": "Generated automatically (EXP-xxx & SO-EXP-xxx).",
+    "etdHint": "Estimated Time of Departure.",
+    "volumeBasisHint": "Calculated using master data formula (BR-13).",
+    "unitRateHint": "Avg. rate: {rate} / m³",
+    "unitRateAutoHint": "Unit rate per m³ calculates automatically.",
+    "reviewHint": "Check the shipment and valuation details before saving. Use Back to change anything.",
+    "br12ReviewNotice": "BR-12 Export Compliance: Export permit (Forest Department), Commercial invoice, Packing list, and Phytosanitary certificate (NPQS) must be Ready before releasing for dispatch.",
+    "br12MissingSpecific": "Dispatch blocked: {docs} are missing (BR-12).",
+    "br12ReadyToRelease": "BR-12 check passed: all required pre-dispatch export documents are ready.",
+    "br12ReleaseDisabled": "Upload all mandatory pre-dispatch documents (BR-12) before releasing for dispatch.",
+    "br12Banner": "Dispatch blocked on {count} active export order(s): required export documents are missing or pending (BR-12).",
+    "and": "and",
+    "filterBlocked": "Filter blocked orders",
+    "showAllOrders": "Show all orders",
+    "clearFilters": "Clear filters",
+    "exportCsv": "Export CSV",
+    "statsLabel": "Export sales summary",
+    "lifecycleAria": "Export order lifecycle",
+    "documentsHeading": "Export documents",
+    "shipmentHeading": "Shipment",
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "afterLoading": "After loading",
+    "searchPlaceholder": "Search by EXP ref, SO ref, customer, country or species…",
+    "searchAria": "Search export orders",
+    "filterAria": "Filter by order status",
+    "allStatuses": "All statuses",
+    "stat": {
+      "totalOrders": "Total orders",
+      "dispatched": "Dispatched / Delivered",
+      "pendingDocs": "Blocked by BR-12",
+      "br12Sub": "Click to filter missing docs",
+      "totalVolume": "Total volume",
+      "multiCurrencySub": "Across all active currencies"
+    },
+    "step": {
+      "information": "Order & shipping",
+      "valuation": "Timber & value",
+      "review": "Review"
+    },
+    "section": {
+      "order": "Order & schedule",
+      "buyer": "Buyer & shipping terms",
+      "valuation": "Timber & valuation",
+      "review": "Shipment summary"
+    },
+    "docCol": {
+      "document": "Document",
+      "number": "Number",
+      "issuedBy": "Issued by",
+      "file": "File",
+      "status": "Status"
+    },
+    "docType": {
+      "EXPORT_PERMIT": "Export permit",
+      "COMMERCIAL_INVOICE": "Commercial invoice",
+      "PACKING_LIST": "Packing list",
+      "PHYTOSANITARY": "Phytosanitary certificate",
+      "CERTIFICATE_OF_ORIGIN": "Certificate of origin",
+      "BILL_OF_LADING": "Bill of lading"
+    },
+    "itemDocStatus": {
+      "MISSING": "Missing",
+      "PENDING": "Pending",
+      "READY": "Ready"
+    },
+    "approveTitle": "Release {ref} for dispatch?",
+    "approveText": "Confirming releases this export order for dispatch (DOCS_READY) and locks the document record.",
+    "rejectTitle": "Cancel / reject {ref}?",
+    "rejectText": "Explain why this export order is being cancelled so the reason is recorded in the audit log (BR-09).",
+    "reasonOptional": "Optional. Saved in the audit log.",
+    "createdMsg": "{ref} was created. Open it to attach required export documents.",
+    "updatedMsg": "{ref} was saved.",
+    "draftMsg": "{ref} was saved as a draft.",
+    "docUploadedMsg": "Export document updated on {ref}.",
+    "approvedMsg": "{ref} was released for dispatch.",
+    "rejectedMsg": "{ref} was cancelled.",
+    "orderStatus": {
+      "DRAFT": "Draft",
+      "PENDING_DOCS": "Pending docs",
+      "DOCS_READY": "Docs ready",
+      "DISPATCHED": "Dispatched",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "docStatus": {
+      "MISSING": "Missing",
+      "PENDING": "Pending",
+      "APPROVED": "Ready"
+    },
+    "field": {
+      "reference": "Reference",
+      "salesOrder": "Order",
+      "orderDate": "Order date",
+      "etd": "ETD",
+      "dispatchDate": "Dispatch date",
+      "customerName": "Customer",
+      "destinationCountry": "Destination",
+      "incoterm": "Incoterm",
+      "container": "Container",
+      "speciesGrade": "Species & grade",
+      "currency": "Currency",
+      "volume": "Volume",
+      "volumeM3": "Volume (m³)",
+      "totalValue": "Contract value ({currency})",
+      "contractValue": "Value",
+      "unitRate": "Avg. unit rate",
+      "note": "Note",
+      "orderStatus": "Order status",
+      "documentStatus": "Documents",
+      "updatedAt": "Last updated",
+      "decisionReason": "Decision note"
+    }
   },
   "masterData": {
     "title": "Master data",
@@ -779,138 +921,487 @@
       "days": "{n} days ago"
     },
     "viewAll": "View all notifications",
-    "unreadMark": "Unread"
+    "unreadMark": "Unread",
+    "sections": "Notification pages",
+    "centre": {
+      "tab": "My notifications",
+      "module": "Module",
+      "searchPlaceholder": "Search notifications",
+      "noMatches": "No notifications match your filters.",
+      "open": "Open",
+      "markRead": "Mark as read",
+      "showMore": "Show {count} more"
+    },
+    "modules": {
+      "licence": "Licences and permits",
+      "site": "Trees and felling",
+      "transport": "Transport",
+      "inventory": "Inventory",
+      "sales": "Sales",
+      "system": "System"
+    },
+    "channels": {
+      "inApp": "In-app",
+      "email": "Email",
+      "sms": "SMS"
+    },
+    "events": {
+      "permit-expiry": "Permit expiring soon",
+      "quota-used": "Permit quota nearly used",
+      "felling-blocked": "Felling blocked",
+      "approval-waiting": "Waiting for my approval",
+      "entry-deadline": "Record entry deadline close",
+      "logs-missing": "Logs missing on arrival",
+      "low-stock": "Low stock",
+      "credit-limit": "Customer credit limit nearly reached",
+      "order-dispatch": "Orders ready for dispatch",
+      "sync-failed": "Offline sync failed"
+    },
+    "prefs": {
+      "tab": "My preferences",
+      "title": "My notification preferences",
+      "description": "Choose how you want to hear about each kind of event. These choices only apply to you.",
+      "events": "Events and channels",
+      "event": "Event",
+      "criticalNote": "Critical alerts always appear in the app and ignore quiet hours. Email and SMS use the details in your profile.",
+      "quietHours": "Quiet hours",
+      "quietHoursHint": "During quiet hours email and SMS wait until the period ends. Critical alerts are still sent.",
+      "quietHoursOn": "Hold email and SMS during quiet hours",
+      "from": "From",
+      "to": "Until",
+      "reset": "Reset to defaults",
+      "saved": "Your preferences were saved.",
+      "errors": {
+        "invalidTime": "Enter the quiet hours as times, for example 20:00.",
+        "sameTime": "Quiet hours cannot start and end at the same time."
+      }
+    }
   },
-
-   "exportSales": {
-    "title": "Export sales",
-    "description": "Manage international timber orders, export documents (BR-12), and dispatch releases without leaving this page.",
-    "new": "New export order",
-    "eyebrow": "Customers & Sales · Export sales",
-    "createTitle": "New export order",
-    "editTitle": "Edit {ref}",
-    "viewTitle": "Export sale {ref}",
-    "viewTitleWithCustomer": "Export sale {ref} · {customer}",
-    "formDescription": "Fill in shipment, timber, and valuation details. You can save a draft and upload export documents afterwards.",
-    "submit": "Create export order",
-    "releaseForDispatch": "Release for dispatch",
-    "selectDestination": "Select a destination country",
-    "selectIncoterm": "Select an incoterm",
-    "selectSpeciesGrade": "Select species & grade",
-    "autoRef": "Assigned when saved",
-    "autoRefHint": "Generated automatically (EXP-xxx & SO-EXP-xxx).",
-    "etdHint": "Estimated Time of Departure.",
-    "volumeBasisHint": "Calculated using master data formula (BR-13).",
-    "unitRateHint": "Avg. rate: {rate} / m³",
-    "unitRateAutoHint": "Unit rate per m³ calculates automatically.",
-    "reviewHint": "Check the shipment and valuation details before saving. Use Back to change anything.",
-    "br12ReviewNotice": "BR-12 Export Compliance: Export permit (Forest Department), Commercial invoice, Packing list, and Phytosanitary certificate (NPQS) must be Ready before releasing for dispatch.",
-    "br12MissingSpecific": "Dispatch blocked: {docs} are missing (BR-12).",
-    "br12ReadyToRelease": "BR-12 check passed: all required pre-dispatch export documents are ready.",
-    "br12ReleaseDisabled": "Upload all mandatory pre-dispatch documents (BR-12) before releasing for dispatch.",
-    "br12Banner": "Dispatch blocked on {count} active export order(s): required export documents are missing or pending (BR-12).",
-    "and": "and",
-    "filterBlocked": "Filter blocked orders",
-    "showAllOrders": "Show all orders",
-    "clearFilters": "Clear filters",
-    "exportCsv": "Export CSV",
-    "statsLabel": "Export sales summary",
-    "lifecycleAria": "Export order lifecycle",
-    "documentsHeading": "Export documents",
-    "shipmentHeading": "Shipment",
-    "upload": "Upload",
-    "uploading": "Uploading…",
-    "afterLoading": "After loading",
-    "searchPlaceholder": "Search by EXP ref, SO ref, customer, country or species…",
-    "searchAria": "Search export orders",
-    "filterAria": "Filter by order status",
-    "allStatuses": "All statuses",
-    "stat": {
-      "totalOrders": "Total orders",
-      "dispatched": "Dispatched / Delivered",
-      "pendingDocs": "Blocked by BR-12",
-      "br12Sub": "Click to filter missing docs",
-      "totalVolume": "Total volume",
-      "multiCurrencySub": "Across all active currencies"
+  "siteLot": {
+    "module": "Site & Trees",
+    "title": "Sites & lots",
+    "register": "Register site",
+    "searchPlaceholder": "Site, lot, owner…",
+    "showing": "Showing {from}–{to} of {total}",
+    "createdMsg": "{name} registered.",
+    "updatedMsg": "{name} updated.",
+    "viewFor": "View {name}",
+    "editFor": "Edit {name}",
+    "col": {
+      "siteLot": "Site / Lot",
+      "area": "Area (ha)",
+      "permits": "Permits",
+      "trees": "Trees",
+      "status": "Status",
+      "gps": "GPS"
+    },
+    "field": {
+      "siteName": "Site name",
+      "lotNumber": "Lot number",
+      "district": "District",
+      "gnDivision": "GN division / town",
+      "owner": "Owner",
+      "ownership": "Ownership",
+      "ownershipType": "Ownership type",
+      "area": "Area (ha)",
+      "permit": "Permit",
+      "linkedPermit": "Linked permit(s)",
+      "accessNotes": "Access notes",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
+    },
+    "ownership": {
+      "STATE": "State",
+      "PRIVATE": "Private",
+      "LEASED": "Leased"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "QUOTA_USED": "Quota used",
+      "SURVEY_PENDING": "Survey pending"
     },
     "step": {
-      "information": "Order & shipping",
-      "valuation": "Timber & value",
+      "details": "Site details",
+      "location": "Location",
       "review": "Review"
     },
     "section": {
-      "order": "Order & schedule",
-      "buyer": "Buyer & shipping terms",
-      "valuation": "Timber & valuation",
-      "review": "Shipment summary"
+      "siteLot": "Site and lot",
+      "ownership": "Owner and area",
+      "location": "Location",
+      "review": "Check and save",
+      "details": "Site details"
     },
-    "docCol": {
-      "document": "Document",
-      "number": "Number",
-      "issuedBy": "Issued by",
-      "file": "File",
+    "map": {
+      "list": "Map – site boundaries & tree pins (coming with WR-06)",
+      "form": "Map to pick a point / draw a boundary (coming with WR-06)",
+      "detail": "Map – lot boundary and tree pins (coming with WR-06)"
+    },
+    "form": {
+      "newTitle": "Register site / lot",
+      "editTitle": "Edit {name}",
+      "description": "Fill in the site details and its location.",
+      "save": "Save site",
+      "selectDistrict": "Select district",
+      "selectPermit": "Select permit",
+      "ownerHint": "Owner or authority",
+      "accessHint": "Road access, seasonal limits…",
+      "gpsHint": "Use your device GPS, or type the coordinates.",
+      "useMyLocation": "Use my location",
+      "locationFound": "Location found (±{accuracy} m).",
+      "locationBlocked": "Location is not available. Enter the coordinates manually.",
+      "reviewHint": "Check the details below, then save."
+    },
+    "view": {
+      "description": "Site and lot details.",
+      "edit": "Edit site",
+      "treesSurveyed": "Trees surveyed"
+    },
+    "errors": {
+      "duplicate": "This site already has a lot with this number.",
+      "latitude": "Latitude must be between -90 and 90.",
+      "longitude": "Longitude must be between -180 and 180."
+    }
+  },
+  "treeApproval": {
+    "title": "Tree approval queue",
+    "description": "{count} trees are waiting for a decision.",
+    "col": {
+      "tree": "Tree",
+      "species": "Species",
+      "lot": "Lot",
+      "volume": "Volume (m³)",
+      "permit": "Permit",
       "status": "Status"
     },
-    "docType": {
-      "EXPORT_PERMIT": "Export permit",
-      "COMMERCIAL_INVOICE": "Commercial invoice",
-      "PACKING_LIST": "Packing list",
-      "PHYTOSANITARY": "Phytosanitary certificate",
-      "CERTIFICATE_OF_ORIGIN": "Certificate of origin",
-      "BILL_OF_LADING": "Bill of lading"
+    "reasonLabel": "Reason",
+    "approved": "{tree} was approved for felling.",
+    "rejected": "{tree} was rejected.",
+    "rejectTitle": "Reject {tree}",
+    "rejectDescription": "Tell the surveyor why this tree cannot be felled. The reason is kept in the audit log.",
+    "errors": {
+      "NOT_FOUND": "That tree could not be found.",
+      "PROTECTED_SPECIES": "{tree} cannot be approved: its species is protected (BR-02).",
+      "QUOTA_EXCEEDED": "{tree} cannot be approved: it would exceed the permit quota (BR-01).",
+      "REASON_REQUIRED": "Enter a reason.",
+      "FAILED": "Could not complete the action. Please try again."
+    }
+  },
+  "protectedSpecies": {
+    "eyebrow": "Trees and felling",
+    "title": "Protected species",
+    "description": "Species that cannot be approved for felling (BR-02). Species are never deleted: deactivate them with a reason.",
+    "add": "Add species",
+    "addTitle": "Add protected species",
+    "added": "{name} was added to the protected list.",
+    "name": "Species name",
+    "reason": "Why it is protected",
+    "reasonHint": "For example: endangered, restricted by forest law.",
+    "status": "Status",
+    "protected": "Protected",
+    "inactive": "Not protected",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate {name}",
+    "deactivateDescription": "Trees of this species can be approved for felling again. The reason is kept in the audit log.",
+    "deactivated": "{name} is no longer protected.",
+    "reactivated": "{name} is protected again.",
+    "deactivatedBecause": "Deactivated: {reason}",
+    "errors": {
+      "NAME_REQUIRED": "Enter the species name.",
+      "DUPLICATE": "This species is already on the list.",
+      "REASON_REQUIRED": "Enter a reason.",
+      "NOT_FOUND": "That species could not be found.",
+      "FAILED": "Could not save. Please try again."
+    }
+  },
+  "stockTake": {
+    "title": "Low-Stock Alerts, Stock Take & Reconciliation",
+    "description": "Monitor minimum stock thresholds, conduct physical yard counts, and reconcile variances with approval.",
+    "breadcrumbInventory": "Inventory",
+    "breadcrumbCurrent": "Alerts & Stock Take",
+    "configureThresholds": "Configure Thresholds",
+    "newStockTake": "New Stock Take",
+    "exportCsv": "Export CSV",
+    "kpi": {
+      "lowStock": "Low-Stock Alerts",
+      "lowStockValue": "{count} Items",
+      "lowStockHint": "Below minimum reorder level",
+      "activeSessions": "Active Stock Takes",
+      "activeSessionsValue": "{count} Sessions",
+      "activeSessionsHint": "Yard A & Finished Shed",
+      "pendingRecon": "Pending Reconciliation",
+      "pendingReconValue": "{count} Variances",
+      "pendingReconHint": "Awaiting Yard Manager approval",
+      "lastReconciled": "Last Reconciled",
+      "lastReconciledValue": "12 Nov 2026",
+      "lastReconciledHint": "99.4% inventory accuracy"
     },
-    "itemDocStatus": {
-      "MISSING": "Missing",
-      "PENDING": "Pending",
-      "READY": "Ready"
+    "tab": {
+      "alerts": "Low-Stock Alerts ({count})",
+      "stockTake": "Stock Take & Reconciliation"
     },
-    "approveTitle": "Release {ref} for dispatch?",
-    "approveText": "Confirming releases this export order for dispatch (DOCS_READY) and locks the document record.",
-    "rejectTitle": "Cancel / reject {ref}?",
-    "rejectText": "Explain why this export order is being cancelled so the reason is recorded in the audit log (BR-09).",
-    "reasonOptional": "Optional. Saved in the audit log.",
-    "createdMsg": "{ref} was created. Open it to attach required export documents.",
-    "updatedMsg": "{ref} was saved.",
-    "draftMsg": "{ref} was saved as a draft.",
-    "docUploadedMsg": "Export document updated on {ref}.",
-    "approvedMsg": "{ref} was released for dispatch.",
-    "rejectedMsg": "{ref} was cancelled.",
-    "orderStatus": {
-      "DRAFT": "Draft",
-      "PENDING_DOCS": "Pending docs",
-      "DOCS_READY": "Docs ready",
-      "DISPATCHED": "Dispatched",
-      "DELIVERED": "Delivered",
-      "CANCELLED": "Cancelled"
+    "filter": {
+      "session": "Stock Take Session",
+      "sessionSearchPlaceholder": "Type session ID, date or yard...",
+      "noSessions": "No matching sessions found",
+      "location": "Storage Location",
+      "allLocations": "All Locations",
+      "species": "Species",
+      "allSpecies": "All Species",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "reset": "Reset"
     },
-    "docStatus": {
-      "MISSING": "Missing",
-      "PENDING": "Pending",
-      "APPROVED": "Ready"
+    "col": {
+      "itemCode": "Item Code",
+      "speciesSize": "Species & Timber Size",
+      "grade": "Grade",
+      "location": "Location",
+      "systemVol": "System (m³)",
+      "physicalVol": "Physical (m³)",
+      "variance": "Variance (m³)",
+      "threshold": "Threshold",
+      "status": "Status",
+      "action": "Action"
+    },
+    "status": {
+      "LOW_STOCK": "Low Stock",
+      "VARIANCE": "Variance",
+      "MATCHED": "Matched",
+      "PENDING_APPROVAL": "Pending Appr."
+    },
+    "action": {
+      "reconcile": "Reconcile",
+      "createPo": "Create PO",
+      "view": "View"
+    },
+    "footer": {
+      "showing": "Showing 1–{count} of {total} inventory items | Inventory Policy: Stock levels cannot go negative",
+      "rowsPerPage": "Rows per page: 10",
+      "prev": "Prev",
+      "next": "Next"
+    },
+    "dialog": {
+      "eyebrow": "Inventory Control",
+      "reconcileTitle": "Reconcile Stock Variance",
+      "viewTitle": "Stock Take Record Details",
+      "metaSubtitle": "{recordId} | Stock Take: {sessionId}",
+      "adjustmentDetails": "Adjustment Details",
+      "adjustmentType": "Adjustment Type",
+      "adjWriteOff": "Stock Take Variance Write-Off / Shrinkage",
+      "adjRecount": "Physical Recount Correction",
+      "adjDamage": "Defect / Damage Scrap",
+      "reasonCode": "Reason Code",
+      "reasonTrimming": "Trimming loss / moisture shrinkage",
+      "reasonRelocated": "Misplaced stack relocated",
+      "reasonRounding": "Measurement unit rounding",
+      "auditNote": "Audit Note / Justification",
+      "notifyLowStock": "Send SMS/Email alert if stock falls below threshold",
+      "thresholdTitle": "Low-Stock Threshold Check",
+      "thresholdSummary": "Min Threshold: {min} m³ | New Balance: {balance} m³ ({state})",
+      "approvalStatus": "Approval Status: Pending Yard Manager Approval",
+      "auditTrailNote": "Logged adjustment creates an immutable audit trail entry.",
+      "approveBtn": "Approve & Reconcile",
+      "rejectBtn": "Reject",
+      "rejectTitle": "Reject Variance {ref}?",
+      "rejectDescription": "Provide a reason for rejecting this physical count adjustment. The reason is recorded in the audit log.",
+      "rejectReasonLabel": "Rejection Reason",
+      "rejectDefault": "Rejected by Yard Manager",
+      "newSessionTitle": "Start New Stock Take Session",
+      "newSessionDesc": "Create a physical yard count session for a specific storage zone.",
+      "sessionArea": "Target Yard / Storage Zone",
+      "sessionDate": "Count Date",
+      "sessionAssignee": "Assigned Counter",
+      "startSessionBtn": "Start Session",
+      "thresholdModalTitle": "Configure Minimum Stock Thresholds",
+      "thresholdModalDesc": "Update reorder alert thresholds (m³) for inventory items.",
+      "saveThresholdsBtn": "Save Thresholds",
+      "poTitle": "Create Purchase Order Request",
+      "poDesc": "Raise a replenishment request for low-stock timber.",
+      "poQtyLabel": "Order Quantity (m³)",
+      "poSupplierLabel": "Preferred Supplier",
+      "submitPoBtn": "Submit PO Request"
     },
     "field": {
-      "reference": "Reference",
-      "salesOrder": "Order",
-      "orderDate": "Order date",
-      "etd": "ETD",
-      "dispatchDate": "Dispatch date",
-      "customerName": "Customer",
-      "destinationCountry": "Destination",
-      "incoterm": "Incoterm",
-      "container": "Container",
-      "speciesGrade": "Species & grade",
-      "currency": "Currency",
-      "volume": "Volume",
-      "volumeM3": "Volume (m³)",
-      "totalValue": "Contract value ({currency})",
-      "contractValue": "Value",
-      "unitRate": "Avg. unit rate",
-      "note": "Note",
-      "orderStatus": "Order status",
-      "documentStatus": "Documents",
-      "updatedAt": "Last updated",
-      "decisionReason": "Decision note"
+      "itemCode": "Item Code",
+      "location": "Storage Location",
+      "countedBy": "Counted By",
+      "systemStock": "System Stock",
+      "physicalCount": "Physical Count",
+      "variance": "Variance"
+    },
+    "msg": {
+      "reconciled": "{ref} variance reconciled and inventory updated.",
+      "rejected": "{ref} variance adjustment was rejected.",
+      "sessionCreated": "Stock take session {id} created.",
+      "thresholdsSaved": "Minimum stock thresholds updated.",
+      "poSubmitted": "Purchase order request submitted for {code}."
+    },
+    "validation": {
+      "auditNoteRequired": "Audit note is required for stock reconciliation.",
+      "negativeStock": "Physical volume cannot result in negative stock."
+    }
+  },
+  "traceability": {
+    "title": "Timber Traceability",
+    "description": "Trace any log, sawn batch, or finished product back to its standing tree survey, permit, and full chain of custody.",
+    "breadcrumbInventory": "Inventory",
+    "breadcrumbCurrent": "Timber Traceability",
+    "scanQr": "Scan QR Code",
+    "exportPdf": "Export Traceability PDF",
+    "search": {
+      "queryLabel": "Log ID, QR Tag, Batch ID, or Permit Reference",
+      "queryPlaceholder": "Enter LOG-001, QR-LOG-001, FT-0102, or PER-010...",
+      "entityTypeLabel": "Entity Type",
+      "typeAll": "All Traceable Entities",
+      "typeLog": "Round Log (LOG)",
+      "typeBatch": "Sawmill Batch (BATCH)",
+      "typeFinished": "Finished Product (FT)",
+      "typePermit": "Felling Permit (PER)",
+      "traceBtn": "Trace Record",
+      "resetBtn": "Reset",
+      "quickPicks": "Recent Trace Records:",
+      "notFound": "No traceability record matched \"{query}\". Try LOG-001, FT-0102, or PER-010."
+    },
+    "custody": {
+      "heading": "End-to-End Chain of Custody",
+      "activeRef": "Active Reference: {ref} ({species})",
+      "statusCompleted": "Completed",
+      "statusInProgress": "In Progress",
+      "statusPending": "Pending",
+      "step": {
+        "permit": "1. Permit & Quota",
+        "survey": "2. Tree Survey",
+        "felling": "3. Felling & Tag",
+        "transport": "4. Transport",
+        "sawmill": "5. Sawmill",
+        "inventory": "6. Yard & Sale"
+      }
+    },
+    "origin": {
+      "heading": "Source Origin & Legal Compliance",
+      "treeId": "Standing Tree ID",
+      "species": "Species & Scientific Name",
+      "siteLot": "Forest Site & Lot",
+      "gps": "Survey GPS Coordinates",
+      "girth": "Survey Girth & Height",
+      "fellingPermit": "Felling Permit",
+      "transportPermit": "Transport Permit",
+      "officer": "Approving Forestry Officer",
+      "complianceBadge": "Verified Legal Origin",
+      "viewTreeBtn": "View Tree Photo & GPS",
+      "auditReportBtn": "Generate Audit Report"
+    },
+    "timeline": {
+      "heading": "Lifecycle Event History",
+      "countBadge": "{count} Verified Events",
+      "col": {
+        "stage": "Stage",
+        "timestamp": "Date & Time",
+        "location": "Location",
+        "actor": "Recorded By",
+        "reference": "Reference ID",
+        "volume": "Volume / Yield"
+      }
+    },
+    "dialog": {
+      "eyebrow": "Timber Traceability",
+      "treeModalTitle": "Standing Tree Survey & GPS Verification",
+      "treeModalDesc": "Geo-tagged field inspection record for {treeId} at {siteLot}.",
+      "surveyDate": "Survey Date",
+      "gpsCoordinates": "GPS Coordinates",
+      "speciesInfo": "Species",
+      "measurements": "Girth & Est. Height",
+      "permitRef": "Linked Permit",
+      "gpsVerifiedNote": "GPS coordinates verified against approved forest coupe boundary.",
+      "qrModalTitle": "Scan or Enter Log QR Tag",
+      "qrModalDesc": "Scan a physical log barcode/QR tag or enter the tag code manually to load its chain of custody.",
+      "qrInputLabel": "QR Tag / Log ID",
+      "qrInputPlaceholder": "e.g. QR-LOG-001 or FT-0102",
+      "qrLookupBtn": "Load Trace Record"
+    },
+    "validation": {
+      "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
+    }
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "subtitle": "Every change across the system, traceable to a person and a record.",
+    "exportCsv": "Export CSV",
+    "exportError": "Couldn’t export. Please try again.",
+    "outOfRange": "This page doesn’t exist. There are {pages} pages in total.",
+    "lastPage": "Go to the last page",
+    "overview": "Audit overview",
+    "cards": {
+      "events": "Events",
+      "users": "Active users",
+      "updates": "Updates",
+      "approvals": "Approvals"
+    },
+    "actions": {
+      "CREATE": "Create",
+      "UPDATE": "Update",
+      "DELETE": "Delete",
+      "APPROVE": "Approve",
+      "LOGIN": "Login"
+    },
+    "modules": {
+      "Felling": "Felling",
+      "Inventory": "Inventory",
+      "Permits": "Permits",
+      "Production": "Production",
+      "Sales": "Sales",
+      "System": "System",
+      "Users": "Users"
+    },
+    "pagination": {
+      "label": "Audit log pages",
+      "showing": "Showing {from}–{to} of {total} entries",
+      "page": "Page {page} of {pages}"
+    },
+    "filters": {
+      "title": "Filters",
+      "searchLabel": "Search user, record ID or summary",
+      "searchPlaceholder": "Search user, record ID or summary…",
+      "from": "From",
+      "to": "To",
+      "allModules": "All modules",
+      "anyUser": "Any user",
+      "recordId": "Record ID",
+      "recordPlaceholder": "e.g. PER-010",
+      "reset": "Reset",
+      "dateError": "The “From” date must be on or before the “To” date."
+    },
+    "table": {
+      "caption": "Audit log entries",
+      "details": "Details",
+      "viewAria": "View details of entry {id}",
+      "loadError": "Couldn’t load audit entries",
+      "loadErrorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "empty": "No entries found",
+      "emptyText": "Try changing or clearing the filters.",
+      "col": {
+        "timestamp": "Timestamp",
+        "user": "User",
+        "role": "Role",
+        "module": "Module",
+        "action": "Action",
+        "record": "Record",
+        "summary": "Summary"
+      }
+    },
+    "drawer": {
+      "title": "Audit entry",
+      "ip": "IP address",
+      "changes": "Changes",
+      "noChanges": "No field changes were recorded for this action.",
+      "field": "Field",
+      "oldValue": "Old value",
+      "newValue": "New value",
+      "reason": "Reason / note",
+      "viewAll": "View all changes to {id}"
     }
   }
-  
 }
