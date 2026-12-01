@@ -162,27 +162,6 @@
   gap: 4px;
 }
 
-/* Space for the WR-06 map */
-.map {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 200px;
-  padding: 16px;
-  border: 1px dashed var(--tt-border-default);
-  border-radius: var(--radius-card);
-  background: var(--tt-surface-subtle);
-  color: var(--tt-text-muted);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.mapTall {
-  min-height: 360px;
-}
-
 /* ---------- Popups ---------- */
 .form {
   display: flex;
@@ -232,10 +211,6 @@
 @media (max-width: 1400px) {
   .split {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mapTall {
-    min-height: 200px;
   }
 }
 

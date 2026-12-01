@@ -16,13 +16,13 @@ import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { OsmMap, type MapMarker } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { DISTRICTS, PERMITS } from '../api/site-lot.api';
 import { useSiteLots } from '../hooks/useSiteLots';
 import type { OwnershipType, SiteLot, SiteLotFilters } from '../types/site-lot.types';
 
-import { MapPlaceholder } from './MapPlaceholder';
 import { SiteLotDetailsDialog } from './SiteLotDetailsDialog';
 import { SiteLotFormDialog } from './SiteLotFormDialog';
 import styles from './SiteLot.module.css';
@@ -44,12 +44,22 @@ export function SiteLotPage() {
   const [page, setPage] = useState(1);
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { items, loading, error, reload } = useSiteLots(filters);
 
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const shown = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const from = items.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const to = Math.min(page * PAGE_SIZE, items.length);
+
+  // One pin per site/lot in the list (all pages), coloured by status.
+  const pins: MapMarker[] = items.map((s) => ({
+    id: s.id,
+    latitude: s.latitude,
+    longitude: s.longitude,
+    label: siteLotName(s),
+    tone: s.status === 'ACTIVE' ? 'ok' : s.status === 'QUOTA_USED' ? 'warn' : 'neutral',
+  }));
 
   const close = () => setPopup(null);
   const open = (next: Popup) => {
@@ -231,7 +241,13 @@ export function SiteLotPage() {
           </div>
         </div>
 
-        <MapPlaceholder label={t('siteLot.map.list')} tall />
+        <OsmMap
+          markers={pins}
+          selectedId={selectedId}
+          onMarkerClick={(id) => setSelectedId((cur) => (cur === id ? null : id))}
+          ariaLabel={t('siteLot.map.list')}
+          height={420}
+        />
       </div>
 
       {/* Popups: render each one only while it is open, so it always starts fresh. */}

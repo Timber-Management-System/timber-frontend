@@ -7,11 +7,12 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection } from '@/shared/components/ui/FormSection';
+import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { SurveyTree } from '../types/tree-survey.types';
 
-import { STATUS_TONE, statusKey } from './status';
+import { MAP_TONE, STATUS_TONE, statusKey } from './status';
 import styles from './TreeSurvey.module.css';
 
 export function TreeDetailsDialog({
@@ -82,6 +83,23 @@ export function TreeDetailsDialog({
           [t('treeSurvey.col.surveyedBy'), tree.surveyedBy || '—'],
           [t('treeSurvey.view.surveyedAt'), new Date(tree.surveyedAt).toLocaleString()],
         ])}
+        <div className={styles.detailMap}>
+          <OsmMap
+            markers={[
+              {
+                id: tree.id,
+                latitude: tree.latitude,
+                longitude: tree.longitude,
+                label: `${tree.treeId} · ${tree.species}`,
+                tone: MAP_TONE[tree.status],
+              },
+            ]}
+            selectedId={tree.id}
+            ariaLabel={t('treeSurvey.map.detail')}
+            height={220}
+            singleZoom={16}
+          />
+        </div>
       </FormSection>
     </Dialog>
   );

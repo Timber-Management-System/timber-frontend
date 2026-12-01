@@ -16,6 +16,7 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { OsmMap, type MapMarker } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { SPECIES } from '../api/tree-survey.api';
@@ -23,7 +24,7 @@ import { useSiteLotOptions } from '../hooks/useSiteLotOptions';
 import { useTrees } from '../hooks/useTrees';
 import type { SurveyTree, TreeStatus, TreeSurveyFilters } from '../types/tree-survey.types';
 
-import { STATUSES, STATUS_TONE, isEditable, statusKey } from './status';
+import { MAP_TONE, STATUSES, STATUS_TONE, isEditable, statusKey } from './status';
 import { TreeDetailsDialog } from './TreeDetailsDialog';
 import { TreeFormDialog } from './TreeFormDialog';
 import styles from './TreeSurvey.module.css';
@@ -72,7 +73,17 @@ export function TreeSurveyPage() {
   const [page, setPage] = useState(1);
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { items, loading, error, reload } = useTrees(filters);
+
+  // One pin per surveyed tree in the list (all pages), coloured by status.
+  const pins: MapMarker[] = items.map((tr) => ({
+    id: tr.id,
+    latitude: tr.latitude,
+    longitude: tr.longitude,
+    label: `${tr.treeId} · ${tr.species}`,
+    tone: MAP_TONE[tr.status],
+  }));
 
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const shown = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -200,6 +211,28 @@ export function TreeSurveyPage() {
       </form>
 
       {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
+
+      <section className={styles.mapCard} aria-label={t('treeSurvey.map.title')}>
+        <div className={styles.mapHead}>
+          <h2 className={styles.mapTitle}>{t('treeSurvey.map.title')}</h2>
+          <p className={styles.mapHint}>{t('treeSurvey.map.hint', { count: items.length })}</p>
+        </div>
+        <OsmMap
+          markers={pins}
+          selectedId={selectedId}
+          onMarkerClick={(id) => setSelectedId((cur) => (cur === id ? null : id))}
+          ariaLabel={t('treeSurvey.map.title')}
+          height={360}
+        />
+        <ul className={styles.legend}>
+          {(['APPROVED', 'PENDING_APPROVAL', 'PROTECTED', 'REJECTED'] as TreeStatus[]).map((s) => (
+            <li key={s}>
+              <span className={`${styles.dot} ${styles[`dot_${MAP_TONE[s]}`]}`} aria-hidden="true" />
+              {t(statusKey(s))}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className={styles.card}>
         <div className={styles.tableWrap}>

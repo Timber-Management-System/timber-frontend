@@ -16,6 +16,7 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 import { useSession } from '@/shared/lib/auth/SessionProvider';
+import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import {
@@ -58,6 +59,13 @@ export function TreeFormDialog({
   const online = useOnline();
   const [values, setValues] = useState<TreeFormValues>(() => toFormValues(tree ?? null, defaultSiteLotId));
   const [errors, setErrors] = useState<TreeErrors>({});
+  // The pin on the map follows the latitude / longitude fields once both hold a valid point.
+  const lat = Number(values.latitude);
+  const lng = Number(values.longitude);
+  const pin =
+    values.latitude.trim() !== '' && values.longitude.trim() !== '' && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+      ? { latitude: lat, longitude: lng }
+      : null;
   const [newId, setNewId] = useState('');
   const [gps, setGps] = useState<GpsState>({ status: 'idle' });
   const [saving, setSaving] = useState(false);
@@ -233,6 +241,31 @@ export function TreeFormDialog({
         </FormSection>
 
         <FormSection number="02" title={t('treeSurvey.section.location')}>
+          <FullWidth>
+            <OsmMap
+              markers={
+                pin
+                  ? [
+                      {
+                        id: 'pick',
+                        latitude: pin.latitude,
+                        longitude: pin.longitude,
+                        label: t('treeSurvey.map.picked'),
+                        tone: 'ok',
+                      },
+                    ]
+                  : []
+              }
+              selectedId={pin ? 'pick' : null}
+              onMapClick={(latitude, longitude) => {
+                setValues((v) => ({ ...v, latitude: String(latitude), longitude: String(longitude) }));
+                setErrors((e) => ({ ...e, latitude: undefined, longitude: undefined }));
+              }}
+              ariaLabel={t('treeSurvey.map.form')}
+              height={240}
+              singleZoom={16}
+            />
+          </FullWidth>
           <TextField
             label={t('treeSurvey.field.latitude')}
             icon="mapPin"

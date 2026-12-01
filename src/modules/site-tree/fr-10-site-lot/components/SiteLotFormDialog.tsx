@@ -17,6 +17,7 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { Stepper } from '@/shared/components/ui/Stepper';
 import { TextField } from '@/shared/components/ui/TextField';
+import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { DISTRICTS, PERMITS, createSiteLot, listAllSiteLots, updateSiteLot } from '../api/site-lot.api';
@@ -30,7 +31,6 @@ import {
 } from '../schemas/site-lot.schema';
 import type { OwnershipType, SiteLot, SiteLotFormValues } from '../types/site-lot.types';
 
-import { MapPlaceholder } from './MapPlaceholder';
 import styles from './SiteLot.module.css';
 import { OWNERSHIP, siteLotName } from './status';
 
@@ -53,6 +53,13 @@ export function SiteLotFormDialog({
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<SiteLotFormValues>(() => toFormValues(site ?? null));
   const [errors, setErrors] = useState<SiteLotErrors>({});
+  // The pin on the map follows the latitude / longitude fields once both hold a valid point.
+  const lat = Number(values.latitude);
+  const lng = Number(values.longitude);
+  const pin =
+    values.latitude.trim() !== '' && values.longitude.trim() !== '' && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+      ? { latitude: lat, longitude: lng }
+      : null;
   const [others, setOthers] = useState<SiteLot[]>([]);
   const [gps, setGps] = useState<GpsState>({ status: 'idle' });
   const [saving, setSaving] = useState(false);
@@ -266,7 +273,28 @@ export function SiteLotFormDialog({
         {step === 1 && (
           <FormSection number="03" title={t('siteLot.section.location')} description={t('siteLot.form.gpsHint')}>
             <FullWidth>
-              <MapPlaceholder label={t('siteLot.map.form')} />
+              <OsmMap
+                markers={
+                  pin
+                    ? [
+                        {
+                          id: 'pick',
+                          latitude: pin.latitude,
+                          longitude: pin.longitude,
+                          label: t('siteLot.map.picked'),
+                          tone: 'brand',
+                        },
+                      ]
+                    : []
+                }
+                selectedId={pin ? 'pick' : null}
+                onMapClick={(latitude, longitude) => {
+                  setValues((v) => ({ ...v, latitude: String(latitude), longitude: String(longitude) }));
+                  setErrors((e) => ({ ...e, latitude: undefined, longitude: undefined }));
+                }}
+                ariaLabel={t('siteLot.map.form')}
+                height={260}
+              />
             </FullWidth>
             <TextField
               label={t('siteLot.field.latitude')}
