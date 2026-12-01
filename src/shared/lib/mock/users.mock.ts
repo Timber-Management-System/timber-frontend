@@ -227,6 +227,18 @@ function seed(): MockUserRecord[] {
       mfaEnabled: false,
       lastLoginAt: hoursAgo(240),
     },
+    {
+      id: 'USR-016',
+      fullName: 'Kamal Fernando',
+      employeeId: 'CUS-0001',
+      email: 'customer@abcbuilders.lk',
+      mobile: '+94 77 400 0016',
+      role: 'CUSTOMER',
+      siteTeam: 'ABC Builders',
+      status: 'ACTIVE',
+      mfaEnabled: false,
+      lastLoginAt: hoursAgo(48),
+    },
   ];
   return rows.map((row, i) => ({ ...base, ...row, createdAt: hoursAgo(5000 - i * 100) }));
 }
