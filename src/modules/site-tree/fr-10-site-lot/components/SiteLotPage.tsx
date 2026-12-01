@@ -132,7 +132,7 @@ export function SiteLotPage() {
                   <th scope="col">{t('siteLot.col.siteLot')}</th>
                   <th scope="col">{t('siteLot.field.district')}</th>
                   <th scope="col">{t('siteLot.field.owner')}</th>
-                  <th scope="col" className={`${styles.num} ${styles.nowrap}`}>
+                  <th scope="col" className={styles.num}>
                     {t('siteLot.col.area')}
                   </th>
                   <th scope="col">{t('siteLot.col.permits')}</th>
@@ -177,7 +177,7 @@ export function SiteLotPage() {
                       <td className={styles.num}>{s.area}</td>
                       <td className={styles.mono}>{s.permit || '—'}</td>
                       <td className={styles.num}>{s.treeCount}</td>
-                      <td className={styles.nowrap}>
+                      <td className={styles.status}>
                         <Badge tone={STATUS_TONE[s.status]}>{t(statusKey(s.status))}</Badge>
                       </td>
                       <td>
