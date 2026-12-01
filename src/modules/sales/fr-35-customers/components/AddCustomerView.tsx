@@ -91,10 +91,11 @@ export function AddCustomerView({
 }) {
   const router = useRouter();
 
-  const generatedCode = useMemo(() => {
+  // Lazy initialiser: runs once, so the random suffix is not re-created on every render.
+  const [generatedCode] = useState(() => {
     const suffix = String(Math.floor(100 + Math.random() * 900));
     return `CUS-${suffix}`;
-  }, []);
+  });
 
   const [customerTypes, setCustomerTypes] = useState<string[]>(
     loadStoredCustomerTypes

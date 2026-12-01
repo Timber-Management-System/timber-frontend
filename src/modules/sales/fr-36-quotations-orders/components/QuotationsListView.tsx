@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { Badge, type BadgeTone } from "@/shared/components/ui/Badge";
@@ -80,16 +80,17 @@ export function QuotationsListView({
     ? basePath.slice(0, -1)
     : basePath;
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    const items = await fetchQuotations();
-    setQuotations(items);
-    setLoading(false);
-  }, []);
-
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let active = true;
+    void fetchQuotations().then((items) => {
+      if (!active) return;
+      setQuotations(items);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const metrics = useMemo(() => {
     return {

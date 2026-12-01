@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { Badge } from "@/shared/components/ui/Badge";
@@ -150,25 +150,29 @@ export function CustomerListView({
   const [selectedType, setSelectedType] = useState("ALL");
   const [selectedStatus, setSelectedStatus] = useState("ALL");
 
-  const loadCustomers = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(CUSTOMERS_API, { cache: "no-store" });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const data: unknown = await res.json();
-      setCustomers(Array.isArray(data) ? (data as CustomerRecord[]) : []);
-    } catch {
-      setCustomers(MOCK_CUSTOMERS);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void loadCustomers();
-  }, [loadCustomers]);
+    let active = true;
+    const load = async (): Promise<CustomerRecord[]> => {
+      try {
+        const res = await fetch(CUSTOMERS_API, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data: unknown = await res.json();
+        return Array.isArray(data) ? (data as CustomerRecord[]) : [];
+      } catch {
+        return MOCK_CUSTOMERS;
+      }
+    };
+    void load().then((list) => {
+      if (!active) return;
+      setCustomers(list);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const normalizedCustomers = useMemo<NormalizedCustomer[]>(() => {
     return customers.map((c, index) => {

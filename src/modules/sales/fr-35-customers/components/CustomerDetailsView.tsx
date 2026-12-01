@@ -239,17 +239,21 @@ function EditTaxPopup({
     taxProfile.documents
   );
 
-  useEffect(() => {
-    if (!open) return;
-    setTaxType(taxProfile.taxType);
-    setTinOrVatNumber(taxProfile.tinOrVatNumber);
-    setApplicableTaxRate(String(taxProfile.applicableTaxRate));
-    setRegisteredLegalEntityName(taxProfile.registeredLegalEntityName);
-    setSvatRegistrationNo(taxProfile.svatRegistrationNo);
-    setEffectiveRegistrationDate(taxProfile.effectiveRegistrationDate);
-    setVerificationStatus(taxProfile.verificationStatus);
-    setDraftDocuments(taxProfile.documents);
-  }, [open, taxProfile]);
+  // Start from the saved values every time the popup opens (set during render, not in an effect).
+  const [syncedTax, setSyncedTax] = useState({ open, taxProfile });
+  if (syncedTax.open !== open || syncedTax.taxProfile !== taxProfile) {
+    setSyncedTax({ open, taxProfile });
+    if (open) {
+      setTaxType(taxProfile.taxType);
+      setTinOrVatNumber(taxProfile.tinOrVatNumber);
+      setApplicableTaxRate(String(taxProfile.applicableTaxRate));
+      setRegisteredLegalEntityName(taxProfile.registeredLegalEntityName);
+      setSvatRegistrationNo(taxProfile.svatRegistrationNo);
+      setEffectiveRegistrationDate(taxProfile.effectiveRegistrationDate);
+      setVerificationStatus(taxProfile.verificationStatus);
+      setDraftDocuments(taxProfile.documents);
+    }
+  }
 
   const handleUploadDocument = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -503,23 +507,27 @@ function EditCustomerPopup({
   const [paymentTerms, setPaymentTerms] = useState(customer.paymentTerms);
   const [notes, setNotes] = useState(customer.notes || "");
 
-  useEffect(() => {
-    if (!open) return;
-    setName(customer.name);
-    setIdOrBrNumber(customer.idOrBrNumber);
-    setType(customer.type);
-    setStatus(customer.status);
-    setPhone(customer.phone);
-    setEmail(customer.email);
-    setAddress(customer.address);
-    setTaxType(customer.taxType || "VAT Registered");
-    setTinOrVatNumber(customer.tinOrVatNumber);
-    setTaxRate(String(customer.taxRate ?? 18));
-    setUploadedDoc(undefined);
-    setCreditLimit(String(customer.creditLimit));
-    setPaymentTerms(customer.paymentTerms);
-    setNotes(customer.notes || "");
-  }, [open, customer]);
+  // Start from the saved customer every time the popup opens (set during render, not in an effect).
+  const [syncedEdit, setSyncedEdit] = useState({ open, customer });
+  if (syncedEdit.open !== open || syncedEdit.customer !== customer) {
+    setSyncedEdit({ open, customer });
+    if (open) {
+      setName(customer.name);
+      setIdOrBrNumber(customer.idOrBrNumber);
+      setType(customer.type);
+      setStatus(customer.status);
+      setPhone(customer.phone);
+      setEmail(customer.email);
+      setAddress(customer.address);
+      setTaxType(customer.taxType || "VAT Registered");
+      setTinOrVatNumber(customer.tinOrVatNumber);
+      setTaxRate(String(customer.taxRate ?? 18));
+      setUploadedDoc(undefined);
+      setCreditLimit(String(customer.creditLimit));
+      setPaymentTerms(customer.paymentTerms);
+      setNotes(customer.notes || "");
+    }
+  }
 
   const parsedCreditLimit = Math.max(0, Number(creditLimit) || 0);
   const previewAvailable = Math.max(
@@ -901,8 +909,7 @@ export function CustomerDetailsView({
 
   const backHref = basePath.endsWith("/") ? basePath.slice(0, -1) : basePath;
 
-  const loadCustomer = useCallback(async () => {
-    setLoading(true);
+  const fetchCustomer = useCallback(async (): Promise<CustomerDetailsRecord> => {
     try {
       const res = await fetch(
         `${CUSTOMERS_API}/${encodeURIComponent(customerId)}`,
@@ -911,24 +918,33 @@ export function CustomerDetailsView({
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
-      const data = (await res.json()) as CustomerDetailsRecord;
-      setCustomer(data);
+      return (await res.json()) as CustomerDetailsRecord;
     } catch {
       const fallback =
         MOCK_CUSTOMER_DETAILS[customerId] ??
         Object.values(MOCK_CUSTOMER_DETAILS)[0];
-      setCustomer({
-        ...fallback,
-        id: customerId,
-      });
-    } finally {
-      setLoading(false);
+      return { ...fallback, id: customerId };
     }
   }, [customerId]);
 
+  // "Try again" button: show the spinner, then load.
+  const loadCustomer = useCallback(async () => {
+    setLoading(true);
+    setCustomer(await fetchCustomer());
+    setLoading(false);
+  }, [fetchCustomer]);
+
   useEffect(() => {
-    void loadCustomer();
-  }, [loadCustomer]);
+    let active = true;
+    void fetchCustomer().then((data) => {
+      if (!active) return;
+      setCustomer(data);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchCustomer]);
 
   const filteredHistory = useMemo(() => {
     if (!customer) return [];
