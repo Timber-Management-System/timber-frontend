@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { QuotationsListView } from "@/modules/sales/fr-36-quotations-orders";
 
-export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Quotations & sales orders"
-      requirement="FR-36"
-      codeFolder="src/modules/sales/fr-36-quotations-orders"
-    />
-  );
+export default function QuotationsOrdersPage() {
+  return <QuotationsListView basePath="/sales/quotations-orders" />;
 }
