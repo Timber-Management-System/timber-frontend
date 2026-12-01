@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { QualityGradingDashboard } from '@/modules/sawmill/fr-28-quality-grading';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Quality grading"
-      requirement="FR-28"
-      codeFolder="src/modules/sawmill/fr-28-quality-grading"
-    />
-  );
+  return <QualityGradingDashboard />;
 }

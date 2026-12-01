@@ -8,6 +8,7 @@ import {
   clearNotifications,
   listNotifications,
   markNotificationsRead,
+  NOTIFICATIONS_CHANGED,
   type AppNotification,
   type NotificationLevel,
 } from '@/shared/lib/notifications.api';
@@ -45,13 +46,18 @@ export function NotificationCenter({ t }: { t: Translate }) {
 
   useEffect(() => {
     let active = true;
-    listNotifications()
-      .then((list) => {
-        if (active) setItems(list);
-      })
-      .catch(() => undefined);
+    const load = () =>
+      listNotifications()
+        .then((list) => {
+          if (active) setItems(list);
+        })
+        .catch(() => undefined);
+    void load();
+    // The notification centre page changes things too (mark read): stay in step with it.
+    window.addEventListener(NOTIFICATIONS_CHANGED, load);
     return () => {
       active = false;
+      window.removeEventListener(NOTIFICATIONS_CHANGED, load);
     };
   }, []);
 
@@ -190,7 +196,7 @@ export function NotificationCenter({ t }: { t: Translate }) {
           </ul>
 
           <div className={styles.foot}>
-            <Link href="/audit-admin/notifications" className={styles.link} onClick={() => setOpen(false)}>
+            <Link href="/audit-admin/notifications/inbox" className={styles.link} onClick={() => setOpen(false)}>
               {t('notifications.viewAll')}
             </Link>
           </div>

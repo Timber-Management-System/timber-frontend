@@ -1,63 +1,74 @@
-.card {
-  background: var(--tt-surface-card);
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  padding: 16px;
+.page {
+  padding: 24px 28px 36px;
 }
 
-.title {
-  color: var(--tt-text-primary);
-  font-family: var(--font-heading);
+.message:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.empty {
+  margin: 0;
+  padding: 32px 16px;
+  color: var(--tt-text-muted);
+  text-align: center;
 }
 
 .tableWrap {
+  position: relative;
   overflow-x: auto;
 }
 
 .table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
-  color: var(--tt-text-primary);
+  text-align: left;
 }
 
 .table th,
 .table td {
-  text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--tt-border-default);
-  white-space: nowrap;
+  padding: 12px 16px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
 }
 
-.badge {
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
+.table thead th {
+  border-top: 0;
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
 }
 
-.pending {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
+.table tbody tr:hover td {
+  background: var(--tt-surface-subtle);
 }
 
-.approved {
-  background: var(--ok-bg);
-  color: var(--ok-fg);
-}
-
-.rejected {
-  background: var(--crit-bg);
-  color: var(--crit-fg);
-}
-
-.error {
-  background: var(--crit-bg);
-  color: var(--crit-fg);
-  padding: 10px 12px;
-  border-radius: var(--radius-card);
-  margin-bottom: 12px;
+.code {
+  font-family: var(--font-mono);
+  color: var(--tt-text-primary);
 }
 
 .actions {
   display: flex;
   gap: 8px;
+}
+
+.reason {
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 16px 16px 28px;
+  }
 }

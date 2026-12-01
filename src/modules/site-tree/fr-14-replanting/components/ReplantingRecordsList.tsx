@@ -9,10 +9,10 @@ import styles from './ReplantingRecordsList.module.css';
 import { ReplantingFilters } from './ReplantingFilters';
 import { ReplantingRecordsTable } from './ReplantingRecordsTable';
 import { ReplantingFormDialog } from './ReplantingFormDialog';
+import { ReplantingRecordDetails } from './ReplantingRecordDetails';
 
 import { useReplantingRecords } from '../hooks/useReplantingRecords';
 import type { ReplantingRecord } from '../types/replanting.types';
-import { ReplantingRecordDetails } from './ReplantingRecordDetails';
 
 type PopupState =
   | { type: 'add' }
@@ -75,35 +75,35 @@ export function ReplantingRecordsList() {
       )}
 
       {!loading && !error && (
-  <ReplantingRecordsTable
-    records={filteredRecords}
-    onView={(record) => setPopup({ type: 'view', record })}
-    onEdit={(record) => setPopup({ type: 'edit', record })}
-  />
-)}
+        <ReplantingRecordsTable
+          records={filteredRecords}
+          onView={(record) => setPopup({ type: 'view', record })}
+          onEdit={(record) => setPopup({ type: 'edit', record })}
+        />
+      )}
 
       {popup?.type === 'add' && (
-  <ReplantingFormDialog
-    onClose={() => setPopup(null)}
-    onSaved={handleSaved}
-  />
-)}
+        <ReplantingFormDialog
+          onClose={() => setPopup(null)}
+          onSaved={handleSaved}
+        />
+      )}
 
-{popup?.type === 'edit' && (
-  <ReplantingFormDialog
-    item={popup.record}
-    onClose={() => setPopup(null)}
-    onSaved={handleSaved}
-  />
-)}
+      {popup?.type === 'edit' && (
+        <ReplantingFormDialog
+          item={popup.record}
+          onClose={() => setPopup(null)}
+          onSaved={handleSaved}
+        />
+      )}
 
-{popup?.type === 'view' && (
-  <ReplantingRecordDetails
-    record={popup.record}
-    onClose={() => setPopup(null)}
-    onEdit={(record) => setPopup({ type: 'edit', record })}
-  />
-)}
+      {popup?.type === 'view' && (
+        <ReplantingRecordDetails
+          record={popup.record}
+          onClose={() => setPopup(null)}
+          onEdit={(record) => setPopup({ type: 'edit', record })}
+        />
+      )}
     </section>
   );
 }

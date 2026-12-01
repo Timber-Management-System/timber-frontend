@@ -71,6 +71,18 @@
     "pageCount": "{n} pages",
     "brand": {
       "tagline": "Management system"
+    },
+    "portal-home": {
+      "label": "Home"
+    },
+    "portal-orders": {
+      "label": "My orders"
+    },
+    "portal-deliveries": {
+      "label": "Delivery status"
+    },
+    "portal-invoices": {
+      "label": "My invoices"
     }
   },
   "areas": {
@@ -137,6 +149,170 @@
     "title": "Administration",
     "sections": "Administration sections",
     "auditLog": "Audit log"
+  },
+  "masterData": {
+    "title": "Master data",
+    "admin": "Administration",
+    "import": "Import",
+    "history": "Change history",
+    "notice": "Every module reads these lists. Changes that affect calculations or legality need approval (BR-07) and take effect from a set date.",
+    "open": "Open",
+    "soon": "Coming in a later phase",
+    "yes": "Yes",
+    "no": "No",
+    "approval": {
+      "approved": "Approved",
+      "pending": "Pending approval"
+    },
+    "cards": {
+      "species": {
+        "title": "Species",
+        "summary": "{count} species · {protected} protected"
+      },
+      "grades": {
+        "title": "Grades & quality rules",
+        "summary": "{count} grades"
+      },
+      "products": {
+        "title": "Products & sizes",
+        "summary": "{count} standard sizes"
+      },
+      "units": {
+        "title": "Units & conversions",
+        "summary": "{count} units"
+      },
+      "locations": {
+        "title": "Storage locations",
+        "summary": "{count} locations"
+      },
+      "tax": {
+        "title": "Tax rates",
+        "summary": "{count} active"
+      },
+      "volume": {
+        "title": "Volume method",
+        "summary": "Smalian · under-bark · locked"
+      },
+      "reasons": {
+        "title": "Reason codes",
+        "summary": "Adjustments, downtime, complaints"
+      }
+    },
+    "species": {
+      "title": "Species",
+      "add": "Add species",
+      "addDescription": "Add a tree species. You can fill in the calculation properties on its detail page.",
+      "searchLabel": "Search species",
+      "searchPlaceholder": "Code, name or scientific name",
+      "filter": {
+        "status": "Status",
+        "protection": "Protection"
+      },
+      "statusOption": {
+        "all": "All statuses",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "protectionOption": {
+        "all": "All species",
+        "protected": "Protected only",
+        "other": "Not protected"
+      },
+      "col": {
+        "code": "Code",
+        "name": "Species",
+        "group": "Trade group",
+        "protection": "Protection",
+        "status": "Status",
+        "updated": "Last updated"
+      },
+      "protected": "Protected",
+      "active": "Active",
+      "inactive": "Inactive",
+      "showing": "Showing {from}–{to} of {total}",
+      "empty": "No species match these filters.",
+      "none": "No species yet.",
+      "menu": {
+        "open": "View / edit",
+        "deactivate": "Deactivate",
+        "reactivate": "Reactivate"
+      },
+      "createdMsg": "{name} was added.",
+      "savedMsg": "{name} was saved.",
+      "deactivatedMsg": "{name} was deactivated.",
+      "reactivatedMsg": "{name} is active again.",
+      "deactivate": {
+        "title": "Deactivate {name}?",
+        "text": "The species can no longer be picked for new records. Existing records and reports keep it, and you can reactivate it later. Species are never deleted (BR-09).",
+        "usage": "Where it is used",
+        "unused": "It is not used anywhere yet.",
+        "reason": "Reason",
+        "confirm": "Deactivate"
+      },
+      "reactivate": {
+        "title": "Reactivate {name}?",
+        "text": "The species can be picked for new records again.",
+        "confirm": "Reactivate"
+      },
+      "detail": {
+        "back": "Back to species",
+        "notFound": "This species was not found.",
+        "inactive": "This species is deactivated. Reason: {reason}",
+        "tab": {
+          "details": "Details",
+          "grades": "Grades & prices",
+          "usedIn": "Used in",
+          "history": "History"
+        },
+        "names": "Names",
+        "calc": "Properties used in calculations",
+        "legal": "Legal status",
+        "usedIn": "Used in",
+        "note": "NOTE — A species in use cannot be deleted, only deactivated (BR-09). Deactivated species stay in reports."
+      },
+      "field": {
+        "code": "Code",
+        "codeHint": "Cannot be changed after it is created.",
+        "scientific": "Scientific name",
+        "english": "English",
+        "sinhala": "සිංහල",
+        "tamil": "தமிழ்",
+        "group": "Trade group",
+        "selectGroup": "Select a trade group",
+        "density": "Air-dry density (kg/m³)",
+        "yield": "Typical yield target (min %)",
+        "grades": "Allowed grades",
+        "protected": "Protected species",
+        "permit": "Felling needs special permit",
+        "reference": "Legal reference",
+        "referencePlaceholder": "e.g. Forest Conservation Ordinance"
+      },
+      "usage": {
+        "fellingPermits": "Felling permits",
+        "surveyedTrees": "Surveyed trees",
+        "logsInYard": "Logs in yard",
+        "stockItems": "Stock items",
+        "priceListLines": "Price list lines"
+      },
+      "section": {
+        "names": "Names",
+        "legal": "Legal status"
+      },
+      "errors": {
+        "codeFormat": "Use 2–6 capital letters or numbers.",
+        "percent": "Enter a percentage between 1 and 100.",
+        "DUPLICATE_CODE": "A species with this code already exists.",
+        "NOT_FOUND": "This species was not found.",
+        "UNKNOWN": "Could not save. Please try again."
+      },
+      "tradeGroup": {
+        "hardwood1": "Hardwood – class 1",
+        "hardwood2": "Hardwood – class 2",
+        "softwood": "Softwood",
+        "plantation": "Plantation",
+        "other": "Other"
+      }
+    }
   },
   "auth": {
     "footer": "© Quick Solutions (Pvt) Ltd · Help · Privacy",
@@ -329,6 +505,215 @@
       "UNKNOWN": "Something went wrong. Please try again."
     }
   },
+  "permitDocs": {
+    "eyebrow": "Licence & Permit",
+    "breadcrumb": "Licences & Permits",
+    "navTitle": "Documents & Compliance",
+    "title": "Permit Documents & Compliance Reports",
+    "description": "Enforces BR-06 & BR-09: All permit documents are retained for {years}+ years (non-deletable) and linked to regulator audit trails.",
+    "generate": "Generate Compliance Report",
+    "filters": "Document filters",
+    "categoryFilter": "Document category",
+    "allDocuments": "All Documents",
+    "allFormats": "All Formats",
+    "searchPlaceholder": "Search Permit ID or Doc...",
+    "allActivePermits": "All Active Permits ({n})",
+    "viewDoc": "View {ref}",
+    "downloadDoc": "Download {ref}",
+    "verifyDoc": "Verify {ref}",
+    "auditDoc": "Audit trail for {ref}",
+    "download": "Download",
+    "print": "Print / Save PDF",
+    "verify": "Verify",
+    "audit": "Audit",
+    "showing": "Showing {from}-{to} of {total} documents",
+    "rowsPerPage": "Rows per page",
+    "uploadedMsg": "{ref} was uploaded and queued for compliance verification.",
+    "replacedMsg": "{ref} was uploaded as a logged adjustment for {oldRef} (BR-09).",
+    "generatedMsg": "{ref} was generated and is ready for regulator download.",
+    "verifiedMsg": "{ref} was verified and locked in the BR-09 archive.",
+    "rejectedMsg": "{ref} was rejected and logged in the audit trail.",
+    "downloadError": "Could not download the report. Please try again.",
+    "notReady": "File upload is not connected to the backend yet.",
+    "verifyTitle": "Verify {ref}?",
+    "verifyText": "This document will be locked in the BR-09 archive for {years}+ years and cannot be deleted.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Explain why the scan is rejected. The record stays in the archive; upload a corrected scan separately.",
+    "reasonOptional": "Optional. Recorded in the audit log.",
+    "viewTitle": "Document {ref}",
+    "auditTitle": "Audit trail · {ref}",
+    "auditTrail": "Audit trail",
+    "immutableNotice": "BR-09 locked archive: deletion is disabled. Retained until {date}.",
+    "cards": {
+      "label": "Document and compliance summary",
+      "uploaded": "Uploaded Permit Documents",
+      "verifiedScans": "Verified Scans",
+      "byCategory": "{licences} Licences · {felling} Felling · {transport} Transport",
+      "pending": "Pending Verification",
+      "awaitingSignOff": "Awaiting Compliance Sign-off",
+      "pendingHint": "FR-07 & BR-09 audit review queue",
+      "pendingSlaHint": "{n} pending > 48h SLA — review required",
+      "reports": "Compliance Reports Generated",
+      "regulatorReady": "Regulator & Audit Ready",
+      "reportsHint": "100% linked to tree, log & permit IDs",
+      "retention": "Retention & Immutability",
+      "years": "{n} Yrs",
+      "lockedArchive": "BR-09 Locked Archive",
+      "retentionHint": "Deletion disabled; logged adjustments only",
+      "retentionHoldHint": "{n} on Legal Hold · deletion disabled"
+    },
+    "tabs": {
+      "ALL": "All Documents",
+      "COMPANY_LICENCE": "Company Licences",
+      "FELLING_PERMIT": "Felling Permits",
+      "TRANSPORT_PERMIT": "Transport Permits"
+    },
+    "status": {
+      "VERIFIED": "Verified (BR-09 Locked)",
+      "PENDING_REVIEW": "Pending Review",
+      "REJECTED": "Rejected",
+      "REGULATOR_READY": "Regulator Ready"
+    },
+    "category": {
+      "COMPANY_LICENCE": "Company Licence",
+      "FELLING_PERMIT": "Felling Permit",
+      "TRANSPORT_PERMIT": "Transport Permit",
+      "COMPLIANCE_REPORT": "Compliance Report"
+    },
+    "format": {
+      "PDF": "PDF",
+      "IMAGE": "Image (JPG / PNG)"
+    },
+    "auditAction": {
+      "UPLOADED": "Document uploaded",
+      "VERIFIED": "Verified & locked (BR-09)",
+      "REJECTED": "Rejected",
+      "ADJUSTED": "Superseded by logged adjustment (BR-09)",
+      "LEGAL_HOLD_PLACED": "Legal Hold placed (audit freeze)",
+      "LEGAL_HOLD_RELEASED": "Legal Hold released",
+      "GENERATED": "Compliance report generated",
+      "DOWNLOADED": "Report downloaded"
+    },
+    "field": {
+      "docId": "Doc ID",
+      "titleFile": "Document Title & File",
+      "title": "Document Title",
+      "file": "File",
+      "linked": "Linked Permit / Licence",
+      "category": "Category",
+      "uploaded": "Uploaded Date",
+      "retentionStatus": "Retention / Status",
+      "status": "Status",
+      "docType": "Doc Type",
+      "retainUntil": "Retain Until",
+      "period": "Reporting Period",
+      "replaces": "Replaces (BR-09)",
+      "note": "Note",
+      "decisionReason": "Verification / Decision Note"
+    },
+    "csv": {
+      "docId": "Doc ID",
+      "title": "Title",
+      "file": "File",
+      "linked": "Linked Permit / Licence",
+      "linkedNote": "Permit Details",
+      "category": "Category",
+      "status": "Status",
+      "uploaded": "Uploaded Date",
+      "retainUntil": "Retain Until"
+    },
+    "upload": {
+      "button": "Upload Permit Document",
+      "title": "Upload Permit Document",
+      "description": "Attach a signed permit or licence scan and link it to its record for compliance verification.",
+      "sectionDoc": "Document and permit",
+      "sectionFile": "Scan file",
+      "selectCategory": "Select category",
+      "selectPermit": "Select permit or licence",
+      "selectCategoryFirst": "Select a category first",
+      "linkHint": "Every uploaded scan must be linked to an active permit or licence.",
+      "chooseFile": "Choose a file or drag and drop it here",
+      "replaceFile": "Choose a different file",
+      "fileHint": "PDF, JPG or PNG up to {mb} MB.",
+      "submit": "Upload Document",
+      "retentionTitle": "7-year immutable retention (BR-09)",
+      "retentionText": "Uploaded documents are retained for at least {years} years and cannot be deleted once submitted.",
+      "fileRequired": "Select a scan file to upload.",
+      "fileType": "Only PDF, JPG or PNG files are allowed.",
+      "fileTooBig": "File must be {mb} MB or smaller.",
+      "fileEmpty": "The selected file is empty."
+    },
+    "report": {
+      "title": "Generate Compliance Report",
+      "description": "Compile verified permit documents from the selected period into a regulator-ready report.",
+      "section": "Report scope and period",
+      "from": "Period from",
+      "to": "Period to",
+      "scope": "Document scope",
+      "submit": "Generate Report",
+      "hint": "Only verified documents in the selected period are included. Every entry links back to its permit ID.",
+      "includedDocs": "Included verified permit documents ({n})",
+      "futureDate": "End date cannot be in the future.",
+      "endBeforeStart": "End date must be on or after the start date."
+    },
+    "br06": {
+      "title": "Expired permit or licence (BR-06)",
+      "expiredBlocked": "This permit or licence expired on {date}. Uploads against expired permits are blocked under BR-06."
+    },
+    "replace": {
+      "button": "Log adjustment / Replace",
+      "title": "Log adjustment for {ref}",
+      "description": "Per BR-09, the original record stays in the archive. Upload a corrected scan linked to {ref}."
+    },
+    "preview": {
+      "tabsLabel": "Document view",
+      "tabPreview": "Document Preview",
+      "tabDetails": "Details & Audit Trail",
+      "zoom": "Zoom 100%",
+      "fit": "Fit to dialog",
+      "openTab": "Open in new tab",
+      "sampleNotice": "Sample document preview (UI mode). When connected to the database, this viewer opens the actual uploaded file.",
+      "sheetOrg": "TimberTrack · Official Compliance & Permit Record",
+      "archivedNotice": "Archived scan verified in the BR-09 immutable vault. Live file preview is available for newly uploaded files in this session or via the backend storage endpoint."
+    },
+    "erp": {
+      "checklistTitle": "Compliance verification checklist (required)",
+      "checkSeal": "Official authority stamp / seal and authorised signature are clearly visible.",
+      "checkDates": "Permit / licence reference and validity dates match the system record.",
+      "checkLegible": "Scan is complete, legible, and suitable for 7+ year regulatory retention.",
+      "makerCheckerTitle": "Maker-Checker (Separation of Duties)",
+      "makerCheckerBlocked": "You uploaded this document. Under ERP audit controls, another authorised Compliance Officer must verify or reject it.",
+      "duplicateTitle": "Duplicate file detected",
+      "duplicateWarning": "This file matches the SHA-256 checksum of {ref}. Confirm this is not an accidental duplicate upload.",
+      "checksum": "SHA-256 Checksum",
+      "legalHoldBadge": "Legal Hold",
+      "legalHoldReason": "Legal Hold Reason",
+      "placeHold": "Place Legal Hold",
+      "releaseHold": "Release Legal Hold",
+      "placeHoldTitle": "Place Legal Hold on {ref}?",
+      "placeHoldText": "Freezes this record from automated retention purge during an audit or investigation.",
+      "releaseHoldTitle": "Release Legal Hold on {ref}?",
+      "releaseHoldText": "Returns this record to normal 7-year BR-09 retention governance.",
+      "holdPlacedMsg": "Legal Hold placed on {ref}.",
+      "holdReleasedMsg": "Legal Hold released on {ref}.",
+      "supersededBadge": "Superseded",
+      "supersededBy": "Superseded By",
+      "auditPack": "Export Audit Pack (JSON)",
+      "slaFilter": "{n} Overdue (>48h SLA)",
+      "slaOverdue": "SLA > 48h",
+      "readinessTitle": "Permit Compliance Readiness",
+      "readinessStats": "{compliant} of {total} permits have verified scans",
+      "showMatrix": "Show matrix",
+      "hideMatrix": "Hide matrix",
+      "docCounts": "{verified} verified · {pending} pending",
+      "readiness": {
+        "COMPLIANT": "Compliant",
+        "PENDING": "Pending",
+        "MISSING": "Missing Scan",
+        "EXPIRED": "Expired (BR-06)"
+      }
+    }
+  },
   "dashboard": {
     "home": "Home",
     "keyFigures": "Key figures",
@@ -347,32 +732,32 @@
     }
   },
   "replanting": {
-  "form": {
-    "eyebrow": "Replanting Records",
-    "addTitle": "Add Replanting Record",
-    "editTitle": "Edit Replanting Record",
-    "description": "Enter the replanting record information.",
-    "sectionTitle": "Planting Information",
-    "sectionDescription": "Provide the details of the planting activity.",
-    "saveError": "Could not save the replanting record. Please try again."
+    "form": {
+      "eyebrow": "Replanting Records",
+      "addTitle": "Add Replanting Record",
+      "editTitle": "Edit Replanting Record",
+      "description": "Enter the replanting record information.",
+      "sectionTitle": "Planting Information",
+      "sectionDescription": "Provide the details of the planting activity.",
+      "saveError": "Could not save the replanting record. Please try again."
+    },
+    "details": {
+      "title": "Replanting Record Details",
+      "description": "View the details of this replanting record.",
+      "sectionTitle": "Planting Information"
+    },
+    "fields": {
+      "recordId": "Record ID",
+      "plantingDate": "Planting Date",
+      "site": "Site",
+      "species": "Tree Species",
+      "treeCount": "Number of Trees",
+      "treeCountPlaceholder": "Enter number of trees",
+      "responsibleTeam": "Responsible Team",
+      "responsibleTeamPlaceholder": "Enter responsible team",
+      "status": "Status"
+       }
   },
-  "details": {
-    "title": "Replanting Record Details",
-    "description": "View the details of this replanting record.",
-    "sectionTitle": "Planting Information"
-  },
-  "fields": {
-    "recordId": "Record ID",
-    "plantingDate": "Planting Date",
-    "site": "Site",
-    "species": "Tree Species",
-    "treeCount": "Number of Trees",
-    "treeCountPlaceholder": "Enter number of trees",
-    "responsibleTeam": "Responsible Team",
-    "responsibleTeamPlaceholder": "Enter responsible team",
-    "status": "Status"
-  }
-},
   "notifications": {
     "title": "Notifications",
     "bell": "Notifications, {count} unread",
@@ -400,12 +785,495 @@
       "info": "Info"
     },
     "time": {
-      "justNow": "Just now",
-      "minutes": "{n} min ago",
-      "hours": "{n} h ago",
-      "days": "{n} days ago"
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "justNow": "Just now",
+    "minutes": "{n} min ago",
+    "hours": "{n} h ago",
+    "days": "{n} days ago"
     },
     "viewAll": "View all notifications",
-    "unreadMark": "Unread"
+    "unreadMark": "Unread",
+    "sections": "Notification pages",
+    "centre": {
+      "tab": "My notifications",
+      "module": "Module",
+      "searchPlaceholder": "Search notifications",
+      "noMatches": "No notifications match your filters.",
+      "open": "Open",
+      "markRead": "Mark as read",
+      "showMore": "Show {count} more"
+    },
+    "modules": {
+      "licence": "Licences and permits",
+      "site": "Trees and felling",
+      "transport": "Transport",
+      "inventory": "Inventory",
+      "sales": "Sales",
+      "system": "System"
+    },
+    "channels": {
+      "inApp": "In-app",
+      "email": "Email",
+      "sms": "SMS"
+    },
+    "events": {
+      "permit-expiry": "Permit expiring soon",
+      "quota-used": "Permit quota nearly used",
+      "felling-blocked": "Felling blocked",
+      "approval-waiting": "Waiting for my approval",
+      "entry-deadline": "Record entry deadline close",
+      "logs-missing": "Logs missing on arrival",
+      "low-stock": "Low stock",
+      "credit-limit": "Customer credit limit nearly reached",
+      "order-dispatch": "Orders ready for dispatch",
+      "sync-failed": "Offline sync failed"
+    },
+    "prefs": {
+      "tab": "My preferences",
+      "title": "My notification preferences",
+      "description": "Choose how you want to hear about each kind of event. These choices only apply to you.",
+      "events": "Events and channels",
+      "event": "Event",
+      "criticalNote": "Critical alerts always appear in the app and ignore quiet hours. Email and SMS use the details in your profile.",
+      "quietHours": "Quiet hours",
+      "quietHoursHint": "During quiet hours email and SMS wait until the period ends. Critical alerts are still sent.",
+      "quietHoursOn": "Hold email and SMS during quiet hours",
+      "from": "From",
+      "to": "Until",
+      "reset": "Reset to defaults",
+      "saved": "Your preferences were saved.",
+      "errors": {
+        "invalidTime": "Enter the quiet hours as times, for example 20:00.",
+        "sameTime": "Quiet hours cannot start and end at the same time."
+      }
+    }
+  },
+  "siteLot": {
+    "module": "Site & Trees",
+    "title": "Sites & lots",
+    "register": "Register site",
+    "searchPlaceholder": "Site, lot, owner…",
+    "showing": "Showing {from}–{to} of {total}",
+    "createdMsg": "{name} registered.",
+    "updatedMsg": "{name} updated.",
+    "viewFor": "View {name}",
+    "editFor": "Edit {name}",
+    "col": {
+      "siteLot": "Site / Lot",
+      "area": "Area (ha)",
+      "permits": "Permits",
+      "trees": "Trees",
+      "status": "Status",
+      "gps": "GPS"
+    },
+    "field": {
+      "siteName": "Site name",
+      "lotNumber": "Lot number",
+      "district": "District",
+      "gnDivision": "GN division / town",
+      "owner": "Owner",
+      "ownership": "Ownership",
+      "ownershipType": "Ownership type",
+      "area": "Area (ha)",
+      "permit": "Permit",
+      "linkedPermit": "Linked permit(s)",
+      "accessNotes": "Access notes",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
+    },
+    "ownership": {
+      "STATE": "State",
+      "PRIVATE": "Private",
+      "LEASED": "Leased"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "QUOTA_USED": "Quota used",
+      "SURVEY_PENDING": "Survey pending"
+    },
+    "step": {
+      "details": "Site details",
+      "location": "Location",
+      "review": "Review"
+    },
+    "section": {
+      "siteLot": "Site and lot",
+      "ownership": "Owner and area",
+      "location": "Location",
+      "review": "Check and save",
+      "details": "Site details"
+    },
+    "map": {
+      "list": "Map – site boundaries & tree pins (coming with WR-06)",
+      "form": "Map to pick a point / draw a boundary (coming with WR-06)",
+      "detail": "Map – lot boundary and tree pins (coming with WR-06)"
+    },
+    "form": {
+      "newTitle": "Register site / lot",
+      "editTitle": "Edit {name}",
+      "description": "Fill in the site details and its location.",
+      "save": "Save site",
+      "selectDistrict": "Select district",
+      "selectPermit": "Select permit",
+      "ownerHint": "Owner or authority",
+      "accessHint": "Road access, seasonal limits…",
+      "gpsHint": "Use your device GPS, or type the coordinates.",
+      "useMyLocation": "Use my location",
+      "locationFound": "Location found (±{accuracy} m).",
+      "locationBlocked": "Location is not available. Enter the coordinates manually.",
+      "reviewHint": "Check the details below, then save."
+    },
+    "view": {
+      "description": "Site and lot details.",
+      "edit": "Edit site",
+      "treesSurveyed": "Trees surveyed"
+    },
+    "errors": {
+      "duplicate": "This site already has a lot with this number.",
+      "latitude": "Latitude must be between -90 and 90.",
+      "longitude": "Longitude must be between -180 and 180."
+    }
+  },
+  "treeApproval": {
+    "title": "Tree approval queue",
+    "description": "{count} trees are waiting for a decision.",
+    "col": {
+      "tree": "Tree",
+      "species": "Species",
+      "lot": "Lot",
+      "volume": "Volume (m³)",
+      "permit": "Permit",
+      "status": "Status"
+    },
+    "reasonLabel": "Reason",
+    "approved": "{tree} was approved for felling.",
+    "rejected": "{tree} was rejected.",
+    "rejectTitle": "Reject {tree}",
+    "rejectDescription": "Tell the surveyor why this tree cannot be felled. The reason is kept in the audit log.",
+    "errors": {
+      "NOT_FOUND": "That tree could not be found.",
+      "PROTECTED_SPECIES": "{tree} cannot be approved: its species is protected (BR-02).",
+      "QUOTA_EXCEEDED": "{tree} cannot be approved: it would exceed the permit quota (BR-01).",
+      "REASON_REQUIRED": "Enter a reason.",
+      "FAILED": "Could not complete the action. Please try again."
+    }
+  },
+  "protectedSpecies": {
+    "eyebrow": "Trees and felling",
+    "title": "Protected species",
+    "description": "Species that cannot be approved for felling (BR-02). Species are never deleted: deactivate them with a reason.",
+    "add": "Add species",
+    "addTitle": "Add protected species",
+    "added": "{name} was added to the protected list.",
+    "name": "Species name",
+    "reason": "Why it is protected",
+    "reasonHint": "For example: endangered, restricted by forest law.",
+    "status": "Status",
+    "protected": "Protected",
+    "inactive": "Not protected",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate {name}",
+    "deactivateDescription": "Trees of this species can be approved for felling again. The reason is kept in the audit log.",
+    "deactivated": "{name} is no longer protected.",
+    "reactivated": "{name} is protected again.",
+    "deactivatedBecause": "Deactivated: {reason}",
+    "errors": {
+      "NAME_REQUIRED": "Enter the species name.",
+      "DUPLICATE": "This species is already on the list.",
+      "REASON_REQUIRED": "Enter a reason.",
+      "NOT_FOUND": "That species could not be found.",
+      "FAILED": "Could not save. Please try again."
+    }
+  },
+  "stockTake": {
+    "title": "Low-Stock Alerts, Stock Take & Reconciliation",
+    "description": "Monitor minimum stock thresholds, conduct physical yard counts, and reconcile variances with approval.",
+    "breadcrumbInventory": "Inventory",
+    "breadcrumbCurrent": "Alerts & Stock Take",
+    "configureThresholds": "Configure Thresholds",
+    "newStockTake": "New Stock Take",
+    "exportCsv": "Export CSV",
+    "kpi": {
+      "lowStock": "Low-Stock Alerts",
+      "lowStockValue": "{count} Items",
+      "lowStockHint": "Below minimum reorder level",
+      "activeSessions": "Active Stock Takes",
+      "activeSessionsValue": "{count} Sessions",
+      "activeSessionsHint": "Yard A & Finished Shed",
+      "pendingRecon": "Pending Reconciliation",
+      "pendingReconValue": "{count} Variances",
+      "pendingReconHint": "Awaiting Yard Manager approval",
+      "lastReconciled": "Last Reconciled",
+      "lastReconciledValue": "12 Nov 2026",
+      "lastReconciledHint": "99.4% inventory accuracy"
+    },
+    "tab": {
+      "alerts": "Low-Stock Alerts ({count})",
+      "stockTake": "Stock Take & Reconciliation"
+    },
+    "filter": {
+      "session": "Stock Take Session",
+      "sessionSearchPlaceholder": "Type session ID, date or yard...",
+      "noSessions": "No matching sessions found",
+      "location": "Storage Location",
+      "allLocations": "All Locations",
+      "species": "Species",
+      "allSpecies": "All Species",
+      "status": "Status",
+      "allStatuses": "All Statuses",
+      "reset": "Reset"
+    },
+    "col": {
+      "itemCode": "Item Code",
+      "speciesSize": "Species & Timber Size",
+      "grade": "Grade",
+      "location": "Location",
+      "systemVol": "System (m³)",
+      "physicalVol": "Physical (m³)",
+      "variance": "Variance (m³)",
+      "threshold": "Threshold",
+      "status": "Status",
+      "action": "Action"
+    },
+    "status": {
+      "LOW_STOCK": "Low Stock",
+      "VARIANCE": "Variance",
+      "MATCHED": "Matched",
+      "PENDING_APPROVAL": "Pending Appr."
+    },
+    "action": {
+      "reconcile": "Reconcile",
+      "createPo": "Create PO",
+      "view": "View"
+    },
+    "footer": {
+      "showing": "Showing 1–{count} of {total} inventory items | Inventory Policy: Stock levels cannot go negative",
+      "rowsPerPage": "Rows per page: 10",
+      "prev": "Prev",
+      "next": "Next"
+    },
+    "dialog": {
+      "eyebrow": "Inventory Control",
+      "reconcileTitle": "Reconcile Stock Variance",
+      "viewTitle": "Stock Take Record Details",
+      "metaSubtitle": "{recordId} | Stock Take: {sessionId}",
+      "adjustmentDetails": "Adjustment Details",
+      "adjustmentType": "Adjustment Type",
+      "adjWriteOff": "Stock Take Variance Write-Off / Shrinkage",
+      "adjRecount": "Physical Recount Correction",
+      "adjDamage": "Defect / Damage Scrap",
+      "reasonCode": "Reason Code",
+      "reasonTrimming": "Trimming loss / moisture shrinkage",
+      "reasonRelocated": "Misplaced stack relocated",
+      "reasonRounding": "Measurement unit rounding",
+      "auditNote": "Audit Note / Justification",
+      "notifyLowStock": "Send SMS/Email alert if stock falls below threshold",
+      "thresholdTitle": "Low-Stock Threshold Check",
+      "thresholdSummary": "Min Threshold: {min} m³ | New Balance: {balance} m³ ({state})",
+      "approvalStatus": "Approval Status: Pending Yard Manager Approval",
+      "auditTrailNote": "Logged adjustment creates an immutable audit trail entry.",
+      "approveBtn": "Approve & Reconcile",
+      "rejectBtn": "Reject",
+      "rejectTitle": "Reject Variance {ref}?",
+      "rejectDescription": "Provide a reason for rejecting this physical count adjustment. The reason is recorded in the audit log.",
+      "rejectReasonLabel": "Rejection Reason",
+      "rejectDefault": "Rejected by Yard Manager",
+      "newSessionTitle": "Start New Stock Take Session",
+      "newSessionDesc": "Create a physical yard count session for a specific storage zone.",
+      "sessionArea": "Target Yard / Storage Zone",
+      "sessionDate": "Count Date",
+      "sessionAssignee": "Assigned Counter",
+      "startSessionBtn": "Start Session",
+      "thresholdModalTitle": "Configure Minimum Stock Thresholds",
+      "thresholdModalDesc": "Update reorder alert thresholds (m³) for inventory items.",
+      "saveThresholdsBtn": "Save Thresholds",
+      "poTitle": "Create Purchase Order Request",
+      "poDesc": "Raise a replenishment request for low-stock timber.",
+      "poQtyLabel": "Order Quantity (m³)",
+      "poSupplierLabel": "Preferred Supplier",
+      "submitPoBtn": "Submit PO Request"
+    },
+    "field": {
+      "itemCode": "Item Code",
+      "location": "Storage Location",
+      "countedBy": "Counted By",
+      "systemStock": "System Stock",
+      "physicalCount": "Physical Count",
+      "variance": "Variance"
+    },
+    "msg": {
+      "reconciled": "{ref} variance reconciled and inventory updated.",
+      "rejected": "{ref} variance adjustment was rejected.",
+      "sessionCreated": "Stock take session {id} created.",
+      "thresholdsSaved": "Minimum stock thresholds updated.",
+      "poSubmitted": "Purchase order request submitted for {code}."
+    },
+    "validation": {
+      "auditNoteRequired": "Audit note is required for stock reconciliation.",
+      "negativeStock": "Physical volume cannot result in negative stock."
+    }
+  },
+  "traceability": {
+    "title": "Timber Traceability",
+    "description": "Trace any log, sawn batch, or finished product back to its standing tree survey, permit, and full chain of custody.",
+    "breadcrumbInventory": "Inventory",
+    "breadcrumbCurrent": "Timber Traceability",
+    "scanQr": "Scan QR Code",
+    "exportPdf": "Export Traceability PDF",
+    "search": {
+      "queryLabel": "Log ID, QR Tag, Batch ID, or Permit Reference",
+      "queryPlaceholder": "Enter LOG-001, QR-LOG-001, FT-0102, or PER-010...",
+      "entityTypeLabel": "Entity Type",
+      "typeAll": "All Traceable Entities",
+      "typeLog": "Round Log (LOG)",
+      "typeBatch": "Sawmill Batch (BATCH)",
+      "typeFinished": "Finished Product (FT)",
+      "typePermit": "Felling Permit (PER)",
+      "traceBtn": "Trace Record",
+      "resetBtn": "Reset",
+      "quickPicks": "Recent Trace Records:",
+      "notFound": "No traceability record matched \"{query}\". Try LOG-001, FT-0102, or PER-010."
+    },
+    "custody": {
+      "heading": "End-to-End Chain of Custody",
+      "activeRef": "Active Reference: {ref} ({species})",
+      "statusCompleted": "Completed",
+      "statusInProgress": "In Progress",
+      "statusPending": "Pending",
+      "step": {
+        "permit": "1. Permit & Quota",
+        "survey": "2. Tree Survey",
+        "felling": "3. Felling & Tag",
+        "transport": "4. Transport",
+        "sawmill": "5. Sawmill",
+        "inventory": "6. Yard & Sale"
+      }
+    },
+    "origin": {
+      "heading": "Source Origin & Legal Compliance",
+      "treeId": "Standing Tree ID",
+      "species": "Species & Scientific Name",
+      "siteLot": "Forest Site & Lot",
+      "gps": "Survey GPS Coordinates",
+      "girth": "Survey Girth & Height",
+      "fellingPermit": "Felling Permit",
+      "transportPermit": "Transport Permit",
+      "officer": "Approving Forestry Officer",
+      "complianceBadge": "Verified Legal Origin",
+      "viewTreeBtn": "View Tree Photo & GPS",
+      "auditReportBtn": "Generate Audit Report"
+    },
+    "timeline": {
+      "heading": "Lifecycle Event History",
+      "countBadge": "{count} Verified Events",
+      "col": {
+        "stage": "Stage",
+        "timestamp": "Date & Time",
+        "location": "Location",
+        "actor": "Recorded By",
+        "reference": "Reference ID",
+        "volume": "Volume / Yield"
+      }
+    },
+    "dialog": {
+      "eyebrow": "Timber Traceability",
+      "treeModalTitle": "Standing Tree Survey & GPS Verification",
+      "treeModalDesc": "Geo-tagged field inspection record for {treeId} at {siteLot}.",
+      "surveyDate": "Survey Date",
+      "gpsCoordinates": "GPS Coordinates",
+      "speciesInfo": "Species",
+      "measurements": "Girth & Est. Height",
+      "permitRef": "Linked Permit",
+      "gpsVerifiedNote": "GPS coordinates verified against approved forest coupe boundary.",
+      "qrModalTitle": "Scan or Enter Log QR Tag",
+      "qrModalDesc": "Scan a physical log barcode/QR tag or enter the tag code manually to load its chain of custody.",
+      "qrInputLabel": "QR Tag / Log ID",
+      "qrInputPlaceholder": "e.g. QR-LOG-001 or FT-0102",
+      "qrLookupBtn": "Load Trace Record"
+    },
+    "validation": {
+      "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
+    }
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "subtitle": "Every change across the system, traceable to a person and a record.",
+    "exportCsv": "Export CSV",
+    "exportError": "Couldn’t export. Please try again.",
+    "outOfRange": "This page doesn’t exist. There are {pages} pages in total.",
+    "lastPage": "Go to the last page",
+    "overview": "Audit overview",
+    "cards": {
+      "events": "Events",
+      "users": "Active users",
+      "updates": "Updates",
+      "approvals": "Approvals"
+    },
+    "actions": {
+      "CREATE": "Create",
+      "UPDATE": "Update",
+      "DELETE": "Delete",
+      "APPROVE": "Approve",
+      "LOGIN": "Login"
+    },
+    "modules": {
+      "Felling": "Felling",
+      "Inventory": "Inventory",
+      "Permits": "Permits",
+      "Production": "Production",
+      "Sales": "Sales",
+      "System": "System",
+      "Users": "Users"
+    },
+    "pagination": {
+      "label": "Audit log pages",
+      "showing": "Showing {from}–{to} of {total} entries",
+      "page": "Page {page} of {pages}"
+    },
+    "filters": {
+      "title": "Filters",
+      "searchLabel": "Search user, record ID or summary",
+      "searchPlaceholder": "Search user, record ID or summary…",
+      "from": "From",
+      "to": "To",
+      "allModules": "All modules",
+      "anyUser": "Any user",
+      "recordId": "Record ID",
+      "recordPlaceholder": "e.g. PER-010",
+      "reset": "Reset",
+      "dateError": "The “From” date must be on or before the “To” date."
+    },
+    "table": {
+      "caption": "Audit log entries",
+      "details": "Details",
+      "viewAria": "View details of entry {id}",
+      "loadError": "Couldn’t load audit entries",
+      "loadErrorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "empty": "No entries found",
+      "emptyText": "Try changing or clearing the filters.",
+      "col": {
+        "timestamp": "Timestamp",
+        "user": "User",
+        "role": "Role",
+        "module": "Module",
+        "action": "Action",
+        "record": "Record",
+        "summary": "Summary"
+      }
+    },
+    "drawer": {
+      "title": "Audit entry",
+      "ip": "IP address",
+      "changes": "Changes",
+      "noChanges": "No field changes were recorded for this action.",
+      "field": "Field",
+      "oldValue": "Old value",
+      "newValue": "New value",
+      "reason": "Reason / note",
+      "viewAll": "View all changes to {id}"
+    }
   }
 }
