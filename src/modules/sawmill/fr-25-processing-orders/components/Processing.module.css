@@ -1,0 +1,545 @@
+/* ==================================================
+   FR-25 — Processing Orders
+   ================================================== */
+
+/* ---------- Main Layout ---------- */
+
+.root {
+  min-width: 0;
+  color: var(--tt-text-primary);
+}
+
+.top {
+  padding: 20px 30px;
+  background: var(--tt-surface-card);
+  border-bottom: 1px solid var(--tt-border-default);
+  font-size: var(--text-sm);
+}
+
+.body {
+  max-width: 1350px;
+  margin: auto;
+  padding: 24px 28px 36px;
+}
+
+/* ---------- Page Heading ---------- */
+
+.heading,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.heading {
+  margin-bottom: 24px;
+}
+
+.headingActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.headingActions button,
+.headingActions a {
+  white-space: nowrap;
+}
+
+.heading h1 {
+  font-size: var(--text-2xl);
+  margin: 0 0 8px;
+}
+
+.panel h2 {
+  font-size: var(--text-lg);
+  margin: 0 0 12px;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.eyebrow {
+  color: var(--tt-green-500);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  font-size: var(--text-xs);
+}
+
+/* ---------- Panels and Statistics ---------- */
+
+.panel,
+.stat {
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 24px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat strong {
+  display: block;
+  font-size: var(--text-2xl);
+  margin-top: 12px;
+}
+
+.stat svg {
+  color: var(--tt-green-500);
+}
+
+/* ---------- Form Fields ---------- */
+
+.field {
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  min-width: 0;
+}
+
+.search input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.search input:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+}
+
+/* ---------- Search Fields ---------- */
+
+.search {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin: 14px 0;
+  width: 100%;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search button {
+  flex-shrink: 0;
+  min-width: 110px;
+  white-space: nowrap;
+}
+
+/* ---------- Status Filters ---------- */
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.active {
+  outline: 2px solid var(--tt-green-500);
+}
+
+/* ---------- Tables ---------- */
+
+.table {
+  position: relative;
+  overflow-x: auto;
+  margin: 16px 0;
+  min-width: 0;
+}
+
+.root table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.root th,
+.root td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--tt-divider);
+  font-size: var(--text-sm);
+}
+
+.root th {
+  background: var(--tt-surface-header);
+}
+
+.emptyState {
+  text-align: center !important;
+  color: var(--tt-text-muted);
+  padding: 24px !important;
+}
+
+.unavailableRow {
+  background: var(--warn-bg);
+}
+
+.unavailableRow td {
+  color: var(--warn-fg);
+}
+
+/* ---------- Production Summary ---------- */
+
+.total {
+  background: var(--tt-green-50);
+  border-radius: var(--radius-control);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+/* ---------- Messages ---------- */
+
+.error {
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+  padding: 14px;
+  border-radius: var(--radius-control);
+}
+
+.notice {
+  margin-bottom: 20px;
+}
+
+/* ---------- Reset Demo Confirmation ---------- */
+
+.resetContent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--tt-text-primary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.resetContent p {
+  margin: 0;
+}
+
+/* ---------- Navigation ---------- */
+
+.back {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--tt-text-link);
+}
+
+/* ==================================================
+   Shared Dialog Layouts
+   ================================================== */
+
+.dialogContent {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  color: var(--tt-text-primary);
+}
+
+.dialogContent section {
+  min-width: 0;
+}
+
+.dialogContent .panel {
+  margin-bottom: 0;
+  box-shadow: none;
+}
+
+.dialogContent .grid {
+  gap: 16px;
+}
+
+.dialogContent .tabs {
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+.dialogContent .search {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.dialogContent .table {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.dialogContent table {
+  min-width: 520px;
+}
+
+.dialogContent th,
+.dialogContent td {
+  padding: 12px;
+  vertical-align: middle;
+}
+
+.dialogContent h2 {
+  margin: 0 0 12px;
+}
+
+.dialogContent .total {
+  margin-top: 8px;
+}
+
+.dialogContent .total p {
+  margin: 8px 0 0;
+}
+
+/* ---------- Read-only Details ---------- */
+
+.dialogDetails {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+}
+
+.dialogDetails > div {
+  display: grid;
+  grid-template-columns:
+    minmax(120px, 1fr)
+    minmax(0, 1.4fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.dialogDetails > div:last-child {
+  border-bottom: none;
+}
+
+.dialogDetails dt {
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.dialogDetails dd {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Section Divider ---------- */
+
+.dialogDivider {
+  height: 1px;
+  width: 100%;
+  background: var(--tt-divider);
+}
+
+/* ---------- Table Actions ---------- */
+
+.tableActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tableActions button {
+  white-space: nowrap;
+}
+
+/* ---------- Production Summary Cards ---------- */
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+
+.summaryItem span {
+  font-size: var(--text-sm);
+  color: var(--tt-text-muted);
+}
+
+.summaryItem strong {
+  color: var(--tt-green-500);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+/* ---------- Dialog Form Fields ---------- */
+
+.dialogContent input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--tt-green-500);
+  cursor: pointer;
+}
+
+.dialogContent input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.dialogContent input[readonly] {
+  background: var(--tt-surface-header);
+}
+
+/* ==================================================
+   Responsive Layout
+   ================================================== */
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1000px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 760px) {
+  .body {
+    padding: 18px 14px 28px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .top {
+    padding: 16px;
+  }
+
+  .headingActions {
+    justify-content: flex-start;
+  }
+
+  .dialogContent {
+    gap: 12px;
+  }
+
+  .dialogContent .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogDetails > div {
+    grid-template-columns:
+      minmax(100px, 1fr)
+      minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .summaryGrid {
+    gap: 8px;
+  }
+
+  .summaryItem {
+    padding: 12px;
+  }
+
+  .dialogContent th,
+  .dialogContent td {
+    padding: 10px;
+  }
+}
+
+/* ---------- Small Mobile ---------- */
+
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .search {
+    gap: 8px;
+  }
+
+  .search button {
+    min-width: auto;
+  }
+
+  .headingActions {
+    width: 100%;
+  }
+
+  .headingActions button,
+  .headingActions a {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* ---------- Extra Small Mobile ---------- */
+
+@media (max-width: 400px) {
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogDetails > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .tableActions {
+    flex-wrap: wrap;
+  }
+}
+
+.responsiveTable {
+  max-width: 100%;
+}
+
+.availability {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
