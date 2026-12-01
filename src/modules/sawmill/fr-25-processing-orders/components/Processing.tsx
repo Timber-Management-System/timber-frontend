@@ -464,13 +464,17 @@ export function Dashboard() {
 
 
   useEffect(() => {
-    try {
-      setOrders(getOrders());
-    } catch {
-      setError(
-        'Unable to load processing orders. Try Reset Demo.'
-      );
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        setOrders(getOrders());
+      } catch {
+        setError(
+          'Unable to load processing orders. Try Reset Demo.'
+        );
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
 
@@ -876,8 +880,12 @@ function NewOrderDialog({
 
 
   useEffect(() => {
-    setStock(availableLogs());
-    setOrders(getOrders());
+    const timer = window.setTimeout(() => {
+      setStock(availableLogs());
+      setOrders(getOrders());
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
 
@@ -2309,13 +2317,16 @@ export function RecordOutput({
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    setOrder(
-      getOrders().find((item) => item.id === id)
-    );
+    const timer = window.setTimeout(() => {
+      setOrder(
+        getOrders().find((item) => item.id === id)
+      );
 
-    setLoaded(true);
+      setLoaded(true);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [id]);
-
 
   function close() {
     router.replace(base);
