@@ -107,7 +107,7 @@
   border-radius: var(--radius-control);
   background: var(--tt-surface-card);
   color: var(--tt-text-primary);
-  font-family: var(--font-body);
+  font-family: inherit;
   font-size: var(--text-sm);
 }
 
@@ -200,11 +200,6 @@
   background: var(--tt-surface-subtle);
 }
 
-.primaryText {
-  display: block;
-  color: var(--tt-text-primary);
-  font-weight: 500;
-}
 .customerClamp {
   display: -webkit-box;
   max-width: 240px;
@@ -243,6 +238,7 @@
 }
 
 .num {
+  font-family: var(--font-mono);
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -260,6 +256,7 @@
   background: none;
   color: var(--tt-text-link);
   font-family: var(--font-mono);
+  font-size: inherit;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -557,7 +554,7 @@
   text-align: right;
 }
 
-  @media (max-width: 1024px) {
+@media (max-width: 1024px) { 
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
