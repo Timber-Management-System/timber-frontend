@@ -1,0 +1,235 @@
+/* FR-10 · Sites and lots – based on the template styles (docs/templates/fr-module). Tokens only, never hex. */
+.page {
+  padding: 24px 28px 36px;
+}
+
+.message:not(:empty) {
+  margin-bottom: 16px;
+}
+
+/* ---------- Filters ---------- */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.apply {
+  height: 42px;
+}
+
+/* ---------- Table + map (S-03.1) ---------- */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(200px, 0.8fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Wide tables scroll sideways on phones instead of breaking the layout (WR-01). */
+.tableWrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 12px 10px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+}
+
+/* First and last columns line up with the "Showing…" text below the table. */
+.table th:first-child,
+.table td:first-child {
+  padding-left: 16px !important;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 16px !important;
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.table tbody tr:hover td {
+  background: var(--tt-surface-subtle);
+}
+
+/* Numbers line up under their headings (left, like the other columns). */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+}
+
+.empty {
+  padding: 32px 16px !important;
+  color: var(--tt-text-muted) !important;
+  text-align: center;
+}
+
+/* The site / lot name opens the view popup: looks like a link. */
+.ref {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--tt-text-link);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ref:hover {
+  text-decoration-thickness: 2px;
+}
+
+.ref:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+/* View and Edit always sit side by side, so every row has the same height. */
+.rowActions {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Long status names (Sinhala / Tamil) wrap inside the badge instead of running past the table edge. */
+.status {
+  min-width: 120px;
+}
+
+.status > span {
+  white-space: normal;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ---------- Popups ---------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.details div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.details dt {
+  color: var(--tt-text-muted);
+}
+
+.details dd {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Slightly tighter cells on laptop screens, so the longer Sinhala / Tamil labels fit beside the map. */
+@media (max-width: 1500px) {
+  .table th,
+  .table td {
+    padding: 12px 7px;
+  }
+}
+
+/* Map moves under the table when the screen is too narrow for both. */
+@media (max-width: 1400px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .apply {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 18px 14px 28px;
+  }
+
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
