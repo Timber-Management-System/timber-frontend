@@ -760,7 +760,7 @@
       "responsibleTeam": "Responsible Team",
       "responsibleTeamPlaceholder": "Enter responsible team",
       "status": "Status"
-    }
+       }
   },
   "notifications": {
     "title": "Notifications",
@@ -789,10 +789,12 @@
       "info": "Info"
     },
     "time": {
-      "justNow": "Just now",
-      "minutes": "{n} min ago",
-      "hours": "{n} h ago",
-      "days": "{n} days ago"
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "justNow": "Just now",
+    "minutes": "{n} min ago",
+    "hours": "{n} h ago",
+    "days": "{n} days ago"
     },
     "viewAll": "View all notifications",
     "unreadMark": "Unread",
