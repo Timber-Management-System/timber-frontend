@@ -1,3 +1,6 @@
+
+import { readMock, writeMock } from '@/shared/lib/mock-store';
+
 import type {
   LogRecord,
   LogRecordCreateInput,
@@ -5,7 +8,9 @@ import type {
 } from '../types/log-tags.types';
 
 // Temporary mock data until the backend API is ready.
-const MOCK_ITEMS: LogRecord[] = [
+const STORAGE_KEY = 'fr-17-log-records';
+
+const SEED_ITEMS: LogRecord[] = [
   {
     id: '1',
     logId: 'LOG-001',
@@ -38,20 +43,26 @@ const MOCK_ITEMS: LogRecord[] = [
   },
 ];
 
+function getRecords(): LogRecord[] {
+  return readMock(STORAGE_KEY, () => SEED_ITEMS);
+}
+
 // Get all log records.
 export async function listLogRecords(): Promise<LogRecord[]> {
-  return [...MOCK_ITEMS];
+  return [...getRecords()];
 }
 
 // Create a new log record.
 export async function createLogRecord(
   input: LogRecordCreateInput
 ): Promise<LogRecord> {
+  const records = getRecords();
+
   const nextNumber =
-  MOCK_ITEMS.reduce((max, item) => {
-    const number = Number(item.logId.replace('LOG-', ''));
-    return Math.max(max, number);
-  }, 0) + 1;
+    records.reduce((max, item) => {
+      const number = Number(item.logId.replace('LOG-', ''));
+      return Math.max(max, number);
+    }, 0) + 1;
 
   const newItem: LogRecord = {
     ...input,
@@ -60,7 +71,7 @@ export async function createLogRecord(
     qrStatus: 'GENERATED',
   };
 
-  MOCK_ITEMS.push(newItem);
+  writeMock(STORAGE_KEY, [newItem, ...records]);
 
   return newItem;
 }
@@ -70,16 +81,45 @@ export async function updateLogRecord(
   id: string,
   input: LogRecordUpdateInput
 ): Promise<LogRecord | undefined> {
-  const index = MOCK_ITEMS.findIndex((item) => item.id === id);
+  const records = getRecords();
+  const index = records.findIndex((item) => item.id === id);
 
   if (index === -1) {
     return undefined;
   }
 
-  MOCK_ITEMS[index] = {
-    ...MOCK_ITEMS[index],
+  const updatedItem = {
+    ...records[index],
     ...input,
   };
 
-  return MOCK_ITEMS[index];
+  const updatedRecords = [...records];
+  updatedRecords[index] = updatedItem;
+
+  writeMock(STORAGE_KEY, updatedRecords);
+
+  return updatedItem;
+}
+
+export async function generateLogQR(
+  id: string
+): Promise<LogRecord | undefined> {
+  const records = getRecords();
+  const index = records.findIndex((item) => item.id === id);
+
+  if (index === -1) {
+    return undefined;
+  }
+
+  const updatedItem: LogRecord = {
+    ...records[index],
+    qrStatus: 'GENERATED',
+  };
+
+  const updatedRecords = [...records];
+  updatedRecords[index] = updatedItem;
+
+  writeMock(STORAGE_KEY, updatedRecords);
+
+  return updatedItem;
 }
