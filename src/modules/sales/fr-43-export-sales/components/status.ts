@@ -6,6 +6,7 @@ import type {
   ExportCurrency,
   ExportDocStatus,
   ExportDocType,
+  ExportDocVerificationStatus,
   ExportDocument,
   ExportOrderStatus,
 } from '../types/export-sales.types';
@@ -13,6 +14,7 @@ import type {
 export const ORDER_STATUS_TONE: Record<ExportOrderStatus, BadgeTone> = {
   DRAFT: 'neutral',
   PENDING_DOCS: 'warn',
+  REVISION_REQUIRED: 'crit',
   DOCS_READY: 'ok',
   DISPATCHED: 'ok',
   DELIVERED: 'ok',
@@ -31,30 +33,46 @@ export const ITEM_DOC_TONE: Record<ExportDocStatus, BadgeTone> = {
   READY: 'ok',
 };
 
+export const DOC_VERIFICATION_TONE: Record<ExportDocVerificationStatus, BadgeTone> = {
+  UNVERIFIED: 'neutral',
+  VERIFIED: 'ok',
+  DEFECTIVE: 'crit',
+};
+
 export const orderStatusKey = (status: ExportOrderStatus) => `exportSales.orderStatus.${status}`;
 export const docStatusKey = (status: DocumentStatus) => `exportSales.docStatus.${status}`;
 export const itemDocStatusKey = (status: ExportDocStatus) => `exportSales.itemDocStatus.${status}`;
+export const docVerificationKey = (status: ExportDocVerificationStatus) => `exportSales.docVerification.${status}`;
 export const docTypeKey = (type: ExportDocType) => `exportSales.docType.${type}`;
-
 /** Drafts and orders pending export documents can still be edited; released/dispatched/cancelled orders are locked. */
 export const isEditable = (status: ExportOrderStatus) => status === 'DRAFT' || status === 'PENDING_DOCS';
 
 /** Orders submitted for document review can be released for dispatch (BR-12) or cancelled with a reason (BR-09). */
 export const isDecidable = (status: ExportOrderStatus) => status === 'PENDING_DOCS';
 
-/** Returns mandatory pre-dispatch documents (BR-12) that are not yet READY. */
+/** Orders pending review or in revision can still be cancelled with an audit reason (BR-09). */
+export const isCancellable = (status: ExportOrderStatus) =>
+  status === 'PENDING_DOCS' || status === 'REVISION_REQUIRED';
+
+/** Returns mandatory pre-dispatch documents (BR-12) that are not yet uploaded (READY). */
 export function getBlockingDocuments(documents: ExportDocument[]): ExportDocument[] {
   return documents.filter((doc) => doc.requiredBeforeDispatch && doc.status !== 'READY');
 }
-
-/** Computes aggregate BR-12 document status from individual S-08.12 document rows. */
+/**
+ * Computes aggregate BR-12 document status from individual S-08.12 document rows.
+ * Uploading a file alone marks it READY/UNVERIFIED -> aggregate stays PENDING until approver verifies it.
+ */
 export function computeDocumentStatus(documents: ExportDocument[]): DocumentStatus {
   const required = documents.filter((doc) => doc.requiredBeforeDispatch);
   if (required.some((doc) => doc.status === 'MISSING')) return 'MISSING';
-  if (required.some((doc) => doc.status === 'PENDING')) return 'PENDING';
+  if (
+    required.some((doc) => doc.status === 'PENDING' || doc.verificationStatus !== 'VERIFIED') ||
+    documents.some((doc) => doc.verificationStatus === 'DEFECTIVE')
+  ) {
+    return 'PENDING';
+  }
   return 'APPROVED';
 }
-
 /** Formats currency values up to 2 decimal places (D-04), omitting .00 on whole numbers. */
 export function formatMoney(value: number, currency: ExportCurrency): string {
   if (!Number.isFinite(value)) return '—';

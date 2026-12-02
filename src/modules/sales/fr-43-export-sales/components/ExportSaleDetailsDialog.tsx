@@ -49,6 +49,7 @@ const LIFECYCLE_STEPS = ['DRAFT', 'PENDING_DOCS', 'DOCS_READY', 'DISPATCHED'] as
 
 function lifecycleIndex(status: ExportSaleItem['orderStatus']): number {
   if (status === 'DELIVERED') return 3;
+  if (status === 'REVISION_REQUIRED') return 1;
   if (status === 'CANCELLED') return -1;
   return LIFECYCLE_STEPS.indexOf(status);
 }

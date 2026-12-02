@@ -5,13 +5,26 @@
  * is published in docs/api/.
  */
 
-export type ExportOrderStatus = 'DRAFT' | 'PENDING_DOCS' | 'DOCS_READY' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED';
 
 /** Aggregate document readiness for table badges and BR-12 checks. */
 export type DocumentStatus = 'MISSING' | 'PENDING' | 'APPROVED';
 
 /** Per-document status shown in the S-08.12 Export documents table. */
 export type ExportDocStatus = 'MISSING' | 'PENDING' | 'READY';
+
+export type ExportOrderStatus =
+  | 'DRAFT'
+  | 'PENDING_DOCS'
+  | 'REVISION_REQUIRED'
+  | 'DOCS_READY'
+  | 'DISPATCHED'
+  | 'DELIVERED'
+  | 'CANCELLED';
+
+
+
+/** Approver checklist verification state for each uploaded export document. */
+export type ExportDocVerificationStatus = 'UNVERIFIED' | 'VERIFIED' | 'DEFECTIVE';
 
 export type ExportDocType =
   | 'EXPORT_PERMIT'
@@ -30,11 +43,38 @@ export interface ExportDocument {
   number?: string;
   issuedBy: string;
   fileName?: string;
+  /** MIME type of the uploaded file (e.g. application/pdf, image/png). */
+  mimeType?: string;
+  /** Preview/download URL (data/object URL in mock mode; signed URL from backend). */
+  fileUrl?: string;
   status: ExportDocStatus;
-  /** BR-12: blocks Release for dispatch while status !== 'READY'. */
+  /** Approver verification state; mandatory BR-12 docs must be VERIFIED before dispatch release. */
+  verificationStatus?: ExportDocVerificationStatus;
+  /** Required defect reason when marked DEFECTIVE by the verifying authority. */
+  defectNote?: string;
+  /** ISO timestamp of the latest verification update. */
+  verifiedAt?: string;
+  /** BR-12: blocks Release for dispatch until uploaded and VERIFIED. */
   requiredBeforeDispatch: boolean;
   /** True for documents issued after vessel loading (e.g., Bill of lading). */
   afterLoading?: boolean;
+}
+
+/** Order/shipment fields that can be unlocked selectively during a targeted revision. */
+export type RevisionEditableField = keyof ExportSaleFormValues;
+
+/** Targeted revision checklist issued by the verifying/dispatch authority. */
+export interface ExportSaleRevisionRequest {
+  /** Required overall revision note explaining the requested corrections. */
+  note: string;
+  /** Specific documents Sales is permitted/required to re-upload or replace. */
+  allowedDocTypes: ExportDocType[];
+  /** Specific order/shipment fields Sales is permitted to edit. */
+  allowedFields: RevisionEditableField[];
+  /** Per-document defect notes captured for flagged documents. */
+  docDefectNotes?: Partial<Record<ExportDocType, string>>;
+  /** ISO timestamp when the revision request was sent. */
+  requestedAt: string;
 }
 
 /** One export sale order shown in the list and S-08.12 details popup. */
@@ -65,6 +105,8 @@ export interface ExportSaleItem {
   orderStatus: ExportOrderStatus;
   /** BR-12: export sales need valid export documents before dispatch. */
   documentStatus: DocumentStatus;
+  /** Active targeted revision checklist while orderStatus === 'REVISION_REQUIRED'. */
+  revisionRequest?: ExportSaleRevisionRequest;
   /** S-08.12 export document checklist. */
   documents: ExportDocument[];
   /** Audit note saved when releasing for dispatch or cancelling/rejecting. */
@@ -105,4 +147,18 @@ export interface ExportSaleInput {
 export interface ExportDocumentUploadInput {
   number: string;
   fileName: string;
+  mimeType?: string;
+  fileUrl?: string;
+}
+
+export interface ExportDocumentVerificationInput {
+  status: ExportDocVerificationStatus;
+  defectNote?: string;
+}
+
+export interface ExportSaleRevisionRequestInput {
+  note: string;
+  allowedDocTypes: ExportDocType[];
+  allowedFields: RevisionEditableField[];
+  docDefectNotes?: Partial<Record<ExportDocType, string>>;
 }
