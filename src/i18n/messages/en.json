@@ -38,6 +38,10 @@
     "progress": "Progress",
     "completed": "completed"
   },
+  "map": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
   "validation": {
     "required": "This field is required.",
     "email": "Enter a valid email address.",
@@ -903,9 +907,10 @@
       "details": "Site details"
     },
     "map": {
-      "list": "Map – site boundaries & tree pins (coming with WR-06)",
-      "form": "Map to pick a point / draw a boundary (coming with WR-06)",
-      "detail": "Map – lot boundary and tree pins (coming with WR-06)"
+      "list": "Map of sites and lots. Pins are coloured by status; select a pin to see its name.",
+      "form": "Map – click to set the site location",
+      "detail": "Map – location of this site",
+      "picked": "Selected location"
     },
     "form": {
       "newTitle": "Register site / lot",
@@ -931,6 +936,96 @@
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
       "longitude": "Longitude must be between -180 and 180."
+    }
+  },
+  "treeSurvey": {
+    "module": "Site & Trees",
+    "title": "Tree survey",
+    "add": "Add tree",
+    "showing": "Showing {from}–{to} of {total}",
+    "createdMsg": "{id} saved.",
+    "updatedMsg": "{id} updated.",
+    "viewFor": "View {id}",
+    "editFor": "Edit {id}",
+    "note": "Estimated volume = girth² × height ÷ 4π × 0.5 (BR-13). It will use the method set in master data when that is ready.",
+    "cards": {
+      "label": "Survey totals",
+      "surveyed": "Trees surveyed",
+      "volume": "Est. volume",
+      "awaiting": "Awaiting approval",
+      "protected": "Protected (blocked)"
+    },
+    "col": {
+      "treeId": "Tree ID",
+      "girth": "Girth (cm)",
+      "height": "Height (m)",
+      "volume": "Est. vol (m³)",
+      "gps": "GPS",
+      "surveyedBy": "Surveyed by",
+      "status": "Status"
+    },
+    "field": {
+      "siteLot": "Site / lot",
+      "treeId": "Tree ID",
+      "species": "Species",
+      "girth": "Girth (cm)",
+      "height": "Height (m)",
+      "volume": "Estimated volume",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "photo": "Photo",
+      "notes": "Notes"
+    },
+    "status": {
+      "PENDING_APPROVAL": "Pending approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "PROTECTED": "Protected – blocked",
+      "FELLED": "Felled"
+    },
+    "photo": {
+      "yes": "Yes"
+    },
+    "section": {
+      "tree": "Tree details",
+      "location": "Location and photo"
+    },
+    "form": {
+      "newTitle": "Add tree",
+      "newTitleAt": "Add tree · {site}",
+      "editTitle": "Edit {id}",
+      "description": "Record one tree in the field.",
+      "save": "Save tree",
+      "saveAndAdd": "Save & add another",
+      "selectSiteLot": "Select site / lot",
+      "selectSpecies": "Select species",
+      "auto": "{id} (auto)",
+      "protected": "protected",
+      "calculated": "{volume} m³ (calculated)",
+      "calculatedEmpty": "Calculated from girth and height",
+      "captureGps": "Capture GPS",
+      "gpsFound": "Location found (±{accuracy} m).",
+      "gpsBlocked": "Location is not available. Enter the coordinates manually.",
+      "photoHint": "Tap to take or upload a photo",
+      "notesHint": "Condition, defects, access…",
+      "offline": "No connection. Records are saved on this phone and sync later.",
+      "protectedInfo": "Choosing a protected species saves the tree as Protected and blocks it from felling (BR-02).",
+      "protectedChosen": "This species is protected. The tree will be saved as Protected and blocked from felling (BR-02)."
+    },
+    "view": {
+      "edit": "Edit tree",
+      "surveyedAt": "Surveyed on"
+    },
+    "errors": {
+      "latitude": "Latitude must be between -90 and 90.",
+      "longitude": "Longitude must be between -180 and 180."
+    },
+    "map": {
+      "title": "Tree map",
+      "hint": "{count} surveyed trees shown. Select a pin to see the tree.",
+      "detail": "Map – location of this tree",
+      "form": "Map – click to set the tree location",
+      "picked": "Selected location"
     }
   },
   "treeApproval": {
