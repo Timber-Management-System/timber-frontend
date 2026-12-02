@@ -1,0 +1,64 @@
+'use client';
+
+import { Button } from '@/shared/components/ui/Button';
+import { Icon } from '@/shared/components/ui/Icon';
+import { backupDownloadUrl } from '../api/backupConfigApi';
+import { useBackupSummary } from '../hooks/useBackupSummary';
+import { useBackups } from '../hooks/useBackups';
+import { useRunBackup } from '../hooks/useRunBackup';
+import { useText } from '../hooks/useText';
+import { BackupHistory } from './BackupHistory';
+import styles from './BackupConfigPage.module.css';
+import { BackupSummaryCards } from './BackupSummaryCards';
+
+export function BackupConfigPage() {
+  const t = useText();
+  const backups = useBackups();
+  const { summary, isLoading: isSummaryLoading } = useBackupSummary(backups.hasRunning ? 'running' : 'idle');
+  const { run, isStarting, errorCode } = useRunBackup(backups.refresh);
+  const isBusy = isStarting || backups.hasRunning;
+
+  return (
+    <section className={styles.view} aria-labelledby="backup-config-title">
+      <header className={styles.header}>
+        <div className={styles.titleGroup}>
+          <span className={styles.titleIcon} aria-hidden="true">
+            <Icon name="shield" />
+          </span>
+          <div>
+            <h1 id="backup-config-title" className={styles.title}>
+              {t('backupConfig.title')}
+            </h1>
+            <p className={styles.subtitle}>{t('backupConfig.subtitle')}</p>
+          </div>
+        </div>
+
+        <div className={styles.headerActions}>
+          {errorCode && (
+            <p className={styles.error} role="alert">
+              {t(`backupConfig.errors.${errorCode}`)}
+            </p>
+          )}
+          <Button loading={isBusy} onClick={run}>
+            {t(isBusy ? 'backupConfig.backups.running' : 'backupConfig.backups.run')}
+          </Button>
+        </div>
+      </header>
+
+      <BackupSummaryCards summary={summary} isLoading={isSummaryLoading} />
+
+      <BackupHistory
+        data={backups.data}
+        isLoading={backups.isLoading}
+        hasError={backups.hasError}
+        type={backups.type}
+        page={backups.page}
+        totalPages={backups.totalPages}
+        downloadUrl={backupDownloadUrl}
+        onTypeChange={backups.changeType}
+        onPageChange={backups.setPage}
+        onRetry={backups.retry}
+      />
+    </section>
+  );
+}
