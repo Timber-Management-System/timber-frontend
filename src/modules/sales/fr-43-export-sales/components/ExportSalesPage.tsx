@@ -4,54 +4,47 @@
  * FR-43 Export Sales - standard list page with S-08.12 popups.
  *
  *   New export order -> ExportSaleFormDialog (3-step progressive disclosure)
- *   Reference / ••• > View -> ExportSaleDetailsDialog (S-08.12 documents & shipment review)
- *   ••• > Edit -> ExportSaleFormDialog (draft or pending docs only)
- *   ••• > Release for dispatch / Reject -> ConfirmDialog (BR-12 / BR-09)
+ *   Reference / ••• > View -> ExportSaleDetailsDialog (S-08.12 documents & verification review)
+ *   ••• > Edit -> ExportSaleFormDialog (draft, pending docs, or allowed fields in revision)
+ *   ••• > Release for dispatch -> DispatchReleaseDialog (verified BR-12 summary)
+ *   ••• > Reject -> ConfirmDialog (BR-09 cancellation with required reason)
  */
 import { useEffect, useMemo, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
-import { Badge } from '@/shared/components/ui/Badge';
+
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { Icon } from '@/shared/components/ui/Icon';
-import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import type { RowMenuItem } from '@/shared/components/ui/RowMenu';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
-import { formatDate } from '@/shared/lib/format';
-import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { decideExportSale } from '../api/export-sales.api';
 import { useExportSales } from '../hooks/useExportSales';
 import type { ExportOrderStatus, ExportSaleDecision, ExportSaleItem } from '../types/export-sales.types';
 
+import { DispatchReleaseDialog } from './details/DispatchReleaseDialog';
+import { ExportSalesStats, matchesQuickFilter, type QuickFilter } from './list/ExportSalesStats';
+import { ExportSalesTable, downloadExportSalesCsv } from './list/ExportSalesTable';
+import { canEditOrderDetails, isReadyForDispatchRelease } from './revision';
+import { isCancellable, isDecidable, orderStatusKey } from './status';
 import { ExportSaleDetailsDialog } from './ExportSaleDetailsDialog';
 import { ExportSaleFormDialog } from './ExportSaleFormDialog';
 import styles from './ExportSalesPage.module.css';
-import {
-  DOC_STATUS_TONE,
-  ORDER_STATUS_TONE,
-  docStatusKey,
-  formatMoney,
-  getBlockingDocuments,
-  isDecidable,
-  isEditable,
-  orderStatusKey,
-} from './status';
 
 const AREA: Area = 'customers-sales';
-
 const ALL_STATUSES: ExportOrderStatus[] = [
   'DRAFT',
   'PENDING_DOCS',
+  'REVISION_REQUIRED',
   'DOCS_READY',
   'DISPATCHED',
   'DELIVERED',
   'CANCELLED',
 ];
-
-type QuickFilter = 'ALL' | 'DISPATCHED' | 'BLOCKED';
 
 type Popup =
   | { kind: 'create' }
@@ -60,15 +53,9 @@ type Popup =
   | { kind: 'approve'; itemId: string }
   | { kind: 'reject'; itemId: string }
   | null;
-function csvCell(value: string | number | null | undefined): string {
-  const raw = value === null || value === undefined ? '' : String(value);
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
 
 export function ExportSalesPage() {
   const t = useT();
-  const locale = useLocale();
   const { items, loading, error, replace } = useExportSales();
   const canCreate = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
@@ -117,24 +104,27 @@ export function ExportSalesPage() {
   }
 
   function actionsFor(item: ExportSaleItem): RowMenuItem[] {
-    const decidable = isDecidable(item.orderStatus);
-    const br12Blocked = getBlockingDocuments(item.documents).length > 0;
     const actions: RowMenuItem[] = [
       { label: t('common.view'), icon: 'eye', onSelect: () => open({ kind: 'view', itemId: item.id }) },
     ];
-    if (canEdit && isEditable(item.orderStatus)) {
-      actions.push({ label: t('common.edit'), icon: 'edit', onSelect: () => open({ kind: 'edit', itemId: item.id }) });
+
+    if (canEdit && canEditOrderDetails(item)) {
+      actions.push({
+        label: item.orderStatus === 'REVISION_REQUIRED' ? t('exportSales.editAllowedFields') : t('common.edit'),
+        icon: 'edit',
+        onSelect: () => open({ kind: 'edit', itemId: item.id }),
+      });
     }
 
-    if (canApprove && decidable) {
-      if (!br12Blocked) {
-        actions.push({
-          label: t('exportSales.releaseForDispatch'),
-          icon: 'check',
-          onSelect: () => open({ kind: 'approve', itemId: item.id }),
-        });
-      }
+    if (canApprove && isDecidable(item.orderStatus) && isReadyForDispatchRelease(item)) {
+      actions.push({
+        label: t('exportSales.releaseForDispatch'),
+        icon: 'check',
+        onSelect: () => open({ kind: 'approve', itemId: item.id }),
+      });
+    }
 
+    if (canApprove && isCancellable(item.orderStatus)) {
       actions.push({
         label: t('common.reject'),
         icon: 'blocked',
@@ -142,6 +132,7 @@ export function ExportSalesPage() {
         onSelect: () => open({ kind: 'reject', itemId: item.id }),
       });
     }
+
     return actions;
   }
 
@@ -156,76 +147,21 @@ export function ExportSalesPage() {
         item.destinationCountry.toLowerCase().includes(q) ||
         item.speciesGrade.toLowerCase().includes(q);
       const matchStatus = statusFilter === 'ALL' || item.orderStatus === statusFilter;
-      const matchQuick =
-        quickFilter === 'ALL' ||
-        (quickFilter === 'DISPATCHED' && (item.orderStatus === 'DISPATCHED' || item.orderStatus === 'DELIVERED')) ||
-        (quickFilter === 'BLOCKED' && item.orderStatus === 'PENDING_DOCS' && item.documentStatus !== 'APPROVED');
+      const matchQuick = matchesQuickFilter(item, quickFilter);
       return matchSearch && matchStatus && matchQuick;
     });
   }, [items, search, statusFilter, quickFilter]);
-
   const hasActiveFilters = search.trim() !== '' || statusFilter !== 'ALL' || quickFilter !== 'ALL';
-
   function clearFilters() {
     setSearch('');
     setStatusFilter('ALL');
     setQuickFilter('ALL');
   }
-
   function applyQuickFilter(next: QuickFilter) {
     setStatusFilter('ALL');
     setQuickFilter((current) => (current === next ? 'ALL' : next));
   }
 
-  function handleExportCsv() {
-    const header = [
-      t('exportSales.field.reference'),
-      t('exportSales.field.salesOrder'),
-      t('exportSales.field.customerName'),
-      t('exportSales.field.destinationCountry'),
-      t('exportSales.field.incoterm'),
-      t('exportSales.field.speciesGrade'),
-      t('exportSales.field.container'),
-      t('exportSales.field.volumeM3'),
-      t('exportSales.field.currency'),
-      t('exportSales.field.contractValue'),
-      t('exportSales.field.orderStatus'),
-      t('exportSales.field.documentStatus'),
-      t('exportSales.field.etd'),
-      t('exportSales.field.dispatchDate'),
-    ];
-    const rows = filtered.map((item) => [
-      item.reference,
-      item.salesOrderRef,
-      item.customerName,
-      item.destinationCountry,
-      item.incoterm,
-      item.speciesGrade,
-      item.container,
-      item.volumeM3 ?? '',
-      item.currency,
-      item.totalValue ?? '',
-      t(orderStatusKey(item.orderStatus)),
-      t(docStatusKey(item.documentStatus)),
-      item.etd ?? '',
-      item.dispatchDate ?? '',
-    ]);
-    const csv = [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'export-sales.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  const totalOrders = items.length;
-  const dispatched = items.filter((i) => i.orderStatus === 'DISPATCHED' || i.orderStatus === 'DELIVERED').length;
-  const blockedOrders = items.filter((i) => i.orderStatus === 'PENDING_DOCS' && i.documentStatus !== 'APPROVED').length;
-  const totalVolumeM3 = items
-    .filter((i) => i.orderStatus !== 'CANCELLED')
-    .reduce((sum, i) => sum + (i.volumeM3 ?? 0), 0);
   return (
     <div className={styles.page}>
       <PageHeader
@@ -246,45 +182,14 @@ export function ExportSalesPage() {
       </div>
 
       {/* Interactive KPI summary strip */}
-      <div className={styles.stats} aria-label={t('exportSales.statsLabel')}>
-        <button
-          type="button"
-          aria-pressed={quickFilter === 'ALL' && statusFilter === 'ALL'}
-          className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'ALL' && statusFilter === 'ALL' ? styles.statActive : ''}`}
-          onClick={clearFilters}
-        >
-          <span className={styles.statLabel}>{t('exportSales.stat.totalOrders')}</span>
-          <span className={styles.statValue}>{totalOrders}</span>
-        </button>
 
-        <button
-          type="button"
-          aria-pressed={quickFilter === 'DISPATCHED'}
-          className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'DISPATCHED' ? styles.statActive : ''}`}
-          onClick={() => applyQuickFilter('DISPATCHED')}
-        >
-          <span className={styles.statLabel}>{t('exportSales.stat.dispatched')}</span>
-          <span className={styles.statValue}>{dispatched}</span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={quickFilter === 'BLOCKED'}
-          className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'BLOCKED' ? styles.statActive : ''}`}
-          onClick={() => applyQuickFilter('BLOCKED')}
-        >
-          <span className={styles.statLabel}>{t('exportSales.stat.pendingDocs')}</span>
-          <span className={styles.statValue}>{blockedOrders}</span>
-          <span className={styles.statSub}>{t('exportSales.stat.br12Sub')}</span>
-        </button>
-
-        <div className={styles.statCard}>
-          <span className={styles.statLabel}>{t('exportSales.stat.totalVolume')}</span>
-          <span className={styles.statValue}>{totalVolumeM3.toFixed(2)} m³</span>
-          <span className={styles.statSub}>{t('exportSales.stat.multiCurrencySub')}</span>
-        </div>
-      </div>
-
+      <ExportSalesStats
+        items={items}
+        quickFilter={quickFilter}
+        statusFilter={statusFilter}
+        onClearFilters={clearFilters}
+        onToggleQuickFilter={applyQuickFilter}
+      />
       {/* Search + status filter + CSV toolbar */}
       <div className={styles.toolbar}>
         <div className={styles.searchWrap}>
@@ -327,7 +232,7 @@ export function ExportSalesPage() {
         <Button
           variant="secondary"
           leftIcon={<Icon name="arrowUpRight" />}
-          onClick={handleExportCsv}
+          onClick={() => downloadExportSalesCsv(filtered, t)}
           disabled={filtered.length === 0}
         >
           {t('exportSales.exportCsv')}
@@ -336,100 +241,15 @@ export function ExportSalesPage() {
 
       {/* Orders table card */}
 
-      <div className={styles.card}>
-        {loading && <p className={styles.muted}>{t('common.loading')}</p>}
-        {Boolean(error) && (
-          <div className={styles.emptyState}>
-            <Callout tone="crit">{t('common.loadError')}</Callout>
-          </div>
-        )}
-        {!loading && !error && filtered.length === 0 && (
-          <div className={styles.emptyState}>
-            <p className={styles.muted}>{t('common.noRecords')}</p>
-            {hasActiveFilters && (
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
-                {t('exportSales.clearFilters')}
-              </Button>
-            )}
-          </div>
-        )}
-        {!loading && !error && filtered.length > 0 && (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">{t('exportSales.field.reference')}</th>
-                  <th scope="col">{t('exportSales.field.customerName')}</th>
-                  <th scope="col">{t('exportSales.field.destinationCountry')}</th>
-                  <th scope="col" className={styles.num}>
-                    {t('exportSales.field.volumeM3')}
-                  </th>
-                  <th scope="col" className={styles.num}>
-                    {t('exportSales.field.contractValue')}
-                  </th>
-                  <th scope="col">{t('exportSales.field.orderStatus')}</th>
-                  <th scope="col">{t('exportSales.field.documentStatus')}</th>
-                  <th scope="col">{t('exportSales.field.etd')}</th>
-                  <th scope="col">
-                    <span className="sr-only">{t('common.actions')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <button
-                        type="button"
-                        className={styles.ref}
-                        onClick={() => open({ kind: 'view', itemId: item.id })}
-                      >
-                        {item.reference}
-                      </button>
-                      <span className={styles.subMono}>{item.salesOrderRef}</span>
-                    </td>
-                    <td>
-                      <span className={styles.customerClamp} title={item.customerName}>
-                        {item.customerName}
-                      </span>
-                      <span className={styles.subText}>
-                        {[item.speciesGrade, item.container].filter(Boolean).join(' · ') || '—'}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={styles.country}>
-                        {item.destinationCountry ? (
-                          <>
-                            <Icon name="arrowUpRight" size={14} />
-                            {item.destinationCountry}
-                          </>
-                        ) : (
-                          '—'
-                        )}
-                      </span>
-                      <span className={`${styles.subMono} ${styles.nowrap}`}>{item.incoterm || '—'}</span>
-                    </td>
-                    <td className={styles.num}>{item.volumeM3 !== undefined ? item.volumeM3.toFixed(2) : '—'}</td>
-                    <td className={styles.num}>
-                      {item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '—'}
-                    </td>
-                    <td>
-                      <Badge tone={ORDER_STATUS_TONE[item.orderStatus]}>{t(orderStatusKey(item.orderStatus))}</Badge>
-                    </td>
-                    <td>
-                      <Badge tone={DOC_STATUS_TONE[item.documentStatus]}>{t(docStatusKey(item.documentStatus))}</Badge>
-                    </td>
-                    <td className={styles.dateCell}>{item.etd ? formatDate(item.etd, locale) : '—'}</td>
-                    <td className={styles.actions}>
-                      <RowMenu label={t('common.moreActions', { name: item.reference })} items={actionsFor(item)} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <ExportSalesTable
+        items={filtered}
+        loading={loading}
+        error={error}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
+        onView={(itemId) => open({ kind: 'view', itemId })}
+        actionsFor={actionsFor}
+      />
 
       {/* Popups */}
       {(popup?.kind === 'create' || (popup?.kind === 'edit' && activeItem)) && (
@@ -470,16 +290,9 @@ export function ExportSalesPage() {
       )}
 
       {popup?.kind === 'approve' && activeItem && (
-        <ConfirmDialog
-          open
+        <DispatchReleaseDialog
+          item={activeItem}
           onClose={close}
-          title={t('exportSales.approveTitle', { ref: activeItem.reference })}
-          description={t('exportSales.approveText')}
-          confirmLabel={t('exportSales.releaseForDispatch')}
-          reason={{
-            label: t('exportSales.field.decisionReason'),
-            hint: t('exportSales.reasonOptional'),
-          }}
           onConfirm={(reason) => decide(activeItem, 'APPROVED', reason)}
         />
       )}

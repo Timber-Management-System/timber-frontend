@@ -1,0 +1,180 @@
+'use client';
+
+/** FR-43 Export Sales - orders table card and CSV export helper. */
+import { Badge } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { Icon } from '@/shared/components/ui/Icon';
+import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import { formatDate } from '@/shared/lib/format';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
+
+import type { ExportSaleItem } from '../../types/export-sales.types';
+import styles from '../ExportSalesPage.module.css';
+import { DOC_STATUS_TONE, ORDER_STATUS_TONE, docStatusKey, formatMoney, orderStatusKey } from '../status';
+
+function csvCell(value: string | number | null | undefined): string {
+  const raw = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+/** Downloads the currently filtered export orders as a formula-safe CSV file. */
+export function downloadExportSalesCsv(items: ExportSaleItem[], t: ReturnType<typeof useT>): void {
+  const header = [
+    t('exportSales.field.reference'),
+    t('exportSales.field.salesOrder'),
+    t('exportSales.field.customerName'),
+    t('exportSales.field.destinationCountry'),
+    t('exportSales.field.incoterm'),
+    t('exportSales.field.speciesGrade'),
+    t('exportSales.field.container'),
+    t('exportSales.field.volumeM3'),
+    t('exportSales.field.currency'),
+    t('exportSales.field.contractValue'),
+    t('exportSales.field.orderStatus'),
+    t('exportSales.field.documentStatus'),
+    t('exportSales.field.etd'),
+    t('exportSales.field.dispatchDate'),
+  ];
+
+  const rows = items.map((item) => [
+    item.reference,
+    item.salesOrderRef,
+    item.customerName,
+    item.destinationCountry,
+    item.incoterm,
+    item.speciesGrade,
+    item.container,
+    item.volumeM3 ?? '',
+    item.currency,
+    item.totalValue ?? '',
+    t(orderStatusKey(item.orderStatus)),
+    t(docStatusKey(item.documentStatus)),
+    item.etd ?? '',
+    item.dispatchDate ?? '',
+  ]);
+
+  const csv = [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'export-sales.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function ExportSalesTable({
+  items,
+  loading,
+  error,
+  hasActiveFilters,
+  onClearFilters,
+  onView,
+  actionsFor,
+}: {
+  items: ExportSaleItem[];
+  loading: boolean;
+  error: unknown;
+  hasActiveFilters: boolean;
+  onClearFilters: () => void;
+  onView: (itemId: string) => void;
+  actionsFor: (item: ExportSaleItem) => RowMenuItem[];
+}) {
+  const t = useT();
+  const locale = useLocale();
+
+  return (
+    <div className={styles.card}>
+      {loading && <p className={styles.muted}>{t('common.loading')}</p>}
+      {Boolean(error) && (
+        <div className={styles.emptyState}>
+          <Callout tone="crit">{t('common.loadError')}</Callout>
+        </div>
+      )}
+      {!loading && !error && items.length === 0 && (
+        <div className={styles.emptyState}>
+          <p className={styles.muted}>{t('common.noRecords')}</p>
+          {hasActiveFilters && (
+            <Button variant="ghost" size="sm" onClick={onClearFilters}>
+              {t('exportSales.clearFilters')}
+            </Button>
+          )}
+        </div>
+      )}
+      {!loading && !error && items.length > 0 && (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">{t('exportSales.field.reference')}</th>
+                <th scope="col">{t('exportSales.field.customerName')}</th>
+                <th scope="col">{t('exportSales.field.destinationCountry')}</th>
+                <th scope="col" className={styles.num}>
+                  {t('exportSales.field.volumeM3')}
+                </th>
+                <th scope="col" className={styles.num}>
+                  {t('exportSales.field.contractValue')}
+                </th>
+                <th scope="col">{t('exportSales.field.orderStatus')}</th>
+                <th scope="col">{t('exportSales.field.documentStatus')}</th>
+                <th scope="col">{t('exportSales.field.etd')}</th>
+                <th scope="col">
+                  <span className="sr-only">{t('common.actions')}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <button type="button" className={styles.ref} onClick={() => onView(item.id)}>
+                      {item.reference}
+                    </button>
+                    <span className={styles.subMono}>{item.salesOrderRef}</span>
+                  </td>
+                  <td>
+                    <span className={styles.customerClamp} title={item.customerName}>
+                      {item.customerName}
+                    </span>
+                    <span className={styles.subText}>
+                      {[item.speciesGrade, item.container].filter(Boolean).join(' · ') || '—'}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={styles.country}>
+                      {item.destinationCountry ? (
+                        <>
+                          <Icon name="arrowUpRight" size={14} />
+                          {item.destinationCountry}
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </span>
+                    <span className={`${styles.subMono} ${styles.nowrap}`}>{item.incoterm || '—'}</span>
+                  </td>
+                  <td className={styles.num}>{item.volumeM3 !== undefined ? item.volumeM3.toFixed(2) : '—'}</td>
+                  <td className={styles.num}>
+                    {item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '—'}
+                  </td>
+                  <td>
+                    <Badge tone={ORDER_STATUS_TONE[item.orderStatus]}>{t(orderStatusKey(item.orderStatus))}</Badge>
+                  </td>
+                  <td>
+                    <Badge tone={DOC_STATUS_TONE[item.documentStatus]}>{t(docStatusKey(item.documentStatus))}</Badge>
+                  </td>
+                  <td className={styles.dateCell}>{item.etd ? formatDate(item.etd, locale) : '—'}</td>
+                  <td className={styles.actions}>
+                    <RowMenu label={t('common.moreActions', { name: item.reference })} items={actionsFor(item)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
