@@ -1,7 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import PricingPage from '@/modules/sales/fr-37-pricing/components/PricingPage';
 
 export default function Page() {
-  return (
-    <PagePlaceholder title="Price lists & discounts" requirement="FR-37" codeFolder="src/modules/sales/fr-37-pricing" />
-  );
+  return <PricingPage />;
 }

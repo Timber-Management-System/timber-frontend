@@ -3,9 +3,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
-import { Badge } from "@/shared/components/ui/Badge";
+import { Badge, type BadgeTone } from "@/shared/components/ui/Badge";
 import { Button, buttonClassName } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
+import { ConfirmDialog } from "@/shared/components/ui/ConfirmDialog";
 import { Dialog } from "@/shared/components/ui/Dialog";
 import { Icon } from "@/shared/components/ui/Icon";
 import { SelectField, type SelectOption } from "@/shared/components/ui/SelectField";
@@ -20,16 +21,46 @@ import {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 const CUSTOMERS_API = `${API_BASE}/api/customers`;
+const QUOTATIONS_STORAGE_KEY = "timber_quotations";
+
+export interface CustomerHistoryLineItem {
+  product: string;
+  speciesGrade: string;
+  size: string;
+  qtyM3: number;
+  unitPriceLkr: number;
+  totalLkr: number;
+}
 
 export interface CustomerHistoryItem {
   id: string | number;
   date: string;
+  createdTime?: string;
+  validUntil?: string;
   isoDate: string;
   reference: string;
+  linkedOrderNo?: string;
+  fromQuoteNo?: string;
+  stockStatus?: "Reserved" | "Partial" | "Released";
   type: "Quotation" | "Sales Order" | "Invoice" | "Payment";
   timberDetails: string;
   amountLkr: number;
-  status: "Draft" | "Confirmed" | "Unpaid" | "Invoiced" | "Received" | "Paid";
+  status:
+    | "Draft"
+    | "Sent"
+    | "Approved"
+    | "Expired"
+    | "Converted"
+    | "Confirmed"
+    | "Processing"
+    | "Ready"
+    | "Completed"
+    | "Unpaid"
+    | "Invoiced"
+    | "Received"
+    | "Paid";
+  notes?: string;
+  items?: CustomerHistoryLineItem[];
 }
 
 export interface CustomerDetailsRecord {
@@ -54,10 +85,34 @@ export interface CustomerDetailsRecord {
   history: CustomerHistoryItem[];
 }
 
+interface StoredQuotationEntry {
+  id?: string;
+  quoteNo?: string;
+  customerId?: string;
+  customerName?: string;
+  date?: string;
+  createdTime?: string;
+  isoDate?: string;
+  validUntil?: string;
+  totalLkr?: number;
+  status?: CustomerHistoryItem["status"];
+  referenceNote?: string;
+  items?: Array<{
+    productType?: string;
+    species?: string;
+    grade?: string;
+    size?: string;
+    qty?: number;
+    unitPrice?: number;
+    lineTotal?: number;
+  }>;
+}
+
 type ActivePopup =
   | { kind: "view-tax" }
   | { kind: "edit-tax" }
   | { kind: "edit-customer" }
+  | { kind: "view-history-ref"; itemId: string | number }
   | null;
 
 const EDIT_TAX_TYPE_OPTIONS: SelectOption[] = [
@@ -86,12 +141,31 @@ const PAYMENT_TERM_OPTIONS: SelectOption[] = [
   { value: "Payment terms: Cash", label: "Cash" },
 ];
 
+const DEFAULT_TIMBER_ITEMS: CustomerHistoryLineItem[] = [
+  {
+    product: "Sawn Timber",
+    speciesGrade: "Teak / Grade A",
+    size: "2 × 4 in",
+    qtyM3: 3.0,
+    unitPriceLkr: 45000,
+    totalLkr: 135000,
+  },
+  {
+    product: "Sawn Timber",
+    speciesGrade: "Mahogany / Grade B",
+    size: "2 × 2 in",
+    qtyM3: 2.0,
+    unitPriceLkr: 32000,
+    totalLkr: 64000,
+  },
+];
+
 const MOCK_CUSTOMER_DETAILS: Record<string, CustomerDetailsRecord> = {
   "1": {
     id: 1,
     customerCode: "CUS-001",
     name: "Green Wood Traders",
-    idOrBrNumber: "1234567890",
+    idOrBrNumber: "BR-204918-W",
     type: "Wholesaler",
     status: "Active",
     creditLimit: 500000,
@@ -99,9 +173,9 @@ const MOCK_CUSTOMER_DETAILS: Record<string, CustomerDetailsRecord> = {
     availableCredit: 375000,
     creditStatus: "Within credit limit",
     paymentTerms: "Payment terms: 30 days",
-    phone: "+94 77 123 4567",
-    email: "accounts@greenwood.lk",
-    address: "42 Timber Lane, Moratuwa, Sri Lanka",
+    phone: "+94 11 291 4402 / +94 77 412 8890",
+    email: "orders@greenwoodtraders.lk",
+    address: "No. 48, Main Street, Peliyagoda, Gampaha",
     tinOrVatNumber: "1234567890",
     taxType: "VAT Registered",
     taxRate: 18,
@@ -109,63 +183,114 @@ const MOCK_CUSTOMER_DETAILS: Record<string, CustomerDetailsRecord> = {
     history: [
       {
         id: "h-1",
-        date: "Nov 2026",
-        isoDate: "2026-11-22",
+        date: "16 Nov 2026",
+        createdTime: "09:52 AM",
+        validUntil: "30 Nov 2026",
+        isoDate: "2026-11-16",
         reference: "QUO-2026-0216",
+        linkedOrderNo: "SO-2026-0184",
         type: "Quotation",
-        timberDetails: "Teak Plank-2.5m³",
-        amountLkr: 60000,
-        status: "Draft",
+        timberDetails: "Sawn Timber (Teak / Grade A) • 2 × 4 in",
+        amountLkr: 245000,
+        status: "Sent",
+        notes:
+          "Customer requested delivery immediately after sales order confirmation.",
+        items: DEFAULT_TIMBER_ITEMS,
       },
       {
         id: "h-2",
-        date: "Nov 2026",
-        isoDate: "2026-11-18",
+        date: "12 Nov 2026",
+        createdTime: "10:15 AM",
+        isoDate: "2026-11-12",
         reference: "SO-2026-0184",
+        fromQuoteNo: "QUO-2026-0216",
+        stockStatus: "Reserved",
         type: "Sales Order",
-        timberDetails: "-",
-        amountLkr: 95000,
+        timberDetails: "Sawn Timber (Teak / Grade A) • 2 × 4 in",
+        amountLkr: 199000,
         status: "Confirmed",
+        notes: "Kiln-dried sawn timber packed for yard loading.",
+        items: DEFAULT_TIMBER_ITEMS,
       },
       {
         id: "h-3",
-        date: "Nov 2026",
+        date: "14 Nov 2026",
+        createdTime: "03:20 PM",
         isoDate: "2026-11-14",
         reference: "INV-2026-0312",
+        fromQuoteNo: "QUO-2026-0215",
         type: "Invoice",
-        timberDetails: "-",
+        timberDetails: "Teak Plank • 2.50 m³",
         amountLkr: 125000,
         status: "Unpaid",
+        notes: "30-day credit invoice issued against confirmed dispatch.",
+        items: [
+          {
+            product: "Timber Plank",
+            speciesGrade: "Teak / Grade A",
+            size: "1 × 8 in",
+            qtyM3: 2.5,
+            unitPriceLkr: 50000,
+            totalLkr: 125000,
+          },
+        ],
       },
       {
         id: "h-4",
-        date: "Nov 2026",
+        date: "09 Nov 2026",
+        createdTime: "01:10 PM",
         isoDate: "2026-11-09",
         reference: "SO-2026-0179",
+        fromQuoteNo: "QUO-2026-0211",
+        stockStatus: "Reserved",
         type: "Sales Order",
-        timberDetails: "-",
+        timberDetails: "Timber Beam (Kumbuk / Grade A) • 4 × 4 in",
         amountLkr: 125000,
         status: "Invoiced",
+        items: [
+          {
+            product: "Timber Beam",
+            speciesGrade: "Kumbuk / Grade A",
+            size: "4 × 4 in",
+            qtyM3: 3.57,
+            unitPriceLkr: 35000,
+            totalLkr: 125000,
+          },
+        ],
       },
       {
         id: "h-5",
-        date: "Nov 2026",
+        date: "03 Nov 2026",
+        createdTime: "11:05 AM",
         isoDate: "2026-11-03",
         reference: "PAY-2026-0128",
         type: "Payment",
-        timberDetails: "-",
+        timberDetails: "Bank Transfer • Ref INV-2026-0296",
         amountLkr: 80000,
         status: "Received",
+        notes: "Payment received via Commercial Bank transfer.",
       },
       {
         id: "h-6",
-        date: "Oct 2026",
+        date: "25 Oct 2026",
+        createdTime: "04:45 PM",
         isoDate: "2026-10-25",
         reference: "INV-2026-0296",
+        fromQuoteNo: "QUO-2026-0205",
         type: "Invoice",
-        timberDetails: "-",
+        timberDetails: "Mahogany Sawn Timber • 2.50 m³",
         amountLkr: 80000,
         status: "Paid",
+        items: [
+          {
+            product: "Sawn Timber",
+            speciesGrade: "Mahogany / Grade B",
+            size: "2 × 2 in",
+            qtyM3: 2.5,
+            unitPriceLkr: 32000,
+            totalLkr: 80000,
+          },
+        ],
       },
     ],
   },
@@ -178,21 +303,176 @@ function formatLkr(amount: number): string {
   })} LKR`;
 }
 
+function formatAmountOnly(amount: number): string {
+  return Number(amount || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function getCurrentFormattedTime(): string {
+  return new Date().toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function getCustomerInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "CU";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 function getHistoryBadgeTone(
   status: CustomerHistoryItem["status"]
-): "ok" | "warn" | "crit" | "neutral" {
+): BadgeTone {
   switch (status) {
     case "Confirmed":
+    case "Approved":
+    case "Converted":
+    case "Ready":
+    case "Completed":
     case "Received":
     case "Paid":
       return "ok";
     case "Unpaid":
+    case "Expired":
       return "crit";
     case "Invoiced":
+    case "Sent":
+    case "Processing":
       return "warn";
     case "Draft":
     default:
       return "neutral";
+  }
+}
+
+function getCustomerResponseLabel(status: CustomerHistoryItem["status"]): string {
+  switch (status) {
+    case "Approved":
+    case "Converted":
+      return "Approved by Customer";
+    case "Expired":
+      return "Validity Expired";
+    case "Draft":
+      return "Draft (Not Sent)";
+    case "Sent":
+    default:
+      return "Awaiting Approval";
+  }
+}
+
+function mergeStoredQuotationsWithCustomer(
+  customer: CustomerDetailsRecord
+): CustomerDetailsRecord {
+  if (typeof window === "undefined") return customer;
+
+  try {
+    const raw = window.localStorage.getItem(QUOTATIONS_STORAGE_KEY);
+    if (!raw) return customer;
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return customer;
+
+    const cleanCustId = String(customer.id).trim().toLowerCase();
+    const cleanCustCode = customer.customerCode.trim().toLowerCase();
+    const cleanCustName = customer.name.trim().toLowerCase();
+
+    const matchingQuotes = (parsed as StoredQuotationEntry[]).filter((q) => {
+      const qCustId = String(q.customerId || "").trim().toLowerCase();
+      const qCustName = String(q.customerName || "").trim().toLowerCase();
+      return (
+        (qCustId && (qCustId === cleanCustId || qCustId === cleanCustCode)) ||
+        (qCustName && qCustName === cleanCustName)
+      );
+    });
+
+    if (matchingQuotes.length === 0) return customer;
+
+    const existingByRef = new Map(
+      customer.history.map((h) => [h.reference.toLowerCase(), h])
+    );
+
+    const convertedHistoryEntries: CustomerHistoryItem[] = matchingQuotes
+      .filter((q) => Boolean(q.quoteNo))
+      .map((q, index) => {
+        const refNo = String(q.quoteNo);
+        const existing = existingByRef.get(refNo.toLowerCase());
+
+        const mappedItems: CustomerHistoryLineItem[] =
+          q.items && q.items.length > 0
+            ? q.items.map((it) => {
+                const qtyM3 = Number(it.qty || 0);
+                const unitPriceLkr = Number(it.unitPrice || 0);
+                const totalLkr =
+                  it.lineTotal !== undefined
+                    ? Number(it.lineTotal)
+                    : qtyM3 * unitPriceLkr;
+                const specLabel = [it.species, it.grade]
+                  .filter((v) => v && v !== "-")
+                  .join(" / ");
+                return {
+                  product: it.productType || "Sawn Timber",
+                  speciesGrade: specLabel || "Teak / Grade A",
+                  size: it.size && it.size !== "-" ? it.size : "2 × 4 in",
+                  qtyM3,
+                  unitPriceLkr,
+                  totalLkr,
+                };
+              })
+            : existing?.items || DEFAULT_TIMBER_ITEMS;
+
+        const firstItem = mappedItems[0];
+        const summaryTimber = firstItem
+          ? `${firstItem.product} (${firstItem.speciesGrade}) • ${firstItem.size}`
+          : existing?.timberDetails || "Sawn Timber • 2 × 4 in";
+
+        return {
+          id: q.id || `stored-q-${refNo}-${index}`,
+          date: q.date || existing?.date || "01 Dec 2026",
+          createdTime: q.createdTime || existing?.createdTime || "10:00 AM",
+          validUntil: q.validUntil || existing?.validUntil || "15 Dec 2026",
+          isoDate: q.isoDate || existing?.isoDate || "2026-12-01",
+          reference: refNo,
+          linkedOrderNo: existing?.linkedOrderNo,
+          type: "Quotation",
+          timberDetails: summaryTimber,
+          amountLkr: Number(q.totalLkr ?? existing?.amountLkr ?? 0),
+          status: q.status || existing?.status || "Sent",
+          notes:
+            q.referenceNote ||
+            existing?.notes ||
+            "Customer requested delivery immediately after sales order confirmation.",
+          items: mappedItems,
+        };
+      });
+
+    const newEntriesMap = new Map<string, CustomerHistoryItem>();
+    convertedHistoryEntries.forEach((entry) => {
+      newEntriesMap.set(entry.reference.toLowerCase(), entry);
+    });
+
+    const restHistory = customer.history.filter(
+      (h) => !newEntriesMap.has(h.reference.toLowerCase())
+    );
+
+    const combinedHistory = [
+      ...convertedHistoryEntries,
+      ...restHistory,
+    ].sort((a, b) => (b.isoDate || "").localeCompare(a.isoDate || ""));
+
+    return {
+      ...customer,
+      history: combinedHistory,
+    };
+  } catch {
+    return customer;
   }
 }
 
@@ -239,7 +519,6 @@ function EditTaxPopup({
     taxProfile.documents
   );
 
-  // Start from the saved values every time the popup opens (set during render, not in an effect).
   const [syncedTax, setSyncedTax] = useState({ open, taxProfile });
   if (syncedTax.open !== open || syncedTax.taxProfile !== taxProfile) {
     setSyncedTax({ open, taxProfile });
@@ -266,7 +545,7 @@ function EditTaxPopup({
     const uploadedDoc: TaxDocumentItem = {
       id: `doc-${Date.now()}`,
       fileName: file.name,
-      uploadedDate: "28 Nov 2026",
+      uploadedDate: "01 Dec 2026",
       sizeLabel,
     };
 
@@ -507,7 +786,6 @@ function EditCustomerPopup({
   const [paymentTerms, setPaymentTerms] = useState(customer.paymentTerms);
   const [notes, setNotes] = useState(customer.notes || "");
 
-  // Start from the saved customer every time the popup opens (set during render, not in an effect).
   const [syncedEdit, setSyncedEdit] = useState({ open, customer });
   if (syncedEdit.open !== open || syncedEdit.customer !== customer) {
     setSyncedEdit({ open, customer });
@@ -545,7 +823,7 @@ function EditCustomerPopup({
     setUploadedDoc({
       id: `doc-${Date.now()}`,
       fileName: file.name,
-      uploadedDate: "28 Nov 2026",
+      uploadedDate: "01 Dec 2026",
       sizeLabel,
     });
     e.target.value = "";
@@ -608,7 +886,6 @@ function EditCustomerPopup({
         onSubmit={handleSubmit}
         style={{ display: "flex", flexDirection: "column", gap: "14px" }}
       >
-        {/* 1 Customer Information */}
         <div className="edit-cust-section">
           <div className="edit-cust-section-head">
             <h3 className="edit-cust-section-title">
@@ -668,7 +945,6 @@ function EditCustomerPopup({
           </div>
         </div>
 
-        {/* 2 Contact Details & 3 Business & Tax Details */}
         <div className="edit-cust-two-col">
           <div className="edit-cust-section">
             <h3 className="edit-cust-section-title">2 Contact Details</h3>
@@ -786,7 +1062,6 @@ function EditCustomerPopup({
           </div>
         </div>
 
-        {/* 4 Credit Settings & 5 Notes */}
         <div className="edit-cust-two-col">
           <div className="edit-cust-section">
             <h3 className="edit-cust-section-title">4 Credit Settings</h3>
@@ -844,6 +1119,316 @@ function EditCustomerPopup({
   );
 }
 
+function LinkedQuoteOrderDetailsModal({
+  item,
+  customer,
+  onClose,
+  onDownload,
+  onSendToCustomer,
+  onRequestConvert,
+  onRequestUndoConvert,
+}: {
+  item: CustomerHistoryItem | null;
+  customer: CustomerDetailsRecord;
+  onClose: () => void;
+  onDownload: (entry: CustomerHistoryItem) => void;
+  onSendToCustomer: (entry: CustomerHistoryItem) => void;
+  onRequestConvert: (entry: CustomerHistoryItem) => void;
+  onRequestUndoConvert: (entry: CustomerHistoryItem) => void;
+}) {
+  if (!item) return null;
+
+  const isQuotation = item.type === "Quotation";
+  const isSalesOrder = item.type === "Sales Order";
+  const lineItems =
+    item.items && item.items.length > 0 ? item.items : DEFAULT_TIMBER_ITEMS;
+  const totalQtyM3 = lineItems.reduce((sum, row) => sum + row.qtyM3, 0);
+  const createdTime = item.createdTime || "09:52 AM";
+  const folderLabel = isQuotation
+    ? "Quotations"
+    : isSalesOrder
+    ? "Sales Orders"
+    : item.type === "Invoice"
+    ? "Invoices"
+    : "Payments";
+
+  return (
+    <div
+      className="ref-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="linked-quote-order-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="ref-modal-dialog"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="ref-modal-topbar">
+          <span className="ref-modal-topbar-label">
+            {folderLabel} / {item.reference}
+          </span>
+          <button
+            type="button"
+            className="ref-modal-close-x"
+            aria-label="Close modal"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="ref-modal-body">
+          <div className="ref-modal-header-top">
+            <div>
+              <div className="ref-modal-title-row">
+                <h2
+                  id="linked-quote-order-modal-title"
+                  className="ref-modal-title"
+                >
+                  {item.reference}
+                </h2>
+                <Badge tone={getHistoryBadgeTone(item.status)}>
+                  Status: {item.status}
+                </Badge>
+                {item.linkedOrderNo && (
+                  <span className="ref-modal-sub-badge">
+                    Order: {item.linkedOrderNo}
+                  </span>
+                )}
+                {item.fromQuoteNo && (
+                  <span className="ref-modal-sub-badge">
+                    From Quote: {item.fromQuoteNo}
+                  </span>
+                )}
+              </div>
+
+              <div className="ref-modal-meta-line">
+                <span>{customer.name}</span>
+                <span>•</span>
+                <span>
+                  Created {item.date} at {createdTime}
+                </span>
+                {item.validUntil && (
+                  <>
+                    <span>•</span>
+                    <span>Valid until {item.validUntil}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="ref-modal-actions">
+              <button
+                type="button"
+                className="ref-modal-secondary-btn"
+                onClick={() => onDownload(item)}
+              >
+                Download Document
+              </button>
+
+              {isQuotation && (
+                <>
+                  <button
+                    type="button"
+                    className="ref-modal-secondary-btn"
+                    onClick={() => onSendToCustomer(item)}
+                  >
+                    Send to Customer
+                  </button>
+
+                  {item.status === "Converted" ? (
+                    <button
+                      type="button"
+                      className="ref-modal-secondary-btn"
+                      onClick={() => onRequestUndoConvert(item)}
+                    >
+                      Undo Conversion
+                    </button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      onClick={() => onRequestConvert(item)}
+                    >
+                      Convert to Order
+                    </Button>
+                  )}
+                </>
+              )}
+
+              {!isQuotation && (
+                <button
+                  type="button"
+                  className="ref-modal-secondary-btn"
+                  onClick={onClose}
+                >
+                  Close
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="ref-modal-pills-row">
+            <span className="ref-modal-pill">
+              Stock: {totalQtyM3.toFixed(2)} m³{" "}
+              {item.stockStatus || "Reserved"}
+            </span>
+            {isQuotation ? (
+              <span className="ref-modal-pill">
+                Customer Response: {getCustomerResponseLabel(item.status)}
+              </span>
+            ) : (
+              <span className="ref-modal-pill">Type: {item.type}</span>
+            )}
+          </div>
+
+          {/* Customer Profile Card */}
+          <div className="ref-customer-card">
+            <div className="ref-customer-top">
+              <div className="ref-customer-identity">
+                <div className="ref-customer-avatar">
+                  {getCustomerInitials(customer.name)}
+                </div>
+                <div>
+                  <h3 className="ref-customer-name">{customer.name}</h3>
+                  <div className="ref-customer-tags">
+                    <span className="ref-customer-id-badge">
+                      ID / BR: {customer.idOrBrNumber}
+                    </span>
+                    <span>•</span>
+                    <span>{customer.type}</span>
+                    <span>•</span>
+                    <span>{customer.customerCode}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="ref-customer-contact-grid">
+              <div className="ref-customer-contact-item">
+                <span className="ref-customer-contact-label">Address</span>
+                <span className="ref-customer-contact-val">
+                  {customer.address}
+                </span>
+              </div>
+
+              <div className="ref-customer-contact-item">
+                <span className="ref-customer-contact-label">
+                  Phone Numbers
+                </span>
+                <span className="ref-customer-contact-val">
+                  {customer.phone || "Not provided"}
+                </span>
+              </div>
+
+              <div className="ref-customer-contact-item">
+                <span className="ref-customer-contact-label">Email</span>
+                <span className="ref-customer-contact-val">
+                  {customer.email || "Not provided"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Summary Grid */}
+          <div className="ref-summary-grid">
+            <div className="ref-summary-cell">
+              <span className="ref-summary-label">Customer</span>
+              <span className="ref-summary-value">{customer.name}</span>
+              <span className="ref-summary-sub">
+                {customer.idOrBrNumber} • {customer.type}
+              </span>
+            </div>
+
+            <div className="ref-summary-cell">
+              <span className="ref-summary-label">Created Date &amp; Time</span>
+              <span className="ref-summary-value">{item.date}</span>
+              <span className="ref-summary-sub">Created at {createdTime}</span>
+            </div>
+
+            <div className="ref-summary-cell">
+              <span className="ref-summary-label">
+                {isQuotation ? "Valid Until" : "Status"}
+              </span>
+              <span className="ref-summary-value">
+                {isQuotation ? item.validUntil || "30 Nov 2026" : item.status}
+              </span>
+              <span className="ref-summary-sub">
+                {isQuotation ? "14 days validity" : item.type}
+              </span>
+            </div>
+
+            <div className="ref-summary-cell">
+              <span className="ref-summary-label">Total Amount</span>
+              <span className="ref-summary-value">
+                {formatAmountOnly(item.amountLkr)} LKR
+              </span>
+              <span className="ref-summary-sub">Inclusive of taxes</span>
+            </div>
+          </div>
+
+          {/* Scroll-Free Expanded Items Table */}
+          <div className="ref-items-card">
+            <div className="ref-items-head">
+              <h3 className="ref-items-title">
+                {isQuotation
+                  ? "Quoted Timber Items"
+                  : isSalesOrder
+                  ? "Order Timber Items"
+                  : `${item.type} Timber Items`}
+              </h3>
+              <span className="ref-items-count">
+                {lineItems.length} line items
+              </span>
+            </div>
+
+            <div className="ref-items-scroll-free">
+              <table className="ref-items-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Species / Grade</th>
+                    <th>Size</th>
+                    <th>Qty (m³)</th>
+                    <th>Unit Price (LKR)</th>
+                    <th>Total (LKR)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lineItems.map((line, idx) => (
+                    <tr key={`${line.product}-${item.reference}-${idx}`}>
+                      <td>{line.product}</td>
+                      <td>{line.speciesGrade}</td>
+                      <td>{line.size}</td>
+                      <td>{line.qtyM3.toFixed(2)}</td>
+                      <td>{formatAmountOnly(line.unitPriceLkr)}</td>
+                      <td className="ref-amount-cell">
+                        {formatAmountOnly(line.totalLkr)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="ref-notes-bar">
+            <div className="ref-notes-text">
+              <strong>Internal Notes:</strong>{" "}
+              {item.notes ||
+                "Customer requested delivery immediately after sales order confirmation."}
+            </div>
+            <div className="ref-prepared-by">
+              Prepared by: <strong>Sales Officer</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CustomerDetailsView({
   customerId,
   basePath = "/customers",
@@ -858,11 +1443,15 @@ export function CustomerDetailsView({
   const [toDate, setToDate] = useState("");
   const [popup, setPopup] = useState<ActivePopup>(null);
   const [statusBanner, setStatusBanner] = useState("");
+  const [convertConfirmItem, setConvertConfirmItem] =
+    useState<CustomerHistoryItem | null>(null);
+  const [undoConfirmItem, setUndoConfirmItem] =
+    useState<CustomerHistoryItem | null>(null);
 
   const [taxProfile, setTaxProfile] = useState<CustomerTaxProfile>({
     customerCode: "CUS-001",
     customerName: "Green Wood Traders",
-    idOrBrNumber: "1234567890",
+    idOrBrNumber: "BR-204918-W",
     customerType: "Wholesaler",
     registrationBadge: "VAT Registered",
     taxType: "Standard VAT",
@@ -891,7 +1480,7 @@ export function CustomerDetailsView({
       {
         id: "aud-1",
         date: "10 Nov 2026",
-        updatedBy: "Alex Morgan",
+        updatedBy: "Amali Jayasinghe",
         changeDescription: "Updated Standard VAT Rate",
         previousValue: "15.00%",
         newValue: "18.00%",
@@ -899,7 +1488,7 @@ export function CustomerDetailsView({
       {
         id: "aud-2",
         date: "12 Jan 2026",
-        updatedBy: "Alex Morgan",
+        updatedBy: "Amali Jayasinghe",
         changeDescription: "Verified VAT Certificate & TIN Number",
         previousValue: "Pending",
         newValue: "1234567890-7000",
@@ -918,16 +1507,16 @@ export function CustomerDetailsView({
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
-      return (await res.json()) as CustomerDetailsRecord;
+      const apiData = (await res.json()) as CustomerDetailsRecord;
+      return mergeStoredQuotationsWithCustomer(apiData);
     } catch {
       const fallback =
         MOCK_CUSTOMER_DETAILS[customerId] ??
         Object.values(MOCK_CUSTOMER_DETAILS)[0];
-      return { ...fallback, id: customerId };
+      return mergeStoredQuotationsWithCustomer({ ...fallback, id: customerId });
     }
   }, [customerId]);
 
-  // "Try again" button: show the spinner, then load.
   const loadCustomer = useCallback(async () => {
     setLoading(true);
     setCustomer(await fetchCustomer());
@@ -945,6 +1534,15 @@ export function CustomerDetailsView({
       active = false;
     };
   }, [fetchCustomer]);
+
+  const activeHistoryItem = useMemo(() => {
+    if (!customer || popup?.kind !== "view-history-ref") return null;
+    return (
+      customer.history.find(
+        (entry) => String(entry.id) === String(popup.itemId)
+      ) ?? null
+    );
+  }, [customer, popup]);
 
   const filteredHistory = useMemo(() => {
     if (!customer) return [];
@@ -967,6 +1565,149 @@ export function CustomerDetailsView({
     setSearchRef("");
     setFromDate("");
     setToDate("");
+  };
+
+  const handleDownloadHistoryDocument = (entry: CustomerHistoryItem) => {
+    if (!customer) return;
+    const rows = [
+      ["Document Type", entry.type],
+      ["Reference No.", entry.reference],
+      ["Date", entry.date],
+      ["Time", entry.createdTime || "09:52 AM"],
+      ["Customer", customer.name],
+      ["Customer Code", customer.customerCode],
+      ["ID / BR", customer.idOrBrNumber],
+      ["Status", entry.status],
+      ["Amount (LKR)", formatAmountOnly(entry.amountLkr)],
+    ];
+
+    const csv = rows
+      .map((r) =>
+        r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${entry.reference}-document.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setStatusBanner(`Downloaded document for ${entry.reference}.`);
+  };
+
+  const handleSendToCustomer = (entry: CustomerHistoryItem) => {
+    if (!customer) return;
+    setStatusBanner(
+      `${entry.reference} sent to ${customer.name} (${customer.email}).`
+    );
+  };
+
+  const handleConfirmConvertQuote = () => {
+    if (!convertConfirmItem || !customer) return;
+
+    const existingOrderCount = customer.history.filter(
+      (h) => h.type === "Sales Order"
+    ).length;
+    const generatedOrderNo = `SO-2026-${String(185 + existingOrderCount).padStart(
+      4,
+      "0"
+    )}`;
+    const nowTime = getCurrentFormattedTime();
+    const orderEntryId = `so-${Date.now()}`;
+
+    const newSalesOrderEntry: CustomerHistoryItem = {
+      id: orderEntryId,
+      date: "01 Dec 2026",
+      createdTime: nowTime,
+      isoDate: "2026-12-01",
+      reference: generatedOrderNo,
+      fromQuoteNo: convertConfirmItem.reference,
+      stockStatus: "Reserved",
+      type: "Sales Order",
+      timberDetails: convertConfirmItem.timberDetails,
+      amountLkr: convertConfirmItem.amountLkr,
+      status: "Confirmed",
+      notes: `Converted from quotation ${convertConfirmItem.reference} at ${nowTime}.`,
+      items: convertConfirmItem.items || DEFAULT_TIMBER_ITEMS,
+    };
+
+    setCustomer((prev) => {
+      if (!prev) return prev;
+      const updatedHistory = prev.history.map((h) =>
+        String(h.id) === String(convertConfirmItem.id)
+          ? {
+              ...h,
+              status: "Converted" as const,
+              linkedOrderNo: generatedOrderNo,
+            }
+          : h
+      );
+      return {
+        ...prev,
+        history: [newSalesOrderEntry, ...updatedHistory],
+      };
+    });
+
+    try {
+      const raw = window.localStorage.getItem(QUOTATIONS_STORAGE_KEY);
+      if (raw) {
+        const list = JSON.parse(raw);
+        if (Array.isArray(list)) {
+          const nextList = list.map((q: StoredQuotationEntry) =>
+            q.quoteNo === convertConfirmItem.reference
+              ? { ...q, status: "Converted" as const }
+              : q
+          );
+          window.localStorage.setItem(
+            QUOTATIONS_STORAGE_KEY,
+            JSON.stringify(nextList)
+          );
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+
+    setStatusBanner(
+      `Quotation ${convertConfirmItem.reference} converted to Sales Order ${generatedOrderNo}.`
+    );
+    setConvertConfirmItem(null);
+    setPopup({ kind: "view-history-ref", itemId: orderEntryId });
+  };
+
+  const handleConfirmUndoConvertQuote = () => {
+    if (!undoConfirmItem || !customer) return;
+
+    setCustomer((prev) => {
+      if (!prev) return prev;
+      const filtered = prev.history.filter(
+        (h) =>
+          !(
+            h.type === "Sales Order" &&
+            h.fromQuoteNo === undoConfirmItem.reference
+          )
+      );
+      const restored = filtered.map((h) =>
+        String(h.id) === String(undoConfirmItem.id)
+          ? {
+              ...h,
+              status: "Approved" as const,
+              linkedOrderNo: undefined,
+            }
+          : h
+      );
+      return {
+        ...prev,
+        history: restored,
+      };
+    });
+
+    setStatusBanner(
+      `Conversion undone for ${undoConfirmItem.reference}. Status restored to Approved.`
+    );
+    setUndoConfirmItem(null);
   };
 
   const handleExportDoc = () => {
@@ -1229,7 +1970,18 @@ export function CustomerDetailsView({
                 filteredHistory.map((item) => (
                   <tr key={item.id}>
                     <td>{item.date}</td>
-                    <td className="details-ref-cell">{item.reference}</td>
+                    <td className="details-ref-cell">
+                      <button
+                        type="button"
+                        className="ref-link-btn"
+                        onClick={() =>
+                          setPopup({ kind: "view-history-ref", itemId: item.id })
+                        }
+                        title={`View ${item.type} ${item.reference}`}
+                      >
+                        {item.reference}
+                      </button>
+                    </td>
                     <td>{item.type}</td>
                     <td>{item.timberDetails}</td>
                     <td>{formatLkr(item.amountLkr)}</td>
@@ -1250,6 +2002,45 @@ export function CustomerDetailsView({
           LKR)
         </div>
       </div>
+
+      {/* Full Linked Quotation / Sales Order View Pop-up */}
+      <LinkedQuoteOrderDetailsModal
+        item={activeHistoryItem}
+        customer={customer}
+        onClose={() => setPopup(null)}
+        onDownload={handleDownloadHistoryDocument}
+        onSendToCustomer={handleSendToCustomer}
+        onRequestConvert={(entry) => setConvertConfirmItem(entry)}
+        onRequestUndoConvert={(entry) => setUndoConfirmItem(entry)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(convertConfirmItem)}
+        onClose={() => setConvertConfirmItem(null)}
+        title="Convert Quotation to Sales Order"
+        description={
+          convertConfirmItem
+            ? `Are you sure you want to convert quotation ${convertConfirmItem.reference} for ${customer.name} (${formatAmountOnly(convertConfirmItem.amountLkr)} LKR) into a Sales Order?`
+            : ""
+        }
+        confirmLabel="Yes, Convert to Order"
+        tone="primary"
+        onConfirm={handleConfirmConvertQuote}
+      />
+
+      <ConfirmDialog
+        open={Boolean(undoConfirmItem)}
+        onClose={() => setUndoConfirmItem(null)}
+        title="Undo Quotation Conversion"
+        description={
+          undoConfirmItem
+            ? `Are you sure you want to undo the conversion for ${undoConfirmItem.reference}? The linked Sales Order will be removed and status restored.`
+            : ""
+        }
+        confirmLabel="Yes, Undo Conversion"
+        tone="danger"
+        onConfirm={handleConfirmUndoConvertQuote}
+      />
 
       {/* 1. View Tax Details Pop-up */}
       <TaxDetailsModal
@@ -1311,11 +2102,11 @@ export function CustomerDetailsView({
             effectiveRegistrationDate: updated.effectiveRegistrationDate,
             verificationStatus: updated.verificationStatus,
             documents: updated.documents,
-            lastChecked: "28 Nov 2026",
+            lastChecked: "01 Dec 2026",
             auditLog: [
               {
                 id: `aud-${Date.now()}`,
-                date: "28 Nov 2026",
+                date: "01 Dec 2026",
                 updatedBy: "Amali Jayasinghe",
                 changeDescription: `Updated ${updated.taxType} details & tax rate`,
                 previousValue: prevRateLabel,
