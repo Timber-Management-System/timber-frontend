@@ -38,7 +38,7 @@ export const STEP_FIELDS: Field[][] = [
 ];
 
 /** A draft only needs a customer name so staff can save early and finish later. */
-export const DRAFT_FIELDS: Field[] = ['customerName', 'orderDate', 'etd', 'note'];
+export const DRAFT_FIELDS: Field[] = ['customerName', 'orderDate', 'etd', 'volumeM3', 'totalValue', 'note'];
 /** Local YYYY-MM-DD date shifted by `days` (e.g. -7 for 7 days ago, 0 for today). */
 export function isoDateOffset(days: number): string {
   const d = new Date();
@@ -63,7 +63,7 @@ export function validateExportSale(
     }
   }
 
-// ETD optional in draft, required on final submit; must be >= orderDate
+  // ETD optional in draft, required on final submit; must be >= orderDate
   if (checks('etd')) {
     if (!values.etd) {
       if (!options.isDraft) errors.etd = 'validation.required';
@@ -91,11 +91,10 @@ export function validateExportSale(
     errors.speciesGrade = 'validation.required';
   }
 
-  //Volume 0.01 – 10,000 m³, max 2 decimals, no scientific notation or signs
   if (checks('volumeM3')) {
     const raw = values.volumeM3.trim();
     if (!raw) {
-      errors.volumeM3 = 'validation.required';
+      if (!options.isDraft) errors.volumeM3 = 'validation.required';
     } else if (!TWO_DECIMAL_RE.test(raw)) {
       errors.volumeM3 = 'exportSales.validation.maxTwoDecimals';
     } else {
@@ -106,11 +105,10 @@ export function validateExportSale(
     }
   }
 
-  // Contract value 1 – 100,000,000, max 2 decimals
   if (checks('totalValue')) {
     const raw = values.totalValue.trim();
     if (!raw) {
-      errors.totalValue = 'validation.required';
+      if (!options.isDraft) errors.totalValue = 'validation.required';
     } else if (!TWO_DECIMAL_RE.test(raw)) {
       errors.totalValue = 'exportSales.validation.maxTwoDecimals';
     } else {
@@ -120,7 +118,6 @@ export function validateExportSale(
       }
     }
   }
-
   // Order note max 500 chars
   if (checks('note') && values.note.trim().length > NOTE_MAX) {
     errors.note = 'exportSales.validation.noteTooLong';
