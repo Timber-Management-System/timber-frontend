@@ -6,7 +6,7 @@
  *   Step 2: Timber & Valuation (species/grade, currency, volume m³, total value, note)
  *   Step 3: Review & BR-12 compliance summary
  */
-import { useState, type KeyboardEvent, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -121,6 +121,12 @@ export function ExportSaleFormDialog({
   const [values, setValues] = useState<ExportSaleFormValues>(initialValues);
   const [errors, setErrors] = useState<FieldErrors<ExportSaleFormValues>>({});
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const discardBarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (confirmDiscard) {
+      discardBarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [confirmDiscard]);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState<'draft' | 'final' | null>(null);
   const busy = saving !== null;
@@ -281,7 +287,7 @@ export function ExportSaleFormDialog({
     >
       <form id={FORM_ID} onSubmit={onSubmit} noValidate className={styles.form}>
         {confirmDiscard && (
-          <div className={styles.discardBar} role="alert">
+          <div ref={discardBarRef} className={styles.discardBar} role="alert">
             <span>{t('exportSales.discardTitle')}</span>
             <div className={styles.discardActions}>
               <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmDiscard(false)}>
