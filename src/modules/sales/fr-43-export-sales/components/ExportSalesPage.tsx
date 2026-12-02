@@ -56,11 +56,10 @@ type QuickFilter = 'ALL' | 'DISPATCHED' | 'BLOCKED';
 type Popup =
   | { kind: 'create' }
   | { kind: 'view'; itemId: string }
-  | { kind: 'edit'; item: ExportSaleItem }
-  | { kind: 'approve'; item: ExportSaleItem }
-  | { kind: 'reject'; item: ExportSaleItem }
+  | { kind: 'edit'; itemId: string }
+  | { kind: 'approve'; itemId: string }
+  | { kind: 'reject'; itemId: string }
   | null;
-
 function csvCell(value: string | number | null | undefined): string {
   const raw = value === null || value === undefined ? '' : String(value);
   const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
@@ -92,8 +91,8 @@ export function ExportSalesPage() {
     setMessage(text);
   };
 
-  const viewedItem = popup?.kind === 'view' ? (items.find((i) => i.id === popup.itemId) ?? null) : null;
-
+  const activeItem = popup && popup.kind !== 'create' ? (items.find((i) => i.id === popup.itemId) ?? null) : null;
+  const viewedItem = popup?.kind === 'view' ? activeItem : null;
   async function decide(item: ExportSaleItem, decision: ExportSaleDecision, reason: string) {
     const cleanReason = reason.trim();
     if (decision === 'REJECTED' && !cleanReason) {
@@ -115,21 +114,23 @@ export function ExportSalesPage() {
       { label: t('common.view'), icon: 'eye', onSelect: () => open({ kind: 'view', itemId: item.id }) },
     ];
     if (canEdit && isEditable(item.orderStatus)) {
-      actions.push({ label: t('common.edit'), icon: 'edit', onSelect: () => open({ kind: 'edit', item }) });
+      actions.push({ label: t('common.edit'), icon: 'edit', onSelect: () => open({ kind: 'edit', itemId: item.id }) });
     }
+
     if (canApprove && decidable) {
       if (!br12Blocked) {
         actions.push({
           label: t('exportSales.releaseForDispatch'),
           icon: 'check',
-          onSelect: () => open({ kind: 'approve', item }),
+          onSelect: () => open({ kind: 'approve', itemId: item.id }),
         });
       }
+
       actions.push({
         label: t('common.reject'),
         icon: 'blocked',
         danger: true,
-        onSelect: () => open({ kind: 'reject', item }),
+        onSelect: () => open({ kind: 'reject', itemId: item.id }),
       });
     }
     return actions;
@@ -325,14 +326,7 @@ export function ExportSalesPage() {
       </div>
 
       {/* Orders table card */}
-      {/* <div className={styles.card}>
-        {loading && <p className={styles.muted}>{t('common.loading')}</p>}
-        {Boolean(error) && (
-          <div className={styles.emptyState}> 
-          <Callout tone="crit">{t('common.loadError')}</Callout>
-              </div>
-          })
-         */}
+
       <div className={styles.card}>
         {loading && <p className={styles.muted}>{t('common.loading')}</p>}
         {Boolean(error) && (
@@ -429,9 +423,9 @@ export function ExportSalesPage() {
       </div>
 
       {/* Popups */}
-      {(popup?.kind === 'create' || popup?.kind === 'edit') && (
+      {(popup?.kind === 'create' || (popup?.kind === 'edit' && activeItem)) && (
         <ExportSaleFormDialog
-          item={popup.kind === 'edit' ? popup.item : undefined}
+          item={popup.kind === 'edit' ? (activeItem ?? undefined) : undefined}
           onClose={close}
           onSaved={(item, { created, draft }) =>
             saved(
@@ -451,37 +445,37 @@ export function ExportSalesPage() {
           onUpdated={(updated, msg) =>
             saved(updated, msg ?? t('exportSales.docUploadedMsg', { ref: updated.reference }))
           }
-          onEdit={canEdit ? () => open({ kind: 'edit', item: viewedItem }) : undefined}
-          onApprove={canApprove ? () => open({ kind: 'approve', item: viewedItem }) : undefined}
-          onReject={canApprove ? () => open({ kind: 'reject', item: viewedItem }) : undefined}
+          onEdit={canEdit ? () => open({ kind: 'edit', itemId: viewedItem.id }) : undefined}
+          onApprove={canApprove ? () => open({ kind: 'approve', itemId: viewedItem.id }) : undefined}
+          onReject={canApprove ? () => open({ kind: 'reject', itemId: viewedItem.id }) : undefined}
         />
       )}
 
-      {popup?.kind === 'approve' && (
+      {popup?.kind === 'approve' && activeItem && (
         <ConfirmDialog
           open
           onClose={close}
-          title={t('exportSales.approveTitle', { ref: popup.item.reference })}
+          title={t('exportSales.approveTitle', { ref: activeItem.reference })}
           description={t('exportSales.approveText')}
           confirmLabel={t('exportSales.releaseForDispatch')}
           reason={{
             label: t('exportSales.field.decisionReason'),
             hint: t('exportSales.reasonOptional'),
           }}
-          onConfirm={(reason) => decide(popup.item, 'APPROVED', reason)}
+          onConfirm={(reason) => decide(activeItem, 'APPROVED', reason)}
         />
       )}
 
-      {popup?.kind === 'reject' && (
+      {popup?.kind === 'reject' && activeItem && (
         <ConfirmDialog
           open
           onClose={close}
-          title={t('exportSales.rejectTitle', { ref: popup.item.reference })}
+          title={t('exportSales.rejectTitle', { ref: activeItem.reference })}
           description={t('exportSales.rejectText')}
           confirmLabel={t('common.reject')}
           tone="danger"
           reason={{ label: t('common.reason'), required: true }}
-          onConfirm={(reason) => decide(popup.item, 'REJECTED', reason)}
+          onConfirm={(reason) => decide(activeItem, 'REJECTED', reason)}
         />
       )}
     </div>
