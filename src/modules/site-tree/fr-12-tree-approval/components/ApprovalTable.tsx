@@ -1,114 +1,182 @@
 'use client';
 
-/**
- * FR-12 Tree approval queue: approve a surveyed tree for felling, or reject it with a reason (BR-07).
- * BR-01 (permit quota) and BR-02 (protected species) are checked by the API and shown here.
- */
 import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
-import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
+import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
-import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextField } from '@/shared/components/ui/TextField';
+import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { useTrees } from '../hooks/useTrees';
-import type { Tree, TreeStatus } from '../types/tree';
+import type { TreeFilters } from '../types/tree';
 
 import styles from './ApprovalTable.module.css';
+import { treeStatusKey, treeTone } from './status';
+import { TreeReviewDialog } from './TreeReviewDialog';
 
-const TONE: Record<TreeStatus, BadgeTone> = { PENDING: 'warn', APPROVED: 'ok', REJECTED: 'crit' };
-const STATUS_KEY: Record<TreeStatus, string> = {
-  PENDING: 'status.pending',
-  APPROVED: 'status.approved',
-  REJECTED: 'status.rejected',
-};
+const AREA: Area = 'trees-felling';
+
+const EMPTY_FILTERS: TreeFilters = { lot: '', species: '', status: '', treeCode: '' };
+
+// TEMPORARY lists for the filters. Replace with API data later.
+const LOTS = ['Lot A-3', 'Lot B-1', 'Lot B-2', 'Lot C-1'];
+const SPECIES = ['Teak', 'Mahogany', 'Ebony', 'Jak'];
+const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'PROTECTED'];
 
 export function ApprovalTable() {
   const t = useT();
-  const canApprove = usePermission('trees-felling', 'A');
-  const { trees, loading, loadFailed, approve, reject } = useTrees();
-  const [rejectTarget, setRejectTarget] = useState<Tree | null>(null);
-  const [message, setMessage] = useState<{ tone: 'ok' | 'crit'; text: string } | null>(null);
-  const [busyId, setBusyId] = useState<number | null>(null);
+  const [form, setForm] = useState<TreeFilters>(EMPTY_FILTERS);
+  const [applied, setApplied] = useState<TreeFilters>(EMPTY_FILTERS);
+  const { trees, loading, error, approve, reject } = useTrees(applied);
+  const canApprove = usePermission(AREA, 'A');
+  const [reviewId, setReviewId] = useState<number | null>(null);
+  const [message, setMessage] = useState('');
 
-  async function handleApprove(tree: Tree) {
-    setBusyId(tree.id);
-    setMessage(null);
-    const problem = await approve(tree.id);
-    setBusyId(null);
-    setMessage(
-      problem
-        ? { tone: 'crit', text: t(`treeApproval.errors.${problem}`, { tree: tree.treeCode }) }
-        : { tone: 'ok', text: t('treeApproval.approved', { tree: tree.treeCode }) },
-    );
+  const reviewIndex = trees.findIndex((tree) => tree.id === reviewId);
+  const reviewTree = reviewIndex >= 0 ? trees[reviewIndex] : null;
+
+  const openReview = (id: number) => {
+    setMessage('');
+    setReviewId(id);
+  };
+
+  const setField = (field: keyof TreeFilters) => (e: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+
+  function resetFilters() {
+    setForm(EMPTY_FILTERS);
+    setApplied(EMPTY_FILTERS);
   }
 
-  const pending = trees.filter((tree) => tree.status === 'PENDING').length;
+  async function handleApprove(id: number, code: string) {
+    if (await approve(id)) {
+      setMessage(t('treeApproval.approvedMsg', { ref: code }));
+      setReviewId(null);
+    }
+  }
+
+  async function handleReject(id: number, code: string, reason: string) {
+    if (await reject(id, reason)) {
+      setMessage(t('treeApproval.rejectedMsg', { ref: code }));
+      setReviewId(null);
+    }
+  }
+
+  const lotOptions = [
+    { value: '', label: t('treeApproval.filter.allLots') },
+    ...LOTS.map((v) => ({ value: v, label: v })),
+  ];
+  const speciesOptions = [
+    { value: '', label: t('treeApproval.filter.allSpecies') },
+    ...SPECIES.map((v) => ({ value: v, label: v })),
+  ];
+  const statusOptions = [
+    { value: '', label: t('treeApproval.filter.allStatuses') },
+    ...STATUSES.map((v) => ({ value: v, label: t(`treeApproval.status.${v.toLowerCase()}`) })),
+  ];
 
   return (
     <div className={styles.page}>
       <PageHeader
-        breadcrumb={[{ label: t('siteLot.module') }, { label: t('treeApproval.title') }]}
+        breadcrumb={[
+          { label: t('dashboard.home'), href: '/dashboard' },
+          { label: t('treeApproval.title') },
+        ]}
         title={t('treeApproval.title')}
-        description={t('treeApproval.description', { count: pending })}
+        description={t('treeApproval.description')}
       />
 
-      <div className={styles.message} aria-live="polite">
-        {message && <Callout tone={message.tone}>{message.text}</Callout>}
-        {loadFailed && <Callout tone="crit">{t('common.loadError')}</Callout>}
+      <div aria-live="polite" className={styles.message}>
+        {message && <Callout tone="ok">{message}</Callout>}
       </div>
 
-      <section className={styles.card} aria-label={t('treeApproval.title')}>
-        {loading ? (
-          <p className={styles.empty}>{t('common.loading')}</p>
-        ) : trees.length === 0 ? (
-          <p className={styles.empty}>{t('common.noRecords')}</p>
-        ) : (
+      <div className={styles.filters}>
+        <div className={styles.filterGrid}>
+          <SelectField
+            label={t('treeApproval.filter.lot')}
+            options={lotOptions}
+            value={form.lot}
+            onChange={setField('lot')}
+          />
+          <SelectField
+            label={t('treeApproval.filter.species')}
+            options={speciesOptions}
+            value={form.species}
+            onChange={setField('species')}
+          />
+          <SelectField
+            label={t('treeApproval.filter.status')}
+            options={statusOptions}
+            value={form.status}
+            onChange={setField('status')}
+          />
+          <TextField
+            label={t('treeApproval.filter.treeCode')}
+            value={form.treeCode}
+            onChange={setField('treeCode')}
+          />
+        </div>
+        <div className={styles.filterButtons}>
+          <Button size="sm" onClick={() => setApplied(form)}>
+            {t('treeApproval.filter.search')}
+          </Button>
+          <Button size="sm" variant="secondary" onClick={resetFilters}>
+            {t('treeApproval.filter.reset')}
+          </Button>
+        </div>
+      </div>
+
+      <div className={styles.card}>
+        {loading && <p className={styles.muted}>{t('common.loading')}</p>}
+        {!loading && trees.length === 0 && (
+          <p className={styles.muted}>{t('common.noRecords')}</p>
+        )}
+        {!loading && trees.length > 0 && (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th scope="col">{t('treeApproval.col.tree')}</th>
+                  <th scope="col">{t('treeApproval.col.treeCode')}</th>
                   <th scope="col">{t('treeApproval.col.species')}</th>
                   <th scope="col">{t('treeApproval.col.lot')}</th>
-                  <th scope="col">{t('treeApproval.col.volume')}</th>
-                  <th scope="col">{t('treeApproval.col.permit')}</th>
+                  <th scope="col" className={styles.num}>
+                    {t('treeApproval.col.girth')}
+                  </th>
+                  <th scope="col" className={styles.num}>
+                    {t('treeApproval.col.volume')}
+                  </th>
                   <th scope="col">{t('treeApproval.col.status')}</th>
-                  <th scope="col">{t('common.actions')}</th>
+                  <th scope="col">{t('treeApproval.col.surveyedBy')}</th>
+                  <th scope="col">{t('treeApproval.col.details')}</th>
                 </tr>
               </thead>
               <tbody>
                 {trees.map((tree) => (
                   <tr key={tree.id}>
-                    <td className={styles.code}>{tree.treeCode}</td>
+                    <td>{tree.treeCode}</td>
                     <td>{tree.species}</td>
                     <td>{tree.lot}</td>
-                    <td>{tree.volumeM3}</td>
-                    <td className={styles.code}>{tree.permitId}</td>
+                    <td className={styles.num}>{tree.girthCm}</td>
+                    <td className={styles.num}>{tree.volumeM3}</td>
                     <td>
-                      <Badge tone={TONE[tree.status]}>{t(STATUS_KEY[tree.status])}</Badge>
+                      <Badge tone={treeTone(tree)}>{t(treeStatusKey(tree))}</Badge>
                     </td>
+                    <td>{tree.surveyedBy}</td>
                     <td>
-                      {tree.status === 'PENDING' && canApprove && (
-                        <div className={styles.actions}>
-                          <Button size="sm" loading={busyId === tree.id} onClick={() => handleApprove(tree)}>
-                            {t('common.approve')}
-                            <span className="sr-only"> {tree.treeCode}</span>
-                          </Button>
-                          <Button size="sm" variant="danger" onClick={() => setRejectTarget(tree)}>
-                            {t('common.reject')}
-                            <span className="sr-only"> {tree.treeCode}</span>
-                          </Button>
-                        </div>
-                      )}
-                      {tree.status === 'REJECTED' && (
-                        <span className={styles.reason}>
-                          {t('treeApproval.reasonLabel')}: {tree.rejectReason}
-                        </span>
-                      )}
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => openReview(tree.id)}
+                      >
+                        {tree.status === 'PENDING'
+                          ? t('treeApproval.review.reviewBtn')
+                          : t('common.view')}
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -116,23 +184,23 @@ export function ApprovalTable() {
             </table>
           </div>
         )}
-      </section>
+      </div>
 
-      <ConfirmDialog
-        open={rejectTarget !== null}
-        onClose={() => setRejectTarget(null)}
-        title={t('treeApproval.rejectTitle', { tree: rejectTarget?.treeCode ?? '' })}
-        description={t('treeApproval.rejectDescription')}
-        confirmLabel={t('common.reject')}
-        tone="danger"
-        reason={{ label: t('common.reason'), required: true }}
-        onConfirm={async (reason) => {
-          if (rejectTarget) {
-            await reject(rejectTarget.id, reason);
-            setMessage({ tone: 'ok', text: t('treeApproval.rejected', { tree: rejectTarget.treeCode }) });
-          }
-        }}
-      />
+      {reviewTree && (
+        <TreeReviewDialog
+          key={reviewTree.id}
+          tree={reviewTree}
+          canDecide={canApprove && reviewTree.status === 'PENDING'}
+          error={error}
+          hasPrev={reviewIndex > 0}
+          hasNext={reviewIndex < trees.length - 1}
+          onPrev={() => setReviewId(trees[reviewIndex - 1].id)}
+          onNext={() => setReviewId(trees[reviewIndex + 1].id)}
+          onApprove={() => handleApprove(reviewTree.id, reviewTree.treeCode)}
+          onReject={(reason) => handleReject(reviewTree.id, reviewTree.treeCode, reason)}
+          onClose={() => setReviewId(null)}
+        />
+      )}
     </div>
   );
 }

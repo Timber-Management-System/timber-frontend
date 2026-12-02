@@ -1,4 +1,77 @@
 {
+  "TreeApproval": {
+    "title": "Tree Approval",
+    "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",
+    "filter": {
+      "lot": "Site / Lot",
+      "species": "Species",
+      "status": "Status",
+      "treeCode": "Tree ID",
+      "allLots": "All sites",
+      "allSpecies": "All species",
+      "allStatuses": "All statuses",
+      "search": "Search",
+      "reset": "Reset"
+    },
+    "col": {
+      "treeCode": "Tree ID",
+      "species": "Species",
+      "lot": "Site / Lot",
+      "girth": "Girth (cm)",
+      "volume": "Volume (m³)",
+      "status": "Status",
+      "surveyedBy": "Surveyed by",
+      "details": "Details"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "protected": "Protected"
+    },
+    "approveTitle": "Approve {ref}?",
+    "approveText": "The tree will be marked for felling and the permit quota will be used.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Tell the survey team why, so they can fix it and send it again.",
+    "approvedMsg": "{ref} was approved.",
+    "rejectedMsg": "{ref} was rejected.",
+    "showing": "Showing {count} trees",
+    "review": {
+      "title": "Tree Review",
+      "reviewBtn": "Review",
+      "species": "Species",
+      "siteLot": "Site / Lot",
+      "gps": "GPS",
+      "girthHeight": "Girth / Height",
+      "volume": "Est. volume",
+      "surveyedBy": "Surveyed by",
+      "permit": "Permit",
+      "quotaLeft": "Quota left",
+      "currentStatus": "Current status",
+      "protectedTitle": "Protected species",
+      "protectedText": "{species} cannot be approved or selected for felling.",
+      "protectedHint": "If this flag is wrong, contact the Compliance Officer.",
+      "checksTitle": "Approval checks",
+      "check": {
+        "notProtected": "Species is not protected",
+        "validPermit": "Valid permit: {permit} (valid until {date})",
+        "quotaEnough": "Quota enough: {left} m³ left, tree needs {needs} m³",
+        "surveyComplete": "Tree survey complete",
+        "photoGps": "Photo and GPS recorded"
+      },
+      "reason": "Reason / note (required for Reject)",
+      "approveDisabled": "Approve is disabled because a check failed. You can still reject this tree."
+    },
+    "error": {
+    "notFound": "This tree was not found.",
+    "notPending": "Only trees waiting for approval can be approved or rejected.",
+    "protected": "Protected species cannot be approved for felling (BR-02).",
+    "permit": "The permit is not valid, so this tree cannot be approved (BR-06).",
+    "quota": "The permit quota is not enough for this tree (BR-01).",
+    "reasonRequired": "A reason is required to reject a tree."
+    }
+  },
+
   "common": {
     "actions": "Actions",
     "all": "All",
