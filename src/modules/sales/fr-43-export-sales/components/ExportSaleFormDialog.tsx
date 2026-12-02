@@ -134,11 +134,12 @@ export function ExportSaleFormDialog({
     (k) => values[k] !== initialValues[k],
   );
 
-  const originalOrderDate = item?.orderDate ? item.orderDate.slice(0, 10) : undefined;
-  const originalEtd = item?.etd ? item.etd.slice(0, 10) : undefined;
-  const minOrderDate =
+ const originalOrderDate = item?.orderDate ? item.orderDate.slice(0, 10) : undefined;
+  const baseMinEtd = values.orderDate && values.orderDate > isoDateOffset(0) ? values.orderDate : isoDateOffset(0);
+const minOrderDate =
     originalOrderDate && originalOrderDate < isoDateOffset(-7) ? originalOrderDate : isoDateOffset(-7);
-  const minEtdDate = values.orderDate && values.orderDate > isoDateOffset(0) ? values.orderDate : isoDateOffset(0);
+  const minEtdDate = values.orderDate || undefined;
+ 
 
   const isDraft = !item || item.orderStatus === 'DRAFT';
   const steps = [t('exportSales.step.information'), t('exportSales.step.valuation'), t('exportSales.step.review')];
@@ -148,13 +149,17 @@ export function ExportSaleFormDialog({
   const hasValidVolume = values.volumeM3.trim() !== '' && Number.isFinite(parsedVolume) && parsedVolume > 0;
   const hasValidValue = values.totalValue.trim() !== '' && Number.isFinite(parsedValue) && parsedValue > 0;
   const unitRate = hasValidVolume && hasValidValue ? parsedValue / parsedVolume : null;
-
-  const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string } }) => {
+const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string } }) => {
     setConfirmDiscard(false);
     setValues((v) => ({ ...v, [field]: e.target.value }));
-    if (errors[field]) setErrors((errs) => ({ ...errs, [field]: undefined }));
+    if (errors[field] || (field === 'orderDate' && errors.etd)) {
+      setErrors((errs) => ({
+        ...errs,
+        [field]: undefined,
+        ...(field === 'orderDate' ? { etd: undefined } : {}),
+      }));
+    }
   };
-
   const errorText = (field: keyof ExportSaleFormValues) => errors[field] && t(errors[field], { max: NAME_MAX });
   function requestClose() {
     if (busy) return;
@@ -176,9 +181,8 @@ export function ExportSaleFormDialog({
 
     // Moving forward: strictly validate all steps before the target
     const fieldsToCheck = STEP_FIELDS.slice(0, target).flat();
-    const found = validateExportSale(values, fieldsToCheck, {
+  const found = validateExportSale(values, fieldsToCheck, {
       originalOrderDate,
-      originalEtd,
       isDraft: false,
     });
     setErrors(found);
@@ -191,9 +195,8 @@ export function ExportSaleFormDialog({
   }
   function next() {
     setConfirmDiscard(false);
-    const found = validateExportSale(values, STEP_FIELDS[step], {
+const found = validateExportSale(values, STEP_FIELDS[step], {
       originalOrderDate,
-      originalEtd,
       isDraft: false,
     });
     setErrors(found);
@@ -202,9 +205,8 @@ export function ExportSaleFormDialog({
 
   async function save(draft: boolean) {
     setConfirmDiscard(false);
-    const found = validateExportSale(values, draft ? DRAFT_FIELDS : undefined, {
+ const found = validateExportSale(values, draft ? DRAFT_FIELDS : undefined, {
       originalOrderDate,
-      originalEtd,
       isDraft: draft,
     });
     setErrors(found);

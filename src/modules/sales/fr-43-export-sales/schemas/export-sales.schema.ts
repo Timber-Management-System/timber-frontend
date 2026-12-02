@@ -12,9 +12,7 @@ type Field = keyof ExportSaleFormValues;
 export interface ValidateExportSaleOptions {
   /** Preserves an unchanged historical orderDate when editing an older record */
   originalOrderDate?: string;
-  /** Preserves an unchanged ETD when editing an existing record. */
-  originalEtd?: string;
-  /** Draft saves keep ETD optional; final submit requires ETD . */
+  /** Draft saves keep ETD optional; final submit requires ETD. */
   isDraft?: boolean;
 }
 
@@ -40,8 +38,7 @@ export const STEP_FIELDS: Field[][] = [
 ];
 
 /** A draft only needs a customer name so staff can save early and finish later. */
-export const DRAFT_FIELDS: Field[] = ['customerName'];
-
+export const DRAFT_FIELDS: Field[] = ['customerName', 'orderDate', 'etd', 'note'];
 /** Local YYYY-MM-DD date shifted by `days` (e.g. -7 for 7 days ago, 0 for today). */
 export function isoDateOffset(days: number): string {
   const d = new Date();
@@ -66,14 +63,12 @@ export function validateExportSale(
     }
   }
 
-  // ETD optional in draft, required on final submit; must be >= orderDate and >= today (unless unchanged)
+// ETD optional in draft, required on final submit; must be >= orderDate
   if (checks('etd')) {
     if (!values.etd) {
       if (!options.isDraft) errors.etd = 'validation.required';
     } else if (values.orderDate && values.etd < values.orderDate) {
       errors.etd = 'exportSales.validation.etdBeforeOrder';
-    } else if (values.etd !== options.originalEtd && values.etd < isoDateOffset(0)) {
-      errors.etd = 'exportSales.validation.etdInPast';
     }
   }
 

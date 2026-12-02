@@ -163,9 +163,8 @@ export function ExportSaleDetailsDialog({
         note: item.note ?? '',
       };
 
-      const found = validateExportSale(formValues, undefined, {
+  const found = validateExportSale(formValues, undefined, {
         originalOrderDate: item.orderDate?.slice(0, 10),
-        originalEtd: item.etd?.slice(0, 10),
         isDraft: false,
       });
 
