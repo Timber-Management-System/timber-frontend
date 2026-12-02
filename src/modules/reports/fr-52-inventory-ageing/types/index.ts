@@ -35,6 +35,7 @@ export interface StockItem {
   grade: string;
   size: string;
   location: string;
+  subBay?: string;
   reference: string;
   quantityM3: number;
   ageDays: number;
@@ -98,4 +99,16 @@ export interface StorageZone {
   ageBracket: AgeBucketId;
   description: string;
   reservedM3?: number;
+}
+
+export interface StorageSubBay {
+  id: string;
+  zoneId: string;
+  name: string;
+  category: string;
+  itemCount: number;
+  volumeM3: number;
+  oldestDays: number;
+  ageBracket: AgeBucketId;
+  speciesSummary: string;
 }

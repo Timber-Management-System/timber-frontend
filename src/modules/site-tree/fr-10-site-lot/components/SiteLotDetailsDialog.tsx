@@ -11,11 +11,11 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
+import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { SiteLot } from '../types/site-lot.types';
 
-import { MapPlaceholder } from './MapPlaceholder';
 import styles from './SiteLot.module.css';
 import { STATUS_TONE, siteLotName, statusKey } from './status';
 
@@ -85,7 +85,20 @@ export function SiteLotDetailsDialog({
           </div>
         </dl>
         <FullWidth>
-          <MapPlaceholder label={t('siteLot.map.detail')} />
+          <OsmMap
+            markers={[
+              {
+                id: site.id,
+                latitude: site.latitude,
+                longitude: site.longitude,
+                label: siteLotName(site),
+                tone: 'brand',
+              },
+            ]}
+            selectedId={site.id}
+            ariaLabel={t('siteLot.map.detail')}
+            height={240}
+          />
         </FullWidth>
       </FormSection>
     </Dialog>
