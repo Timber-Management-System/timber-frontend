@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
-import { Badge } from '@/shared/components/ui/Badge';
 
 import { useWorkOrders } from '../hooks/useWorkOrders';
 import { WorkOrderFormDialog } from './WorkOrderFormDialog';

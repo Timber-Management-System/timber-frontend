@@ -32,8 +32,32 @@ export function useWorkOrders() {
   }, []);
 
   useEffect(() => {
-    void loadWorkOrders();
-  }, [loadWorkOrders]);
+  let cancelled = false;
+
+  async function fetchInitialWorkOrders() {
+    try {
+      const data = await getWorkOrders();
+
+      if (!cancelled) {
+        setItems(data);
+      }
+    } catch {
+      if (!cancelled) {
+        setError('Unable to load work orders.');
+      }
+    } finally {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    }
+  }
+
+  void fetchInitialWorkOrders();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   const addWorkOrder = async (data: FellingWorkOrderCreateInput) => {
     const created = await createWorkOrder(data);
