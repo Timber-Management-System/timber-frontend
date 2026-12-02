@@ -89,8 +89,8 @@ function toDateInput(value: string | undefined, fallback = ''): string {
 export interface SavedInfo {
   created: boolean;
   draft: boolean;
+  submittedDraft: boolean;
 }
-
 export function ExportSaleFormDialog({
   item,
   onClose,
@@ -134,12 +134,10 @@ export function ExportSaleFormDialog({
     (k) => values[k] !== initialValues[k],
   );
 
- const originalOrderDate = item?.orderDate ? item.orderDate.slice(0, 10) : undefined;
-  const baseMinEtd = values.orderDate && values.orderDate > isoDateOffset(0) ? values.orderDate : isoDateOffset(0);
-const minOrderDate =
+  const originalOrderDate = item?.orderDate ? item.orderDate.slice(0, 10) : undefined;
+  const minOrderDate =
     originalOrderDate && originalOrderDate < isoDateOffset(-7) ? originalOrderDate : isoDateOffset(-7);
   const minEtdDate = values.orderDate || undefined;
- 
 
   const isDraft = !item || item.orderStatus === 'DRAFT';
   const steps = [t('exportSales.step.information'), t('exportSales.step.valuation'), t('exportSales.step.review')];
@@ -149,7 +147,7 @@ const minOrderDate =
   const hasValidVolume = values.volumeM3.trim() !== '' && Number.isFinite(parsedVolume) && parsedVolume > 0;
   const hasValidValue = values.totalValue.trim() !== '' && Number.isFinite(parsedValue) && parsedValue > 0;
   const unitRate = hasValidVolume && hasValidValue ? parsedValue / parsedVolume : null;
-const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string } }) => {
+  const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string } }) => {
     setConfirmDiscard(false);
     setValues((v) => ({ ...v, [field]: e.target.value }));
     if (errors[field] || (field === 'orderDate' && errors.etd)) {
@@ -160,7 +158,9 @@ const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string
       }));
     }
   };
-  const errorText = (field: keyof ExportSaleFormValues) => errors[field] && t(errors[field], { max: NAME_MAX });
+
+  const errorText = (field: keyof ExportSaleFormValues) =>
+    errors[field] && t(errors[field], { max: field === 'note' ? NOTE_MAX : NAME_MAX });
   function requestClose() {
     if (busy) return;
     if (isDirty) {
@@ -181,7 +181,7 @@ const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string
 
     // Moving forward: strictly validate all steps before the target
     const fieldsToCheck = STEP_FIELDS.slice(0, target).flat();
-  const found = validateExportSale(values, fieldsToCheck, {
+    const found = validateExportSale(values, fieldsToCheck, {
       originalOrderDate,
       isDraft: false,
     });
@@ -195,7 +195,7 @@ const set = (field: keyof ExportSaleFormValues) => (e: { target: { value: string
   }
   function next() {
     setConfirmDiscard(false);
-const found = validateExportSale(values, STEP_FIELDS[step], {
+    const found = validateExportSale(values, STEP_FIELDS[step], {
       originalOrderDate,
       isDraft: false,
     });
@@ -205,7 +205,7 @@ const found = validateExportSale(values, STEP_FIELDS[step], {
 
   async function save(draft: boolean) {
     setConfirmDiscard(false);
- const found = validateExportSale(values, draft ? DRAFT_FIELDS : undefined, {
+    const found = validateExportSale(values, draft ? DRAFT_FIELDS : undefined, {
       originalOrderDate,
       isDraft: draft,
     });
@@ -221,7 +221,11 @@ const found = validateExportSale(values, STEP_FIELDS[step], {
       const result = item
         ? await updateExportSale(item.id, input, { draft })
         : await createExportSale(input, { draft });
-      onSaved(result, { created: !item, draft });
+      onSaved(result, {
+        created: !item,
+        draft,
+        submittedDraft: Boolean(item && item.orderStatus === 'DRAFT' && !draft),
+      });
       onClose();
     } catch {
       setFailed(true);
@@ -236,7 +240,11 @@ const found = validateExportSale(values, STEP_FIELDS[step], {
     else void save(false);
   }
 
-  const finalLabel = isDraft ? t('exportSales.submit') : t('common.saveChanges');
+  const finalLabel = !item
+    ? t('exportSales.submit')
+    : item.orderStatus === 'DRAFT'
+      ? t('exportSales.submitOrder')
+      : t('common.saveChanges');
 
   return (
     <Dialog
@@ -267,7 +275,14 @@ const found = validateExportSale(values, STEP_FIELDS[step], {
       footer={
         <>
           {step > 0 && (
-            <Button variant="secondary" onClick={() => setStep((s) => s - 1)} disabled={busy}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setConfirmDiscard(false);
+                setStep((s) => s - 1);
+              }}
+              disabled={busy}
+            >
               {t('common.back')}
             </Button>
           )}

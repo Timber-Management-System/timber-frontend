@@ -37,7 +37,7 @@ export const STEP_FIELDS: Field[][] = [
   [],
 ];
 
-/** A draft only needs a customer name so staff can save early and finish later. */
+/** Drafts require customerName and orderDate; optional ETD, volume, value, and note are validated if entered. */
 export const DRAFT_FIELDS: Field[] = ['customerName', 'orderDate', 'etd', 'volumeM3', 'totalValue', 'note'];
 /** Local YYYY-MM-DD date shifted by `days` (e.g. -7 for 7 days ago, 0 for today). */
 export function isoDateOffset(days: number): string {

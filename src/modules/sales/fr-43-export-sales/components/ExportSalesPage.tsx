@@ -8,7 +8,7 @@
  *   ••• > Edit -> ExportSaleFormDialog (draft or pending docs only)
  *   ••• > Release for dispatch / Reject -> ConfirmDialog (BR-12 / BR-09)
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -93,6 +93,15 @@ export function ExportSalesPage() {
 
   const activeItem = popup && popup.kind !== 'create' ? (items.find((i) => i.id === popup.itemId) ?? null) : null;
   const viewedItem = popup?.kind === 'view' ? activeItem : null;
+  const hasOpenPopup = popup?.kind === 'create' || Boolean(activeItem);
+  useEffect(() => {
+    if (!hasOpenPopup) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [hasOpenPopup]);
   async function decide(item: ExportSaleItem, decision: ExportSaleDecision, reason: string) {
     const cleanReason = reason.trim();
     if (decision === 'REJECTED' && !cleanReason) {
@@ -427,12 +436,19 @@ export function ExportSalesPage() {
         <ExportSaleFormDialog
           item={popup.kind === 'edit' ? (activeItem ?? undefined) : undefined}
           onClose={close}
-          onSaved={(item, { created, draft }) =>
+          onSaved={(item, { created, draft, submittedDraft }) =>
             saved(
               item,
-              t(draft ? 'exportSales.draftMsg' : created ? 'exportSales.createdMsg' : 'exportSales.updatedMsg', {
-                ref: item.reference,
-              }),
+              t(
+                draft
+                  ? 'exportSales.draftMsg'
+                  : submittedDraft
+                    ? 'exportSales.submittedMsg'
+                    : created
+                      ? 'exportSales.createdMsg'
+                      : 'exportSales.updatedMsg',
+                { ref: item.reference },
+              ),
             )
           }
         />
@@ -442,8 +458,10 @@ export function ExportSalesPage() {
         <ExportSaleDetailsDialog
           item={viewedItem}
           onClose={close}
-          onUpdated={(updated, msg) =>
-            saved(updated, msg ?? t('exportSales.docUploadedMsg', { ref: updated.reference }))
+          onUpdated={
+            canEdit
+              ? (updated, msg) => saved(updated, msg ?? t('exportSales.docUploadedMsg', { ref: updated.reference }))
+              : undefined
           }
           onEdit={canEdit ? () => open({ kind: 'edit', itemId: viewedItem.id }) : undefined}
           onApprove={canApprove ? () => open({ kind: 'approve', itemId: viewedItem.id }) : undefined}

@@ -470,6 +470,13 @@
   color: var(--crit-fg);
 }
 
+.uploadLink:focus-visible,
+.removeLink:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
 .uploadLink:disabled,
 .removeLink:disabled {
   color: var(--tt-text-muted);
@@ -516,6 +523,17 @@
   gap: 10px 24px;
   margin: 0;
   padding: 14px 16px;
+}
+.shipmentGrid .shipmentFullRow {
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.shipmentGrid .shipmentFullRow dd {
+  font-weight: 500;
+  text-align: left;
 }
 
 .shipmentGrid div {

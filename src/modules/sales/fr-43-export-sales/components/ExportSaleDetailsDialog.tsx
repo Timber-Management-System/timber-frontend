@@ -72,8 +72,7 @@ export function ExportSaleDetailsDialog({
   const locale = useLocale();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingDocTypeRef = useRef<ExportDocType | null>(null);
-  const [busyDocType, setBusyDocType] = useState<ExportDocType | null>(null);
-
+  const [busyDoc, setBusyDoc] = useState<{ type: ExportDocType; action: 'upload' | 'remove' } | null>(null);
   // Native <input type="file"> dispatches a bubbling `cancel` event when the picker is dismissed.
   // Stop it at the input so it does not bubble up to shared <Dialog>'s `onCancel` and close the popup.
   useEffect(() => {
@@ -88,9 +87,21 @@ export function ExportSaleDetailsDialog({
   }, []);
   const [transitioning, setTransitioning] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-
+  const [errorSeq, setErrorSeq] = useState(0);
+  const detailsTopRef = useRef<HTMLDivElement>(null);
+  function showError(message: string) {
+    setUploadError(message);
+    setErrorSeq((n) => n + 1);
+  }
+  useEffect(() => {
+    if (uploadError) {
+      detailsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [uploadError, errorSeq]);
+  const actionLockRef = useRef(false);
   const decidable = isDecidable(item.orderStatus);
   const editable = isEditable(item.orderStatus);
+  const isActionBusy = transitioning || busyDoc !== null;
   const canUpload = Boolean(onUpdated && onEdit && editable);
   const blockingDocs = getBlockingDocuments(item.documents);
   const br12Blocked = blockingDocs.length > 0 && item.orderStatus !== 'CANCELLED';
@@ -103,6 +114,7 @@ export function ExportSaleDetailsDialog({
       : `${missingNames.slice(0, -1).join(', ')} ${t('exportSales.and')} ${missingNames[missingNames.length - 1]}`;
 
   function triggerUpload(docType: ExportDocType) {
+    if (actionLockRef.current || isActionBusy) return;
     pendingDocTypeRef.current = docType;
     setUploadError(null);
     fileInputRef.current?.click();
@@ -113,22 +125,24 @@ export function ExportSaleDetailsDialog({
     const docType = pendingDocTypeRef.current;
     pendingDocTypeRef.current = null;
     e.target.value = '';
-    if (!file || !docType || !onUpdated) return;
+    if (!file || !docType || !onUpdated || actionLockRef.current) return;
 
     if (!ALLOWED_FILE_EXT.test(file.name)) {
-      setUploadError(t('exportSales.validation.fileType'));
+      showError(t('exportSales.validation.fileType'));
       return;
     }
+
     if (file.size > MAX_FILE_BYTES) {
       const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-      setUploadError(t('exportSales.validation.fileTooLarge', { size: sizeMb }));
+      showError(t('exportSales.validation.fileTooLarge', { size: sizeMb }));
       return;
     }
     const digits = item.reference.replace(/\D/g, '');
     const seq = digits ? digits.padStart(4, '0') : item.reference.replace(/[^A-Za-z0-9]/g, '');
     const docNumber = `${DOC_PREFIX[docType]}-${seq}`;
 
-    setBusyDocType(docType);
+    actionLockRef.current = true;
+    setBusyDoc({ type: docType, action: 'upload' });
     setUploadError(null);
     try {
       const updated = await uploadExportDocument(item.id, docType, {
@@ -137,27 +151,31 @@ export function ExportSaleDetailsDialog({
       });
       onUpdated(updated);
     } catch {
-      setUploadError(t('common.saveError'));
+      showError(t('common.saveError'));
     } finally {
-      setBusyDocType(null);
+      actionLockRef.current = false;
+      setBusyDoc(null);
     }
   }
+
   async function handleRemoveDocument(docType: ExportDocType) {
-    if (!onUpdated) return;
-    setBusyDocType(docType);
+    if (!onUpdated || actionLockRef.current) return;
+    actionLockRef.current = true;
+    setBusyDoc({ type: docType, action: 'remove' });
     setUploadError(null);
     try {
       const updated = await removeExportDocument(item.id, docType);
       onUpdated(updated);
     } catch {
-      setUploadError(t('common.saveError'));
+      showError(t('common.saveError'));
     } finally {
-      setBusyDocType(null);
+      actionLockRef.current = false;
+      setBusyDoc(null);
     }
   }
 
   async function handleStageTransition(target: 'DRAFT' | 'PENDING_DOCS') {
-    if (!onUpdated) return;
+    if (!onUpdated || actionLockRef.current) return;
 
     if (target === 'PENDING_DOCS') {
       const formValues: ExportSaleFormValues = {
@@ -180,11 +198,12 @@ export function ExportSaleDetailsDialog({
       });
 
       if (Object.keys(found).length > 0) {
-        setUploadError(t('exportSales.submitIncomplete'));
+        showError(t('exportSales.submitIncomplete'));
         return;
       }
     }
 
+    actionLockRef.current = true;
     setTransitioning(true);
     setUploadError(null);
     try {
@@ -192,8 +211,9 @@ export function ExportSaleDetailsDialog({
       const msgKey = target === 'PENDING_DOCS' ? 'exportSales.submittedMsg' : 'exportSales.returnedToDraftMsg';
       onUpdated(updated, t(msgKey, { ref: updated.reference }));
     } catch {
-      setUploadError(t('common.saveError'));
+      showError(t('common.saveError'));
     } finally {
+      actionLockRef.current = false;
       setTransitioning(false);
     }
   }
@@ -246,7 +266,10 @@ export function ExportSaleDetailsDialog({
   return (
     <Dialog
       open
-      onClose={onClose}
+      onClose={() => {
+        if (!isActionBusy) onClose();
+      }}
+      dismissible={!isActionBusy}
       size="lg"
       bodyTone="sections"
       eyebrow={t('exportSales.eyebrow')}
@@ -256,36 +279,45 @@ export function ExportSaleDetailsDialog({
       })}
       closeLabel={t('common.close')}
       footerStart={
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="ghost" onClick={onClose} disabled={isActionBusy}>
           {t('common.close')}
         </Button>
       }
       footer={
         <>
           {editable && onEdit && (
-            <Button variant="secondary" onClick={onEdit} disabled={transitioning}>
+            <Button variant="secondary" onClick={onEdit} disabled={isActionBusy}>
               {t('common.edit')}
             </Button>
           )}
           {canUpload && item.orderStatus === 'PENDING_DOCS' && (
-            <Button variant="secondary" onClick={() => void handleStageTransition('DRAFT')} loading={transitioning}>
+            <Button
+              variant="secondary"
+              onClick={() => void handleStageTransition('DRAFT')}
+              loading={transitioning}
+              disabled={busyDoc !== null}
+            >
               {t('exportSales.returnToDraft')}
             </Button>
           )}
           {canUpload && item.orderStatus === 'DRAFT' && (
-            <Button onClick={() => void handleStageTransition('PENDING_DOCS')} loading={transitioning}>
+            <Button
+              onClick={() => void handleStageTransition('PENDING_DOCS')}
+              loading={transitioning}
+              disabled={busyDoc !== null}
+            >
               {t('exportSales.submitOrder')}
             </Button>
           )}
           {decidable && onReject && (
-            <Button variant="danger" onClick={onReject}>
+            <Button variant="danger" onClick={onReject} disabled={isActionBusy}>
               {t('common.reject')}
             </Button>
           )}
           {decidable && onApprove && (
             <Button
               onClick={onApprove}
-              disabled={br12Blocked}
+              disabled={br12Blocked || isActionBusy}
               title={br12Blocked ? t('exportSales.br12ReleaseDisabled') : undefined}
             >
               {t('exportSales.releaseForDispatch')}
@@ -294,7 +326,7 @@ export function ExportSaleDetailsDialog({
         </>
       }
     >
-      <div className={styles.detailsBody}>
+      <div ref={detailsTopRef} className={styles.detailsBody}>
         {/* Hidden file input for inline BR-12 document upload */}
         <input
           ref={fileInputRef}
@@ -303,7 +335,6 @@ export function ExportSaleDetailsDialog({
           className="sr-only"
           onChange={(e) => void handleFileSelected(e)}
         />
-
         {/* Compact 4-stage consignment lifecycle bar */}
         {currentStage >= 0 && (
           <ol className={styles.lifecycle} aria-label={t('exportSales.lifecycleAria')}>
@@ -325,18 +356,18 @@ export function ExportSaleDetailsDialog({
             })}
           </ol>
         )}
-
         {/* S-08.12 dynamic BR-12 critical blocker banner */}
         {br12Blocked && <Callout tone="crit">{t('exportSales.br12MissingSpecific', { docs: missingList })}</Callout>}
-
         {!br12Blocked && item.orderStatus === 'PENDING_DOCS' && (
           <Callout tone="ok">
             {onApprove ? t('exportSales.br12ReadyForManagement') : t('exportSales.br12AwaitingManagement')}
           </Callout>
         )}
-
-        {uploadError && <Callout tone="crit">{uploadError}</Callout>}
-
+        {uploadError && (
+          <div role="alert">
+            <Callout tone="crit">{uploadError}</Callout>
+          </div>
+        )}
         {/*Stacked full-width Shipment summary (2-col grid) above Export documents table */}
         <section className={styles.panelCard} aria-labelledby="shipment-summary-heading">
           <h3 id="shipment-summary-heading" className={styles.panelHeading}>
@@ -345,14 +376,16 @@ export function ExportSaleDetailsDialog({
 
           <dl className={styles.shipmentGrid}>
             {shipmentRows.map(([key, label, value]) => (
-              <div key={key}>
+              <div
+                key={key}
+                className={key === 'note' || key === 'decisionReason' ? styles.shipmentFullRow : undefined}
+              >
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
           </dl>
         </section>
-
         <section className={styles.panelCard} aria-labelledby="export-docs-heading">
           <h3 id="export-docs-heading" className={styles.panelHeading}>
             {t('exportSales.documentsHeading')}
@@ -370,7 +403,8 @@ export function ExportSaleDetailsDialog({
               </thead>
               <tbody>
                 {item.documents.map((doc) => {
-                  const isBusy = busyDocType === doc.type;
+                  const isUploading = busyDoc?.type === doc.type && busyDoc.action === 'upload';
+                  const isRemoving = busyDoc?.type === doc.type && busyDoc.action === 'remove';
                   return (
                     <tr key={doc.type}>
                       <td className={styles.docName}>{t(docTypeKey(doc.type))}</td>
@@ -388,17 +422,17 @@ export function ExportSaleDetailsDialog({
                                   type="button"
                                   className={styles.uploadLink}
                                   onClick={() => triggerUpload(doc.type)}
-                                  disabled={busyDocType !== null}
+                                  disabled={isActionBusy}
                                 >
-                                  {t('exportSales.replace')}
+                                  {isUploading ? t('exportSales.uploading') : t('exportSales.replace')}
                                 </button>
                                 <button
                                   type="button"
                                   className={styles.removeLink}
                                   onClick={() => void handleRemoveDocument(doc.type)}
-                                  disabled={busyDocType !== null}
+                                  disabled={isActionBusy}
                                 >
-                                  {t('exportSales.remove')}
+                                  {isRemoving ? t('exportSales.removing') : t('exportSales.remove')}
                                 </button>
                               </span>
                             )}
@@ -410,9 +444,9 @@ export function ExportSaleDetailsDialog({
                             type="button"
                             className={styles.uploadLink}
                             onClick={() => triggerUpload(doc.type)}
-                            disabled={busyDocType !== null}
+                            disabled={isActionBusy}
                           >
-                            {isBusy ? t('exportSales.uploading') : t('exportSales.upload')}
+                            {isUploading ? t('exportSales.uploading') : t('exportSales.upload')}
                           </button>
                         ) : (
                           <span className={styles.muted}>—</span>
