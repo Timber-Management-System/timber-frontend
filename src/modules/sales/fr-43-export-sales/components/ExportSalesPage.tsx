@@ -459,7 +459,7 @@ export function ExportSalesPage() {
           item={viewedItem}
           onClose={close}
           onUpdated={
-            canEdit
+            canEdit || canApprove
               ? (updated, msg) => saved(updated, msg ?? t('exportSales.docUploadedMsg', { ref: updated.reference }))
               : undefined
           }
