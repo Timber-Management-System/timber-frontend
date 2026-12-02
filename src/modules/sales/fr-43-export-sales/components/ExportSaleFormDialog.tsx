@@ -158,6 +158,31 @@ export function ExportSaleFormDialog({
     }
     onClose();
   }
+  function goToStep(target: number) {
+    if (busy || target === step) return;
+    setConfirmDiscard(false);
+
+    // Moving backward is always allowed
+    if (target < step) {
+      setStep(target);
+      return;
+    }
+
+    // Moving forward: strictly validate all steps before the target
+    const fieldsToCheck = STEP_FIELDS.slice(0, target).flat();
+    const found = validateExportSale(values, fieldsToCheck, {
+      originalOrderDate,
+      originalEtd,
+      isDraft: false,
+    });
+    setErrors(found);
+
+    if (Object.keys(found).length > 0) {
+      setStep(Math.max(0, firstStepWithError(found)));
+      return;
+    }
+    setStep(target);
+  }
   function next() {
     setConfirmDiscard(false);
     const found = validateExportSale(values, STEP_FIELDS[step], {
@@ -220,7 +245,7 @@ export function ExportSaleFormDialog({
           current={step}
           label={t('common.progress')}
           completedLabel={t('common.completed')}
-          onStepClick={busy ? undefined : setStep}
+          onStepClick={busy ? undefined : goToStep}
         />
       }
       closeLabel={t('common.close')}

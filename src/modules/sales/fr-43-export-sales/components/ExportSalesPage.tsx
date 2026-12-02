@@ -432,7 +432,9 @@ export function ExportSalesPage() {
         <ExportSaleDetailsDialog
           item={viewedItem}
           onClose={close}
-          onUpdated={(updated) => saved(updated, t('exportSales.docUploadedMsg', { ref: updated.reference }))}
+          onUpdated={(updated, msg) =>
+            saved(updated, msg ?? t('exportSales.docUploadedMsg', { ref: updated.reference }))
+          }
           onEdit={canEdit ? () => open({ kind: 'edit', item: viewedItem }) : undefined}
           onApprove={canApprove ? () => open({ kind: 'approve', item: viewedItem }) : undefined}
           onReject={canApprove ? () => open({ kind: 'reject', item: viewedItem }) : undefined}

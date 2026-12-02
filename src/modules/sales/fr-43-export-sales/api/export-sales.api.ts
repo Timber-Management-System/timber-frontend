@@ -374,6 +374,27 @@ export async function updateExportSale(
   });
 }
 
+/** Moves an editable order between DRAFT and PENDING_DOCS from the Details dialog. */
+export async function transitionExportSaleStage(
+  id: string,
+  target: 'DRAFT' | 'PENDING_DOCS',
+): Promise<ExportSaleItem> {
+  if (!USE_MOCK_API) {
+    return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/stage`, { orderStatus: target });
+  }
+  await mockDelay();
+  return changeMockItem(id, (item) => {
+    if (!isEditable(item.orderStatus)) {
+      throw new MockApiError('NOT_EDITABLE', 409);
+    }
+    return {
+      ...item,
+      orderStatus: target,
+      documentStatus: computeDocumentStatus(item.documents),
+    };
+  });
+}
+
 /** Attaches/updates one export document on an order and recalculates BR-12 readiness. */
 export async function uploadExportDocument(
   id: string,

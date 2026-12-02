@@ -19,9 +19,9 @@ import { Dialog } from '@/shared/components/ui/Dialog';
 import { formatDate } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { removeExportDocument, uploadExportDocument } from '../api/export-sales.api';
-import type { ExportDocType, ExportSaleItem } from '../types/export-sales.types';
-
+import { removeExportDocument, transitionExportSaleStage, uploadExportDocument } from '../api/export-sales.api';
+import { validateExportSale } from '../schemas/export-sales.schema';
+import type { ExportDocType, ExportSaleFormValues, ExportSaleItem } from '../types/export-sales.types';
 import styles from './ExportSalesPage.module.css';
 import {
   ITEM_DOC_TONE,
@@ -63,7 +63,7 @@ export function ExportSaleDetailsDialog({
 }: {
   item: ExportSaleItem;
   onClose: () => void;
-  onUpdated?: (updated: ExportSaleItem) => void;
+  onUpdated?: (updated: ExportSaleItem, message?: string) => void;
   onEdit?: () => void;
   onApprove?: () => void;
   onReject?: () => void;
@@ -73,6 +73,7 @@ export function ExportSaleDetailsDialog({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeDocType, setActiveDocType] = useState<ExportDocType | null>(null);
   const [busyDocType, setBusyDocType] = useState<ExportDocType | null>(null);
+  const [transitioning, setTransitioning] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   const decidable = isDecidable(item.orderStatus);
@@ -143,41 +144,93 @@ export function ExportSaleDetailsDialog({
       setBusyDocType(null);
     }
   }
-  const shipmentRows: [string, ReactNode][] = [
+
+  async function handleStageTransition(target: 'DRAFT' | 'PENDING_DOCS') {
+    if (!onUpdated) return;
+
+    if (target === 'PENDING_DOCS') {
+      const formValues: ExportSaleFormValues = {
+        orderDate: item.orderDate ? item.orderDate.slice(0, 10) : '',
+        etd: item.etd ? item.etd.slice(0, 10) : '',
+        customerName: item.customerName ?? '',
+        destinationCountry: item.destinationCountry ?? '',
+        incoterm: item.incoterm ?? '',
+        container: item.container ?? '',
+        speciesGrade: item.speciesGrade ?? '',
+        currency: item.currency,
+        volumeM3: item.volumeM3 === undefined ? '' : String(item.volumeM3),
+        totalValue: item.totalValue === undefined ? '' : String(item.totalValue),
+        note: item.note ?? '',
+      };
+
+      const found = validateExportSale(formValues, undefined, {
+        originalOrderDate: item.orderDate?.slice(0, 10),
+        originalEtd: item.etd?.slice(0, 10),
+        isDraft: false,
+      });
+
+      if (Object.keys(found).length > 0) {
+        setUploadError(t('exportSales.submitIncomplete'));
+        return;
+      }
+    }
+
+    setTransitioning(true);
+    setUploadError(null);
+    try {
+      const updated = await transitionExportSaleStage(item.id, target);
+      const msgKey = target === 'PENDING_DOCS' ? 'exportSales.submittedMsg' : 'exportSales.returnedToDraftMsg';
+      onUpdated(updated, t(msgKey, { ref: updated.reference }));
+    } catch {
+      setUploadError(t('common.saveError'));
+    } finally {
+      setTransitioning(false);
+    }
+  }
+
+  const shipmentRows: [string, string, ReactNode][] = [
     [
+      'salesOrder',
       t('exportSales.field.salesOrder'),
       <span key="so" className={styles.mono}>
         {item.salesOrderRef}
       </span>,
     ],
-    [t('exportSales.field.incoterm'), item.incoterm || '—'],
-    [t('exportSales.field.currency'), item.currency],
+    ['incoterm', t('exportSales.field.incoterm'), item.incoterm || '—'],
+    ['currency', t('exportSales.field.currency'), item.currency],
     [
+      'volume',
       t('exportSales.field.volume'),
       item.volumeM3 !== undefined
         ? `${item.volumeM3.toFixed(2)} m³ ${item.speciesGrade}`.trim()
         : item.speciesGrade || '—',
     ],
     [
+      'contractValue',
       t('exportSales.field.contractValue'),
       item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '—',
     ],
-    [t('exportSales.field.container'), item.container || '—'],
-    [t('exportSales.field.etd'), item.etd ? formatDate(item.etd, locale) : '—'],
-    [t('exportSales.field.orderDate'), item.orderDate ? formatDate(item.orderDate, locale) : '—'],
-    [t('exportSales.field.dispatchDate'), item.dispatchDate ? formatDate(item.dispatchDate, locale) : '—'],
+    ['container', t('exportSales.field.container'), item.container || '—'],
+    ['etd', t('exportSales.field.etd'), item.etd ? formatDate(item.etd, locale) : '—'],
+    ['orderDate', t('exportSales.field.orderDate'), item.orderDate ? formatDate(item.orderDate, locale) : '—'],
     [
+      'dispatchDate',
+      t('exportSales.field.dispatchDate'),
+      item.dispatchDate ? formatDate(item.dispatchDate, locale) : '—',
+    ],
+    [
+      'orderStatus',
       t('exportSales.field.orderStatus'),
       <Badge key="orderStatus" tone={ORDER_STATUS_TONE[item.orderStatus]}>
         {t(orderStatusKey(item.orderStatus))}
       </Badge>,
     ],
-    [t('exportSales.field.updatedAt'), formatDate(item.updatedAt, locale)],
+    ['updatedAt', t('exportSales.field.updatedAt'), formatDate(item.updatedAt, locale)],
   ];
 
-  if (item.note) shipmentRows.push([t('exportSales.field.note'), item.note]);
+  if (item.note) shipmentRows.push(['note', t('exportSales.field.note'), item.note]);
   if (item.decisionReason) {
-    shipmentRows.push([t('exportSales.field.decisionReason'), item.decisionReason]);
+    shipmentRows.push(['decisionReason', t('exportSales.field.decisionReason'), item.decisionReason]);
   }
 
   return (
@@ -200,8 +253,18 @@ export function ExportSaleDetailsDialog({
       footer={
         <>
           {editable && onEdit && (
-            <Button variant="secondary" onClick={onEdit}>
+            <Button variant="secondary" onClick={onEdit} disabled={transitioning}>
               {t('common.edit')}
+            </Button>
+          )}
+          {canUpload && item.orderStatus === 'PENDING_DOCS' && (
+            <Button variant="secondary" onClick={() => void handleStageTransition('DRAFT')} loading={transitioning}>
+              {t('exportSales.returnToDraft')}
+            </Button>
+          )}
+          {canUpload && item.orderStatus === 'DRAFT' && (
+            <Button onClick={() => void handleStageTransition('PENDING_DOCS')} loading={transitioning}>
+              {t('exportSales.submitOrder')}
             </Button>
           )}
           {decidable && onReject && (
@@ -269,9 +332,10 @@ export function ExportSaleDetailsDialog({
           <h3 id="shipment-summary-heading" className={styles.panelHeading}>
             {t('exportSales.shipmentHeading')}
           </h3>
+
           <dl className={styles.shipmentGrid}>
-            {shipmentRows.map(([label, value]) => (
-              <div key={label}>
+            {shipmentRows.map(([key, label, value]) => (
+              <div key={key}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>

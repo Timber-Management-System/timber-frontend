@@ -57,7 +57,8 @@ export function computeDocumentStatus(documents: ExportDocument[]): DocumentStat
 
 /** Formats currency values up to 2 decimal places (D-04), omitting .00 on whole numbers. */
 export function formatMoney(value: number, currency: ExportCurrency): string {
-  const rounded = Math.round(value * 100) / 100;
+  if (!Number.isFinite(value)) return '—';
+  const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
   const hasCents = !Number.isInteger(rounded);
   const formatted = rounded.toLocaleString('en-US', {
     minimumFractionDigits: hasCents ? 2 : 0,
