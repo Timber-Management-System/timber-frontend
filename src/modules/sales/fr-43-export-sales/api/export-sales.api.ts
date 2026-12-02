@@ -336,7 +336,11 @@ export async function createExportSale(input: ExportSaleInput, options: SaveOpti
   if (!USE_MOCK_API) return api.post<ExportSaleItem>(ENDPOINT, { ...input, draft: options.draft });
   await mockDelay();
   const items = readItems();
-  const nextNum = String(items.length + 1).padStart(3, '0');
+  const maxSeq = items.reduce((max, existing) => {
+    const num = Number(existing.reference.replace(/\D/g, ''));
+    return Number.isFinite(num) && num > max ? num : max;
+  }, 0);
+  const nextNum = String(maxSeq + 1).padStart(3, '0');
   const docs = buildDefaultDocuments(nextNum.padStart(4, '0'), 'NEW_ORDER');
   const item: ExportSaleItem = {
     ...input,
@@ -375,10 +379,7 @@ export async function updateExportSale(
 }
 
 /** Moves an editable order between DRAFT and PENDING_DOCS from the Details dialog. */
-export async function transitionExportSaleStage(
-  id: string,
-  target: 'DRAFT' | 'PENDING_DOCS',
-): Promise<ExportSaleItem> {
+export async function transitionExportSaleStage(id: string, target: 'DRAFT' | 'PENDING_DOCS'): Promise<ExportSaleItem> {
   if (!USE_MOCK_API) {
     return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/stage`, { orderStatus: target });
   }
@@ -428,10 +429,7 @@ export async function uploadExportDocument(
 }
 
 /** Removes an uploaded export document from an editable order and recalculates BR-12 readiness. */
-export async function removeExportDocument(
-  id: string,
-  docType: ExportDocType,
-): Promise<ExportSaleItem> {
+export async function removeExportDocument(id: string, docType: ExportDocType): Promise<ExportSaleItem> {
   if (!USE_MOCK_API) {
     // TODO: confirm exact document removal endpoint with backend team
     return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}/remove`, {});
