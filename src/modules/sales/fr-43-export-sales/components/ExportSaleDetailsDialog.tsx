@@ -10,7 +10,7 @@
  *   - Right panel: Shipment summary card (Order, Incoterm, Currency, Volume, Container, ETD)
  *   - Footer: Close, Edit, Reject, and Release for dispatch (blocked until BR-12 passes)
  */
-import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
@@ -71,8 +71,21 @@ export function ExportSaleDetailsDialog({
   const t = useT();
   const locale = useLocale();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [activeDocType, setActiveDocType] = useState<ExportDocType | null>(null);
+  const pendingDocTypeRef = useRef<ExportDocType | null>(null);
   const [busyDocType, setBusyDocType] = useState<ExportDocType | null>(null);
+
+  // Native <input type="file"> dispatches a bubbling `cancel` event when the picker is dismissed.
+  // Stop it at the input so it does not bubble up to shared <Dialog>'s `onCancel` and close the popup.
+  useEffect(() => {
+    const input = fileInputRef.current;
+    if (!input) return;
+    const handlePickerCancel = (e: Event) => {
+      e.stopPropagation();
+      pendingDocTypeRef.current = null;
+    };
+    input.addEventListener('cancel', handlePickerCancel);
+    return () => input.removeEventListener('cancel', handlePickerCancel);
+  }, []);
   const [transitioning, setTransitioning] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -90,36 +103,35 @@ export function ExportSaleDetailsDialog({
       : `${missingNames.slice(0, -1).join(', ')} ${t('exportSales.and')} ${missingNames[missingNames.length - 1]}`;
 
   function triggerUpload(docType: ExportDocType) {
-    setActiveDocType(docType);
+    pendingDocTypeRef.current = docType;
     setUploadError(null);
     fileInputRef.current?.click();
   }
 
   async function handleFileSelected(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    const docType = pendingDocTypeRef.current;
+    pendingDocTypeRef.current = null;
     e.target.value = '';
-    if (!file || !activeDocType || !onUpdated) return;
+    if (!file || !docType || !onUpdated) return;
 
     if (!ALLOWED_FILE_EXT.test(file.name)) {
       setUploadError(t('exportSales.validation.fileType'));
-      setActiveDocType(null);
       return;
     }
-
     if (file.size > MAX_FILE_BYTES) {
       const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
       setUploadError(t('exportSales.validation.fileTooLarge', { size: sizeMb }));
-      setActiveDocType(null);
       return;
     }
+    const digits = item.reference.replace(/\D/g, '');
+    const seq = digits ? digits.padStart(4, '0') : item.reference.replace(/[^A-Za-z0-9]/g, '');
+    const docNumber = `${DOC_PREFIX[docType]}-${seq}`;
 
-    const seq = item.reference.replace(/\D/g, '').padStart(4, '0');
-    const docNumber = `${DOC_PREFIX[activeDocType]}-${seq}`;
-
-    setBusyDocType(activeDocType);
+    setBusyDocType(docType);
     setUploadError(null);
     try {
-      const updated = await uploadExportDocument(item.id, activeDocType, {
+      const updated = await uploadExportDocument(item.id, docType, {
         number: docNumber,
         fileName: file.name,
       });
@@ -128,7 +140,6 @@ export function ExportSaleDetailsDialog({
       setUploadError(t('common.saveError'));
     } finally {
       setBusyDocType(null);
-      setActiveDocType(null);
     }
   }
   async function handleRemoveDocument(docType: ExportDocType) {
@@ -163,7 +174,7 @@ export function ExportSaleDetailsDialog({
         note: item.note ?? '',
       };
 
-  const found = validateExportSale(formValues, undefined, {
+      const found = validateExportSale(formValues, undefined, {
         originalOrderDate: item.orderDate?.slice(0, 10),
         isDraft: false,
       });
@@ -404,7 +415,7 @@ export function ExportSaleDetailsDialog({
                             {isBusy ? t('exportSales.uploading') : t('exportSales.upload')}
                           </button>
                         ) : (
-                          <span className={styles.muted}>{t('exportSales.upload')}</span>
+                          <span className={styles.muted}>—</span>
                         )}
                       </td>
                       <td>
