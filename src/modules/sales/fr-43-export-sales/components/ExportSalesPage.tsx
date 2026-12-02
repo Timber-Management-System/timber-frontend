@@ -62,8 +62,9 @@ type Popup =
   | null;
 
 function csvCell(value: string | number | null | undefined): string {
-  const text = value === null || value === undefined ? '' : String(value);
-  return `"${text.replace(/"/g, '""')}"`;
+  const raw = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 export function ExportSalesPage() {
@@ -206,7 +207,7 @@ export function ExportSalesPage() {
     link.href = url;
     link.download = 'export-sales.csv';
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   const totalOrders = items.length;
@@ -238,6 +239,7 @@ export function ExportSalesPage() {
       <div className={styles.stats} aria-label={t('exportSales.statsLabel')}>
         <button
           type="button"
+          aria-pressed={quickFilter === 'ALL' && statusFilter === 'ALL'}
           className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'ALL' && statusFilter === 'ALL' ? styles.statActive : ''}`}
           onClick={clearFilters}
         >
@@ -247,6 +249,7 @@ export function ExportSalesPage() {
 
         <button
           type="button"
+          aria-pressed={quickFilter === 'DISPATCHED'}
           className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'DISPATCHED' ? styles.statActive : ''}`}
           onClick={() => applyQuickFilter('DISPATCHED')}
         >
@@ -256,6 +259,7 @@ export function ExportSalesPage() {
 
         <button
           type="button"
+          aria-pressed={quickFilter === 'BLOCKED'}
           className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'BLOCKED' ? styles.statActive : ''}`}
           onClick={() => applyQuickFilter('BLOCKED')}
         >
@@ -321,9 +325,21 @@ export function ExportSalesPage() {
       </div>
 
       {/* Orders table card */}
+      {/* <div className={styles.card}>
+        {loading && <p className={styles.muted}>{t('common.loading')}</p>}
+        {Boolean(error) && (
+          <div className={styles.emptyState}> 
+          <Callout tone="crit">{t('common.loadError')}</Callout>
+              </div>
+          })
+         */}
       <div className={styles.card}>
         {loading && <p className={styles.muted}>{t('common.loading')}</p>}
-        {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
+        {Boolean(error) && (
+          <div className={styles.emptyState}>
+            <Callout tone="crit">{t('common.loadError')}</Callout>
+          </div>
+        )}
         {!loading && !error && filtered.length === 0 && (
           <div className={styles.emptyState}>
             <p className={styles.muted}>{t('common.noRecords')}</p>
