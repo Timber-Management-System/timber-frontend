@@ -98,6 +98,8 @@ export interface ExportSaleItem {
   documentStatus: DocumentStatus;
   /** Active targeted revision checklist while orderStatus === 'REVISION_REQUIRED'. */
   revisionRequest?: ExportSaleRevisionRequest;
+/** Snapshot of the last completed revision shown to Management after Sales resubmits. */
+  lastRevisionSummary?: ExportSaleRevisionSummary;
   /** S-08.12 export document checklist. */
   documents: ExportDocument[];
   /** Audit note saved when releasing for dispatch or cancelling/rejecting. */
@@ -154,6 +156,13 @@ export interface ExportSaleRevisionRequestInput {
   allowedDocTypes: ExportDocType[];
   allowedFields: RevisionEditableField[];
   docDefectNotes?: Partial<Record<ExportDocType, string>>;
+}
+
+export interface ExportSaleRevisionSummary {
+  note: string;
+  allowedDocTypes: ExportDocType[];
+  allowedFields: RevisionEditableField[];
+  resubmittedAt: string; // ISO timestamp
 }
 
 export interface ExportSaleDispatchInput {

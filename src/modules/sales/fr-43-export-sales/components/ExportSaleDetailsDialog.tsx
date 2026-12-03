@@ -331,9 +331,16 @@ export function ExportSaleDetailsDialog({
         })}
         closeLabel={t('common.close')}
         footerStart={
-          <Button variant="ghost" onClick={onClose} disabled={isActionBusy}>
-            {t('common.close')}
-          </Button>
+          <>
+            <Button variant="ghost" onClick={onClose} disabled={isActionBusy}>
+              {t('common.close')}
+            </Button>
+            {cancellable && onReject && (
+              <Button variant="danger" onClick={onReject} disabled={isActionBusy}>
+                {t('common.reject')}
+              </Button>
+            )}
+          </>
         }
         footer={
           <>
@@ -358,13 +365,12 @@ export function ExportSaleDetailsDialog({
               </Button>
             )}
             {canVerify && (
-              <Button variant="secondary" onClick={() => setShowRevisionDialog(true)} disabled={isActionBusy}>
+              <Button
+                variant={defectiveDocs.length > 0 ? undefined : 'secondary'}
+                onClick={() => setShowRevisionDialog(true)}
+                disabled={isActionBusy}
+              >
                 {t('exportSales.requestRevision')}
-              </Button>
-            )}
-            {cancellable && onReject && (
-              <Button variant="danger" onClick={onReject} disabled={isActionBusy}>
-                {t('common.reject')}
               </Button>
             )}
             {decidable && onApprove && (
@@ -432,6 +438,32 @@ export function ExportSaleDetailsDialog({
                 </p>
               )}
             </div>
+          )}
+
+          {/* Revision handoff summary for Management after Sales resubmits */}
+          {!inRevision && item.orderStatus === 'PENDING_DOCS' && item.lastRevisionSummary && (
+            <Callout tone="ok">
+              <strong>{t('exportSales.resubmittedBannerTitle')}</strong>
+              {item.lastRevisionSummary.allowedDocTypes.length > 0 && (
+                <div>
+                  {t('exportSales.resubmittedBannerDocs')}{' '}
+                  <strong>
+                    {item.lastRevisionSummary.allowedDocTypes.map((docType) => t(docTypeKey(docType))).join(', ')}
+                  </strong>
+                </div>
+              )}
+              {item.lastRevisionSummary.allowedFields.length > 0 && (
+                <div>
+                  {t('exportSales.resubmittedBannerFields')}{' '}
+                  <strong>
+                    {item.lastRevisionSummary.allowedFields.map((field) => t(revisionFieldLabelKey(field))).join(', ')}
+                  </strong>
+                </div>
+              )}
+              <div>
+                {t('exportSales.resubmittedBannerNote')} {item.lastRevisionSummary.note}
+              </div>
+            </Callout>
           )}
 
           {/* Dynamic BR-12 upload & verification status banners */}

@@ -331,6 +331,7 @@ export async function requestExportSaleRevision(
       orderStatus: 'REVISION_REQUIRED',
       documents,
       documentStatus: computeDocumentStatus(documents),
+      lastRevisionSummary: undefined,
       revisionRequest: {
         note: cleanNote,
         allowedDocTypes,
@@ -358,6 +359,14 @@ export async function resubmitExportSaleRevision(id: string): Promise<ExportSale
     return {
       ...item,
       orderStatus: 'PENDING_DOCS',
+      lastRevisionSummary: item.revisionRequest
+        ? {
+            note: item.revisionRequest.note,
+            allowedDocTypes: item.revisionRequest.allowedDocTypes,
+            allowedFields: item.revisionRequest.allowedFields,
+            resubmittedAt: new Date().toISOString(),
+          }
+        : undefined,
       revisionRequest: undefined,
       documentStatus: computeDocumentStatus(item.documents),
     };
@@ -392,25 +401,24 @@ export async function decideExportSale(
         orderStatus: 'DOCS_READY',
         documentStatus: 'APPROVED',
         revisionRequest: undefined,
+        lastRevisionSummary: undefined,
         decisionReason: cleanReason || undefined,
       };
     }
 
-if (!isCancellable(item.orderStatus)) throw new MockApiError('ALREADY_DECIDED', 409);
+    if (!isCancellable(item.orderStatus)) throw new MockApiError('ALREADY_DECIDED', 409);
     return {
       ...item,
       orderStatus: 'CANCELLED',
       revisionRequest: undefined,
+      lastRevisionSummary: undefined,
       decisionReason: cleanReason || undefined,
     };
   });
 }
 
 /** Marks a DOCS_READY export order as physically dispatched (Transport authority). */
-export async function dispatchExportSale(
-  id: string,
-  payload: ExportSaleDispatchInput,
-): Promise<ExportSaleItem> {
+export async function dispatchExportSale(id: string, payload: ExportSaleDispatchInput): Promise<ExportSaleItem> {
   const cleanDate = payload.dispatchDate.trim();
   const cleanNote = payload.note?.trim() ?? '';
   if (!cleanDate) {
