@@ -1,0 +1,207 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--tt-text-primary);
+}
+
+.header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  font-family: var(--font-heading);
+  color: var(--tt-text-primary);
+}
+
+.description {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tt-text-muted);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  padding: 22px;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+}
+
+.card p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--tt-text-secondary);
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  font-family: var(--font-heading);
+}
+
+.activeText {
+  color: var(--ok-fg);
+}
+
+.warningText {
+  color: var(--warn-fg);
+}
+
+.expiredText {
+  color: var(--crit-fg);
+}
+
+.records {
+  min-width: 0;
+  padding: 24px;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+}
+
+.records h2 {
+  margin: 0 0 20px;
+  font-size: 18px;
+  font-family: var(--font-heading);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.search,
+.select,
+.resetButton {
+  min-height: 40px;
+  padding: 10px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: 8px;
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font: inherit;
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+}
+
+.search::placeholder {
+  color: var(--tt-text-placeholder);
+}
+
+.search:focus,
+.select:focus,
+.resetButton:focus-visible {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: 2px;
+}
+
+.resetButton {
+  cursor: pointer;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 14px;
+  background: var(--tt-surface-header);
+  color: var(--tt-text-secondary);
+  font-weight: 600;
+}
+
+.table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--tt-border-default);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.active {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.expiring {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.expired {
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
+.recordCount {
+  margin: 18px 0 0;
+  color: var(--tt-text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+    .container {
+  padding: 16px;
+}
+
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .records {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+}

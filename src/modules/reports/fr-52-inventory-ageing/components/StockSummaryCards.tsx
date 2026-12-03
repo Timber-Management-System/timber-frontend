@@ -1,22 +1,16 @@
 'use client';
 
-import { Button } from '@/shared/components/ui/Button';
-import { Icon } from '@/shared/components/ui/Icon';
 import type { InventorySummary } from '../types';
 import styles from './StockSummaryCards.module.css';
 
 interface StockSummaryCardsProps {
   summary: InventorySummary | null;
   isLoading?: boolean;
-  onExportPdf?: () => void;
-  onExportExcel?: () => void;
 }
 
 export function StockSummaryCards({
   summary,
   isLoading = false,
-  onExportPdf,
-  onExportExcel,
 }: StockSummaryCardsProps) {
   const cards = [
     {
@@ -50,26 +44,6 @@ export function StockSummaryCards({
     <section className={styles.wrapper} aria-label="Stock Overview KPI">
       <div className={styles.headerRow}>
         <h2 className={styles.sectionTitle}>Stock overview</h2>
-        <div className={styles.headerActions}>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={isLoading}
-            onClick={onExportPdf}
-            leftIcon={<Icon name="file" size={14} />}
-          >
-            Export PDF
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={isLoading}
-            onClick={onExportExcel}
-            leftIcon={<Icon name="arrowUpRight" size={14} />}
-          >
-            Export Excel
-          </Button>
-        </div>
       </div>
 
       <div className={styles.grid}>
