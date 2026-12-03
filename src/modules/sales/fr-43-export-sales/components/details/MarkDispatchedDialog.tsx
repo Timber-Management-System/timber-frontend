@@ -131,6 +131,10 @@ export function MarkDispatchedDialog({
               <dd>{item.container || '—'}</dd>
             </div>
             <div>
+              <dt>{t('exportSales.field.orderDate')}</dt>
+              <dd>{item.orderDate ? formatDate(item.orderDate, locale) : '—'}</dd>
+            </div>
+            <div>
               <dt>{t('exportSales.field.etd')}</dt>
               <dd>{item.etd ? formatDate(item.etd, locale) : '—'}</dd>
             </div>
