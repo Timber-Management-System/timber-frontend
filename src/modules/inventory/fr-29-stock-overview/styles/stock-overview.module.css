@@ -49,8 +49,8 @@
 .breadcrumb a:hover {
   text-decoration: underline;
 }
-.breadcrumb{
-  font-family:var(--stat-chip-bg);
+.breadcrumb {
+  font-family: var(--stat-chip-bg);
 }
 
 .head {
@@ -335,6 +335,7 @@
 
 /* ---------- Table ---------- */
 .tableScroll {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-card);
@@ -521,6 +522,7 @@
 }
 .actionsButtons {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 

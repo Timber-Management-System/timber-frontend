@@ -103,7 +103,7 @@ export default function DeliveryDetailsCard({
           >
             Select Sales Order
           </label>
-          <select
+          <select aria-label="Select Sales Order"
             value={selectedOrderNo}
             onChange={(e) => onOrderChange(e.target.value)}
             style={{ ...inputStyle, minWidth: "160px", fontWeight: 600 }}
@@ -137,7 +137,7 @@ export default function DeliveryDetailsCard({
           >
             Customer Name
           </label>
-          <input
+          <input aria-label="Customer Name"
             type="text"
             value={customerName}
             onChange={(e) => onFieldChange("customerName", e.target.value)}
@@ -158,7 +158,7 @@ export default function DeliveryDetailsCard({
           >
             Customer Mobile Number
           </label>
-          <input
+          <input aria-label="Customer Mobile Number"
             type="text"
             value={customerMobile}
             onChange={(e) => onFieldChange("customerMobile", e.target.value)}
@@ -179,7 +179,7 @@ export default function DeliveryDetailsCard({
           >
             Delivery Address
           </label>
-          <input
+          <input aria-label="Delivery Address"
             type="text"
             value={deliveryAddress}
             onChange={(e) => onFieldChange("deliveryAddress", e.target.value)}
@@ -200,7 +200,7 @@ export default function DeliveryDetailsCard({
           >
             Delivery Date
           </label>
-          <input
+          <input aria-label="Delivery Date"
             type="date"
             value={deliveryDate}
             onChange={(e) => onFieldChange("deliveryDate", e.target.value)}
@@ -240,7 +240,7 @@ export default function DeliveryDetailsCard({
             >
               Vehicle
             </label>
-            <select
+            <select aria-label="Vehicle"
               value={vehicle}
               onChange={(e) => onFieldChange("vehicle", e.target.value)}
               style={{ ...inputStyle, width: "100%" }}
@@ -262,7 +262,7 @@ export default function DeliveryDetailsCard({
             >
               Driver
             </label>
-            <select
+            <select aria-label="Driver"
               value={driver}
               onChange={(e) => onFieldChange("driver", e.target.value)}
               style={{ ...inputStyle, width: "100%" }}
@@ -284,7 +284,7 @@ export default function DeliveryDetailsCard({
             >
               Status
             </label>
-            <select
+            <select aria-label="Status"
               value={status}
               onChange={(e) => onFieldChange("status", e.target.value)}
               style={{
