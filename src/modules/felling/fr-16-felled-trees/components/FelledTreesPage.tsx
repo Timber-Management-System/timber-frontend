@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { FelledTreeForm } from './FelledTreeForm';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
@@ -19,6 +20,7 @@ import styles from './FelledTreesPage.module.css';
 
 export function FelledTreesPage() {
   const [showAddForm, setShowAddForm] = useState(false);
+  const router = useRouter();
   const [selectedRecord, setSelectedRecord] =
   useState<FelledTree | null>(null);
   const [editingRecord, setEditingRecord] =
@@ -359,6 +361,11 @@ return (
           record={selectedRecord}
           onBack={() => setSelectedRecord(null)}
           onEdit={canEdit ? () => setEditingRecord(selectedRecord) : undefined}
+          onManageLogs={() =>
+            router.push(
+           `/felling/log-tags?treeId=${encodeURIComponent(selectedRecord.treeId)}&permitId=${encodeURIComponent(selectedRecord.permitId)}`
+           )
+          }
         />
       )}
 

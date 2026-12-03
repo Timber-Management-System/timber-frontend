@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { StockMovementsPage } from '@/modules/inventory/fr-31-stock-movements';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Stock movements"
-      requirement="FR-31"
-      codeFolder="src/modules/inventory/fr-31-stock-movements"
-    />
-  );
+  return <StockMovementsPage />;
 }

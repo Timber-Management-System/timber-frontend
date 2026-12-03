@@ -14,6 +14,7 @@
   gap: 8px;
   font-size: 11px;
   color: var(--tt-text-muted);
+  flex-wrap: wrap;
 }
 
 .breadcrumb a {
@@ -49,7 +50,8 @@
 .titleGroup {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .title {
@@ -59,18 +61,6 @@
   color: var(--tt-text-primary);
   margin: 0;
   line-height: 1.2;
-}
-
-.optionalBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 500;
-  background-color: var(--tt-surface-muted);
-  color: var(--tt-text-secondary);
-  border: 1px solid var(--tt-border-default);
 }
 
 .subtitle {
@@ -83,45 +73,51 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
-.btnSecondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--tt-text-primary);
-  background-color: var(--tt-surface-card);
-  border: 1px solid var(--tt-border-strong);
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.btnSecondary:hover {
-  background-color: var(--tt-surface-subtle);
-  border-color: var(--tt-text-primary);
-}
-
-.topGrid {
+/* Summary Strip */
+.summaryStrip {
   display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 20px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  background-color: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card, 6px);
+  padding: 14px 20px;
 }
 
-@media (max-width: 1024px) {
-  .topGrid {
-    grid-template-columns: 1fr;
-  }
+.summaryStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
+.summaryLabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tt-text-muted);
+}
+
+.summaryValue {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tt-text-primary);
+}
+
+.summaryCrit {
+  color: var(--crit-fg);
+}
+
+/* Full-width Map Card */
 .mapCard {
   background-color: var(--tt-surface-card);
   border: 1px solid var(--tt-border-default);
-  border-radius: 6px;
+  border-radius: var(--radius-card, 6px);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -132,11 +128,13 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .cardTitle {
   font-family: var(--font-heading);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--tt-text-primary);
   margin: 0;
@@ -151,7 +149,7 @@
 .schematicLayout {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   background-color: var(--tt-bg-canvas);
   border: 1px solid var(--tt-border-default);
   border-radius: 6px;
@@ -170,22 +168,15 @@
   gap: 14px;
 }
 
-@media (max-width: 768px) {
-  .schematicRowTop,
-  .schematicRowBottom {
-    grid-template-columns: 1fr;
-  }
-}
-
 .zoneBox {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 16px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  min-height: 140px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  min-height: 146px;
   border: 1px solid var(--tt-border-strong);
   position: relative;
   text-align: left;
@@ -193,39 +184,57 @@
 
 .zoneBox:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-card, 0 4px 12px rgba(42, 31, 24, 0.08));
+}
+
+.zoneBox:focus-visible {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: 2px;
 }
 
 .zoneBoxSelected {
-  border: 3px solid var(--tt-text-primary) !important;
-  box-shadow: 0 0 0 2px rgba(42, 31, 24, 0.2), 0 4px 14px rgba(0, 0, 0, 0.12) !important;
+  border: 2.5px solid var(--tt-green-900);
+  box-shadow: 0 0 0 2px var(--tt-green-100), 0 4px 14px rgba(4, 43, 30, 0.14);
 }
 
-/* Heatmap color variants */
+.zoneBoxDimmed {
+  opacity: 0.35;
+}
+
+/* Heatmap color variants using design tokens */
 .bracket0To30 {
-  background-color: #f7f3ed;
+  background-color: var(--tt-surface-subtle);
   color: var(--tt-text-primary);
 }
 
 .bracket31To60 {
-  background-color: #eae1d3;
+  background-color: var(--tt-wood-100);
   color: var(--tt-text-primary);
 }
 
 .bracket61To90 {
-  background-color: #c9bbae;
+  background-color: var(--tt-wood-200);
   color: var(--tt-text-primary);
 }
 
 .bracket90Plus {
-  background-color: #52443a;
-  color: #ffffff;
+  background-color: var(--tt-wood-800);
+  color: var(--tt-text-on-primary);
 }
 
 .bracket90Plus .zoneSubtitle,
 .bracket90Plus .zoneMeta,
-.bracket90Plus .zoneOldest {
-  color: #e5ddd5 !important;
+.bracket90Plus .zoneOldest,
+.bracket90Plus .zoneSharePct {
+  color: var(--tt-wood-100);
+}
+
+.bracket90Plus .zoneShareTrack {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.bracket90Plus .zoneShareFill {
+  background-color: var(--tt-amber-400);
 }
 
 .zoneTop {
@@ -234,11 +243,37 @@
   gap: 2px;
 }
 
+.zoneHeaderLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .zoneName {
   font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 700;
   margin: 0;
+}
+
+.zoneAlertChip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-full, 999px);
+  line-height: 1.2;
+}
+
+.zoneAlertWarn {
+  background-color: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.zoneAlertCrit {
+  background-color: var(--crit-bg);
+  color: var(--crit-fg);
 }
 
 .zoneSubtitle {
@@ -249,14 +284,37 @@
 .zoneBottom {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 24px;
+  gap: 6px;
+  margin-top: 20px;
 }
 
 .zoneMeta {
   font-size: 11.5px;
   font-family: var(--font-mono);
-  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.zoneShareTrack {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--tt-border-default);
+  overflow: hidden;
+}
+
+.zoneShareFill {
+  height: 100%;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--tt-green-500);
+  min-width: 4%;
+}
+
+.zoneFooterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .zoneOldest {
@@ -265,13 +323,19 @@
   font-weight: 500;
 }
 
-/* Legend */
+.zoneSharePct {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--tt-text-muted);
+}
+
+/* Interactive Legend */
 .legend {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
-  padding-top: 8px;
+  padding-top: 4px;
   font-size: 11px;
 }
 
@@ -283,59 +347,126 @@
 .legendItems {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-.legendItem {
-  display: flex;
+.legendItemBtn {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--tt-border-default);
+  background-color: var(--tt-surface-card);
   color: var(--tt-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.legendItemBtn:hover {
+  border-color: var(--tt-border-strong);
+  background-color: var(--tt-surface-subtle);
+}
+
+.legendItemBtnActive {
+  border-color: var(--tt-green-900);
+  background-color: var(--tt-green-50);
+  color: var(--tt-text-primary);
+  font-weight: 600;
+}
+
+.legendResetBtn {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tt-text-link);
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 .legendSwatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 2px;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1px solid var(--tt-border-strong);
 }
 
-/* Detail Panel */
-.detailCard {
+/* Full Zone Detail Section (under Site layout map) */
+.zoneDetailSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.zoneOverviewCard {
   background-color: var(--tt-surface-card);
   border: 1px solid var(--tt-border-default);
-  border-radius: 6px;
+  border-left: 4px solid var(--tt-green-900);
+  border-radius: var(--radius-card, 6px);
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.detailHeader {
+.zoneOverviewHeader {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-.detailTitle {
+.zoneOverviewTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zoneOverviewBadges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.selectedEyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tt-green-500);
+}
+
+.zoneOverviewTitle {
   font-family: var(--font-heading);
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--tt-text-primary);
   margin: 0;
 }
 
-.selectedPill {
-  font-size: 10.5px;
-  padding: 2px 8px;
-  border-radius: 3px;
-  background-color: var(--tt-surface-muted);
+.zoneOverviewDesc {
+  margin: 0;
+  font-size: 12.5px;
   color: var(--tt-text-secondary);
-  border: 1px solid var(--tt-border-default);
 }
 
-.fieldGroup {
+.zoneKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.zoneKpiBox {
+  background-color: var(--tt-bg-canvas);
+  border: 1px solid var(--tt-border-default);
+  border-radius: 5px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -349,79 +480,263 @@
   font-weight: 600;
 }
 
-.fieldValueBox {
-  padding: 8px 12px;
-  background-color: var(--tt-bg-canvas);
-  border: 1px solid var(--tt-border-default);
-  border-radius: 4px;
-  font-size: 12px;
+.zoneKpiValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--tt-text-primary);
-  font-weight: 500;
 }
 
-.fieldGrid2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.detailActions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.btnPrimary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  background-color: var(--tt-green-900);
-  color: #ffffff;
-  border: none;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.btnPrimary:hover {
-  background-color: var(--tt-green-700);
-}
-
-.helperTextGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 10.5px;
-  color: var(--tt-text-muted);
-  margin-top: 4px;
-}
-
-/* Locations Table Section */
-.tableCard {
+/* Sub-bays & Racks */
+.subCard {
   background-color: var(--tt-surface-card);
   border: 1px solid var(--tt-border-default);
-  border-radius: 6px;
+  border-radius: var(--radius-card, 6px);
   padding: 20px;
   display: flex;
   flex-direction: column;
+  gap: 14px;
+}
+
+.subCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.subBayGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.subBayCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 6px;
+  border: 1px solid var(--tt-border-default);
+  background-color: var(--tt-surface-subtle);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.subBayCard:hover {
+  border-color: var(--tt-border-strong);
+  background-color: var(--tt-bg-canvas);
+}
+
+.subBayCard:focus-visible {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: 2px;
+}
+
+.subBayCardSelected {
+  border: 2px solid var(--tt-green-900);
+  background-color: var(--tt-green-50);
+}
+
+.subBayTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.subBayName {
+  font-family: var(--font-heading);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+.subBayCategory {
+  font-size: 11px;
+  color: var(--tt-text-muted);
+  margin-top: 2px;
+}
+
+.subBayMetaRow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.subBaySpecies {
+  font-size: 11.5px;
+  color: var(--tt-text-secondary);
+}
+
+.subBaySpeciesLabel {
+  color: var(--tt-text-muted);
+  font-weight: 600;
+}
+
+/* Species & Age Breakdown */
+.breakdownGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
   gap: 16px;
+}
+
+.speciesBarList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.speciesBarRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.speciesBarLabels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.speciesBarName {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.speciesBarStats {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--tt-text-muted);
+}
+
+.speciesTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--tt-bg-canvas);
+  overflow: hidden;
+}
+
+.speciesFill {
+  height: 100%;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--tt-wood-600);
+  min-width: 6%;
+}
+
+.agePillGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ageStatCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--tt-border-default);
+  background-color: var(--tt-surface-subtle);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ageStatCard:hover {
+  border-color: var(--tt-border-strong);
+  background-color: var(--tt-bg-canvas);
+}
+
+.ageStatCardActive {
+  border: 2px solid var(--tt-green-900);
+  background-color: var(--tt-green-50);
+}
+
+.ageStatCount {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+/* Logs Table Section */
+.tableCard {
+  background-color: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card, 6px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .tableHeaderRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tableTitleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .tableCount {
   font-size: 11px;
   color: var(--tt-text-muted);
+}
+
+.tableFilters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.searchBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  color: var(--tt-text-muted);
+  pointer-events: none;
+}
+
+.filterInput {
+  height: 34px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: 4px;
+  background-color: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-size: 12px;
+  min-width: 190px;
+}
+
+.filterSelect {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: 4px;
+  background-color: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-size: 12px;
 }
 
 .tableWrapper {
@@ -435,8 +750,7 @@
   border-collapse: collapse;
   font-size: 12px;
   text-align: left;
-  table-layout: fixed;
-  min-width: 620px;
+  min-width: 820px;
 }
 
 .table th {
@@ -446,12 +760,14 @@
   color: var(--tt-text-primary);
   border-bottom: 1px solid var(--tt-border-default);
   text-align: left;
+  white-space: nowrap;
 }
 
 .table td {
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--tt-border-default);
   color: var(--tt-text-secondary);
+  vertical-align: middle;
 }
 
 .table th.alignRight,
@@ -459,45 +775,113 @@
   text-align: right;
 }
 
-.table th.alignCenter,
-.table td.alignCenter {
-  text-align: center;
-}
-
 .table tr:last-child td {
   border-bottom: none;
 }
 
-.table tr:hover td {
+.table tbody tr:hover td {
   background-color: var(--tt-surface-subtle);
 }
 
-.table tr.rowSelected td {
-  background-color: rgba(42, 98, 70, 0.08);
-  font-weight: 500;
+.locationNameCell {
+  font-weight: 600;
+  color: var(--tt-text-primary);
+  white-space: nowrap;
 }
 
-.locationNameCell {
+.speciesCell {
   font-weight: 600;
   color: var(--tt-text-primary);
 }
 
 .numberCell {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.btnTableView {
-  padding: 4px 10px;
-  border-radius: 3px;
-  border: 1px solid var(--tt-border-strong);
-  background-color: var(--tt-surface-card);
-  font-size: 11px;
-  cursor: pointer;
-  color: var(--tt-text-primary);
-  transition: all 0.15s ease;
+.traceLink {
+  color: var(--tt-text-link);
+  font-weight: 600;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.btnTableView:hover {
-  background-color: var(--tt-bg-canvas);
-  border-color: var(--tt-text-primary);
+.traceLink:hover {
+  text-decoration: underline;
+}
+
+.emptyTableCell {
+  text-align: center;
+  padding: 28px 16px !important;
+  color: var(--tt-text-muted);
+}
+
+@media (max-width: 1024px) {
+  .summaryStrip,
+  .zoneKpiGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .subBayGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .breakdownGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .summaryStrip,
+  .zoneKpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .schematicRowTop,
+  .schematicRowBottom,
+  .subBayGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .mapCard,
+  .zoneOverviewCard,
+  .subCard,
+  .tableCard {
+    padding: 16px;
+  }
+
+  .tableFilters,
+  .searchBox,
+  .filterInput,
+  .filterSelect {
+    width: 100%;
+  }
+}
+
+@media print {
+  .container {
+    padding: 0;
+  }
+
+  .breadcrumb,
+  .actions,
+  .tableFilters,
+  .legendResetBtn {
+    display: none;
+  }
+
+  .zoneBox,
+  .legendSwatch,
+  .zoneShareFill,
+  .zoneAlertChip,
+  .speciesFill {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

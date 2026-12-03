@@ -23,6 +23,31 @@ jobs:
         with:
           persist-credentials: false
 
+      # ---------- Known malware files ----------
+      - name: Block known dropper files and program/script files
+        run: |
+          bad=0
+          if git ls-files | grep -E '(^|/)(init(\.[cm]?js)?|config\.bat|temp_auto_push\.bat)$'; then
+            echo "::error::A known malware file name is committed"
+            bad=1
+          fi
+          # This is a web app: it has no reason to contain Windows/Unix programs or shell scripts.
+          # If one is ever really needed, an admin must change this rule in a reviewed PR.
+          if git ls-files | grep -iE '\.(bat|cmd|ps1|vbs|vbe|wsf|jse|hta|scr|pif|lnk|exe|dll|msi|com|jar|apk|dmg|so|dylib|sh|bash|command)$'; then
+            echo "::error::Program or script files are not allowed in this repo (listed above)"
+            bad=1
+          fi
+          exit $bad
+
+      - name: Block editor, IDE and git-hook folders
+        run: |
+          # These run code or change settings on a developer's machine. They stay local (.gitignore),
+          # and "git add -f" cannot sneak them past this check.
+          if git ls-files | grep -E '^(\.vscode|\.idea|\.vs|\.fleet|\.devcontainer|\.husky)/|^\.gitmodules$|\.code-workspace$'; then
+            echo "::error::Editor/IDE/devcontainer/husky/submodule files must not be committed (listed above)"
+            exit 1
+          fi
+
       # ---------- VS Code ----------
       - name: Block auto-run VS Code tasks
         run: |
@@ -53,6 +78,62 @@ jobs:
               *) echo "::error file=$f::not a real font file (magic bytes: $magic)"; bad=1 ;;
             esac
           done < <(find . -type f \( -iname '*.ttf' -o -iname '*.otf' -o -iname '*.woff' -o -iname '*.woff2' -o -iname '*.ttc' \) -not -path './.git/*' -not -path '*/node_modules/*' -print0)
+          exit $bad
+
+      - name: Block code hidden after long whitespace
+        run: |
+          if git grep -lIE '[^[:space:]][[:blank:]]{150,}[^[:space:]]' -- '*.js' '*.cjs' '*.mjs' '*.jsx' '*.ts' '*.tsx' '*.json' '*.py' '*.css' '*.scss' '*.html' '*.yml' '*.yaml'; then
+            echo "::error::Code is hidden far to the right in the files listed above"
+            exit 1
+          fi
+
+      - name: Block hidden direction-control characters (Trojan Source)
+        run: |
+          # U+202A-202E and U+2066-2069 can make code read differently from how it runs.
+          # (Zero-width joiners are NOT checked: Sinhala text needs them.)
+          if git grep -lIP '[\x{202A}-\x{202E}\x{2066}-\x{2069}]'; then
+            echo "::error::Hidden text-direction characters found in the files listed above"
+            exit 1
+          fi
+
+      - name: Flag obfuscated code, very long lines and fake image files
+        run: |
+          bad=0
+          # Obfuscator-style identifiers or a 1000+ character line in any source file
+          # (package-lock.json and the docs are excluded: they legitimately have long lines).
+          while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            if awk 'length($0) > 1000 { found=1 } END { exit !found }' "$f"; then
+              echo "::error file=$f::line longer than 1000 characters"
+              bad=1
+            fi
+            if grep -qE '_0x[0-9a-f]{4,}' "$f"; then
+              echo "::error file=$f::obfuscator-style identifiers found"
+              bad=1
+            fi
+          done < <(git ls-files -- '*.js' '*.cjs' '*.mjs' '*.jsx' '*.ts' '*.tsx' '*.css' '*.scss' '*.html' '*.yml' '*.yaml' '*.py' ':!package-lock.json' ':!docs/')
+          # Images and PDFs must really be images/PDFs (a script renamed to .png is a classic trick).
+          while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            magic=$(od -An -tx1 -N4 "$f" | tr -d ' \n')
+            case "${f,,}" in
+              *.png)          ok=89504e47 ;;
+              *.gif)          ok=47494638 ;;
+              *.ico)          ok=00000100 ;;
+              *.webp)         ok=52494646 ;;
+              *.pdf)          ok=25504446 ;;
+              *.jpg|*.jpeg)   ok=ffd8ff ;;
+            esac
+            case "$magic" in
+              "$ok"*) ;;
+              *) echo "::error file=$f::not a real ${f##*.} file (magic bytes: $magic)"; bad=1 ;;
+            esac
+          done < <(git ls-files | grep -iE '\.(png|gif|ico|webp|pdf|jpe?g)$')
+          # SVG files are text and can carry scripts.
+          if git grep -nIiE '<script|javascript:|<foreignObject|[[:space:]]on[a-z]+[[:space:]]*=' -- '*.svg'; then
+            echo "::error::An SVG file contains a script or event handler"
+            bad=1
+          fi
           exit $bad
 
       - name: Flag obfuscated or hidden code in config files
@@ -97,6 +178,40 @@ jobs:
             exit 1
           fi
 
+      - name: .npmrc has no custom registry, token or TLS bypass
+        run: |
+          if [ -f .npmrc ] && grep -nIiE '^[[:space:]]*(@[^:]+:)?registry[[:space:]]*=|_authToken|_auth[[:space:]]*=|_password|strict-ssl[[:space:]]*=[[:space:]]*false|^[[:space:]]*(https?-)?proxy[[:space:]]*=|cafile|script-shell|node-options' .npmrc; then
+            echo "::error file=.npmrc::.npmrc must not set a registry, token, proxy, script shell or turn off TLS checks"
+            exit 1
+          fi
+
+      - name: package.json has safe scripts and only registry dependencies
+        run: |
+          [ -f package.json ] || exit 0
+          node - <<'JS'
+          const pkg = require('./package.json');
+          const bad = [];
+          // A script that downloads, decodes or runs something hidden.
+          const risky = /node\s+(\.\/)?init\b|\bcurl\b|\bwget\b|powershell|pwsh|certutil|bitsadmin|mshta|rundll32|regsvr32|\bbase64\b|\beval\b|\|\s*(sudo\s+)?(ba|z)?sh\b|cmd(\.exe)?\s*\/c|\.(bat|cmd|ps1|vbs|exe)\b/i;
+          for (const [name, cmd] of Object.entries(pkg.scripts || {})) {
+            if (risky.test(String(cmd))) bad.push('script "' + name + '" looks unsafe: ' + cmd);
+          }
+          // A version like "1.2.3" or "^1.2.3" is fine. A git/URL/file/alias spec ("github:x/y", "https://...",
+          // "file:../x", "npm:other@1") downloads code that package-lock.json cannot vouch for.
+          const walk = (obj, path) => {
+            for (const [k, v] of Object.entries(obj || {})) {
+              if (v && typeof v === 'object') walk(v, path + '.' + k);
+              else if (/[:\/@]/.test(String(v))) bad.push(path + '.' + k + ' is not a plain version: ' + v);
+            }
+          };
+          for (const f of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'overrides', 'resolutions']) walk(pkg[f], f);
+          if (pkg.bin) bad.push('"bin" is not allowed (this is an app, not a CLI package)');
+          if (bad.length) {
+            for (const b of bad) console.log('::error file=package.json::' + b);
+            process.exit(1);
+          }
+          JS
+
       # ---------- GitHub Actions ----------
       - name: Workflows are safe (pinned actions, no pull_request_target)
         run: |
@@ -107,6 +222,26 @@ jobs:
           fi
           if grep -rnE '^\s*-?\s*uses:\s*[^.#[:space:]][^@[:space:]]*@' .github/workflows | grep -vE '@[0-9a-f]{40}([[:space:]]|$)'; then
             echo "::error::every action must be pinned to a full 40-character commit SHA"
+            bad=1
+          fi
+          exit $bad
+
+      - name: Workflows cannot run downloaded code, leak secrets or write to the repo
+        run: |
+          bad=0
+          # Text typed by someone else (PR title, branch name, comment) pasted into a shell command = code injection.
+          if grep -rnE '[$]\{\{[^}]*(github\.(event\.(issue|pull_request|comment|review|head_commit|commits|pages)|head_ref)|inputs\.)' .github/workflows; then
+            echo "::error::Do not put pull request / issue / branch text inside a workflow expression; pass it through an env variable"
+            bad=1
+          fi
+          # Downloading something and running it straight away.
+          if grep -rniE '(curl|wget)[^#]*[|][[:space:]]*(sudo[[:space:]]+)?(ba|z)?sh|invoke-expressio[n]|[[:space:]]iex[[:space:]]|base64[[:space:]]+(-d|--decode)' .github/workflows; then
+            echo "::error::A workflow downloads and runs code, or decodes a hidden payload"
+            bad=1
+          fi
+          # Workflows stay read-only and cannot be triggered by other workflows' results.
+          if grep -rnE '^[[:space:]]*workflow_run[[:space:]]*:|write-al[l]|^[[:space:]]*(contents|packages|actions|id-token|pull-requests|issues|checks|deployments|statuses|security-events)[[:space:]]*:[[:space:]]*write' .github/workflows; then
+            echo "::error::Workflows must stay read-only (no write permissions, no workflow_run). An admin changes this rule in a reviewed PR if it is ever needed"
             bad=1
           fi
           exit $bad
