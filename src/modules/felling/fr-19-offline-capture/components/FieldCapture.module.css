@@ -1,0 +1,848 @@
+/* FR-19 Offline field capture – tokens only (src/styles/tokens/). Never write a hex value here. */
+
+.page {
+  padding: 24px 28px 36px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--tt-text-muted);
+}
+
+.message:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.right {
+  text-align: right;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.sectionTitle {
+  margin: 24px 0 12px;
+  color: var(--tt-text-primary);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.fieldError {
+  margin: 4px 0 0;
+  color: var(--tt-danger-700);
+  font-size: var(--text-sm);
+}
+
+.inlineLink,
+.dialogLink {
+  color: var(--tt-text-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dialogLink {
+  margin-right: auto;
+  align-self: center;
+}
+
+/* ------------------------------------------------------------ section tabs (desktop) */
+
+.sectionTabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.sectionTab {
+  padding: 10px 14px;
+  border-bottom: 3px solid transparent;
+  color: var(--tt-text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sectionTab:hover {
+  color: var(--tt-text-primary);
+}
+
+.sectionTabActive {
+  border-bottom-color: var(--tt-green-500);
+  color: var(--tt-text-primary);
+}
+
+.sectionTab:focus-visible,
+.kindTab:focus-visible,
+.bottomTab:focus-visible,
+.savedItem:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ connection banner */
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-item);
+}
+
+.bannerOffline {
+  background: var(--tt-surface-muted);
+}
+
+.bannerOnline {
+  background: var(--tt-green-50);
+  border-color: var(--tt-green-100);
+}
+
+.bannerIcon {
+  flex-shrink: 0;
+  color: var(--tt-text-secondary);
+}
+
+.bannerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.bannerText strong {
+  color: var(--tt-text-primary);
+}
+
+.bannerText span {
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.pill,
+.countPill {
+  flex-shrink: 0;
+  padding: 3px 14px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ capture screen */
+
+.captureGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.formCard,
+.savedCard,
+.tableCard,
+.progressCard,
+.reviewCard {
+  min-width: 0;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.formCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 22px;
+}
+
+.kindTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kindTab {
+  padding: 6px 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-full);
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.kindTabActive {
+  border-color: var(--tt-green-500);
+  background: var(--tt-green-50);
+  color: var(--tt-green-900);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.volume {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.volumeLabel {
+  color: var(--tt-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.volumeBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+}
+
+.volumeBox strong {
+  color: var(--tt-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.volumeBox span {
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.gps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-item);
+}
+
+.gpsInvalid {
+  border-color: var(--tt-danger-700);
+}
+
+.gpsTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tt-text-primary);
+  font-size: var(--text-sm);
+}
+
+.gpsText {
+  margin: 4px 0 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.photo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.photoBox {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border: 1px dashed var(--tt-border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.photoBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quota {
+  padding: 12px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-item);
+  background: var(--tt-surface-muted);
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.quota strong {
+  color: var(--tt-text-primary);
+}
+
+.quotaOver {
+  border-color: var(--tt-warn-line);
+  background: var(--tt-warn-100);
+}
+
+.quotaWarn {
+  margin: 6px 0 0;
+  color: var(--tt-warn-700);
+  font-weight: 600;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* "Saved on this device" panel */
+
+.savedCard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+.savedHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.savedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.savedItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--tt-divider);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Keep the status badge on one line (dot + text) when the title is long. */
+.savedItem > :last-child {
+  flex-shrink: 0;
+}
+
+.savedItem:hover {
+  background: var(--tt-surface-subtle);
+}
+
+.savedItem > span,
+.mobileCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.savedItem strong,
+.mobileCell strong {
+  color: var(--tt-text-primary);
+  font-size: var(--text-sm);
+}
+
+.savedItem small,
+.mobileCell small {
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.savedEmpty,
+.savedFooter {
+  margin: 0;
+  padding: 16px 18px;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.savedFooter {
+  margin-top: auto;
+}
+
+.savedCard > button {
+  width: auto;
+  margin: 0 18px 18px;
+}
+
+/* ------------------------------------------------------------ queue screen */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-item);
+  background: var(--tt-surface-card);
+}
+
+.stat span {
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.stat strong {
+  color: var(--tt-text-primary);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.tableCard {
+  overflow: hidden;
+}
+
+.tableCard > p {
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.tableWrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.table tbody tr:hover td {
+  background: var(--tt-surface-subtle);
+}
+
+.table input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--tt-green-500);
+}
+
+.checkCol {
+  width: 44px;
+}
+
+.howCard {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-item);
+  background: var(--tt-surface-muted);
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.howCard strong {
+  color: var(--tt-text-primary);
+}
+
+.howCard ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.discardList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.discardList legend {
+  margin-bottom: 8px;
+  font-size: var(--text-sm);
+}
+
+/* View popup */
+
+.detailStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: var(--tt-text-muted);
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.details dt {
+  color: var(--tt-text-muted);
+}
+
+.details dd {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-weight: 600;
+  text-align: right;
+}
+
+.detailPhoto {
+  display: block;
+  max-width: 100%;
+  margin-top: 14px;
+  border-radius: var(--radius-item);
+}
+
+/* ------------------------------------------------------------ review screen */
+
+.progressCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.progressHead {
+  display: flex;
+  justify-content: space-between;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.progressHead strong {
+  color: var(--tt-text-primary);
+}
+
+.progress {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--tt-surface-track);
+  appearance: none;
+}
+
+.progress::-webkit-progress-bar {
+  background: var(--tt-surface-track);
+}
+
+.progress::-webkit-progress-value {
+  border-radius: var(--radius-full);
+  background: var(--tt-green-500);
+}
+
+.progress::-moz-progress-bar {
+  border-radius: var(--radius-full);
+  background: var(--tt-green-500);
+}
+
+.reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.reviewCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.reviewHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reviewHead h3 {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-size: var(--text-md);
+}
+
+.reviewText {
+  margin: 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.valueGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.valueBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-item);
+  font-size: var(--text-sm);
+}
+
+.valueBox > strong {
+  color: var(--tt-text-primary);
+}
+
+.valueBox dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.valueBox dl div {
+  display: flex;
+  gap: 6px;
+}
+
+.valueBox dt {
+  color: var(--tt-text-muted);
+}
+
+.valueBox dd {
+  margin: 0;
+  color: var(--tt-text-primary);
+}
+
+.valueBox small {
+  color: var(--tt-text-muted);
+}
+
+.bigValue {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.reviewActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------ desktop / phone switches */
+
+.desktopOnly {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mobileCell,
+.mobileInline,
+.mobileOnlyBlock,
+.mobileActions,
+.bottomNav {
+  display: none;
+}
+
+.bottomTab {
+  flex: 1;
+  padding: 12px 2px;
+  white-space: nowrap;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-decoration: none;
+}
+
+.bottomTabActive {
+  color: var(--tt-text-primary);
+  font-weight: 700;
+  box-shadow: inset 0 3px 0 var(--tt-green-500);
+}
+
+@media (max-width: 1024px) {
+  .captureGrid,
+  .reviewGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phone (S-04.1 / S-04.7 / S-04.8 mobile): one column, big buttons, bottom navigation. */
+@media (max-width: 760px) {
+  .page {
+    padding: 14px 12px 0;
+  }
+
+  .sectionTabs,
+  .kindTabs,
+  .desktopOnly,
+  .desktopInline,
+  .desktopOnlyBlock,
+  .mobileHidden {
+    display: none;
+  }
+
+  .mobileCell {
+    display: flex;
+  }
+
+  .mobileInline {
+    display: inline;
+  }
+
+  .mobileOnlyBlock {
+    display: block;
+  }
+
+  .formGrid {
+    gap: 12px;
+  }
+
+  /* Site and volume take the full width; the other fields sit in pairs (wireframe S-04.1 mobile). */
+  .formGrid > :first-child,
+  .formGrid > .volume {
+    grid-column: 1 / -1;
+  }
+
+  .formActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Buttons in a two-column grid may shrink and wrap their text instead of leaving the card. */
+  .formActions > *,
+  .mobileActions > * {
+    min-width: 0;
+    padding-inline: 10px;
+    white-space: normal;
+  }
+
+  .gps {
+    flex-wrap: wrap;
+  }
+
+  .clearButton {
+    display: none;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat strong {
+    font-size: var(--text-lg);
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 8px;
+  }
+
+  .checkCol {
+    display: none;
+  }
+
+  .valueGrid {
+    gap: 8px;
+  }
+
+  .mobileActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .mobileActions:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+
+  /* Sticks to the bottom of the screen inside the content column, so it never covers the app sidebar. */
+  .bottomNav {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    margin: 24px -12px 0;
+    border-top: 1px solid var(--tt-border-default);
+    background: var(--tt-surface-card);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
