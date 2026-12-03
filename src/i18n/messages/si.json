@@ -1616,6 +1616,8 @@
     "sendForRevision": "සංශෝධනය සඳහා ආපසු යවන්න",
     "resubmitRevision": "නැවත සත්‍යාපනය සඳහා ඉදිරිපත් කරන්න",
     "editAllowedFields": "අවසර ලත් ක්ෂේත්‍ර සංස්කරණය කරන්න",
+    "editOrder": "ඇණවුම සංස්කරණය කරන්න",
+    "doneUploading": "අවසන්",
     "saveRevisionChanges": "සංශෝධන වෙනස්කම් සුරකින්න",
     "lockedDuringRevision": "සංශෝධනය අතරතුර අගුළු දමා ඇත",
     "lockedFieldHint": "අගුළු දමා ඇත — සංශෝධන පිරික්සුම් ලැයිස්තුවේ ඇතුළත් නොවේ.",

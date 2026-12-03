@@ -232,6 +232,8 @@
     "sendForRevision": "Send back for revision",
     "resubmitRevision": "Resubmit for verification",
     "editAllowedFields": "Edit allowed fields",
+    "editOrder": "Edit order",
+    "doneUploading": "Done",
     "saveRevisionChanges": "Save revision changes",
     "lockedDuringRevision": "Locked during revision",
     "lockedFieldHint": "Locked — not included in the revision checklist.",

@@ -243,7 +243,7 @@ export function ExportSaleDetailsDialog({
       setBusyDoc(null);
     }
   }
-async function handleSubmitOrder() {
+  async function handleSubmitOrder() {
     if (!onUpdated || actionLockRef.current) return;
 
     const formValues: ExportSaleFormValues = {
@@ -284,7 +284,7 @@ async function handleSubmitOrder() {
       setTransitioning(false);
     }
   }
-  
+
   async function handleResubmitRevision() {
     if (!onUpdated || actionLockRef.current) return;
     if (pendingRevisionDocs.length > 0) {
@@ -339,19 +339,19 @@ async function handleSubmitOrder() {
           <>
             {canEditOrder && onEdit && (
               <Button variant="secondary" onClick={onEdit} disabled={isActionBusy}>
-                {inRevision ? t('exportSales.editAllowedFields') : t('common.edit')}
+                {inRevision ? t('exportSales.editAllowedFields') : t('exportSales.editOrder')}
               </Button>
             )}
-            {hasEditPermission && onUpdated && item.orderStatus === 'DRAFT' && (
-              <Button
-                onClick={() => void handleSubmitOrder()}
-                loading={transitioning}
-                disabled={busyDoc !== null}
-              >
-                {t('exportSales.submitOrder')}
-              </Button>
-            )}
-         
+            {hasEditPermission &&
+              !onApprove &&
+              item.orderStatus === 'PENDING_DOCS' &&
+              missingMandatory.length === 0 &&
+              defectiveDocs.length === 0 && (
+                <Button onClick={onClose} disabled={isActionBusy}>
+                  {t('exportSales.doneUploading')}
+                </Button>
+              )}
+
             {hasEditPermission && onUpdated && inRevision && (
               <Button onClick={() => void handleResubmitRevision()} loading={transitioning} disabled={busyDoc !== null}>
                 {t('exportSales.resubmitRevision')}
