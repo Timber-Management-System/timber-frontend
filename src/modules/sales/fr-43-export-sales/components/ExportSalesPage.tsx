@@ -310,7 +310,7 @@ export function ExportSalesPage() {
               ),
             );
             setPopup(null);
-            if (created && !draft) {
+            if ((created && !draft) || item.orderStatus === 'REVISION_REQUIRED') {
               clearHandoffTimer();
               handoffTimerRef.current = setTimeout(() => {
                 handoffTimerRef.current = null;
