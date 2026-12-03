@@ -1,0 +1,310 @@
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  width: 100%;
+  min-width: 0;
+  padding-top: 12px;
+}
+
+.logSelector {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.selectorField {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: min(100%, 420px);
+}
+
+.selectorField label {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.selectorField select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.selectorField select:focus {
+  border-color: var(--text-secondary);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 21px;
+}
+
+.summaryLabel {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summaryValue {
+  color: var(--text-primary);
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 750;
+  letter-spacing: -0.6px;
+  overflow-wrap: anywhere;
+}
+
+.summaryNote {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.logInfoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  min-width: 0;
+}
+
+.infoItem span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.infoItem strong {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.logId {
+  font-family: var(--font-mono);
+}
+
+.costList {
+  display: flex;
+  flex-direction: column;
+}
+
+.costRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.costRow:last-child {
+  border-bottom: none;
+}
+
+.costInfo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.costIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.costInfo > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.costInfo > div strong {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.costInfo > div span {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.costAmount {
+  flex-shrink: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.totalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 12px;
+  padding: 19px 4px 4px;
+  border-top: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.totalRow strong {
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.calculation {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.calculation > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.calculation > div span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.calculation > div strong {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.calculation > svg {
+  color: var(--text-muted);
+}
+
+.calculationResult {
+  margin-top: 5px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+
+.calculationResult strong {
+  font-size: 17px !important;
+}
+
+.footerNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.footerNote svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+@media (max-width: 900px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .logInfoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    gap: 20px;
+  }
+
+  .logSelector {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .selectorField {
+    width: 100%;
+  }
+
+  .summaryGrid,
+  .logInfoGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .summaryCard {
+    padding: 18px;
+  }
+
+  .costRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .costAmount {
+    padding-left: 58px;
+  }
+
+  .totalRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .calculation > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .calculation > div strong {
+    text-align: left;
+  }
+}
