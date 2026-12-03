@@ -12,6 +12,6 @@ export function treeTone(tree: Tree): BadgeTone {
 
 /** i18n key for the status label shown in the table and the review panel. */
 export function treeStatusKey(tree: Tree): string {
-  if (tree.isProtected) return 'treeApproval.status.protected';
-  return `treeApproval.status.${tree.status.toLowerCase()}`;
+  if (tree.isProtected) return 'treeApprovalPage.status.protected';
+  return `treeApprovalPage.status.${tree.status.toLowerCase()}`;
 }

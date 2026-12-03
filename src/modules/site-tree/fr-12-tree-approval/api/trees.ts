@@ -81,7 +81,7 @@ export async function getTrees(filters: Partial<TreeFilters> = {}): Promise<Tree
 function findRecord(id: number): TreeRecord {
   const record = records.find((r) => r.id === id);
   if (!record) {
-    throw new Error('treeApproval.error.notFound');
+    throw new Error('treeApprovalPage.error.notFound');
   }
   return record;
 }
@@ -89,19 +89,19 @@ function findRecord(id: number): TreeRecord {
 export async function approveTree(id: number): Promise<Tree> {
   const record = findRecord(id);
   if (record.status !== 'PENDING') {
-    throw new Error('treeApproval.error.notPending');
+    throw new Error('treeApprovalPage.error.notPending');
   }
 
   const tree = toTree(record);
   if (tree.isProtected) {
-    throw new Error('treeApproval.error.protected'); // BR-02
+    throw new Error('treeApprovalPage.error.protected'); // BR-02
   }
   const permitOk = tree.permitValidUntil !== '' && tree.permitValidUntil >= today();
   if (!permitOk) {
-    throw new Error('treeApproval.error.permit'); // BR-06
+    throw new Error('treeApprovalPage.error.permit'); // BR-06
   }
   if (tree.quotaLeftM3 < tree.volumeM3) {
-    throw new Error('treeApproval.error.quota'); // BR-01
+    throw new Error('treeApprovalPage.error.quota'); // BR-01
   }
 
   record.status = 'APPROVED';
@@ -111,10 +111,10 @@ export async function approveTree(id: number): Promise<Tree> {
 export async function rejectTree(id: number, reason: string): Promise<Tree> {
   const record = findRecord(id);
   if (record.status !== 'PENDING') {
-    throw new Error('treeApproval.error.notPending');
+    throw new Error('treeApprovalPage.error.notPending');
   }
   if (!reason.trim()) {
-    throw new Error('treeApproval.error.reasonRequired');
+    throw new Error('treeApprovalPage.error.reasonRequired');
   }
 
   record.status = 'REJECTED';

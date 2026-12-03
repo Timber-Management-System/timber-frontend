@@ -17,7 +17,7 @@ import type { TreeFilters } from '../types/tree';
 
 import styles from './ApprovalTable.module.css';
 import { treeStatusKey, treeTone } from './status';
-import { TreeReviewDialog } from './TreeReviewDialog';
+import { TreeReviewPanel } from './TreeReviewPanel';
 
 const AREA: Area = 'trees-felling';
 
@@ -55,29 +55,29 @@ export function ApprovalTable() {
 
   async function handleApprove(id: number, code: string) {
     if (await approve(id)) {
-      setMessage(t('treeApproval.approvedMsg', { ref: code }));
+      setMessage(t('treeApprovalPage.approvedMsg', { ref: code }));
       setReviewId(null);
     }
   }
 
   async function handleReject(id: number, code: string, reason: string) {
     if (await reject(id, reason)) {
-      setMessage(t('treeApproval.rejectedMsg', { ref: code }));
+      setMessage(t('treeApprovalPage.rejectedMsg', { ref: code }));
       setReviewId(null);
     }
   }
 
   const lotOptions = [
-    { value: '', label: t('treeApproval.filter.allLots') },
+    { value: '', label: t('treeApprovalPage.filter.allLots') },
     ...LOTS.map((v) => ({ value: v, label: v })),
   ];
   const speciesOptions = [
-    { value: '', label: t('treeApproval.filter.allSpecies') },
+    { value: '', label: t('treeApprovalPage.filter.allSpecies') },
     ...SPECIES.map((v) => ({ value: v, label: v })),
   ];
   const statusOptions = [
-    { value: '', label: t('treeApproval.filter.allStatuses') },
-    ...STATUSES.map((v) => ({ value: v, label: t(`treeApproval.status.${v.toLowerCase()}`) })),
+    { value: '', label: t('treeApprovalPage.filter.allStatuses') },
+    ...STATUSES.map((v) => ({ value: v, label: t(`treeApprovalPage.status.${v.toLowerCase()}`) })),
   ];
 
   return (
@@ -85,10 +85,10 @@ export function ApprovalTable() {
       <PageHeader
         breadcrumb={[
           { label: t('dashboard.home'), href: '/dashboard' },
-          { label: t('treeApproval.title') },
+          { label: t('treeApprovalPage.title') },
         ]}
-        title={t('treeApproval.title')}
-        description={t('treeApproval.description')}
+        title={t('treeApprovalPage.title')}
+        description={t('treeApprovalPage.description')}
       />
 
       <div aria-live="polite" className={styles.message}>
@@ -98,35 +98,35 @@ export function ApprovalTable() {
       <div className={styles.filters}>
         <div className={styles.filterGrid}>
           <SelectField
-            label={t('treeApproval.filter.lot')}
+            label={t('treeApprovalPage.filter.lot')}
             options={lotOptions}
             value={form.lot}
             onChange={setField('lot')}
           />
           <SelectField
-            label={t('treeApproval.filter.species')}
+            label={t('treeApprovalPage.filter.species')}
             options={speciesOptions}
             value={form.species}
             onChange={setField('species')}
           />
           <SelectField
-            label={t('treeApproval.filter.status')}
+            label={t('treeApprovalPage.filter.status')}
             options={statusOptions}
             value={form.status}
             onChange={setField('status')}
           />
           <TextField
-            label={t('treeApproval.filter.treeCode')}
+            label={t('treeApprovalPage.filter.treeCode')}
             value={form.treeCode}
             onChange={setField('treeCode')}
           />
         </div>
         <div className={styles.filterButtons}>
           <Button size="sm" onClick={() => setApplied(form)}>
-            {t('treeApproval.filter.search')}
+            {t('treeApprovalPage.filter.search')}
           </Button>
           <Button size="sm" variant="secondary" onClick={resetFilters}>
-            {t('treeApproval.filter.reset')}
+            {t('treeApprovalPage.filter.reset')}
           </Button>
         </div>
       </div>
@@ -141,18 +141,18 @@ export function ApprovalTable() {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th scope="col">{t('treeApproval.col.treeCode')}</th>
-                  <th scope="col">{t('treeApproval.col.species')}</th>
-                  <th scope="col">{t('treeApproval.col.lot')}</th>
+                  <th scope="col">{t('treeApprovalPage.col.treeCode')}</th>
+                  <th scope="col">{t('treeApprovalPage.col.species')}</th>
+                  <th scope="col">{t('treeApprovalPage.col.lot')}</th>
                   <th scope="col" className={styles.num}>
-                    {t('treeApproval.col.girth')}
+                    {t('treeApprovalPage.col.girth')}
                   </th>
                   <th scope="col" className={styles.num}>
-                    {t('treeApproval.col.volume')}
+                    {t('treeApprovalPage.col.volume')}
                   </th>
-                  <th scope="col">{t('treeApproval.col.status')}</th>
-                  <th scope="col">{t('treeApproval.col.surveyedBy')}</th>
-                  <th scope="col">{t('treeApproval.col.details')}</th>
+                  <th scope="col">{t('treeApprovalPage.col.status')}</th>
+                  <th scope="col">{t('treeApprovalPage.col.surveyedBy')}</th>
+                  <th scope="col">{t('treeApprovalPage.col.details')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,7 +174,7 @@ export function ApprovalTable() {
                         onClick={() => openReview(tree.id)}
                       >
                         {tree.status === 'PENDING'
-                          ? t('treeApproval.review.reviewBtn')
+                          ? t('treeApprovalPage.review.reviewBtn')
                           : t('common.view')}
                       </Button>
                     </td>
@@ -187,7 +187,7 @@ export function ApprovalTable() {
       </div>
 
       {reviewTree && (
-        <TreeReviewDialog
+        <TreeReviewPanel
           key={reviewTree.id}
           tree={reviewTree}
           canDecide={canApprove && reviewTree.status === 'PENDING'}

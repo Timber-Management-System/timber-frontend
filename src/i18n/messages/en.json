@@ -1,5 +1,5 @@
 {
-  "TreeApproval": {
+  "treeApprovalPage": {
     "title": "Tree Approval",
     "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",
     "filter": {
@@ -38,6 +38,7 @@
     "showing": "Showing {count} trees",
     "review": {
       "title": "Tree Review",
+      "photo": "Tree photo",
       "reviewBtn": "Review",
       "species": "Species",
       "siteLot": "Site / Lot",
