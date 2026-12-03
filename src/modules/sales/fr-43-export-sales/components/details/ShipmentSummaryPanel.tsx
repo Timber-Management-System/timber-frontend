@@ -59,7 +59,9 @@ export function ShipmentSummaryPanel({ item }: { item: ExportSaleItem }) {
   if (item.decisionReason) {
     shipmentRows.push(['decisionReason', t('exportSales.field.decisionReason'), item.decisionReason]);
   }
-
+  if (item.dispatchNote) {
+    shipmentRows.push(['dispatchNote', t('exportSales.field.dispatchNote'), item.dispatchNote]);
+  }
   return (
     <section className={styles.panelCard} aria-labelledby="shipment-summary-heading">
       <h3 id="shipment-summary-heading" className={styles.panelHeading}>
@@ -68,7 +70,12 @@ export function ShipmentSummaryPanel({ item }: { item: ExportSaleItem }) {
 
       <dl className={styles.shipmentGrid}>
         {shipmentRows.map(([key, label, value]) => (
-          <div key={key} className={key === 'note' || key === 'decisionReason' ? styles.shipmentFullRow : undefined}>
+          <div
+            key={key}
+            className={
+              key === 'note' || key === 'decisionReason' || key === 'dispatchNote' ? styles.shipmentFullRow : undefined
+            }
+          >
             <dt>{label}</dt>
             <dd>{value}</dd>
           </div>

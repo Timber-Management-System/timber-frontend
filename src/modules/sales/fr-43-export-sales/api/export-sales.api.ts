@@ -9,13 +9,14 @@
  */
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
-import { computeDocumentStatus, isCancellable, isDecidable, isEditable } from '../components/status';
+import { computeDocumentStatus, isCancellable, isDecidable, isDispatchable, isEditable } from '../components/status';
 import type {
   ExportDocType,
   ExportDocument,
   ExportDocumentUploadInput,
   ExportDocumentVerificationInput,
   ExportSaleDecision,
+  ExportSaleDispatchInput,
   ExportSaleInput,
   ExportSaleItem,
   ExportSaleRevisionRequestInput,
@@ -395,12 +396,46 @@ export async function decideExportSale(
       };
     }
 
-    if (!isCancellable(item.orderStatus)) throw new MockApiError('ALREADY_DECIDED', 409);
+if (!isCancellable(item.orderStatus)) throw new MockApiError('ALREADY_DECIDED', 409);
     return {
       ...item,
       orderStatus: 'CANCELLED',
       revisionRequest: undefined,
       decisionReason: cleanReason || undefined,
+    };
+  });
+}
+
+/** Marks a DOCS_READY export order as physically dispatched (Transport authority). */
+export async function dispatchExportSale(
+  id: string,
+  payload: ExportSaleDispatchInput,
+): Promise<ExportSaleItem> {
+  const cleanDate = payload.dispatchDate.trim();
+  const cleanNote = payload.note?.trim() ?? '';
+  if (!cleanDate) {
+    throw new MockApiError('DISPATCH_DATE_REQUIRED', 400);
+  }
+  if (!USE_MOCK_API) {
+    return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/dispatch`, {
+      dispatchDate: cleanDate,
+      note: cleanNote || undefined,
+    });
+  }
+  await mockDelay();
+  return changeMockItem(id, (item) => {
+    if (!isDispatchable(item.orderStatus)) {
+      throw new MockApiError('NOT_DISPATCHABLE', 409);
+    }
+    const orderDate = item.orderDate ? item.orderDate.slice(0, 10) : '';
+    if (orderDate && cleanDate < orderDate) {
+      throw new MockApiError('DISPATCH_BEFORE_ORDER', 400);
+    }
+    return {
+      ...item,
+      orderStatus: 'DISPATCHED',
+      dispatchDate: cleanDate,
+      dispatchNote: cleanNote || undefined,
     };
   });
 }

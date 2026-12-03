@@ -1711,11 +1711,19 @@
     "docUploadedMsg": "{ref} හි අපනයන ලේඛනය යාවත්කාලීන කරන ලදී.",
     "approvedMsg": "{ref} පිටත් කිරීමට නිදහස් කරන ලදී.",
     "rejectedMsg": "{ref} අවලංගු කරන ලදී.",
+    "dispatchedMsg": "{ref} පිටත් කළ ලෙස සලකුණු කරන ලදී.",
+    "markAsDispatched": "පිටත් කළ ලෙස සලකුණු කරන්න",
+    "dispatchDialogTitle": "{ref} පිටත් කළ ලෙස සලකුණු කරන්නද?",
+    "dispatchDialogText": "මෙම නැව්ගත කිරීම සඳහා භෞතික පිටත් කළ දිනය සහ විකල්ප ප්‍රවාහන භාරදීමේ සටහන තහවුරු කරන්න.",
+    "dispatchNoteLabel": "පිටත් කිරීමේ සටහන",
+    "dispatchNotePlaceholder": "වාහන අංකය, බහාලුම් මුද්‍රාව හෝ භාරදීමේ සටහන්…",
+    "docsReadyForTransport": "BR-12 ලේඛන අනුමත කර ඇත. නැව්ගත කිරීම අංගනයෙන් පිටත් වූ පසු පිටත් කිරීම තහවුරු කරන්න.",
+    "docsReadyAwaitingTransport": "BR-12 ලේඛන අනුමත කර ඇති අතර ප්‍රවාහන අංශයේ පිටත් කිරීම සඳහා සූදානම්ය.",
     "orderStatus": {
       "DRAFT": "කෙටුම්පත",
       "PENDING_DOCS": "ලේඛන අපේක්ෂිතයි",
       "REVISION_REQUIRED": "සංශෝධනය අවශ්‍යයි",
-      "DOCS_READY": "ලේඛන සූදානම්",
+      "DOCS_READY": "පිටත් කිරීමට සූදානම්",
       "DISPATCHED": "පිටත් කරන ලදී",
       "DELIVERED": "භාර දෙන ලදී",
       "CANCELLED": "අවලංගු කළා"
@@ -1746,13 +1754,15 @@
       "orderStatus": "ඇණවුම් තත්ත්වය",
       "documentStatus": "ලේඛන",
       "updatedAt": "අවසන් යාවත්කාලීනය",
-      "decisionReason": "තීරණ සටහන"
+      "decisionReason": "තීරණ සටහන",
+      "dispatchNote": "පිටත් කිරීමේ සටහන"
     },
     "validation": {
       "fileType": "PDF, JPG, PNG, Excel, Word හෝ CSV ගොනු පමණක් අවසර දෙනු ලැබේ.",
       "fileTooLarge": "ගොනුව විශාල වැඩිය ({size} MB). උපරිම ප්‍රමාණය 10 MB වේ.",
       "orderDateTooOld": "ඇණවුම් දිනය දින 7කට වඩා පැරණි විය නොහැක.",
       "etdBeforeOrder": "ETD ඇණවුම් දිනයට වඩා පෙර විය නොහැක.",
+      "dispatchBeforeOrder": "පිටත් කළ දිනය ඇණවුම් දිනයට වඩා පෙර විය නොහැක.",
       "maxTwoDecimals": "දශම ස්ථාන 2ක් දක්වා වලංගු ධන සංඛ්‍යාවක් ඇතුළත් කරන්න.",
       "volumeRange": "පරිමාව 0.01 සහ 10,000 m³ අතර විය යුතුය.",
       "valueRange": "ගිවිසුම් වටිනාකම 1 සහ 100,000,000 අතර විය යුතුය.",

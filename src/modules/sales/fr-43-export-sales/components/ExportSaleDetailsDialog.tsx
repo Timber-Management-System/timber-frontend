@@ -51,7 +51,7 @@ import {
   revisionFieldLabelKey,
 } from './revision';
 
-import { docTypeKey, isCancellable, isDecidable } from './status';
+import { docTypeKey, isCancellable, isDecidable, isDispatchable } from './status';
 
 const DOC_PREFIX: Record<ExportDocType, string> = {
   EXPORT_PERMIT: 'EP',
@@ -74,6 +74,7 @@ export function ExportSaleDetailsDialog({
   onEdit,
   onApprove,
   onReject,
+  onDispatch,
 }: {
   item: ExportSaleItem;
   onClose: () => void;
@@ -81,6 +82,7 @@ export function ExportSaleDetailsDialog({
   onEdit?: () => void;
   onApprove?: () => void;
   onReject?: () => void;
+  onDispatch?: () => void;
 }) {
   const t = useT();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -120,6 +122,7 @@ export function ExportSaleDetailsDialog({
   const inRevision = isInRevision(item);
   const decidable = isDecidable(item.orderStatus);
   const cancellable = isCancellable(item.orderStatus);
+  const dispatchable = isDispatchable(item.orderStatus);
   const isActionBusy = transitioning || busyDoc !== null;
   const hasEditPermission = Boolean(onEdit);
   const canEditOrder = Boolean(onEdit && canEditOrderDetails(item));
@@ -381,6 +384,11 @@ export function ExportSaleDetailsDialog({
                 {t('exportSales.releaseForDispatch')}
               </Button>
             )}
+            {dispatchable && onDispatch && (
+              <Button onClick={onDispatch} disabled={isActionBusy}>
+                {t('exportSales.markAsDispatched')}
+              </Button>
+            )}
           </>
         }
       >
@@ -462,6 +470,11 @@ export function ExportSaleDetailsDialog({
           {readyForRelease && (
             <Callout tone="ok">
               {onApprove ? t('exportSales.br12ReadyForManagement') : t('exportSales.br12AwaitingManagement')}
+            </Callout>
+          )}
+          {dispatchable && (
+            <Callout tone="ok">
+              {onDispatch ? t('exportSales.docsReadyForTransport') : t('exportSales.docsReadyAwaitingTransport')}
             </Callout>
           )}
 

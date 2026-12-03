@@ -5,7 +5,6 @@
  * is published in docs/api/.
  */
 
-
 /** Aggregate document readiness for table badges and BR-12 checks. */
 export type DocumentStatus = 'MISSING' | 'PENDING' | 'APPROVED';
 
@@ -13,15 +12,7 @@ export type DocumentStatus = 'MISSING' | 'PENDING' | 'APPROVED';
 export type ExportDocStatus = 'MISSING' | 'PENDING' | 'READY';
 
 export type ExportOrderStatus =
-  | 'DRAFT'
-  | 'PENDING_DOCS'
-  | 'REVISION_REQUIRED'
-  | 'DOCS_READY'
-  | 'DISPATCHED'
-  | 'DELIVERED'
-  | 'CANCELLED';
-
-
+  'DRAFT' | 'PENDING_DOCS' | 'REVISION_REQUIRED' | 'DOCS_READY' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED';
 
 /** Approver checklist verification state for each uploaded export document. */
 export type ExportDocVerificationStatus = 'UNVERIFIED' | 'VERIFIED' | 'DEFECTIVE';
@@ -111,6 +102,8 @@ export interface ExportSaleItem {
   documents: ExportDocument[];
   /** Audit note saved when releasing for dispatch or cancelling/rejecting. */
   decisionReason?: string;
+  /** Optional handover/vehicle/seal note recorded by Transport on physical dispatch. */
+  dispatchNote?: string;
   updatedAt: string; // ISO timestamp
 }
 
@@ -161,4 +154,9 @@ export interface ExportSaleRevisionRequestInput {
   allowedDocTypes: ExportDocType[];
   allowedFields: RevisionEditableField[];
   docDefectNotes?: Partial<Record<ExportDocType, string>>;
+}
+
+export interface ExportSaleDispatchInput {
+  dispatchDate: string; // YYYY-MM-DD
+  note?: string;
 }

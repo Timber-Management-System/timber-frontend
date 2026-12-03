@@ -51,9 +51,10 @@ export const isEditable = (status: ExportOrderStatus) => status === 'DRAFT' || s
 export const isDecidable = (status: ExportOrderStatus) => status === 'PENDING_DOCS';
 
 /** Orders pending review or in revision can still be cancelled with an audit reason (BR-09). */
-export const isCancellable = (status: ExportOrderStatus) =>
-  status === 'PENDING_DOCS' || status === 'REVISION_REQUIRED';
+export const isCancellable = (status: ExportOrderStatus) => status === 'PENDING_DOCS' || status === 'REVISION_REQUIRED';
 
+/** Orders cleared for BR-12 (DOCS_READY) can be marked as physically dispatched by Transport. */
+export const isDispatchable = (status: ExportOrderStatus) => status === 'DOCS_READY';
 /** Returns mandatory pre-dispatch documents (BR-12) that are not yet uploaded (READY). */
 export function getBlockingDocuments(documents: ExportDocument[]): ExportDocument[] {
   return documents.filter((doc) => doc.requiredBeforeDispatch && doc.status !== 'READY');

@@ -22,20 +22,27 @@ import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { decideExportSale } from '../api/export-sales.api';
+import { decideExportSale, dispatchExportSale } from '../api/export-sales.api';
 import { useExportSales } from '../hooks/useExportSales';
-import type { ExportOrderStatus, ExportSaleDecision, ExportSaleItem } from '../types/export-sales.types';
-
+import type {
+  ExportOrderStatus,
+  ExportSaleDecision,
+  ExportSaleDispatchInput,
+  ExportSaleItem,
+} from '../types/export-sales.types';
 import { DispatchReleaseDialog } from './details/DispatchReleaseDialog';
+import { MarkDispatchedDialog } from './details/MarkDispatchedDialog';
 import { ExportSalesStats, matchesQuickFilter, type QuickFilter } from './list/ExportSalesStats';
 import { ExportSalesTable, downloadExportSalesCsv } from './list/ExportSalesTable';
+
 import { canEditOrderDetails, isReadyForDispatchRelease } from './revision';
-import { isCancellable, isDecidable, orderStatusKey } from './status';
+import { isCancellable, isDecidable, isDispatchable, orderStatusKey } from './status';
 import { ExportSaleDetailsDialog } from './ExportSaleDetailsDialog';
 import { ExportSaleFormDialog } from './ExportSaleFormDialog';
 import styles from './ExportSalesPage.module.css';
 
 const AREA: Area = 'customers-sales';
+const TRANSPORT_AREA: Area = 'transport';
 const ALL_STATUSES: ExportOrderStatus[] = [
   'DRAFT',
   'PENDING_DOCS',
@@ -52,6 +59,7 @@ type Popup =
   | { kind: 'edit'; itemId: string }
   | { kind: 'approve'; itemId: string }
   | { kind: 'reject'; itemId: string }
+  | { kind: 'dispatch'; itemId: string }
   | null;
 
 export function ExportSalesPage() {
@@ -60,12 +68,15 @@ export function ExportSalesPage() {
   const canCreate = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
   const canApprove = usePermission(AREA, 'A');
+  const canDispatch = usePermission(TRANSPORT_AREA, 'U');
 
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState('');
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ExportOrderStatus | 'ALL'>('ALL');
+  // `null` defers to role default (DOCS_READY for Transport, ALL for others) until the user changes it.
+  const [statusFilterChoice, setStatusFilterChoice] = useState<ExportOrderStatus | 'ALL' | null>(null);
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('ALL');
+  const statusFilter: ExportOrderStatus | 'ALL' = statusFilterChoice ?? (canDispatch ? 'DOCS_READY' : 'ALL');
 
   const close = () => setPopup(null);
   const open = (next: Popup) => {
@@ -103,6 +114,11 @@ export function ExportSalesPage() {
     );
   }
 
+  async function markDispatched(item: ExportSaleItem, input: ExportSaleDispatchInput) {
+    const updated = await dispatchExportSale(item.id, input);
+    saved(updated, t('exportSales.dispatchedMsg', { ref: item.reference }));
+  }
+
   function actionsFor(item: ExportSaleItem): RowMenuItem[] {
     const actions: RowMenuItem[] = [
       { label: t('common.view'), icon: 'eye', onSelect: () => open({ kind: 'view', itemId: item.id }) },
@@ -121,6 +137,14 @@ export function ExportSalesPage() {
         label: t('exportSales.releaseForDispatch'),
         icon: 'check',
         onSelect: () => open({ kind: 'approve', itemId: item.id }),
+      });
+    }
+
+    if (canDispatch && isDispatchable(item.orderStatus)) {
+      actions.push({
+        label: t('exportSales.markAsDispatched'),
+        icon: 'truck',
+        onSelect: () => open({ kind: 'dispatch', itemId: item.id }),
       });
     }
 
@@ -152,13 +176,14 @@ export function ExportSalesPage() {
     });
   }, [items, search, statusFilter, quickFilter]);
   const hasActiveFilters = search.trim() !== '' || statusFilter !== 'ALL' || quickFilter !== 'ALL';
+
   function clearFilters() {
     setSearch('');
-    setStatusFilter('ALL');
+    setStatusFilterChoice('ALL');
     setQuickFilter('ALL');
   }
   function applyQuickFilter(next: QuickFilter) {
-    setStatusFilter('ALL');
+    setStatusFilterChoice('ALL');
     setQuickFilter((current) => (current === next ? 'ALL' : next));
   }
 
@@ -211,7 +236,7 @@ export function ExportSalesPage() {
           value={statusFilter}
           onChange={(e) => {
             setQuickFilter('ALL');
-            setStatusFilter(e.target.value as ExportOrderStatus | 'ALL');
+            setStatusFilterChoice(e.target.value as ExportOrderStatus | 'ALL');
           }}
           aria-label={t('exportSales.filterAria')}
         >
@@ -286,6 +311,7 @@ export function ExportSalesPage() {
           onEdit={canEdit ? () => open({ kind: 'edit', itemId: viewedItem.id }) : undefined}
           onApprove={canApprove ? () => open({ kind: 'approve', itemId: viewedItem.id }) : undefined}
           onReject={canApprove ? () => open({ kind: 'reject', itemId: viewedItem.id }) : undefined}
+          onDispatch={canDispatch ? () => open({ kind: 'dispatch', itemId: viewedItem.id }) : undefined}
         />
       )}
 
@@ -294,6 +320,13 @@ export function ExportSalesPage() {
           item={activeItem}
           onClose={close}
           onConfirm={(reason) => decide(activeItem, 'APPROVED', reason)}
+        />
+      )}
+      {popup?.kind === 'dispatch' && activeItem && (
+        <MarkDispatchedDialog
+          item={activeItem}
+          onClose={close}
+          onConfirm={(input) => markDispatched(activeItem, input)}
         />
       )}
 
