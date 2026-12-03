@@ -630,7 +630,7 @@ export default function DispatchPage() {
             <label style={{ fontSize: "12px", fontWeight: 600 }}>
               Sales Order
             </label>
-            <select
+            <select aria-label="Sales Order"
               value={selectedOrderNo}
               onChange={(e) => handleSelectOrder(e.target.value)}
               style={{ ...controlStyle, fontWeight: 700, minWidth: "150px" }}
@@ -664,7 +664,7 @@ export default function DispatchPage() {
             >
               Deliver To (Customer Name)
             </label>
-            <input
+            <input aria-label="Deliver To (Customer Name)"
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
@@ -684,7 +684,7 @@ export default function DispatchPage() {
             >
               Delivery Date
             </label>
-            <input
+            <input aria-label="Delivery Date"
               type="date"
               value={deliveryDate}
               onChange={(e) => setDeliveryDate(e.target.value)}
@@ -704,7 +704,7 @@ export default function DispatchPage() {
             >
               Status
             </label>
-            <select
+            <select aria-label="Status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               style={{ ...controlStyle, width: "100%", fontWeight: 600 }}
@@ -727,7 +727,7 @@ export default function DispatchPage() {
             >
               Delivery Address
             </label>
-            <input
+            <input aria-label="Delivery Address"
               type="text"
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
@@ -747,7 +747,7 @@ export default function DispatchPage() {
             >
               Mobile
             </label>
-            <input
+            <input aria-label="Mobile"
               type="text"
               value={customerMobile}
               onChange={(e) => setCustomerMobile(e.target.value)}
@@ -774,7 +774,7 @@ export default function DispatchPage() {
               >
                 Vehicle
               </label>
-              <input
+              <input aria-label="Vehicle"
                 type="text"
                 value={vehicle}
                 onChange={(e) => setVehicle(e.target.value)}
@@ -794,7 +794,7 @@ export default function DispatchPage() {
               >
                 Driver
               </label>
-              <input
+              <input aria-label="Driver"
                 type="text"
                 value={driver}
                 onChange={(e) => setDriver(e.target.value)}
@@ -1028,7 +1028,7 @@ export default function DispatchPage() {
                     </td>
                     <td style={{ padding: "12px" }}>
                       <input
-                        type="number"
+                        aria-label="Dispatch quantity" type="number"
                         min={0}
                         max={item.reservedQty}
                         value={item.dispatchQty}
