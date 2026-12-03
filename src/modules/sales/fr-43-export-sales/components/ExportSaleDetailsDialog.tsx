@@ -243,44 +243,40 @@ export function ExportSaleDetailsDialog({
       setBusyDoc(null);
     }
   }
-
-  async function handleStageTransition(target: 'DRAFT' | 'PENDING_DOCS') {
+async function handleSubmitOrder() {
     if (!onUpdated || actionLockRef.current) return;
 
-    if (target === 'PENDING_DOCS') {
-      const formValues: ExportSaleFormValues = {
-        orderDate: item.orderDate ? item.orderDate.slice(0, 10) : '',
-        etd: item.etd ? item.etd.slice(0, 10) : '',
-        customerName: item.customerName ?? '',
-        destinationCountry: item.destinationCountry ?? '',
-        incoterm: item.incoterm ?? '',
-        container: item.container ?? '',
-        speciesGrade: item.speciesGrade ?? '',
-        currency: item.currency,
-        volumeM3: item.volumeM3 === undefined ? '' : String(item.volumeM3),
-        totalValue: item.totalValue === undefined ? '' : String(item.totalValue),
-        note: item.note ?? '',
-      };
+    const formValues: ExportSaleFormValues = {
+      orderDate: item.orderDate ? item.orderDate.slice(0, 10) : '',
+      etd: item.etd ? item.etd.slice(0, 10) : '',
+      customerName: item.customerName ?? '',
+      destinationCountry: item.destinationCountry ?? '',
+      incoterm: item.incoterm ?? '',
+      container: item.container ?? '',
+      speciesGrade: item.speciesGrade ?? '',
+      currency: item.currency,
+      volumeM3: item.volumeM3 === undefined ? '' : String(item.volumeM3),
+      totalValue: item.totalValue === undefined ? '' : String(item.totalValue),
+      note: item.note ?? '',
+    };
 
-      const found = validateExportSale(formValues, undefined, {
-        originalOrderDate: item.orderDate?.slice(0, 10),
-        isDraft: false,
-      });
+    const found = validateExportSale(formValues, undefined, {
+      originalOrderDate: item.orderDate?.slice(0, 10),
+      isDraft: false,
+    });
 
-      if (Object.keys(found).length > 0) {
-        showError(t('exportSales.submitIncomplete'));
-        return;
-      }
+    if (Object.keys(found).length > 0) {
+      showError(t('exportSales.submitIncomplete'));
+      return;
     }
 
     actionLockRef.current = true;
     setTransitioning(true);
     setUploadError(null);
     try {
-      const updated = await transitionExportSaleStage(item.id, target);
-      const msgKey = target === 'PENDING_DOCS' ? 'exportSales.submittedMsg' : 'exportSales.returnedToDraftMsg';
+      const updated = await transitionExportSaleStage(item.id, 'PENDING_DOCS');
       setFeedbackSeq((n) => n + 1);
-      onUpdated(updated, t(msgKey, { ref: updated.reference }));
+      onUpdated(updated, t('exportSales.submittedMsg', { ref: updated.reference }));
     } catch {
       showError(t('common.saveError'));
     } finally {
@@ -288,6 +284,7 @@ export function ExportSaleDetailsDialog({
       setTransitioning(false);
     }
   }
+  
   async function handleResubmitRevision() {
     if (!onUpdated || actionLockRef.current) return;
     if (pendingRevisionDocs.length > 0) {
@@ -345,25 +342,16 @@ export function ExportSaleDetailsDialog({
                 {inRevision ? t('exportSales.editAllowedFields') : t('common.edit')}
               </Button>
             )}
-            {hasEditPermission && onUpdated && item.orderStatus === 'PENDING_DOCS' && !readyForRelease && (
-              <Button
-                variant="secondary"
-                onClick={() => void handleStageTransition('DRAFT')}
-                loading={transitioning}
-                disabled={busyDoc !== null}
-              >
-                {t('exportSales.returnToDraft')}
-              </Button>
-            )}
             {hasEditPermission && onUpdated && item.orderStatus === 'DRAFT' && (
               <Button
-                onClick={() => void handleStageTransition('PENDING_DOCS')}
+                onClick={() => void handleSubmitOrder()}
                 loading={transitioning}
                 disabled={busyDoc !== null}
               >
                 {t('exportSales.submitOrder')}
               </Button>
             )}
+         
             {hasEditPermission && onUpdated && inRevision && (
               <Button onClick={() => void handleResubmitRevision()} loading={transitioning} disabled={busyDoc !== null}>
                 {t('exportSales.resubmitRevision')}

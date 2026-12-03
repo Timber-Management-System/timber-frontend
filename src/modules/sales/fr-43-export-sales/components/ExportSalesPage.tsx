@@ -7,6 +7,7 @@
  *   Reference / ••• > View -> ExportSaleDetailsDialog (S-08.12 documents & verification review)
  *   ••• > Edit -> ExportSaleFormDialog (draft, pending docs, or allowed fields in revision)
  *   ••• > Release for dispatch -> DispatchReleaseDialog (verified BR-12 summary)
+ *   ••• > Mark as dispatched -> MarkDispatchedDialog (Transport authority)
  *   ••• > Reject -> ConfirmDialog (BR-09 cancellation with required reason)
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
