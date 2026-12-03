@@ -1,11 +1,5 @@
-import { ReplantingRecordDetails } from '@/modules/site-tree/fr-14-replanting';
+import { redirect } from 'next/navigation';
 
-interface PageProps {
-  params: Promise<{ id: string }>;
-}
-
-export default async function Page({ params }: PageProps) {
-  const { id } = await params;
-
-  return <ReplantingRecordDetails recordId={id} />;
+export default function ReplantingRecordPage() {
+  redirect('/site-tree/replanting');
 }

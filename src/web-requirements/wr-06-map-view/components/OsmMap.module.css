@@ -1,0 +1,137 @@
+.map {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-subtle);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.map:active {
+  cursor: grabbing;
+}
+
+.map:focus-visible {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: 2px;
+}
+
+.tile {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* A round pin; the point of the pin is its bottom centre. */
+.pin {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-top: -22px;
+  transform: rotate(-45deg);
+  transform-origin: 0 100%;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--tt-green-700);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.pin:focus-visible {
+  outline: 2px solid var(--tt-text-primary);
+  outline-offset: 2px;
+}
+
+.ok {
+  background: var(--tt-green-500);
+}
+
+.warn {
+  background: var(--warn-solid);
+}
+
+.crit {
+  background: var(--crit-solid);
+}
+
+.neutral {
+  background: var(--tt-text-muted);
+}
+
+.brand {
+  background: var(--tt-green-700);
+}
+
+.selected {
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  margin-top: -28px;
+  border-color: var(--tt-amber-500);
+}
+
+.pinLabel {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -56px);
+  padding: 2px 8px;
+  border-radius: var(--radius-item);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+  color: var(--tt-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: var(--radius-item);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.controls button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--tt-text-primary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.controls button + button {
+  border-top: 1px solid var(--tt-border-default);
+}
+
+.controls button:hover {
+  background: var(--tt-surface-subtle);
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: -2px;
+}
+
+.credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 6px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--tt-text-primary);
+  font-size: 11px;
+}
