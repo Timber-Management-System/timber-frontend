@@ -73,6 +73,31 @@
       "status": "තත්ත්වය"
     }
   },
+    "fellingWorkOrders": {
+    "form": {
+      "eyebrow": "දැව කැපීමේ වැඩ ඇණවුම්",
+      "addTitle": "දැව කැපීමේ වැඩ ඇණවුමක් එක් කරන්න",
+      "editTitle": "දැව කැපීමේ වැඩ ඇණවුම සංස්කරණය කරන්න",
+      "description": "වැඩ ඇණවුමේ තොරතුරු ඇතුළත් කරන්න.",
+      "sectionTitle": "වැඩ ඇණවුම් තොරතුරු",
+      "saveError": "වැඩ ඇණවුම සුරැකීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න."
+    },
+    "details": {
+      "title": "දැව කැපීමේ වැඩ ඇණවුමේ විස්තර",
+      "description": "වැඩ ඇණවුම් අංකය: {workOrderId}",
+      "sectionTitle": "වැඩ ඇණවුම් තොරතුරු"
+    },
+    "fields": {
+      "workOrderId": "වැඩ ඇණවුම් අංකය",
+      "scheduledDate": "නියමිත දිනය",
+      "site": "ස්ථානය",
+      "assignedTeam": "පවරා ඇති කණ්ඩායම",
+      "equipment": "උපකරණ",
+      "equipmentPlaceholder": "කොමා මඟින් වෙන් කර උපකරණ ඇතුළත් කරන්න",
+      "supervisor": "අධීක්ෂක",
+      "status": "තත්ත්වය"
+    }
+  },
   "status": {
     "pending": "පොරොත්තුවෙන්",
     "approved": "අනුමතයි",

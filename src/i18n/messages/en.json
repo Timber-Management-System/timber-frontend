@@ -758,6 +758,33 @@
       "status": "Status"
        }
   },
+
+    "fellingWorkOrders": {
+    "form": {
+      "eyebrow": "Felling Work Orders",
+      "addTitle": "Add Felling Work Order",
+      "editTitle": "Edit Felling Work Order",
+      "description": "Enter the work order information.",
+      "sectionTitle": "Work Order Information",
+      "saveError": "Unable to save work order. Please try again."
+    },
+    "details": {
+      "title": "Felling Work Order Details",
+      "description": "View the details of this felling work order. Work Order ID: {workOrderId}",
+      "sectionTitle": "Work Order Information"
+    },
+    "fields": {
+      "workOrderId": "Work Order ID",
+      "scheduledDate": "Scheduled Date",
+      "site": "Site",
+      "assignedTeam": "Assigned Team",
+      "equipment": "Equipment",
+      "equipmentPlaceholder": "Enter equipment separated by commas",
+      "supervisor": "Supervisor",
+      "status": "Status"
+    }
+  },
+
   "notifications": {
     "title": "Notifications",
     "bell": "Notifications, {count} unread",

@@ -1,3 +1,4 @@
+
 import type { FellingWorkOrderCreateInput } from '../types/work-orders.types';
 
 export function validateWorkOrder(
@@ -5,24 +6,24 @@ export function validateWorkOrder(
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
-  if (!data.scheduledDate) {
-    errors.scheduledDate = 'Scheduled date is required';
+  if (!data.scheduledDate.trim()) {
+    errors.scheduledDate = 'validation.required';
   }
 
   if (!data.site.trim()) {
-    errors.site = 'Site is required';
+    errors.site = 'validation.required';
   }
 
   if (!data.assignedTeam.trim()) {
-    errors.assignedTeam = 'Assigned team is required';
+    errors.assignedTeam = 'validation.required';
   }
 
   if (data.equipment.length === 0) {
-    errors.equipment = 'At least one equipment is required';
+    errors.equipment = 'validation.required';
   }
 
   if (!data.supervisor.trim()) {
-    errors.supervisor = 'Supervisor is required';
+    errors.supervisor = 'validation.required';
   }
 
   return errors;
