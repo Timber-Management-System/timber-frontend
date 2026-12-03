@@ -77,6 +77,31 @@
     "status": "நிலை"
   }
 },
+  "fellingWorkOrders": {
+    "form": {
+      "eyebrow": "மர வெட்டுப் பணி ஆணைகள்",
+      "addTitle": "மர வெட்டுப் பணி ஆணையைச் சேர்க்கவும்",
+      "editTitle": "மர வெட்டுப் பணி ஆணையைத் திருத்தவும்",
+      "description": "பணி ஆணை விவரங்களை உள்ளிடவும்.",
+      "sectionTitle": "பணி ஆணைத் தகவல்",
+      "saveError": "பணி ஆணையைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+    },
+    "details": {
+      "title": "மர வெட்டுப் பணி ஆணை விவரங்கள்",
+      "description": "பணி ஆணை எண்: {workOrderId}",
+      "sectionTitle": "பணி ஆணைத் தகவல்"
+    },
+    "fields": {
+      "workOrderId": "பணி ஆணை எண்",
+      "scheduledDate": "திட்டமிடப்பட்ட தேதி",
+      "site": "இடம்",
+      "assignedTeam": "ஒதுக்கப்பட்ட குழு",
+      "equipment": "உபகரணங்கள்",
+      "equipmentPlaceholder": "கமாவால் பிரித்து உபகரணங்களை உள்ளிடவும்",
+      "supervisor": "மேற்பார்வையாளர்",
+      "status": "நிலை"
+    }
+  },
   "status": {
     "pending": "நிலுவையில்",
     "approved": "அங்கீகரிக்கப்பட்டது",

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, type FormEvent } from 'react';
@@ -7,6 +8,7 @@ import { FormSection } from '@/shared/components/ui/FormSection';
 import { TextField } from '@/shared/components/ui/TextField';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { Button } from '@/shared/components/ui/Button';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type {
   FellingWorkOrder,
@@ -25,6 +27,8 @@ export function WorkOrderFormDialog({
   onClose,
   onSaved,
 }: WorkOrderFormDialogProps) {
+  const t = useT();
+
   const [scheduledDate, setScheduledDate] = useState(item?.scheduledDate ?? '');
   const [site, setSite] = useState(item?.site ?? '');
   const [assignedTeam, setAssignedTeam] = useState(item?.assignedTeam ?? '');
@@ -61,7 +65,7 @@ export function WorkOrderFormDialog({
       await onSaved(data);
       onClose();
     } catch {
-      setSaveError('Unable to save work order. Please try again.');
+      setSaveError(t('fellingWorkOrders.form.saveError'));
     } finally {
       setSaving(false);
     }
@@ -69,65 +73,75 @@ export function WorkOrderFormDialog({
 
   return (
     <Dialog
-    open={true}
-      title={item ? 'Edit Felling Work Order' : 'Add Felling Work Order'}
-      eyebrow="Felling Management"
-      description="Enter the work order details below."
+      open={true}
+      title={
+        item
+          ? t('fellingWorkOrders.form.editTitle')
+          : t('fellingWorkOrders.form.addTitle')
+      }
+      eyebrow={t('fellingWorkOrders.form.eyebrow')}
+      description={t('fellingWorkOrders.form.description')}
+      closeLabel={t('common.close')}
       onClose={onClose}
       size="lg"
       bodyTone="sections"
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t('common.cancel')}
           </Button>
+
           <Button type="submit" form="work-order-form" disabled={saving}>
-            {saving ? 'Saving...' : item ? 'Update Work Order' : 'Save Work Order'}
+            {saving
+              ? t('common.saving')
+              : item
+                ? t('common.saveChanges')
+                : t('common.save')}
           </Button>
         </>
       }
     >
       <form id="work-order-form" onSubmit={handleSubmit}>
-        <FormSection title="Work Order Information">
+        <FormSection title={t('fellingWorkOrders.form.sectionTitle')}>
           <TextField
-            label="Scheduled Date"
+            label={t('fellingWorkOrders.fields.scheduledDate')}
             type="date"
             value={scheduledDate}
             onChange={(event) => setScheduledDate(event.target.value)}
-            error={errors.scheduledDate}
+            error={errors.scheduledDate ? t(errors.scheduledDate) : undefined}
           />
 
           <TextField
-            label="Site"
+            label={t('fellingWorkOrders.fields.site')}
             value={site}
             onChange={(event) => setSite(event.target.value)}
-            error={errors.site}
+            error={errors.site ? t(errors.site) : undefined}
           />
 
           <TextField
-            label="Assigned Team"
+            label={t('fellingWorkOrders.fields.assignedTeam')}
             value={assignedTeam}
             onChange={(event) => setAssignedTeam(event.target.value)}
-            error={errors.assignedTeam}
+            error={errors.assignedTeam ? t(errors.assignedTeam) : undefined}
           />
 
           <TextField
-            label="Equipment"
+            label={t('fellingWorkOrders.fields.equipment')}
             value={equipment}
             onChange={(event) => setEquipment(event.target.value)}
-            error={errors.equipment}
-            placeholder="Enter equipment separated by commas"
+            error={errors.equipment ? t(errors.equipment) : undefined}
+            placeholder={t('fellingWorkOrders.fields.equipmentPlaceholder')}
           />
 
           <TextField
-            label="Supervisor"
+            label={t('fellingWorkOrders.fields.supervisor')}
             value={supervisor}
             onChange={(event) => setSupervisor(event.target.value)}
-            error={errors.supervisor}
+            error={errors.supervisor ? t(errors.supervisor) : undefined}
           />
 
           <SelectField
-            label="Status"
+            label={t('fellingWorkOrders.fields.status')}
             value={status}
             onChange={(event) =>
               setStatus(event.target.value as FellingWorkOrder['status'])
