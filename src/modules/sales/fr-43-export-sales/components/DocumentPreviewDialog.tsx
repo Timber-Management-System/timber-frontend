@@ -9,7 +9,7 @@
  *   actions without external viewer libraries.
  */
 import { Badge } from '@/shared/components/ui/Badge';
-import { Button, buttonClassName } from '@/shared/components/ui/Button';
+import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Icon } from '@/shared/components/ui/Icon';
@@ -35,14 +35,24 @@ export function DocumentPreviewDialog({
   const t = useT();
   const previewUrl = resolvePreviewFileUrl(doc.fileUrl);
   const previewKind = classifyFilePreview(doc.fileName, doc.mimeType);
+
   const verificationStatus = getDocVerificationStatus(doc);
   const docLabel = t(docTypeKey(doc.type));
+  const canOpenInline = previewKind === 'pdf' || previewKind === 'image';
+
+  function triggerDownload() {
+    if (!previewUrl) return;
+    const link = document.createElement('a');
+    link.href = previewUrl;
+    link.download = doc.fileName ?? docLabel;
+    link.click();
+  }
 
   return (
     <Dialog
       open
       onClose={onClose}
-      size="lg"
+      size={previewUrl && canOpenInline ? 'lg' : 'md'}
       bodyTone="sections"
       eyebrow={t('exportSales.eyebrow')}
       title={t('exportSales.previewTitle', { doc: docLabel, ref: orderRef })}
@@ -55,23 +65,18 @@ export function DocumentPreviewDialog({
       footer={
         previewUrl ? (
           <>
-            <a
-              href={previewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClassName({ variant: 'secondary' })}
-            >
-              <Icon name="arrowUpRight" size={14} />
-              {t('exportSales.openNewTab')}
-            </a>
-            <a
-              href={previewUrl}
-              download={doc.fileName ?? `${doc.type.toLowerCase()}.file`}
-              className={buttonClassName({ variant: 'primary' })}
-            >
-              <Icon name="download" size={14} />
+            {canOpenInline && (
+              <Button
+                variant="secondary"
+                leftIcon={<Icon name="arrowUpRight" size={14} />}
+                onClick={() => window.open(previewUrl, '_blank', 'noopener,noreferrer')}
+              >
+                {t('exportSales.openNewTab')}
+              </Button>
+            )}
+            <Button leftIcon={<Icon name="download" size={14} />} onClick={triggerDownload}>
               {t('exportSales.downloadFile')}
-            </a>
+            </Button>
           </>
         ) : undefined
       }
@@ -115,31 +120,12 @@ export function DocumentPreviewDialog({
         ) : previewKind === 'image' ? (
           <DocumentImageViewer key={previewUrl} src={previewUrl} alt={doc.fileName ?? docLabel} />
         ) : (
-          <div className={styles.previewStage}>
-            <div className={styles.previewFallback}>
-              <Icon name="file" size={32} className={styles.previewFallbackIcon} />
-              <p className={styles.previewFallbackTitle}>{doc.fileName}</p>
-              <p className={styles.previewFallbackText}>{t('exportSales.previewOfficeNotice')}</p>
-              <div className={styles.previewFallbackActions}>
-                <a
-                  href={previewUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonClassName({ variant: 'secondary' })}
-                >
-                  <Icon name="arrowUpRight" size={14} />
-                  {t('exportSales.openNewTab')}
-                </a>
-                <a
-                  href={previewUrl}
-                  download={doc.fileName ?? `${doc.type.toLowerCase()}.file`}
-                  className={buttonClassName({ variant: 'primary' })}
-                >
-                  <Icon name="download" size={14} />
-                  {t('exportSales.downloadFile')}
-                </a>
-              </div>
-            </div>
+          <div className={styles.previewFallback}>
+            <span className={styles.previewFallbackIcon} aria-hidden="true">
+              <Icon name="file" size={28} />
+            </span>
+            <p className={styles.previewFallbackName}>{doc.fileName ?? docLabel}</p>
+            <p className={styles.previewFallbackText}>{t('exportSales.previewOfficeNotice')}</p>
           </div>
         )}
       </div>

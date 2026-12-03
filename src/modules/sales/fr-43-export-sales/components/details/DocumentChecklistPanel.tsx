@@ -55,6 +55,7 @@ export function DocumentChecklistPanel({
   const [editingDefectFor, setEditingDefectFor] = useState<ExportDocType | null>(null);
   const [defectDraft, setDefectDraft] = useState('');
   const [defectError, setDefectError] = useState<string | null>(null);
+  const [confirmRemoveFor, setConfirmRemoveFor] = useState<ExportDocType | null>(null);
 
   const inRevision = isInRevision(item);
   const allowedDocSet = new Set(item.revisionRequest?.allowedDocTypes ?? []);
@@ -161,22 +162,52 @@ export function DocumentChecklistPanel({
 
                           {rowEditable && (
                             <span className={styles.fileActions}>
-                              <button
-                                type="button"
-                                className={styles.uploadLink}
-                                onClick={() => onTriggerUpload(doc.type)}
-                                disabled={isActionBusy}
-                              >
-                                {isUploading ? t('exportSales.uploading') : t('exportSales.replace')}
-                              </button>
-                              <button
-                                type="button"
-                                className={styles.removeLink}
-                                onClick={() => onRemoveDocument(doc.type)}
-                                disabled={isActionBusy}
-                              >
-                                {isRemoving ? t('exportSales.removing') : t('exportSales.remove')}
-                              </button>
+                              {confirmRemoveFor === doc.type ? (
+                                <>
+                                  <span className={styles.muted}>{t('exportSales.confirmRemovePrompt')}</span>
+                                  <button
+                                    type="button"
+                                    className={styles.removeLink}
+                                    onClick={() => {
+                                      setConfirmRemoveFor(null);
+                                      onRemoveDocument(doc.type);
+                                    }}
+                                    disabled={isActionBusy}
+                                  >
+                                    {isRemoving ? t('exportSales.removing') : t('exportSales.confirmRemove')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className={styles.uploadLink}
+                                    onClick={() => setConfirmRemoveFor(null)}
+                                    disabled={isActionBusy}
+                                  >
+                                    {t('common.cancel')}
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    className={styles.uploadLink}
+                                    onClick={() => {
+                                      setConfirmRemoveFor(null);
+                                      onTriggerUpload(doc.type);
+                                    }}
+                                    disabled={isActionBusy}
+                                  >
+                                    {isUploading ? t('exportSales.uploading') : t('exportSales.replace')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className={styles.removeLink}
+                                    onClick={() => setConfirmRemoveFor(doc.type)}
+                                    disabled={isActionBusy}
+                                  >
+                                    {isRemoving ? t('exportSales.removing') : t('exportSales.remove')}
+                                  </button>
+                                </>
+                              )}
                             </span>
                           )}
 
