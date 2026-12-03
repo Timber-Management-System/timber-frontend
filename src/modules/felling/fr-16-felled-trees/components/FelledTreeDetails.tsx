@@ -10,12 +10,14 @@ interface FelledTreeDetailsProps {
   record: FelledTree;
   onBack: () => void;
   onEdit?: () => void;
+  onManageLogs?: () => void;
 }
 
 export function FelledTreeDetails({
   record,
   onBack,
-  onEdit,
+    onEdit,
+  onManageLogs,
 }: FelledTreeDetailsProps) {
   const isCompleted = record.status === 'COMPLETED';
 
@@ -51,7 +53,11 @@ export function FelledTreeDetails({
             Close
           </Button>
 
-          <Button variant="secondary" disabled>
+          <Button
+            variant="secondary"
+            onClick={onManageLogs}
+            disabled={!onManageLogs}
+          >
             Manage Logs
           </Button>
 

@@ -194,17 +194,17 @@ export function FelledTreeForm({
           }
         />
       }
-      footerStart={
-        <Button
-          variant="ghost"
-          onClick={onCancel}
-          disabled={submitting}
-        >
-          Cancel
-        </Button>
-      }
+    
       footer={
         <>
+          <Button
+            variant="secondary"
+            onClick={onCancel}
+            disabled={submitting}
+          >
+            Cancel
+          </Button>
+
           {step > 0 && (
             <Button
               variant="secondary"

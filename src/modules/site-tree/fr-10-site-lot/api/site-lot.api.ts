@@ -10,7 +10,7 @@ import type { SiteLot, SiteLotFilters, SiteLotInput } from '../types/site-lot.ty
 
 /** TODO: confirm the path with the backend contract (sitetree/fr10_site_lot, docs/api/). */
 const ENDPOINT = '/site-tree/sites';
-const MOCK_KEY = 'site-tree.fr10.site-lots';
+const MOCK_KEY = 'site-tree.fr10.site-lots.v2';
 
 /** TODO: load from the district master data (FR-57) when it exists. */
 export const DISTRICTS = [
@@ -109,6 +109,54 @@ function seed(): SiteLot[] {
       longitude: 81.2297,
       status: 'SURVEY_PENDING',
       treeCount: 0,
+    },
+    {
+      id: '5',
+      siteName: 'Site D',
+      lotNumber: 'Lot 3',
+      district: 'Kandy',
+      gnDivision: 'Hanguranketha',
+      owner: 'State forest',
+      ownershipType: 'STATE',
+      area: 9.4,
+      permit: 'PER-010',
+      accessNotes: '',
+      latitude: 7.1502,
+      longitude: 80.7712,
+      status: 'ACTIVE',
+      treeCount: 6,
+    },
+    {
+      id: '6',
+      siteName: 'Site E',
+      lotNumber: 'Lot 1',
+      district: 'Galle',
+      gnDivision: 'Hiniduma',
+      owner: 'W. Jayawardena',
+      ownershipType: 'PRIVATE',
+      area: 3.1,
+      permit: 'PER-011',
+      accessNotes: 'Narrow lane, small trucks only',
+      latitude: 6.3012,
+      longitude: 80.3234,
+      status: 'ACTIVE',
+      treeCount: 6,
+    },
+    {
+      id: '7',
+      siteName: 'Site F',
+      lotNumber: 'Lot 5',
+      district: 'Kurunegala',
+      gnDivision: 'Polgahawela',
+      owner: 'Lanka Estates (Pvt) Ltd',
+      ownershipType: 'LEASED',
+      area: 6.8,
+      permit: 'PER-012',
+      accessNotes: '',
+      latitude: 7.3331,
+      longitude: 80.3008,
+      status: 'ACTIVE',
+      treeCount: 5,
     },
   ];
 }
