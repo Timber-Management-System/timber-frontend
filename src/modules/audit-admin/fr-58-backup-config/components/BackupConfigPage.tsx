@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 import { backupDownloadUrl } from '../api/backupConfigApi';
@@ -7,15 +8,19 @@ import { useBackupSummary } from '../hooks/useBackupSummary';
 import { useBackups } from '../hooks/useBackups';
 import { useRunBackup } from '../hooks/useRunBackup';
 import { useText } from '../hooks/useText';
+import type { BackupRecord } from '../types/backupConfig';
 import { BackupHistory } from './BackupHistory';
 import styles from './BackupConfigPage.module.css';
 import { BackupSummaryCards } from './BackupSummaryCards';
+import { RestoreDialog } from './RestoreDialog';
 
 export function BackupConfigPage() {
   const t = useText();
   const backups = useBackups();
+  // The cards load again when a backup starts or finishes.
   const { summary, isLoading: isSummaryLoading } = useBackupSummary(backups.hasRunning ? 'running' : 'idle');
   const { run, isStarting, errorCode } = useRunBackup(backups.refresh);
+  const [restoreTarget, setRestoreTarget] = useState<BackupRecord | null>(null);
   const isBusy = isStarting || backups.hasRunning;
 
   return (
@@ -58,7 +63,10 @@ export function BackupConfigPage() {
         onTypeChange={backups.changeType}
         onPageChange={backups.setPage}
         onRetry={backups.retry}
+        onRestore={setRestoreTarget}
       />
+
+      <RestoreDialog backup={restoreTarget} onClose={() => setRestoreTarget(null)} />
     </section>
   );
 }
