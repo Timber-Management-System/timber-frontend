@@ -106,6 +106,7 @@ export default function DispatchItemsCard({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search timber..."
+            aria-label="Search timber"
             style={{
               height: "36px",
               width: "190px",
@@ -270,7 +271,7 @@ export default function DispatchItemsCard({
                   </td>
                   <td style={{ padding: "12px" }}>
                     <input
-                      type="number"
+                      aria-label="Dispatch quantity" type="number"
                       min={0}
                       max={item.reservedQty}
                       value={item.dispatchQty}

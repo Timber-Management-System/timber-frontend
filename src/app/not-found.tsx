@@ -1,16 +1,20 @@
+'use client';
+
 import Link from 'next/link';
 
 import { buttonClassName } from '@/shared/components/ui/Button';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import styles from './status.module.css';
 
 export default function NotFound() {
+  const t = useT();
   return (
     <div className={styles.wrap}>
-      <h1 className={styles.title}>Page not found</h1>
-      <p className={styles.text}>The page you are looking for does not exist or has moved.</p>
+      <h1 className={styles.title}>{t('status.notFound.title')}</h1>
+      <p className={styles.text}>{t('status.notFound.text')}</p>
       <Link href="/dashboard" className={buttonClassName({ variant: 'secondary' })}>
-        Back to dashboard
+        {t('status.notFound.back')}
       </Link>
     </div>
   );
