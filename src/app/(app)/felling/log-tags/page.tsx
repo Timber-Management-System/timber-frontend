@@ -1,7 +1,10 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { Suspense } from 'react';
+import { LogTagsPage } from '@/modules/felling/fr-17-log-tags';
 
 export default function Page() {
   return (
-    <PagePlaceholder title="Log IDs & QR tags" requirement="FR-17" codeFolder="src/modules/felling/fr-17-log-tags" />
+    <Suspense fallback={<p>Loading log records...</p>}>
+      <LogTagsPage />
+    </Suspense>
   );
 }
