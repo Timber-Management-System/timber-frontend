@@ -345,6 +345,11 @@
     "alertManagementPending": "Awaiting document verification: {refs}.",
     "alertTransportReady": "Cleared and ready for dispatch: {refs}.",
     "alertShowOrders": "Show orders",
+    "paginationAria": "Export sales table pagination",
+    "paginationShowing": "Showing {from}–{to} of {total} orders",
+    "paginationPage": "Page {current} of {total}",
+    "paginationPrev": "Previous",
+    "paginationNext": "Next",
     "orderStatus": {
       "DRAFT": "Draft",
       "PENDING_DOCS": "Pending docs",

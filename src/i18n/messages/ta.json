@@ -1729,6 +1729,11 @@
     "alertManagementPending": "ஆவண சரிபார்ப்புக்காகக் காத்திருக்கிறது: {refs}.",
     "alertTransportReady": "அனுமதிக்கப்பட்டது — அனுப்பத் தயார்: {refs}.",
     "alertShowOrders": "ஆர்டர்களைக் காட்டு",
+    "paginationAria": "ஏற்றுமதி விற்பனை அட்டவணை பக்க எண்கள்",
+    "paginationShowing": "{total} ஆர்டர்களில் {from}–{to} காட்டப்படுகிறது",
+    "paginationPage": "பக்கம் {current} / {total}",
+    "paginationPrev": "முந்தைய",
+    "paginationNext": "அடுத்தது",
     "orderStatus": {
       "DRAFT": "வரைவு",
       "PENDING_DOCS": "ஆவணங்கள் நிலுவையில்",

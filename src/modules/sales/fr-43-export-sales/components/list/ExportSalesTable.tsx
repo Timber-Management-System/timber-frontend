@@ -1,6 +1,8 @@
 'use client';
 
 /** FR-43 Export Sales - orders table card and CSV export helper. */
+import { useState } from 'react';
+
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -84,6 +86,14 @@ export function ExportSalesTable({
 }) {
   const t = useT();
   const locale = useLocale();
+  const PAGE_SIZE = 10;
+  const [page, setPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const endIndex = Math.min(startIndex + PAGE_SIZE, items.length);
+  const pageItems = items.slice(startIndex, endIndex);
 
   return (
     <div className={styles.card}>
@@ -126,7 +136,7 @@ export function ExportSalesTable({
               </tr>
             </thead>
             <tbody>
-              {items.map((item) => (
+              {pageItems.map((item) => (
                 <tr key={item.id}>
                   <td>
                     <button type="button" className={styles.ref} onClick={() => onView(item.id)}>
@@ -173,6 +183,38 @@ export function ExportSalesTable({
               ))}
             </tbody>
           </table>
+          {totalPages > 1 && (
+            <div className={styles.pagination} aria-label={t('exportSales.paginationAria')}>
+              <span className={styles.paginationInfo}>
+                {t('exportSales.paginationShowing', {
+                  from: startIndex + 1,
+                  to: endIndex,
+                  total: items.length,
+                })}
+              </span>
+              <div className={styles.paginationControls}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage <= 1}
+                >
+                  {t('exportSales.paginationPrev')}
+                </Button>
+                <span className={styles.paginationPage}>
+                  {t('exportSales.paginationPage', { current: currentPage, total: totalPages })}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+                  disabled={currentPage >= totalPages}
+                >
+                  {t('exportSales.paginationNext')}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

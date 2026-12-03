@@ -1172,6 +1172,31 @@
   object-fit: contain;
   transition: transform 160ms ease;
 }
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--tt-divider);
+  background: var(--tt-surface-card);
+}
+
+.paginationInfo,
+.paginationPage {
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.paginationControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (max-width: 1024px) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
