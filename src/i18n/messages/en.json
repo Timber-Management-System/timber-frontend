@@ -1273,5 +1273,219 @@
       "reason": "Reason / note",
       "viewAll": "View all changes to {id}"
     }
+  },
+  "offlineCapture": {
+    "title": "Offline field capture",
+    "description": "Capture trees, logs and tags in the browser without a connection. Entries sync later.",
+    "breadcrumb": "Field capture",
+    "viewPending": "View pending ({count})",
+    "tabs": {
+      "label": "Field capture sections",
+      "capture": "Capture",
+      "queue": "Pending sync",
+      "review": "Sync review"
+    },
+    "kinds": {
+      "label": "Entry type",
+      "TREE_SURVEY": "Tree survey",
+      "FELLING_LOG": "Felling log",
+      "LOG_TAG": "Log tag"
+    },
+    "mobileNav": {
+      "label": "Field capture",
+      "survey": "Survey",
+      "felling": "Felling",
+      "tags": "Log tags",
+      "pending": "Pending ({count})"
+    },
+    "banner": {
+      "offlineTitle": "Offline – working without connection",
+      "onlineTitle": "Online – entries are sent automatically",
+      "syncingTitle": "Sending entries to the server…",
+      "syncingText": "{done} of {total} sent",
+      "finishedTitle": "Back online – sync finished",
+      "finishedText": "{time} · {synced} synced · {review} need review",
+      "saved": "{count} entries saved on this device",
+      "lastSynced": "Last synced {time}",
+      "neverSynced": "Not synced from this device yet",
+      "offline": "Offline",
+      "online": "Online"
+    },
+    "capture": {
+      "title": {
+        "TREE_SURVEY": "New tree survey entry",
+        "FELLING_LOG": "New felling log entry",
+        "LOG_TAG": "New log tag entry"
+      },
+      "readOnly": "Your role can view the sync queue but cannot capture field entries.",
+      "noReference": "The site and species lists are not on this device yet. Connect to the internet once to download them; after that the form works offline.",
+      "saveOnDevice": "Save on device",
+      "saveAndNext": "Save & add next",
+      "clear": "Clear",
+      "savedMsg": "{ref} was saved on this device."
+    },
+    "field": {
+      "site": "Site / lot",
+      "selectSite": "Select a site",
+      "treeIdDevice": "Tree ID (device)",
+      "treeIdDeviceHint": "The server gives the final ID when the entry syncs.",
+      "species": "Species",
+      "selectSpecies": "Select species",
+      "protectedSuffix": "(protected)",
+      "protectedHint": "Protected species: it can be surveyed but never felled (BR-02).",
+      "girth": "Girth (cm)",
+      "height": "Height (m)",
+      "volume": "Volume (calculated on device)",
+      "volumeHint": "same formula as server",
+      "logId": "Log ID",
+      "logIdHint": "As printed on the log tag.",
+      "treeId": "Tree ID",
+      "treeIdHint": "The surveyed tree this log comes from (BR-03).",
+      "length": "Length (m)",
+      "midGirth": "Mid girth (cm)",
+      "tagCode": "Tag / QR code",
+      "permit": "Permit",
+      "type": "Type",
+      "recordId": "Record ID",
+      "entry": "Entry",
+      "saved": "Saved",
+      "savedBy": "Saved by",
+      "status": "Status",
+      "details": "Details",
+      "attempts": "Send attempts",
+      "lastError": "Last problem",
+      "syncedAt": "Synced",
+      "gps": "GPS location",
+      "photo": "Photo",
+      "lengthM": "Length",
+      "midGirthCm": "Mid girth",
+      "treeIdShort": "Tree",
+      "example": "e.g. {value}"
+    },
+    "gps": {
+      "title": "GPS location",
+      "recapture": "Recapture",
+      "locating": "Finding your location…",
+      "denied": "Location is blocked. Allow location for this site in the browser settings, then press Recapture.",
+      "unavailable": "No GPS fix. Move to an open spot and press Recapture.",
+      "fix": "{lat}, {lng} · ±{accuracy} m"
+    },
+    "photo": {
+      "none": "No photo",
+      "take": "Take photo",
+      "retake": "Retake photo",
+      "remove": "Remove photo",
+      "alt": "Photo for {ref}",
+      "errors": {
+        "NOT_IMAGE": "Choose an image file.",
+        "TOO_LARGE": "The photo is too large, even after shrinking it.",
+        "UNREADABLE": "The photo could not be read. Try again."
+      }
+    },
+    "quota": {
+      "title": "Quota check (offline):",
+      "text": "{left} m³ left on permit {permit} (last sync {time}). Re-checked on the server when this entry syncs.",
+      "noData": "No quota data on this device for {permit}. The server checks it when this entry syncs.",
+      "over": "This entry ({volume} m³) is more than the quota left. You can save it, but the server may hold it for the compliance officer."
+    },
+    "saved": {
+      "title": "Saved on this device",
+      "empty": "Nothing is waiting. New entries appear here until they reach the server.",
+      "footer": "Entries are sent automatically when you are back online, or use Sync now.",
+      "meta": "{site} · {time}"
+    },
+    "sync": {
+      "now": "Sync now",
+      "offline": "Sync now (offline)",
+      "syncing": "Syncing…"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "FAILED": "Failed",
+      "CONFLICT": "Conflict",
+      "QUOTA_HOLD": "Quota hold",
+      "SYNCED": "Synced"
+    },
+    "errors": {
+      "number": "Enter a number.",
+      "range": "Enter a value from {min} to {max}.",
+      "idFormat": "Use capital letters, numbers and dashes, e.g. LG-0236.",
+      "protectedSpecies": "This species is protected and can't be felled (BR-02).",
+      "gpsRequired": "Capture the GPS location before saving.",
+      "STORAGE_UNAVAILABLE": "This browser can't keep entries offline (private window?). Open the app in a normal window.",
+      "STORAGE_FULL": "The device storage is full. Sync or discard entries, then try again.",
+      "STORAGE_FAILED": "Could not save on this device. Try again.",
+      "NETWORK": "No connection. It is sent again on the next sync.",
+      "SERVER_ERROR": "The server had a problem. It is sent again on the next sync.",
+      "REJECTED": "The server did not accept this entry. Check it with your supervisor."
+    },
+    "queue": {
+      "title": "Pending sync queue",
+      "description": "Entries saved on this device that have not reached the server yet.",
+      "discardSelected": "Discard selected",
+      "discardMobile": "Discard…",
+      "waiting": "Waiting",
+      "failed": "Failed",
+      "syncedToday": "Synced today",
+      "storage": "Storage used",
+      "tableLabel": "Entries on this device",
+      "selectAll": "Select all entries that can be discarded",
+      "select": "Select {ref}",
+      "empty": "Nothing is waiting to sync.",
+      "howTitle": "How sync works",
+      "how1": "Entries stay on this device and are sent to the server when the connection returns.",
+      "how2": "The same record entered twice is flagged for review, never overwritten.",
+      "how3": "Quota is re-checked on the server when each entry syncs.",
+      "mobileHint": "Entries stay on this device until you are back online. They are sent automatically.",
+      "openReview": "Open review"
+    },
+    "discard": {
+      "title": "Discard entries?",
+      "text": "These entries never reached the server. Discarding removes them from this device for good.",
+      "pick": "Choose the entries to discard. Only entries the server has not received can be discarded.",
+      "confirm": "Discard",
+      "none": "Nothing can be discarded: every entry has reached the server or is waiting for a decision.",
+      "doneMsg": "{count} entries discarded."
+    },
+    "review": {
+      "title": "Sync result & conflicts",
+      "description": "Check entries that need a decision after syncing. Nothing is overwritten automatically.",
+      "backToQueue": "Back to queue",
+      "done": "Done",
+      "sent": "Sent to server",
+      "counts": "Synced: {synced} · Conflicts: {conflicts} · Quota hold: {quota}",
+      "noRun": "No sync has finished on this device yet.",
+      "needsReview": "Needs review",
+      "savedForLater": "Saved for later",
+      "nothing": "Nothing needs review.",
+      "conflictTitle": {
+        "FELLING_LOG": "Duplicate log {ref}",
+        "LOG_TAG": "Duplicate tag {ref}",
+        "TREE_SURVEY": "Duplicate tree {ref}"
+      },
+      "conflictText": "The same record was entered twice. Nothing was overwritten.",
+      "thisDevice": "This device",
+      "server": "Server",
+      "savedOn": "Saved {time}",
+      "keepMine": "Keep mine",
+      "keepServer": "Keep server",
+      "later": "Review later",
+      "keepMineTitle": "Replace the server copy of {ref}?",
+      "keepMineText": "The server copy is replaced by the one from this device. The change is logged (BR-09).",
+      "keepServerTitle": "Keep the server copy of {ref}?",
+      "keepServerText": "The copy on this device is dropped. The server copy stays as it is.",
+      "resolvedMine": "{ref}: the copy from this device was kept.",
+      "resolvedServer": "{ref}: the server copy was kept.",
+      "quotaText": "Server re-check: permit {permit} has only {left} m³ left. This entry is held for the compliance officer.",
+      "entryVolume": "Entry volume",
+      "quotaLeft": "Permit quota left",
+      "viewDetails": "View details",
+      "notify": "Notify compliance",
+      "notified": "Compliance notified",
+      "notifiedMsg": "The compliance officer was told about {ref}.",
+      "cannotDecide": "Your role can't decide conflicts. Ask a supervisor.",
+      "needsOnline": "Connect to the internet to send your decision.",
+      "actionError": "Could not reach the server. Try again when you are online."
+    }
   }
 }
