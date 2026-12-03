@@ -195,7 +195,6 @@ export function ExportSaleFormDialog({
         draft: effectiveDraft,
         submittedDraft: Boolean(item && item.orderStatus === 'DRAFT' && !effectiveDraft),
       });
-      onClose();
     } catch {
       setFailed(true);
     } finally {

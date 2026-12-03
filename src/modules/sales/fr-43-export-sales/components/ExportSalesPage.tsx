@@ -9,7 +9,7 @@
  *   ••• > Release for dispatch -> DispatchReleaseDialog (verified BR-12 summary)
  *   ••• > Reject -> ConfirmDialog (BR-09 cancellation with required reason)
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 
@@ -71,6 +71,7 @@ export function ExportSalesPage() {
   const canDispatch = usePermission(TRANSPORT_AREA, 'U');
 
   const [popup, setPopup] = useState<Popup>(null);
+  const handoffTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [message, setMessage] = useState('');
   const [search, setSearch] = useState('');
   // `null` defers to role default (DOCS_READY for Transport, ALL for others) until the user changes it.
@@ -78,8 +79,20 @@ export function ExportSalesPage() {
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('ALL');
   const statusFilter: ExportOrderStatus | 'ALL' = statusFilterChoice ?? (canDispatch ? 'DOCS_READY' : 'ALL');
 
-  const close = () => setPopup(null);
+  const clearHandoffTimer = () => {
+    if (handoffTimerRef.current !== null) {
+      clearTimeout(handoffTimerRef.current);
+      handoffTimerRef.current = null;
+    }
+  };
+  useEffect(() => clearHandoffTimer, []);
+
+  const close = () => {
+    clearHandoffTimer();
+    setPopup(null);
+  };
   const open = (next: Popup) => {
+    clearHandoffTimer();
     setMessage('');
     setPopup(next);
   };
@@ -281,7 +294,7 @@ export function ExportSalesPage() {
         <ExportSaleFormDialog
           item={popup.kind === 'edit' ? (activeItem ?? undefined) : undefined}
           onClose={close}
-          onSaved={(item, { created, draft, submittedDraft }) =>
+          onSaved={(item, { created, draft, submittedDraft }) => {
             saved(
               item,
               t(
@@ -294,11 +307,18 @@ export function ExportSalesPage() {
                       : 'exportSales.updatedMsg',
                 { ref: item.reference },
               ),
-            )
-          }
+            );
+            setPopup(null);
+            if (created && !draft) {
+              clearHandoffTimer();
+              handoffTimerRef.current = setTimeout(() => {
+                handoffTimerRef.current = null;
+                setPopup({ kind: 'view', itemId: item.id });
+              }, 150);
+            }
+          }}
         />
       )}
-
       {viewedItem && (
         <ExportSaleDetailsDialog
           item={viewedItem}
