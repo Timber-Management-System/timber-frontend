@@ -1,14 +1,14 @@
 'use client';
 
 /**
- * FR-43 Export Sales - standard list page with S-08.12 popups.
+- FR-43 Export Sales - standard list page with S-08.12 popups.
  *
- *   New export order -> ExportSaleFormDialog (3-step progressive disclosure)
- *   Reference / ••• > View -> ExportSaleDetailsDialog (S-08.12 documents & verification review)
- *   ••• > Edit -> ExportSaleFormDialog (draft, pending docs, or allowed fields in revision)
- *   ••• > Release for dispatch -> DispatchReleaseDialog (verified BR-12 summary)
- *   ••• > Mark as dispatched -> MarkDispatchedDialog (Transport authority)
- *   ••• > Reject -> ConfirmDialog (BR-09 cancellation with required reason)
+-   New export order -> ExportSaleFormDialog (3-step progressive disclosure)
+-   Reference / ••• > View -> ExportSaleDetailsDialog (S-08.12 documents & verification review)
+-   ••• > Edit -> ExportSaleFormDialog (draft, pending docs, or allowed fields in revision)
+-   ••• > Release for dispatch -> DispatchReleaseDialog (verified BR-12 summary)
+-   ••• > Mark as dispatched -> MarkDispatchedDialog (Transport authority)
+-   ••• > Reject -> ConfirmDialog (BR-09 cancellation with required reason)
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -35,8 +35,7 @@ import { DispatchReleaseDialog } from './details/DispatchReleaseDialog';
 import { MarkDispatchedDialog } from './details/MarkDispatchedDialog';
 import { ExportSalesStats, matchesQuickFilter, type QuickFilter } from './list/ExportSalesStats';
 import { ExportSalesTable, downloadExportSalesCsv } from './list/ExportSalesTable';
-
-import { canEditOrderDetails, isReadyForDispatchRelease } from './revision';
+import { canEditOrderDetails, getMissingMandatoryDocs, isReadyForDispatchRelease } from './revision';
 import { isCancellable, isDecidable, isDispatchable, orderStatusKey } from './status';
 import { ExportSaleDetailsDialog } from './ExportSaleDetailsDialog';
 import { ExportSaleFormDialog } from './ExportSaleFormDialog';
@@ -78,6 +77,7 @@ export function ExportSalesPage() {
   // `null` defers to role default (DOCS_READY for Transport, ALL for others) until the user changes it.
   const [statusFilterChoice, setStatusFilterChoice] = useState<ExportOrderStatus | 'ALL' | null>(null);
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('ALL');
+  const [alertOnly, setAlertOnly] = useState(false);
   const statusFilter: ExportOrderStatus | 'ALL' = statusFilterChoice ?? (canDispatch ? 'DOCS_READY' : 'ALL');
 
   const clearHandoffTimer = () => {
@@ -114,6 +114,7 @@ export function ExportSalesPage() {
       document.body.style.overflow = previousOverflow;
     };
   }, [hasOpenPopup]);
+
   async function decide(item: ExportSaleItem, decision: ExportSaleDecision, reason: string) {
     const cleanReason = reason.trim();
     if (decision === 'REJECTED' && !cleanReason) {
@@ -174,6 +175,56 @@ export function ExportSalesPage() {
     return actions;
   }
 
+  const roleAlert = useMemo(() => {
+    const formatRefs = (list: ExportSaleItem[]) => {
+      const shown = list
+        .slice(0, 3)
+        .map((i) => i.reference)
+        .join(', ');
+      return list.length > 3 ? `${shown} (+${list.length - 3})` : shown;
+    };
+
+    if (canEdit && !canApprove) {
+      const pending = items.filter((i) => i.orderStatus === 'REVISION_REQUIRED');
+      if (pending.length > 0) {
+        return {
+          tone: 'crit' as const,
+          status: 'REVISION_REQUIRED' as ExportOrderStatus,
+          items: pending,
+          text: t('exportSales.alertSalesRevision', { refs: formatRefs(pending) }),
+        };
+      }
+    }
+
+    if (canApprove) {
+      const pending = items.filter(
+        (i) => i.orderStatus === 'PENDING_DOCS' && getMissingMandatoryDocs(i.documents).length === 0,
+      );
+      if (pending.length > 0) {
+        return {
+          tone: 'warn' as const,
+          status: 'PENDING_DOCS' as ExportOrderStatus,
+          items: pending,
+          text: t('exportSales.alertManagementPending', { refs: formatRefs(pending) }),
+        };
+      }
+    }
+
+    if (canDispatch) {
+      const ready = items.filter((i) => i.orderStatus === 'DOCS_READY');
+      if (ready.length > 0) {
+        return {
+          tone: 'ok' as const,
+          status: 'DOCS_READY' as ExportOrderStatus,
+          items: ready,
+          text: t('exportSales.alertTransportReady', { refs: formatRefs(ready) }),
+        };
+      }
+    }
+
+    return null;
+  }, [items, canEdit, canApprove, canDispatch, t]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
@@ -186,17 +237,22 @@ export function ExportSalesPage() {
         item.speciesGrade.toLowerCase().includes(q);
       const matchStatus = statusFilter === 'ALL' || item.orderStatus === statusFilter;
       const matchQuick = matchesQuickFilter(item, quickFilter);
-      return matchSearch && matchStatus && matchQuick;
+      const matchAlert = !alertOnly || !roleAlert || roleAlert.items.some((a) => a.id === item.id);
+      return matchSearch && matchStatus && matchQuick && matchAlert;
     });
-  }, [items, search, statusFilter, quickFilter]);
-  const hasActiveFilters = search.trim() !== '' || statusFilter !== 'ALL' || quickFilter !== 'ALL';
+  }, [items, search, statusFilter, quickFilter, alertOnly, roleAlert]);
+
+  const hasActiveFilters = search.trim() !== '' || statusFilter !== 'ALL' || quickFilter !== 'ALL' || alertOnly;
 
   function clearFilters() {
     setSearch('');
     setStatusFilterChoice('ALL');
     setQuickFilter('ALL');
+    setAlertOnly(false);
   }
+
   function applyQuickFilter(next: QuickFilter) {
+    setAlertOnly(false);
     setStatusFilterChoice('ALL');
     setQuickFilter((current) => (current === next ? 'ALL' : next));
   }
@@ -219,9 +275,33 @@ export function ExportSalesPage() {
       <div aria-live="polite" className={styles.message}>
         {message && <Callout tone="ok">{message}</Callout>}
       </div>
+      {roleAlert && (
+        <Callout tone={roleAlert.tone}>
+          {roleAlert.text}{' '}
+          {roleAlert.items.length === 1 ? (
+            <Button variant="secondary" size="sm" onClick={() => open({ kind: 'view', itemId: roleAlert.items[0].id })}>
+              {t('common.view')}
+            </Button>
+          ) : (
+            !alertOnly && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setSearch('');
+                  setQuickFilter('ALL');
+                  setStatusFilterChoice('ALL');
+                  setAlertOnly(true);
+                }}
+              >
+                {t('exportSales.alertShowOrders')}
+              </Button>
+            )
+          )}
+        </Callout>
+      )}
 
       {/* Interactive KPI summary strip */}
-
       <ExportSalesStats
         items={items}
         quickFilter={quickFilter}
@@ -249,6 +329,7 @@ export function ExportSalesPage() {
           className={styles.filterSelect}
           value={statusFilter}
           onChange={(e) => {
+            setAlertOnly(false);
             setQuickFilter('ALL');
             setStatusFilterChoice(e.target.value as ExportOrderStatus | 'ALL');
           }}
@@ -279,7 +360,6 @@ export function ExportSalesPage() {
       </div>
 
       {/* Orders table card */}
-
       <ExportSalesTable
         items={filtered}
         loading={loading}

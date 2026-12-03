@@ -341,6 +341,10 @@
     "dispatchNotePlaceholder": "Vehicle number, container seal, or handover remarks…",
     "docsReadyForTransport": "BR-12 documents are cleared. Confirm physical dispatch once the shipment leaves the yard.",
     "docsReadyAwaitingTransport": "BR-12 documents are cleared and ready for Transport dispatch.",
+    "alertSalesRevision": "Revision required — action needed on {refs}.",
+    "alertManagementPending": "Awaiting document verification: {refs}.",
+    "alertTransportReady": "Cleared and ready for dispatch: {refs}.",
+    "alertShowOrders": "Show orders",
     "orderStatus": {
       "DRAFT": "Draft",
       "PENDING_DOCS": "Pending docs",

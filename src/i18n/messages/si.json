@@ -1725,6 +1725,10 @@
     "dispatchNotePlaceholder": "වාහන අංකය, බහාලුම් මුද්‍රාව හෝ භාරදීමේ සටහන්…",
     "docsReadyForTransport": "BR-12 ලේඛන අනුමත කර ඇත. නැව්ගත කිරීම අංගනයෙන් පිටත් වූ පසු පිටත් කිරීම තහවුරු කරන්න.",
     "docsReadyAwaitingTransport": "BR-12 ලේඛන අනුමත කර ඇති අතර ප්‍රවාහන අංශයේ පිටත් කිරීම සඳහා සූදානම්ය.",
+    "alertSalesRevision": "සංශෝධනය අවශ්‍යයි — {refs} සඳහා ක්‍රියාමාර්ග ගන්න.",
+    "alertManagementPending": "ලේඛන සත්‍යාපනය සඳහා පොරොත්තුවෙන්: {refs}.",
+    "alertTransportReady": "අනුමත කර ඇත — පිටත් කිරීමට සූදානම්: {refs}.",
+    "alertShowOrders": "ඇණවුම් පෙන්වන්න",
     "orderStatus": {
       "DRAFT": "කෙටුම්පත",
       "PENDING_DOCS": "ලේඛන අපේක්ෂිතයි",
