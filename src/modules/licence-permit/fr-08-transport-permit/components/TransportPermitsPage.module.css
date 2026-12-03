@@ -1,0 +1,759 @@
+.page {
+  padding: 24px 28px 36px;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.message:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 1200px) {
+  .kpiGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.kpiCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+}
+
+.kpiCard:hover {
+  border-color: var(--tt-border-strong);
+  background: var(--tt-surface-subtle);
+}
+
+.kpiCardActive {
+  border-color: var(--tt-green-500);
+  background: var(--tt-green-50);
+  box-shadow: 0 0 0 1px var(--tt-green-500);
+}
+
+.kpiCard:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.kpiTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.kpiTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--tt-text-secondary);
+}
+
+.kpiIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.kpiIconOk {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.kpiIconWarn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.kpiIconWood {
+  background: var(--tt-wood-100);
+  color: var(--tt-wood-600);
+}
+
+.kpiIconCrit {
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
+.kpiMain {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kpiNumber {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--tt-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiTag {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+.kpiFootnote {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--tt-text-muted);
+}
+
+.filterBar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scopeTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 4px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+  gap: 4px;
+}
+
+.scopeTab {
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--tt-text-secondary);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.scopeTab:hover {
+  color: var(--tt-text-primary);
+  background: var(--tt-surface-muted);
+}
+
+.scopeTabActive {
+  border-color: var(--tt-border-strong);
+  background: var(--tt-surface-card);
+  color: var(--tt-green-700);
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+}
+
+.scopeTab:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.filterControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.statusSelect {
+  height: 38px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.statusSelect:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 1px;
+}
+
+.searchInput {
+  height: 38px;
+  min-width: 220px;
+  padding: 0 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+}
+
+.searchInput::placeholder {
+  color: var(--tt-text-placeholder);
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 1px;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card > p {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+}
+
+.tableWrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.table tbody tr:hover td {
+  background: var(--tt-surface-subtle);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  width: 56px;
+  text-align: right;
+}
+
+.ref {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--tt-text-link);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ref:hover {
+  text-decoration-thickness: 2px;
+}
+
+.ref:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.subMeta {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--tt-text-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.scopePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--tt-surface-subtle);
+  color: var(--tt-text-primary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.batchProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.batchProgressText {
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  color: var(--tt-text-muted);
+}
+
+.batchProgressTrack {
+  width: 90px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--tt-surface-track);
+  overflow: hidden;
+}
+
+.batchProgressFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--tt-green-500);
+}
+
+.statusCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.expiryTagWarn {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.expiryTagLock {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scopeCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scopeCardBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+.scopeCardBtn:hover {
+  border-color: var(--tt-border-strong);
+  background: var(--tt-surface-subtle);
+}
+
+.scopeCardBtnActive {
+  border-color: var(--tt-green-500);
+  background: var(--tt-green-50);
+  box-shadow: 0 0 0 1px var(--tt-green-500);
+}
+
+.scopeCardBtn:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.scopeCardTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+.scopeCardDesc {
+  font-size: var(--text-xs);
+  color: var(--tt-text-muted);
+}
+
+.quotaMeterBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+}
+
+.quotaMeterHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--tt-text-secondary);
+}
+
+.quotaTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--tt-surface-track);
+  overflow: hidden;
+}
+
+.quotaFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--tt-green-500);
+  transition: width 150ms ease;
+}
+
+.quotaFillDanger {
+  background: var(--crit-solid);
+}
+
+.qrLogsSelector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qrLogsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qrLogsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qrLogChip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-xs);
+  background: var(--tt-surface-card);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.qrLogChip:hover {
+  border-color: var(--tt-border-strong);
+  background: var(--tt-surface-subtle);
+}
+
+.qrLogChipActive {
+  border-color: var(--tt-green-500);
+  background: var(--tt-green-50);
+  box-shadow: 0 0 0 1px var(--tt-green-500);
+}
+
+.qrLogMeta {
+  font-size: 11px;
+  color: var(--tt-text-muted);
+}
+
+.issueImmediateBox {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tt-divider);
+}
+
+.uploadGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.uploadRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.uploadDisplay {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uploadPlaceholder {
+  color: var(--tt-text-placeholder);
+}
+
+.hiddenFileInput {
+  display: none;
+}
+
+.viewAlerts:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.details div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.details div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.details dt {
+  color: var(--tt-text-muted);
+}
+
+.details dd {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-weight: 600;
+  text-align: right;
+}
+
+.auditBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+}
+
+.auditTitle {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--tt-text-secondary);
+}
+
+.auditTitle strong {
+  color: var(--tt-text-primary);
+  font-weight: 700;
+}
+
+.auditList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.auditItem {
+  font-size: var(--text-xs);
+  color: var(--tt-text-primary);
+  line-height: 1.4;
+}
+
+.printSheet {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+}
+
+.printHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--tt-border-strong);
+}
+
+.printOrg {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--tt-green-700);
+}
+
+.printDocTitle {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--tt-text-primary);
+}
+
+.printSub {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--tt-text-muted);
+}
+
+.printQrBadge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.printSignatures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--tt-border-strong);
+}
+
+.printSigBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--tt-text-muted);
+  text-align: center;
+}
+
+.printSigLine {
+  width: 100%;
+  height: 28px;
+  border-bottom: 1px solid var(--tt-border-strong);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 18px 14px 28px;
+  }
+
+  .kpiGrid,
+  .scopeCards,
+  .qrLogsGrid,
+  .printSignatures {
+    grid-template-columns: 1fr;
+  }
+
+  .searchInput {
+    width: 100%;
+    min-width: 0;
+  }
+}

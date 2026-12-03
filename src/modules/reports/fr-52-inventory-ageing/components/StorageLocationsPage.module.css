@@ -1,0 +1,887 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--tt-text-muted);
+  flex-wrap: wrap;
+}
+
+.breadcrumb a {
+  color: var(--tt-text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.breadcrumb a:hover {
+  color: var(--tt-text-primary);
+  text-decoration: underline;
+}
+
+.breadcrumbCurrent {
+  color: var(--tt-text-primary);
+  font-weight: 500;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.titleArea {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--tt-text-muted);
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Summary Strip */
+.summaryStrip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  background-color: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card, 6px);
+  padding: 14px 20px;
+}
+
+.summaryStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summaryLabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tt-text-muted);
+}
+
+.summaryValue {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tt-text-primary);
+}
+
+.summaryCrit {
+  color: var(--crit-fg);
+}
+
+/* Full-width Map Card */
+.mapCard {
+  background-color: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card, 6px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+  margin: 0;
+}
+
+.cardHint {
+  font-size: 11px;
+  color: var(--tt-text-muted);
+}
+
+/* Schematic Layout Container */
+.schematicLayout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background-color: var(--tt-bg-canvas);
+  border: 1px solid var(--tt-border-default);
+  border-radius: 6px;
+  padding: 16px;
+}
+
+.schematicRowTop {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 14px;
+}
+
+.schematicRowBottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+}
+
+.zoneBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  min-height: 146px;
+  border: 1px solid var(--tt-border-strong);
+  position: relative;
+  text-align: left;
+}
+
+.zoneBox:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card, 0 4px 12px rgba(42, 31, 24, 0.08));
+}
+
+.zoneBox:focus-visible {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: 2px;
+}
+
+.zoneBoxSelected {
+  border: 2.5px solid var(--tt-green-900);
+  box-shadow: 0 0 0 2px var(--tt-green-100), 0 4px 14px rgba(4, 43, 30, 0.14);
+}
+
+.zoneBoxDimmed {
+  opacity: 0.35;
+}
+
+/* Heatmap color variants using design tokens */
+.bracket0To30 {
+  background-color: var(--tt-surface-subtle);
+  color: var(--tt-text-primary);
+}
+
+.bracket31To60 {
+  background-color: var(--tt-wood-100);
+  color: var(--tt-text-primary);
+}
+
+.bracket61To90 {
+  background-color: var(--tt-wood-200);
+  color: var(--tt-text-primary);
+}
+
+.bracket90Plus {
+  background-color: var(--tt-wood-800);
+  color: var(--tt-text-on-primary);
+}
+
+.bracket90Plus .zoneSubtitle,
+.bracket90Plus .zoneMeta,
+.bracket90Plus .zoneOldest,
+.bracket90Plus .zoneSharePct {
+  color: var(--tt-wood-100);
+}
+
+.bracket90Plus .zoneShareTrack {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.bracket90Plus .zoneShareFill {
+  background-color: var(--tt-amber-400);
+}
+
+.zoneTop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zoneHeaderLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zoneName {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.zoneAlertChip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-full, 999px);
+  line-height: 1.2;
+}
+
+.zoneAlertWarn {
+  background-color: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.zoneAlertCrit {
+  background-color: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
+.zoneSubtitle {
+  font-size: 11px;
+  color: var(--tt-text-secondary);
+}
+
+.zoneBottom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 20px;
+}
+
+.zoneMeta {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.zoneShareTrack {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--tt-border-default);
+  overflow: hidden;
+}
+
+.zoneShareFill {
+  height: 100%;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--tt-green-500);
+  min-width: 4%;
+}
+
+.zoneFooterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zoneOldest {
+  font-size: 11px;
+  color: var(--tt-text-secondary);
+  font-weight: 500;
+}
+
+.zoneSharePct {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--tt-text-muted);
+}
+
+/* Interactive Legend */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  font-size: 11px;
+}
+
+.legendLabel {
+  font-weight: 600;
+  color: var(--tt-text-muted);
+}
+
+.legendItems {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.legendItemBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--tt-border-default);
+  background-color: var(--tt-surface-card);
+  color: var(--tt-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.legendItemBtn:hover {
+  border-color: var(--tt-border-strong);
+  background-color: var(--tt-surface-subtle);
+}
+
+.legendItemBtnActive {
+  border-color: var(--tt-green-900);
+  background-color: var(--tt-green-50);
+  color: var(--tt-text-primary);
+  font-weight: 600;
+}
+
+.legendResetBtn {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tt-text-link);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.legendSwatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1px solid var(--tt-border-strong);
+}
+
+/* Full Zone Detail Section (under Site layout map) */
+.zoneDetailSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.zoneOverviewCard {
+  background-color: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-left: 4px solid var(--tt-green-900);
+  border-radius: var(--radius-card, 6px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.zoneOverviewHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.zoneOverviewTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zoneOverviewBadges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.selectedEyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tt-green-500);
+}
+
+.zoneOverviewTitle {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+  margin: 0;
+}
+
+.zoneOverviewDesc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--tt-text-secondary);
+}
+
+.zoneKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.zoneKpiBox {
+  background-color: var(--tt-bg-canvas);
+  border: 1px solid var(--tt-border-default);
+  border-radius: 5px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tt-text-muted);
+  font-weight: 600;
+}
+
+.zoneKpiValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+/* Sub-bays & Racks */
+.subCard {
+  background-color: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card, 6px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.subCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.subBayGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.subBayCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 6px;
+  border: 1px solid var(--tt-border-default);
+  background-color: var(--tt-surface-subtle);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.subBayCard:hover {
+  border-color: var(--tt-border-strong);
+  background-color: var(--tt-bg-canvas);
+}
+
+.subBayCard:focus-visible {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: 2px;
+}
+
+.subBayCardSelected {
+  border: 2px solid var(--tt-green-900);
+  background-color: var(--tt-green-50);
+}
+
+.subBayTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.subBayName {
+  font-family: var(--font-heading);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+.subBayCategory {
+  font-size: 11px;
+  color: var(--tt-text-muted);
+  margin-top: 2px;
+}
+
+.subBayMetaRow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.subBaySpecies {
+  font-size: 11.5px;
+  color: var(--tt-text-secondary);
+}
+
+.subBaySpeciesLabel {
+  color: var(--tt-text-muted);
+  font-weight: 600;
+}
+
+/* Species & Age Breakdown */
+.breakdownGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+}
+
+.speciesBarList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.speciesBarRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.speciesBarLabels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.speciesBarName {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.speciesBarStats {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--tt-text-muted);
+}
+
+.speciesTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--tt-bg-canvas);
+  overflow: hidden;
+}
+
+.speciesFill {
+  height: 100%;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--tt-wood-600);
+  min-width: 6%;
+}
+
+.agePillGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ageStatCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--tt-border-default);
+  background-color: var(--tt-surface-subtle);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ageStatCard:hover {
+  border-color: var(--tt-border-strong);
+  background-color: var(--tt-bg-canvas);
+}
+
+.ageStatCardActive {
+  border: 2px solid var(--tt-green-900);
+  background-color: var(--tt-green-50);
+}
+
+.ageStatCount {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+/* Logs Table Section */
+.tableCard {
+  background-color: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card, 6px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tableHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tableTitleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tableCount {
+  font-size: 11px;
+  color: var(--tt-text-muted);
+}
+
+.tableFilters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.searchBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  color: var(--tt-text-muted);
+  pointer-events: none;
+}
+
+.filterInput {
+  height: 34px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: 4px;
+  background-color: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-size: 12px;
+  min-width: 190px;
+}
+
+.filterSelect {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: 4px;
+  background-color: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-size: 12px;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  border: 1px solid var(--tt-border-default);
+  border-radius: 4px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+  min-width: 820px;
+}
+
+.table th {
+  background-color: var(--tt-bg-canvas);
+  padding: 10px 14px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+  border-bottom: 1px solid var(--tt-border-default);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--tt-border-default);
+  color: var(--tt-text-secondary);
+  vertical-align: middle;
+}
+
+.table th.alignRight,
+.table td.alignRight {
+  text-align: right;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover td {
+  background-color: var(--tt-surface-subtle);
+}
+
+.locationNameCell {
+  font-weight: 600;
+  color: var(--tt-text-primary);
+  white-space: nowrap;
+}
+
+.speciesCell {
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.numberCell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.traceLink {
+  color: var(--tt-text-link);
+  font-weight: 600;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.traceLink:hover {
+  text-decoration: underline;
+}
+
+.emptyTableCell {
+  text-align: center;
+  padding: 28px 16px !important;
+  color: var(--tt-text-muted);
+}
+
+@media (max-width: 1024px) {
+  .summaryStrip,
+  .zoneKpiGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .subBayGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .breakdownGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .summaryStrip,
+  .zoneKpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .schematicRowTop,
+  .schematicRowBottom,
+  .subBayGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .mapCard,
+  .zoneOverviewCard,
+  .subCard,
+  .tableCard {
+    padding: 16px;
+  }
+
+  .tableFilters,
+  .searchBox,
+  .filterInput,
+  .filterSelect {
+    width: 100%;
+  }
+}
+
+@media print {
+  .container {
+    padding: 0;
+  }
+
+  .breadcrumb,
+  .actions,
+  .tableFilters,
+  .legendResetBtn {
+    display: none;
+  }
+
+  .zoneBox,
+  .legendSwatch,
+  .zoneShareFill,
+  .zoneAlertChip,
+  .speciesFill {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
