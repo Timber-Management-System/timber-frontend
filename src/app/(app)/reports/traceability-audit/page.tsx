@@ -29,15 +29,15 @@ export default function Page() {
       <div className={styles.filterSection}>
         <div className={styles.filterGroup}>
           <label>Trace from</label>
-          <input type="text" placeholder="Invoice, item, log or permit" className={styles.input} />
+          <input aria-label="Trace from" type="text" placeholder="Invoice, item, log or permit" className={styles.input} />
         </div>
         <div className={styles.filterGroup}>
           <label>Period</label>
-          <input type="date" className={styles.input} />
+          <input aria-label="Period" type="date" className={styles.input} />
         </div>
         <div className={styles.filterGroup}>
           <label>Permit</label>
-          <select className={styles.input}>
+          <select aria-label="Permit" className={styles.input}>
             <option>All</option>
           </select>
         </div>

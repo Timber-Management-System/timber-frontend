@@ -1,4 +1,77 @@
 {
+  "treeApprovalPage": {
+    "title": "Tree Approval",
+    "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",
+    "filter": {
+      "lot": "Site / Lot",
+      "species": "Species",
+      "status": "Status",
+      "treeCode": "Tree ID",
+      "allLots": "All sites",
+      "allSpecies": "All species",
+      "allStatuses": "All statuses",
+      "search": "Search",
+      "reset": "Reset"
+    },
+    "col": {
+      "treeCode": "Tree ID",
+      "species": "Species",
+      "lot": "Site / Lot",
+      "girth": "Girth (cm)",
+      "volume": "Volume (m³)",
+      "status": "Status",
+      "surveyedBy": "Surveyed by",
+      "details": "Details"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "protected": "Protected"
+    },
+    "approveTitle": "Approve {ref}?",
+    "approveText": "The tree will be marked for felling and the permit quota will be used.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Tell the survey team why, so they can fix it and send it again.",
+    "approvedMsg": "{ref} was approved.",
+    "rejectedMsg": "{ref} was rejected.",
+    "showing": "Showing {count} trees",
+    "review": {
+      "title": "Tree Review",
+      "photo": "Tree photo",
+      "reviewBtn": "Review",
+      "species": "Species",
+      "siteLot": "Site / Lot",
+      "gps": "GPS",
+      "girthHeight": "Girth / Height",
+      "volume": "Est. volume",
+      "surveyedBy": "Surveyed by",
+      "permit": "Permit",
+      "quotaLeft": "Quota left",
+      "currentStatus": "Current status",
+      "protectedTitle": "Protected species",
+      "protectedText": "{species} cannot be approved or selected for felling.",
+      "protectedHint": "If this flag is wrong, contact the Compliance Officer.",
+      "checksTitle": "Approval checks",
+      "check": {
+        "notProtected": "Species is not protected",
+        "validPermit": "Valid permit: {permit} (valid until {date})",
+        "quotaEnough": "Quota enough: {left} m³ left, tree needs {needs} m³",
+        "surveyComplete": "Tree survey complete",
+        "photoGps": "Photo and GPS recorded"
+      },
+      "reason": "Reason / note (required for Reject)",
+      "approveDisabled": "Approve is disabled because a check failed. You can still reject this tree."
+    },
+    "error": {
+      "notFound": "This tree was not found.",
+      "notPending": "Only trees waiting for approval can be approved or rejected.",
+      "protected": "Protected species cannot be approved for felling (BR-02).",
+      "permit": "The permit is not valid, so this tree cannot be approved (BR-06).",
+      "quota": "The permit quota is not enough for this tree (BR-01).",
+      "reasonRequired": "A reason is required to reject a tree."
+    }
+  },
   "common": {
     "actions": "Actions",
     "all": "All",
@@ -54,7 +127,17 @@
     "pending": "Pending",
     "approved": "Approved",
     "rejected": "Rejected",
-    "draft": "Draft"
+    "draft": "Draft",
+    "error": {
+      "title": "Something went wrong",
+      "text": "Please try again. If it keeps happening, tell an administrator.",
+      "retry": "Try again"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The page you are looking for does not exist or has moved.",
+      "back": "Back to dashboard"
+    }
   },
   "time": {
     "today": "Today",
@@ -154,7 +237,7 @@
     "sections": "Administration sections",
     "auditLog": "Audit log"
   },
- "exportSales": {
+  "exportSales": {
     "title": "Export sales",
     "description": "Manage international timber orders, export documents (BR-12), and dispatch releases without leaving this page.",
     "new": "New export order",
@@ -331,7 +414,7 @@
     "updatedMsg": "{ref} was saved.",
     "draftMsg": "{ref} was saved as a draft.",
     "docUploadedMsg": "Export document updated on {ref}.",
-   "approvedMsg": "{ref} cleared — ready for dispatch.",
+    "approvedMsg": "{ref} cleared — ready for dispatch.",
     "rejectedMsg": "{ref} was cancelled.",
     "dispatchedMsg": "{ref} was marked as dispatched.",
     "markAsDispatched": "Mark as dispatched",
@@ -1006,7 +1089,7 @@
       "responsibleTeam": "Responsible Team",
       "responsibleTeamPlaceholder": "Enter responsible team",
       "status": "Status"
-       }
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -1035,12 +1118,12 @@
       "info": "Info"
     },
     "time": {
-    "today": "Today",
-    "yesterday": "Yesterday",
-    "justNow": "Just now",
-    "minutes": "{n} min ago",
-    "hours": "{n} h ago",
-    "days": "{n} days ago"
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "justNow": "Just now",
+      "minutes": "{n} min ago",
+      "hours": "{n} h ago",
+      "days": "{n} days ago"
     },
     "viewAll": "View all notifications",
     "unreadMark": "Unread",
@@ -1273,7 +1356,11 @@
       "hint": "{count} surveyed trees shown. Select a pin to see the tree.",
       "detail": "Map – location of this tree",
       "form": "Map – click to set the tree location",
-      "picked": "Selected location"
+      "picked": "Selected location",
+      "sitePin": "{site} · {count} trees",
+      "siteHint": "{site}: {count} surveyed trees. Pins are coloured by approval status; select a pin to see the tree.",
+      "allHint": "{count} sites with surveyed trees. Select a site to zoom in and see its trees.",
+      "allSites": "All sites"
     }
   },
   "treeApproval": {
@@ -1830,5 +1917,65 @@
       "needsOnline": "Connect to the internet to send your decision.",
       "actionError": "Could not reach the server. Try again when you are online."
     }
+  },
+  "felledTrees": {
+    "title": "Felled Trees",
+    "add": "Add Felled Tree",
+    "edit": "Edit Felled Tree",
+    "eyebrow": "Felling Operations",
+    "description": "Enter and review the felling record details.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "back": "Back",
+    "continue": "Continue",
+    "saveRecord": "Save Record",
+    "saveChanges": "Save Changes",
+    "search": "Search",
+    "reset": "Reset",
+    "dateFrom": "Felling Date From",
+    "dateTo": "Felling Date To",
+    "siteLocation": "Site / Location",
+    "sitePlaceholder": "Enter site or location",
+    "treeId": "Tree ID",
+    "treePlaceholder": "e.g. TREE-001",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "pending": "Pending",
+    "completed": "Completed",
+    "recordId": "Record ID",
+    "recordPlaceholder": "e.g. FR-001",
+    "dateError": "From date cannot be later than To date.",
+    "loading": "Loading records...",
+    "loadError": "Could not load felled tree records.",
+    "number": "#",
+    "fellingDate": "Felling Date",
+    "actualDimensions": "Actual Dimensions",
+    "fellingTeam": "Felling Team",
+    "actions": "Actions",
+    "noRecords": "No felled tree records found.",
+    "totalRecords": "Total records:",
+    "view": "View",
+    "editAction": "Edit",
+    "actionsFor": "Actions for",
+    "recordInformation": "Record Information",
+    "fellingDetails": "Felling Details",
+    "review": "Review",
+    "formProgress": "Form progress",
+    "stepCompleted": "Completed",
+    "required": "This field is required.",
+    "positiveNumber": "Enter a number greater than zero.",
+    "submitError": "Unable to save the record. Please try again.",
+    "permitId": "Permit ID",
+    "fellingStatus": "Felling Status",
+    "actualLength": "Actual Length (m)",
+    "actualDiameter": "Actual Diameter (cm)",
+    "remarksOptional": "Remarks (Optional)",
+    "reviewRecord": "Review Record",
+    "reviewDescription": "Check the details before saving.",
+    "remarks": "Remarks",
+    "detailsTitle": "Felled Tree Details",
+    "manageLogs": "Manage Logs",
+    "editRecord": "Edit Record",
+    "noRemarks": "No remarks provided."
   }
 }
