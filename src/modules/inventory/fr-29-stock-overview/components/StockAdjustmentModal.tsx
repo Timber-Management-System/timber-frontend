@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
+import { Dialog } from '@/shared/components/ui/Dialog';
+import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 import { Icon } from '@/shared/components/ui/Icon';
 
 import type {
@@ -21,11 +23,11 @@ import {
   hasErrors,
 } from '../utils/stock-helpers';
 
-import { StockDialog } from './StockDialog';
-import { StockIcon } from './StockIcons';
 import { describedBy, StockField } from './StockField';
 import { findRecordByCode, StockItemPicker } from './StockItemPicker';
 import styles from '../styles/stock-overview.module.css';
+
+const FORM_ID = 'stock-adjustment-form';
 
 export interface StockAdjustmentModalProps {
   records: StockRecord[];
@@ -74,116 +76,130 @@ export function StockAdjustmentModal({
     : 'Use a minus sign to reduce stock, e.g. -2.';
 
   return (
-    <StockDialog variant="modal" labelledBy="adjustment-title" onClose={onClose}>
-      <form onSubmit={handleSubmit} noValidate className={styles.modalForm}>
-        <header className={styles.modalHead}>
-          <div>
-            <p className={styles.eyebrow}>Inventory control</p>
-            <h2 id="adjustment-title" className={styles.modalTitle}>
-              New Stock Adjustment
-            </h2>
-            <p className={styles.drawerSub}>Changes are recorded in the item audit history.</p>
-          </div>
-          <Button variant="secondary" size="sm" iconOnly aria-label="Close" onClick={onClose}>
-            <StockIcon name="close" />
-          </Button>
-        </header>
-
-        <div className={styles.modalBody}>
-          <StockItemPicker
-            id="adjustment-item"
-            records={records}
-            locations={locations}
-            value={itemText}
-            onChange={(text) => {
-              setItemText(text);
-              setErrors({});
-            }}
-            error={itemError}
-            autoFocus={!initialRecord}
-          />
-
-          <StockField id="adjustment-type" label="Adjustment type" error={errors.type}>
-            <select
-              id="adjustment-type"
-              className={styles.control}
-              value={type}
-              onChange={(event) => {
-                setType(event.target.value as StockAdjustmentType);
-                clear('type');
-                clear('quantity');
+    <Dialog
+      open
+      onClose={onClose}
+      size="md"
+      bodyTone="sections"
+      eyebrow="Inventory control"
+      title="New Stock Adjustment"
+      description="Changes are recorded in the item audit history."
+      closeLabel="Close"
+      footerStart={
+        <Button variant="ghost" onClick={onClose}>
+          Cancel
+        </Button>
+      }
+      footer={
+        <Button type="submit" form={FORM_ID}>
+          Submit for Approval
+        </Button>
+      }
+    >
+      <form id={FORM_ID} onSubmit={handleSubmit} noValidate className={styles.dialogForm}>
+        <FormSection
+          number="01"
+          title="Adjustment details"
+          description="Select the inventory item and the adjustment category."
+        >
+          <FullWidth>
+            <StockItemPicker
+              id="adjustment-item"
+              records={records}
+              locations={locations}
+              value={itemText}
+              onChange={(text) => {
+                setItemText(text);
+                setErrors({});
               }}
-              data-autofocus={initialRecord ? '' : undefined}
-              {...describedBy('adjustment-type', errors.type)}
-            >
-              {ADJUSTMENT_TYPES.map((option) => (
-                <option key={option} value={option}>
-                  {ADJUSTMENT_TYPE_LABELS[option]}
-                </option>
-              ))}
-            </select>
-          </StockField>
+              error={itemError}
+              autoFocus={!initialRecord}
+            />
+          </FullWidth>
 
-          <div className={styles.fieldRow}>
-            <StockField id="adjustment-quantity" label="Adjustment quantity" error={errors.quantity} hint={currentHint}>
-              <input
-                id="adjustment-quantity"
+          <FullWidth>
+            <StockField id="adjustment-type" label="Adjustment type" error={errors.type}>
+              <select
+                id="adjustment-type"
                 className={styles.control}
-                inputMode="numeric"
-                value={quantity}
-                placeholder="0"
+                value={type}
                 onChange={(event) => {
-                  setQuantity(event.target.value);
+                  setType(event.target.value as StockAdjustmentType);
+                  clear('type');
                   clear('quantity');
-                  clear('volume');
                 }}
-                {...describedBy('adjustment-quantity', errors.quantity, currentHint)}
-              />
+                data-autofocus={initialRecord ? '' : undefined}
+                {...describedBy('adjustment-type', errors.type)}
+              >
+                {ADJUSTMENT_TYPES.map((option) => (
+                  <option key={option} value={option}>
+                    {ADJUSTMENT_TYPE_LABELS[option]}
+                  </option>
+                ))}
+              </select>
             </StockField>
-            <StockField id="adjustment-volume" label="Volume (m³)" error={errors.volume}>
-              <input
-                id="adjustment-volume"
-                className={styles.control}
-                inputMode="decimal"
-                value={volume}
-                placeholder="0.00"
-                onChange={(event) => {
-                  setVolume(event.target.value);
-                  clear('volume');
-                }}
-                {...describedBy('adjustment-volume', errors.volume)}
-              />
-            </StockField>
-          </div>
+          </FullWidth>
+        </FormSection>
 
-          <StockField id="adjustment-reason" label="Reason for adjustment" error={errors.reason}>
-            <textarea
-              id="adjustment-reason"
-              className={`${styles.control} ${styles.textarea}`}
-              rows={3}
-              value={reason}
-              placeholder="Add a clear reason for this transaction..."
+        <FormSection
+          number="02"
+          title="Quantities and reason"
+          description="Enter the change to apply and explain why it is needed."
+        >
+          <StockField id="adjustment-quantity" label="Adjustment quantity" error={errors.quantity} hint={currentHint}>
+            <input
+              id="adjustment-quantity"
+              className={styles.control}
+              inputMode="numeric"
+              value={quantity}
+              placeholder="0"
               onChange={(event) => {
-                setReason(event.target.value);
-                clear('reason');
+                setQuantity(event.target.value);
+                clear('quantity');
+                clear('volume');
               }}
-              {...describedBy('adjustment-reason', errors.reason)}
+              {...describedBy('adjustment-quantity', errors.quantity, currentHint)}
             />
           </StockField>
 
-          <p className={styles.notice} role="note">
-            <Icon name="info" size={16} />
-            <span>{APPROVAL_NOTICE}</span>
-          </p>
-        </div>
+          <StockField id="adjustment-volume" label="Volume (m³)" error={errors.volume}>
+            <input
+              id="adjustment-volume"
+              className={styles.control}
+              inputMode="decimal"
+              value={volume}
+              placeholder="0.00"
+              onChange={(event) => {
+                setVolume(event.target.value);
+                clear('volume');
+              }}
+              {...describedBy('adjustment-volume', errors.volume)}
+            />
+          </StockField>
 
-        <footer className={styles.modalFoot}>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit">Submit for Approval</Button>
-        </footer>
+          <FullWidth>
+            <StockField id="adjustment-reason" label="Reason for adjustment" error={errors.reason}>
+              <textarea
+                id="adjustment-reason"
+                className={`${styles.control} ${styles.textarea}`}
+                rows={3}
+                value={reason}
+                placeholder="Add a clear reason for this transaction..."
+                onChange={(event) => {
+                  setReason(event.target.value);
+                  clear('reason');
+                }}
+                {...describedBy('adjustment-reason', errors.reason)}
+              />
+            </StockField>
+          </FullWidth>
+        </FormSection>
+
+        <p className={styles.notice} role="note">
+          <Icon name="info" size={16} />
+          <span>{APPROVAL_NOTICE}</span>
+        </p>
       </form>
-    </StockDialog>
+    </Dialog>
   );
 }
