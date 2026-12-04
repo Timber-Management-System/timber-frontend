@@ -39,6 +39,10 @@ export function CostBreakdownView() {
     0,
   );
 
+  const highestCost = costCategories.reduce((highest, category) =>
+    category.amount > highest.amount ? category : highest,
+  );
+
   return (
     <div className={styles.page}>
       <PageHeader
@@ -46,44 +50,65 @@ export function CostBreakdownView() {
         description="Review how production costs are distributed across different categories."
       />
 
-      {/* SUMMARY CARDS */}
       <section className={styles.summaryGrid}>
         <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>
-            Total Production Cost
-          </span>
+          <div className={styles.summaryTop}>
+            <span className={styles.summaryIcon}>
+              <Icon name="wallet" size={20} />
+            </span>
+            <span className={styles.summaryLabel}>
+              Total Production Cost
+            </span>
+          </div>
+
           <strong className={styles.summaryValue}>
             {formatCurrency(totalCost)}
           </strong>
+
           <span className={styles.summaryNote}>
-            All cost categories
+            Across all cost categories
           </span>
         </Card>
 
         <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>
-            Cost Categories
-          </span>
-          <strong className={styles.summaryValue}>03</strong>
-          <span className={styles.summaryNote}>
-            Recorded categories
-          </span>
-        </Card>
+          <div className={styles.summaryTop}>
+            <span className={styles.summaryIcon}>
+              <Icon name="chart" size={20} />
+            </span>
+            <span className={styles.summaryLabel}>
+              Cost Categories
+            </span>
+          </div>
 
-        <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>
-            Highest Cost
-          </span>
           <strong className={styles.summaryValue}>
-            Processing
+            {String(costCategories.length).padStart(2, '0')}
           </strong>
+
           <span className={styles.summaryNote}>
-            40% of total cost
+            Recorded production categories
+          </span>
+        </Card>
+
+        <Card className={styles.summaryCard}>
+          <div className={styles.summaryTop}>
+            <span className={styles.summaryIcon}>
+              <Icon name="factory" size={20} />
+            </span>
+            <span className={styles.summaryLabel}>
+              Highest Cost
+            </span>
+          </div>
+
+          <strong className={styles.summaryValue}>
+            {highestCost.name.replace(' Cost', '')}
+          </strong>
+
+          <span className={styles.summaryNote}>
+            {highestCost.percentage}% of total production cost
           </span>
         </Card>
       </section>
 
-      {/* COMBINED COST BREAKDOWN */}
       <Card
         title="Production Cost Breakdown"
         subtitle="Cost amount and percentage contribution by category"
@@ -115,34 +140,44 @@ export function CostBreakdownView() {
                 </Badge>
               </div>
 
-              <div
-                className={styles.progressTrack}
-                role="progressbar"
-                aria-label={`${category.name} percentage`}
-                aria-valuenow={category.percentage}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
+              <div className={styles.progressSection}>
                 <div
-                  className={styles.progressFill}
-                  style={{
-                    width: `${category.percentage}%`,
-                  }}
-                />
+                  className={styles.progressTrack}
+                  role="progressbar"
+                  aria-label={`${category.name} percentage`}
+                  aria-valuenow={category.percentage}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={styles.progressFill}
+                    style={{
+                      width: `${category.percentage}%`,
+                    }}
+                  />
+                </div>
+
+                <span className={styles.progressLabel}>
+                  {category.percentage}% contribution
+                </span>
               </div>
             </div>
           ))}
         </div>
 
         <div className={styles.totalRow}>
-          <span>Total Production Cost</span>
+          <div className={styles.totalLabel}>
+            <span>Total Production Cost</span>
+            <small>Combined value of all categories</small>
+          </div>
+
           <strong>{formatCurrency(totalCost)}</strong>
         </div>
       </Card>
 
-      {/* FOOTER NOTE */}
       <div className={styles.footerNote}>
         <Icon name="info" size={17} />
+
         <span>
           These are sample figures for the current interface.
           Actual cost breakdowns will be connected through the

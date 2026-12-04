@@ -443,3 +443,66 @@
     font-size: 12px;
   }
 }
+
+/* ==============================
+   COST DISTRIBUTION VISUAL
+============================== */
+
+.metricNote {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.distributionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.distributionInfo strong {
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+
+.distributionTrack {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface-muted);
+}
+
+.distributionFill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d6a23b, #edc66f);
+  transition: width 0.5s ease;
+}
+
+.distributionPercent {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .distributionInfo strong {
+    font-size: 17px;
+  }
+
+  .distributionPercent {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .distributionFill {
+    transition: none;
+  }
+}

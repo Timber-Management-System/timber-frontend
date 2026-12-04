@@ -70,12 +70,16 @@ export function IndividualLogCostDetailsView({
   selectedLogId,
 }: IndividualLogCostDetailsViewProps) {
   const [internalSelectedLogId, setInternalSelectedLogId] =
-    useState(selectedLogId ?? logs[0].id);
+    useState(
+      () =>
+        logs.some((log) => log.id === selectedLogId)
+          ? selectedLogId!
+          : logs[0].id
+    );
 
-  const currentLogId = selectedLogId ?? internalSelectedLogId;
-
+  // Always use internal state so the dropdown can change the selected log.
   const selectedLog =
-    logs.find((log) => log.id === currentLogId) ?? logs[0];
+    logs.find((log) => log.id === internalSelectedLogId) ?? logs[0];
 
   const handleLogChange = (logId: string) => {
     setInternalSelectedLogId(logId);
@@ -118,7 +122,7 @@ export function IndividualLogCostDetailsView({
 
       <Card
         title="Select Timber Log"
-        subtitle="Choose a log to view its individual cost information"
+        subtitle="Choose a timber log to view its individual cost information"
       >
         <div className={styles.logSelector}>
           <div className={styles.selectorField}>
@@ -127,7 +131,9 @@ export function IndividualLogCostDetailsView({
             <select
               id="log-select"
               value={selectedLog.id}
-              onChange={(event) => handleLogChange(event.target.value)}
+              onChange={(event) =>
+                handleLogChange(event.target.value)
+              }
             >
               {logs.map((log) => (
                 <option key={log.id} value={log.id}>
@@ -137,11 +143,19 @@ export function IndividualLogCostDetailsView({
             </select>
           </div>
 
-          <Badge
-            tone={selectedLog.status === 'Completed' ? 'ok' : 'warn'}
-          >
-            {selectedLog.status}
-          </Badge>
+          <div className={styles.selectorStatus}>
+            <span>Selected log status</span>
+
+            <Badge
+              tone={
+                selectedLog.status === 'Completed'
+                  ? 'ok'
+                  : 'warn'
+              }
+            >
+              {selectedLog.status}
+            </Badge>
+          </div>
         </div>
       </Card>
 
@@ -184,7 +198,9 @@ export function IndividualLogCostDetailsView({
         <div className={styles.logInfoGrid}>
           <div className={styles.infoItem}>
             <span>Log ID</span>
-            <strong className={styles.logId}>{selectedLog.id}</strong>
+            <strong className={styles.logId}>
+              {selectedLog.id}
+            </strong>
           </div>
 
           <div className={styles.infoItem}>
@@ -237,30 +253,6 @@ export function IndividualLogCostDetailsView({
         <div className={styles.totalRow}>
           <span>Total Production Cost</span>
           <strong>{formatCurrency(totalCost)}</strong>
-        </div>
-      </Card>
-
-      <Card
-        title="Cost Calculation"
-        subtitle="Calculated cost per cubic metre"
-      >
-        <div className={styles.calculation}>
-          <div>
-            <span>Total Production Cost</span>
-            <strong>{formatCurrency(totalCost)}</strong>
-          </div>
-
-          <Icon name="info" size={19} />
-
-          <div>
-            <span>Total Timber Volume</span>
-            <strong>{selectedLog.volume.toFixed(1)} m³</strong>
-          </div>
-
-          <div className={styles.calculationResult}>
-            <span>Cost per Cubic Metre</span>
-            <strong>{formatCurrency(costPerCubicMetre)}</strong>
-          </div>
         </div>
       </Card>
 

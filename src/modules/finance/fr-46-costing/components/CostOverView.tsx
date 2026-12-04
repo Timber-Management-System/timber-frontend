@@ -47,6 +47,24 @@ const summary = [
   },
 ];
 
+const costBreakdown = [
+  {
+    label: 'Labour Cost',
+    value: 'Rs. 850,000',
+    percentage: 34.7,
+  },
+  {
+    label: 'Transport Cost',
+    value: 'Rs. 620,000',
+    percentage: 25.3,
+  },
+  {
+    label: 'Processing Cost',
+    value: 'Rs. 980,000',
+    percentage: 40,
+  },
+];
+
 const recentCosts = [
   {
     id: 'LOG-1024',
@@ -133,28 +151,44 @@ export function CostOverviewView() {
 
           <Card
             title="Production Cost Summary"
-            subtitle="Overall cost distribution"
+            subtitle="Overall production cost distribution"
           >
             <div className={styles.costSummary}>
               <div className={styles.summaryMetric}>
                 <span>Total Timber Volume</span>
                 <strong>100.2 m³</strong>
+                <small className={styles.metricNote}>
+                  Total recorded production volume
+                </small>
               </div>
 
-              <div className={styles.summaryMetric}>
-                <span>Labour Cost</span>
-                <strong>Rs. 850,000</strong>
-              </div>
+              {costBreakdown.map((item) => (
+                <div
+                  className={styles.summaryMetric}
+                  key={item.label}
+                >
+                  <div className={styles.distributionInfo}>
+                    <span>{item.label}</span>
+                    <strong>{item.value}</strong>
+                  </div>
 
-              <div className={styles.summaryMetric}>
-                <span>Transport Cost</span>
-                <strong>Rs. 620,000</strong>
-              </div>
+                  <div className={styles.distributionTrack}>
+                    <div
+                      className={styles.distributionFill}
+                      style={{ width: `${item.percentage}%` }}
+                      role="progressbar"
+                      aria-label={`${item.label} distribution`}
+                      aria-valuenow={item.percentage}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    />
+                  </div>
 
-              <div className={styles.summaryMetric}>
-                <span>Processing Cost</span>
-                <strong>Rs. 980,000</strong>
-              </div>
+                  <span className={styles.distributionPercent}>
+                    {item.percentage}% of total production cost
+                  </span>
+                </div>
+              ))}
             </div>
 
             <div className={styles.sectionAction}>
@@ -164,7 +198,6 @@ export function CostOverviewView() {
                 onClick={() => setActiveScreen('breakdown')}
               >
                 View Cost Breakdown
-                <Icon name="arrowUpRight" size={16} />
               </button>
             </div>
           </Card>
@@ -223,7 +256,7 @@ export function CostOverviewView() {
                           }
                         >
                           View Details
-                          <Icon name="arrowUpRight" size={14} />
+                         
                         </button>
                       </td>
                     </tr>
@@ -239,7 +272,7 @@ export function CostOverviewView() {
                 onClick={() => setActiveScreen('details')}
               >
                 View All Cost Details
-                <Icon name="arrowUpRight" size={16} />
+
               </button>
             </div>
           </Card>

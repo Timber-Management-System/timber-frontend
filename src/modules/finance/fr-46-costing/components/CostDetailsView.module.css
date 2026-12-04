@@ -22,6 +22,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 12px;
   min-width: 0;
   min-height: 150px;
@@ -81,6 +82,8 @@
 .tableWrapper {
   width: 100%;
   overflow-x: auto;
+  border-radius: 9px;
+  scrollbar-width: thin;
 }
 
 .table {
@@ -92,13 +95,14 @@
 }
 
 .table th {
-  padding: 14px 15px;
+  padding: 15px;
   background: var(--surface-subtle);
   color: var(--text-secondary);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
+  border-bottom: 1px solid var(--border);
 }
 
 .table td {
@@ -106,10 +110,15 @@
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .table tbody tr:last-child td {
   border-bottom: none;
+}
+
+.table tbody tr {
+  transition: background 0.2s ease;
 }
 
 .table tbody tr:hover {
@@ -139,7 +148,8 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 17px;
+  min-width: 0;
+  padding: 18px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface-subtle);
@@ -168,12 +178,14 @@
 .infoItem span {
   color: var(--text-muted);
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .infoItem strong {
   color: var(--text-primary);
   font-size: 15px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 /* ==============================
@@ -204,10 +216,12 @@
 @media (max-width: 1100px) {
   .summaryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 
   .recordInfo {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 
@@ -233,5 +247,26 @@
   .table th,
   .table td {
     padding: 13px 12px;
+  }
+
+  .infoItem {
+    padding: 15px;
+  }
+}
+
+/* ==============================
+   REDUCED MOTION
+============================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .summaryCard,
+  .table tbody tr,
+  .infoItem {
+    transition: none;
+  }
+
+  .summaryCard:hover,
+  .infoItem:hover {
+    transform: none;
   }
 }
