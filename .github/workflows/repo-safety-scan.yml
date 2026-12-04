@@ -9,6 +9,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Also every night, so something that slipped in (or a rule that changed) is noticed within a day.
+  schedule:
+    - cron: '17 2 * * *'
 
 permissions:
   contents: read
@@ -22,6 +25,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Two commits, so the check can list which files a pull request changed.
+          fetch-depth: 2
+
+      # ---------- Editor files, tsconfig and code that runs programs ----------
+      # The same script developers run locally with: npm run safety
+      - name: Repo safety script (editor folders, tsconfig allow-list, risky code)
+        run: node scripts/repo-safety.mjs
 
       # ---------- Known malware files ----------
       - name: Block known dropper files and program/script files

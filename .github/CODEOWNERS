@@ -13,6 +13,8 @@
 /.gitattributes        @chathuka55 @Pasinduteshan7
 /eslint.config.mjs     @chathuka55 @Pasinduteshan7
 /tsconfig.json         @chathuka55 @Pasinduteshan7
+/tsconfig*.json        @chathuka55 @Pasinduteshan7
+/scripts/              @chathuka55 @Pasinduteshan7
 /SECURITY.md           @chathuka55 @Pasinduteshan7
 /public/sw.js          @chathuka55 @Pasinduteshan7
 /src/proxy.ts           @chathuka55 @Pasinduteshan7
