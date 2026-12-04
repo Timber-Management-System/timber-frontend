@@ -44,10 +44,8 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
   }
 
   return (
-    <Card
-      title={t('accountingExport.history.title')}
-      flush
-      actions={
+    <Card title={t('accountingExport.history.title')} flush>
+      <div className={styles.historyToolbar}>
         <div className={styles.filterGroup} role="group" aria-label={t('accountingExport.history.filterAria')}>
           {filterButtons.map((btn) => (
             <Button
@@ -61,8 +59,8 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
             </Button>
           ))}
         </div>
-      }
-    >
+      </div>
+
       {pageItems.length === 0 ? (
         <p className={styles.emptyState}>{t('accountingExport.history.empty')}</p>
       ) : (
@@ -89,7 +87,10 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
                         onSelectRun(run.id);
                       }}
                     >
-                      {formatRunTimestamp(run.ranAt, locale)}
+                      <span className={styles.runMeta}>
+                        <span className={styles.monoCode}>{run.reference}</span>
+                        <span className={styles.runTime}>{formatRunTimestamp(run.ranAt, locale)}</span>
+                      </span>
                     </Button>
                   </td>
                   <td className={styles.numCol}>
@@ -98,7 +99,9 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
                     </span>
                   </td>
                   <td>
-                    <Badge tone={runStatusTone(run.status)}>{t(`accountingExport.history.status.${run.status}`)}</Badge>
+                    <Badge tone={runStatusTone(run.status)}>
+                      {t(`accountingExport.history.status.${run.status}`)}
+                    </Badge>
                   </td>
                 </tr>
               ))}

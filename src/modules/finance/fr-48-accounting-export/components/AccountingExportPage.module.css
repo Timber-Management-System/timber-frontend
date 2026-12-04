@@ -4,6 +4,11 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 16px 24px 32px;
+  box-sizing: border-box;
 }
 
 .workspaceGrid {
@@ -11,6 +16,8 @@
   grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
   gap: 18px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
 .mainColumn,
@@ -72,16 +79,11 @@
   gap: 12px 20px;
 }
 
-.periodGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .periodInputs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  min-width: 0;
 }
 
 .inlineError {
@@ -130,7 +132,9 @@
 /* ---- Tables (Account mapping & Export history) ---- */
 .tableWrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -205,9 +209,24 @@
 }
 
 .runTrigger {
-  padding-inline: 4px;
-  font-weight: 600;
-  color: var(--tt-text-primary);
+  height: auto;
+  min-height: 32px;
+  padding: 4px 6px;
+  text-align: left;
+}
+
+.runMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.runTime {
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -219,39 +238,18 @@
   text-align: center;
 }
 
-/* ---- Tables (Account mapping & Export history) ---- */
+/* ---- Export history filter & table pagination ---- */
+.historyToolbar {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--tt-divider);
+  background: var(--tt-surface-card);
+}
+
 .filterGroup {
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   flex-wrap: wrap;
-  padding: 12px 16px;
-  border-top: 1px solid var(--tt-divider);
-}
-
-.paginationInfo {
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
-}
-
-.paginationButtons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* ---- Export history filter & pagination ---- */
-.filterGroup {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .pagination {
@@ -349,7 +347,13 @@
 /* ---- Responsive (WR-01) ---- */
 @media (max-width: 1080px) {
   .workspaceGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 8px 12px 24px;
   }
 }
 
@@ -357,11 +361,19 @@
   .twoColGrid,
   .periodInputs,
   .detailGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .historyToolbar {
+    padding: 8px 12px;
+  }
+
+  .table {
+    font-size: var(--text-sm);
   }
 
   .table thead th,
   .table tbody td {
-    padding: 10px 12px;
+    padding: 8px 10px;
   }
 }

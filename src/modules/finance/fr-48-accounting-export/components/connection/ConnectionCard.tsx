@@ -124,27 +124,24 @@ export function ConnectionCard({
         </div>
 
         <div className={styles.twoColGrid}>
-          <div className={styles.periodGroup}>
-            <span className={styles.fieldLabel}>{t('accountingExport.connection.period')}</span>
-            <div className={styles.periodInputs}>
-              <TextField
-                label={t('accountingExport.connection.periodStart')}
-                type="date"
-                value={config.periodStart}
-                disabled={!canEdit || saving}
-                error={errors.periodStart ? t(errors.periodStart) : undefined}
-                onChange={(e) => onChange({ ...config, periodStart: e.target.value })}
-              />
-              <TextField
-                label={t('accountingExport.connection.periodEnd')}
-                type="date"
-                value={config.periodEnd}
-                min={config.periodStart || undefined}
-                disabled={!canEdit || saving}
-                error={errors.periodEnd ? t(errors.periodEnd) : undefined}
-                onChange={(e) => onChange({ ...config, periodEnd: e.target.value })}
-              />
-            </div>
+          <div className={styles.periodInputs}>
+            <TextField
+              label={t('accountingExport.connection.periodStart')}
+              type="date"
+              value={config.periodStart}
+              disabled={!canEdit || saving}
+              error={errors.periodStart ? t(errors.periodStart) : undefined}
+              onChange={(e) => onChange({ ...config, periodStart: e.target.value })}
+            />
+            <TextField
+              label={t('accountingExport.connection.periodEnd')}
+              type="date"
+              value={config.periodEnd}
+              min={config.periodStart || undefined}
+              disabled={!canEdit || saving}
+              error={errors.periodEnd ? t(errors.periodEnd) : undefined}
+              onChange={(e) => onChange({ ...config, periodEnd: e.target.value })}
+            />
           </div>
 
           <SelectField
