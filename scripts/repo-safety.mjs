@@ -10,7 +10,7 @@
  * config files, and calls that run programs. Rules live here, in a file that CODEOWNERS protects.
  * No dependencies: only Node's own modules.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -28,7 +28,8 @@ if (process.argv.includes('--clean-local')) {
       console.log(`removed local folder ${dir}/`);
     }
   }
-  const hooks = git('config', '--get', 'core.hooksPath').trim();
+  // "git config --get" exits with 1 when the setting is not set (the normal case), so do not treat that as a crash.
+  const hooks = spawnSync('git', ['config', '--get', 'core.hooksPath'], { encoding: 'utf8' }).stdout.trim();
   if (hooks) console.log(`NOTE: git runs hooks from "${hooks}". Check them, or run: git config --unset core.hooksPath`);
   console.log('Local clean-up done. Tracked files were not touched.');
   process.exit(0);
