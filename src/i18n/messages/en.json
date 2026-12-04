@@ -64,15 +64,14 @@
       "approveDisabled": "Approve is disabled because a check failed. You can still reject this tree."
     },
     "error": {
-    "notFound": "This tree was not found.",
-    "notPending": "Only trees waiting for approval can be approved or rejected.",
-    "protected": "Protected species cannot be approved for felling (BR-02).",
-    "permit": "The permit is not valid, so this tree cannot be approved (BR-06).",
-    "quota": "The permit quota is not enough for this tree (BR-01).",
-    "reasonRequired": "A reason is required to reject a tree."
+      "notFound": "This tree was not found.",
+      "notPending": "Only trees waiting for approval can be approved or rejected.",
+      "protected": "Protected species cannot be approved for felling (BR-02).",
+      "permit": "The permit is not valid, so this tree cannot be approved (BR-06).",
+      "quota": "The permit quota is not enough for this tree (BR-01).",
+      "reasonRequired": "A reason is required to reject a tree."
     }
   },
-
   "common": {
     "actions": "Actions",
     "all": "All",
@@ -128,7 +127,17 @@
     "pending": "Pending",
     "approved": "Approved",
     "rejected": "Rejected",
-    "draft": "Draft"
+    "draft": "Draft",
+    "error": {
+      "title": "Something went wrong",
+      "text": "Please try again. If it keeps happening, tell an administrator.",
+      "retry": "Try again"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The page you are looking for does not exist or has moved.",
+      "back": "Back to dashboard"
+    }
   },
   "time": {
     "today": "Today",
@@ -228,7 +237,7 @@
     "sections": "Administration sections",
     "auditLog": "Audit log"
   },
- "exportSales": {
+  "exportSales": {
     "title": "Export sales",
     "description": "Manage international timber orders, export documents (BR-12), and dispatch releases without leaving this page.",
     "new": "New export order",
@@ -405,7 +414,7 @@
     "updatedMsg": "{ref} was saved.",
     "draftMsg": "{ref} was saved as a draft.",
     "docUploadedMsg": "Export document updated on {ref}.",
-   "approvedMsg": "{ref} cleared — ready for dispatch.",
+    "approvedMsg": "{ref} cleared — ready for dispatch.",
     "rejectedMsg": "{ref} was cancelled.",
     "dispatchedMsg": "{ref} was marked as dispatched.",
     "markAsDispatched": "Mark as dispatched",
@@ -1080,7 +1089,7 @@
       "responsibleTeam": "Responsible Team",
       "responsibleTeamPlaceholder": "Enter responsible team",
       "status": "Status"
-       }
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -1109,12 +1118,12 @@
       "info": "Info"
     },
     "time": {
-    "today": "Today",
-    "yesterday": "Yesterday",
-    "justNow": "Just now",
-    "minutes": "{n} min ago",
-    "hours": "{n} h ago",
-    "days": "{n} days ago"
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "justNow": "Just now",
+      "minutes": "{n} min ago",
+      "hours": "{n} h ago",
+      "days": "{n} days ago"
     },
     "viewAll": "View all notifications",
     "unreadMark": "Unread",
@@ -1347,7 +1356,11 @@
       "hint": "{count} surveyed trees shown. Select a pin to see the tree.",
       "detail": "Map – location of this tree",
       "form": "Map – click to set the tree location",
-      "picked": "Selected location"
+      "picked": "Selected location",
+      "sitePin": "{site} · {count} trees",
+      "siteHint": "{site}: {count} surveyed trees. Pins are coloured by approval status; select a pin to see the tree.",
+      "allHint": "{count} sites with surveyed trees. Select a site to zoom in and see its trees.",
+      "allSites": "All sites"
     }
   },
   "treeApproval": {
