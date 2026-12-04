@@ -1,46 +1,184 @@
 'use client';
 
-/**
- * TEMPLATE – loads this FR's records for the list page.
- * A data-fetching library is not decided yet (docs/decisions/), so this is a small hook with
- * loading and error states. Keep the same return shape if a library is added later.
- *
- * `replace(item)` swaps in the record the API returned after a popup saved it, so the table
- * updates at once without reloading the whole page or list.
- */
 import { useCallback, useEffect, useState } from 'react';
 
-import { listAccountingExportItems } from '../api/accounting-export.api';
-import type { AccountingExportItem } from '../types/accounting-export.types';
+import { useSession } from '@/shared/lib/auth/SessionProvider';
 
-export function useAccountingExportItems() {
-  const [items, setItems] = useState<AccountingExportItem[]>([]);
+import {
+  approveExportRun,
+  createAccountMapping,
+  downloadExportRunFile,
+  getAccountingExportWorkspace,
+  retryAccountingExport,
+  runAccountingExport,
+  saveConnectionConfig,
+  testAccountingConnection,
+  toggleAccountMappingStatus,
+  updateAccountMapping,
+} from '../api/accounting-export.api';
+import type {
+  AccountingConnectionConfig,
+  AccountingExportWorkspace,
+  AccountMapping,
+  AccountMappingInput,
+  ConnectionTestResult,
+  ExportRun,
+} from '../types/accounting-export.types';
+
+export type BusyAction = 'save-config' | 'test' | 'run' | 'retry' | 'approve' | null;
+
+export function useAccountingExport() {
+  const { user } = useSession();
+  const actorName = user?.fullName || 'Accountant';
+
+  const [workspace, setWorkspace] = useState<AccountingExportWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
+  const [error, setError] = useState(false);
+  const [busyAction, setBusyAction] = useState<BusyAction>(null);
+  const [testResult, setTestResult] = useState<ConnectionTestResult | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const data = await getAccountingExportWorkspace();
+      setWorkspace(data);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    listAccountingExportItems()
+    let active = true;
+    getAccountingExportWorkspace()
       .then((data) => {
-        if (!cancelled) setItems(data);
+        if (active) setWorkspace(data);
       })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(err);
+      .catch(() => {
+        if (active) setError(true);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (active) setLoading(false);
       });
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, []);
 
-  /** Insert a new record at the top, or replace an existing one with the same id. */
-  const replace = useCallback((item: AccountingExportItem) => {
-    setItems((list) =>
-      list.some((i) => i.id === item.id) ? list.map((i) => (i.id === item.id ? item : i)) : [item, ...list],
-    );
+  const saveConfig = useCallback(
+    async (config: AccountingConnectionConfig): Promise<AccountingConnectionConfig> => {
+      setBusyAction('save-config');
+      try {
+        const saved = await saveConnectionConfig(config, actorName);
+        setWorkspace((prev) => (prev ? { ...prev, config: saved } : prev));
+        return saved;
+      } finally {
+        setBusyAction(null);
+      }
+    },
+    [actorName],
+  );
+
+  const testConnection = useCallback(async (config: AccountingConnectionConfig): Promise<ConnectionTestResult> => {
+    setBusyAction('test');
+    try {
+      const result = await testAccountingConnection(config);
+      setTestResult(result);
+      return result;
+    } finally {
+      setBusyAction(null);
+    }
   }, []);
 
-  return { items, loading, error, replace };
+  const runExport = useCallback(
+    async (config: AccountingConnectionConfig): Promise<ExportRun> => {
+      setBusyAction('run');
+      try {
+        const saved = await saveConnectionConfig(config, actorName);
+        const created = await runAccountingExport(saved, actorName);
+        setWorkspace((prev) => (prev ? { ...prev, config: saved, runs: [created, ...prev.runs] } : prev));
+        return created;
+      } finally {
+        setBusyAction(null);
+      }
+    },
+    [actorName],
+  );
+
+  const retryRun = useCallback(
+    async (runId: string): Promise<ExportRun> => {
+      setBusyAction('retry');
+      try {
+        const created = await retryAccountingExport(runId, actorName);
+        setWorkspace((prev) => (prev ? { ...prev, runs: [created, ...prev.runs] } : prev));
+        return created;
+      } finally {
+        setBusyAction(null);
+      }
+    },
+    [actorName],
+  );
+
+  const approveRun = useCallback(
+    async (runId: string, note: string): Promise<ExportRun> => {
+      setBusyAction('approve');
+      try {
+        const updated = await approveExportRun(runId, note, actorName);
+        setWorkspace((prev) =>
+          prev ? { ...prev, runs: prev.runs.map((r) => (r.id === updated.id ? updated : r)) } : prev,
+        );
+        return updated;
+      } finally {
+        setBusyAction(null);
+      }
+    },
+    [actorName],
+  );
+
+  const saveMapping = useCallback(async (input: AccountMappingInput, editingId?: string): Promise<AccountMapping> => {
+    const saved = editingId ? await updateAccountMapping(editingId, input) : await createAccountMapping(input);
+    setWorkspace((prev) => {
+      if (!prev) return prev;
+      const mappings = editingId
+        ? prev.mappings.map((m) => (m.id === saved.id ? saved : m))
+        : [...prev.mappings, saved];
+      return { ...prev, mappings };
+    });
+    return saved;
+  }, []);
+
+  const toggleMapping = useCallback(async (id: string, reason: string): Promise<AccountMapping> => {
+    const updated = await toggleAccountMappingStatus(id, reason);
+    setWorkspace((prev) =>
+      prev ? { ...prev, mappings: prev.mappings.map((m) => (m.id === updated.id ? updated : m)) } : prev,
+    );
+    return updated;
+  }, []);
+
+  const downloadRun = useCallback(
+    (run: ExportRun) => {
+      downloadExportRunFile(run, workspace?.mappings ?? []);
+    },
+    [workspace?.mappings],
+  );
+
+  return {
+    workspace,
+    loading,
+    error,
+    busyAction,
+    testResult,
+    clearTestResult: () => setTestResult(null),
+    reload: load,
+    saveConfig,
+    testConnection,
+    runExport,
+    retryRun,
+    approveRun,
+    saveMapping,
+    toggleMapping,
+    downloadRun,
+  };
 }

@@ -1,58 +1,87 @@
-/**
- * TEMPLATE – form validation for this FR.
- * A validation library is not decided yet (docs/decisions/), so this is a plain function.
- * Error values are i18n keys (WR-08), not English text: show them with t(error).
- */
-import type { AccountingExportFormValues, AccountingExportInput } from '../types/accounting-export.types';
+import type { AccountingConnectionConfig, AccountMapping, AccountMappingInput } from '../types/accounting-export.types';
 
-export type FieldErrors<T> = Partial<Record<keyof T, string>>;
-type Field = keyof AccountingExportFormValues;
+export type ValidationErrors<K extends string> = Partial<Record<K, string>>;
 
-export const NAME_MAX = 120;
+export type ConnectionField = 'scopes' | 'periodStart' | 'periodEnd';
+export type MappingField = 'systemItem' | 'accountCode' | 'accountName';
 
-/**
- * The fields on each step of the form popup. "Continue" checks only the current step;
- * the last step (review) has none. Keep this in the same order as the steps in the form.
- */
-export const STEP_FIELDS: Field[][] = [['date', 'name', 'site'], ['quantity', 'note'], []];
+export const SYSTEM_ITEM_MAX = 80;
+export const ACCOUNT_NAME_MAX = 100;
+const ACCOUNT_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{1,19}$/;
+const MAX_PERIOD_DAYS = 366;
+const MS_PER_DAY = 86_400_000;
 
-/** A draft only needs a name, so people can save early and finish later. */
-export const DRAFT_FIELDS: Field[] = ['name'];
+export function validateConnectionConfig(config: AccountingConnectionConfig): ValidationErrors<ConnectionField> {
+  const errors: ValidationErrors<ConnectionField> = {};
 
-export function validateAccountingExport(
-  values: AccountingExportFormValues,
-  fields: Field[] = STEP_FIELDS.flat(),
-): FieldErrors<AccountingExportFormValues> {
-  const errors: FieldErrors<AccountingExportFormValues> = {};
-  const checks = (field: Field) => fields.includes(field);
-
-  if (checks('date') && !values.date) errors.date = 'validation.required';
-  if (checks('name')) {
-    if (!values.name.trim()) errors.name = 'validation.required';
-    else if (values.name.trim().length > NAME_MAX) errors.name = 'validation.tooLong';
+  if (config.scopes.length === 0) {
+    errors.scopes = 'accountingExport.validation.selectScope';
   }
-  if (checks('site') && !values.site) errors.site = 'validation.required';
-  if (checks('quantity')) {
-    const quantity = Number(values.quantity);
-    if (!values.quantity.trim()) errors.quantity = 'validation.required';
-    else if (!Number.isFinite(quantity) || quantity <= 0) errors.quantity = 'validation.positiveNumber';
+
+  if (!config.periodStart) {
+    errors.periodStart = 'accountingExport.validation.required';
   }
+
+  if (!config.periodEnd) {
+    errors.periodEnd = 'accountingExport.validation.required';
+  }
+
+  if (config.periodStart && config.periodEnd) {
+    const start = Date.parse(`${config.periodStart}T00:00:00Z`);
+    const end = Date.parse(`${config.periodEnd}T00:00:00Z`);
+    if (Number.isNaN(start)) {
+      errors.periodStart = 'accountingExport.validation.invalidDate';
+    } else if (Number.isNaN(end)) {
+      errors.periodEnd = 'accountingExport.validation.invalidDate';
+    } else if (end < start) {
+      errors.periodEnd = 'accountingExport.validation.periodOrder';
+    } else if (Math.round((end - start) / MS_PER_DAY) > MAX_PERIOD_DAYS) {
+      errors.periodEnd = 'accountingExport.validation.periodTooLong';
+    }
+  }
+
   return errors;
 }
 
-/** The step that holds the first error, so the form can jump there. -1 if none. */
-export function firstStepWithError(errors: FieldErrors<AccountingExportFormValues>): number {
-  return STEP_FIELDS.findIndex((fields) => fields.some((field) => errors[field]));
+export function validateAccountMapping(
+  input: AccountMappingInput,
+  existing: AccountMapping[],
+  editingId?: string,
+): ValidationErrors<MappingField> {
+  const errors: ValidationErrors<MappingField> = {};
+  const item = input.systemItem.trim();
+  const code = input.accountCode.trim();
+  const name = input.accountName.trim();
+
+  if (!item) {
+    errors.systemItem = 'accountingExport.validation.required';
+  } else if (item.length > SYSTEM_ITEM_MAX) {
+    errors.systemItem = 'accountingExport.validation.systemItemMax';
+  }
+
+  if (!code) {
+    errors.accountCode = 'accountingExport.validation.required';
+  } else if (!ACCOUNT_CODE_PATTERN.test(code)) {
+    errors.accountCode = 'accountingExport.validation.accountCodeFormat';
+  } else {
+    const normalized = code.toLowerCase();
+    const duplicate = existing.some(
+      (m) => m.id !== editingId && m.active && m.accountCode.trim().toLowerCase() === normalized,
+    );
+    if (duplicate) {
+      errors.accountCode = 'accountingExport.validation.duplicateCode';
+    }
+  }
+
+  if (!name) {
+    errors.accountName = 'accountingExport.validation.required';
+  } else if (name.length > ACCOUNT_NAME_MAX) {
+    errors.accountName = 'accountingExport.validation.accountNameMax';
+  }
+
+  return errors;
 }
 
-/** Converts form values into what the API expects (drafts may have empty fields). */
-export function toAccountingExportInput(values: AccountingExportFormValues): AccountingExportInput {
-  const quantity = values.quantity.trim();
-  return {
-    date: values.date,
-    name: values.name.trim(),
-    site: values.site,
-    quantity: quantity ? Number(quantity) : undefined,
-    note: values.note.trim() || undefined,
-  };
+export function hasErrors<K extends string>(errors: ValidationErrors<K>): boolean {
+  return Object.keys(errors).length > 0;
 }

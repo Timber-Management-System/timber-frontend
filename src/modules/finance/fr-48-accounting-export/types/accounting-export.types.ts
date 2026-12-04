@@ -1,44 +1,84 @@
-/**
- * TEMPLATE – TypeScript types for this FR.
- * Match the field names to the backend DTO (docs/api/). Don't guess fields: ask the backend team.
- */
+export type AccountingSystem = 'QUICKBOOKS' | 'XERO' | 'CSV_FILE';
 
-/** DRAFT = saved with "Save as draft", not sent for approval yet. */
-export type AccountingExportStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED';
+export type ExportMode = 'FILE_EXPORT' | 'API_SYNC';
 
-export interface AccountingExportItem {
+export type ExportSchedule = 'MANUAL' | 'DAILY_2300' | 'WEEKLY_SUN_2300' | 'MONTHLY_END';
+
+export type ExportScopeKey = 'invoices' | 'payments' | 'supplierBills' | 'costJournals';
+
+export type ExportRunStatus = 'SUCCESS' | 'FAILED';
+
+export type ExportApprovalStatus = 'PENDING' | 'APPROVED';
+
+export interface AccountingConnectionConfig {
+  system: AccountingSystem;
+  mode: ExportMode;
+  scopes: ExportScopeKey[];
+  /** ISO date string: YYYY-MM-DD */
+  periodStart: string;
+  /** ISO date string: YYYY-MM-DD */
+  periodEnd: string;
+  schedule: ExportSchedule;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface ConnectionTestResult {
+  ok: boolean;
+  checkedAt: string;
+  latencyMs: number;
+  system: AccountingSystem;
+  mode: ExportMode;
+  messageKey: string;
+}
+
+export interface AccountMapping {
   id: string;
-  /** Human-readable reference shown in JetBrains Mono, e.g. 'TREE-036'. Set by the backend. */
+  systemItem: string;
+  accountCode: string;
+  accountName: string;
+  active: boolean;
+  updatedAt: string;
+  adjustmentReason?: string;
+}
+
+export interface AccountMappingInput {
+  systemItem: string;
+  accountCode: string;
+  accountName: string;
+}
+
+export interface ExportRun {
+  id: string;
   reference: string;
-  /** Record date, 'YYYY-MM-DD' (may be empty on a draft). */
-  date: string;
-  name: string;
-  site: string;
-  /** May be missing on a draft. */
-  quantity?: number;
-  note?: string;
-  status: AccountingExportStatus;
-  /** Reason given when the record was approved or rejected (goes to the audit log, FR-03). */
-  decisionReason?: string;
-  updatedAt: string; // ISO date-time from the backend
+  /** ISO date-time string */
+  ranAt: string;
+  system: AccountingSystem;
+  mode: ExportMode;
+  periodStart: string;
+  periodEnd: string;
+  scopes: ExportScopeKey[];
+  /** null when status === 'FAILED' */
+  recordCount: number | null;
+  status: ExportRunStatus;
+  approvalStatus: ExportApprovalStatus;
+  triggeredBy: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  approvalNote?: string;
+  errorMessage?: string;
+  fileName?: string;
 }
 
-/** What the form popup sends to the API. */
-export interface AccountingExportInput {
-  date: string;
-  name: string;
-  site: string;
-  quantity?: number;
-  note?: string;
+export interface AccountingExportWorkspace {
+  config: AccountingConnectionConfig;
+  mappings: AccountMapping[];
+  runs: ExportRun[];
 }
 
-/** The form's own values: inputs always hold text, so numbers are converted on save. */
-export interface AccountingExportFormValues {
-  date: string;
-  name: string;
-  site: string;
-  quantity: string;
-  note: string;
-}
-
-export type AccountingExportDecision = 'APPROVED' | 'REJECTED';
+export type AccountingExportPopup =
+  | { type: 'none' }
+  | { type: 'run-confirm' }
+  | { type: 'run-details'; runId: string }
+  | { type: 'mapping-form'; mappingId?: string }
+  | { type: 'mapping-toggle'; mappingId: string };

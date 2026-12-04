@@ -1,215 +1,367 @@
 'use client';
 
-/**
- * TEMPLATE – list page where every record action happens in a popup (no page change):
- *
- *   New record → form popup        Reference / ••• › View → details popup (review)
- *   ••• › Edit → form popup        ••• › Approve / Reject → confirm popup (reason required to reject)
- *
- * The table updates in place after each save, so reviewing and approving many records is fast.
- * Use a full page instead when the form is long (more than ~8 fields or several sections), must
- * work offline in the field, or needs its own link to share/print. See docs/templates/fr-module/README.md.
- *
- * Every text goes through t() (WR-08): copy messages.en.json into src/i18n/messages/en.json.
- * Buttons and menu items only appear for roles that may use them (FR-01); the backend checks too.
- */
 import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
-import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
-import { Icon } from '@/shared/components/ui/Icon';
-import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
-import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
-import { formatDate } from '@/shared/lib/format';
-import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { decideAccountingExportItem } from '../api/accounting-export.api';
-import { useAccountingExportItems } from '../hooks/useAccountingExport';
-import type { AccountingExportDecision, AccountingExportItem } from '../types/accounting-export.types';
-
-
-import { AccountingExportDetailsDialog } from './AccountingExportDetailsDialog';
-import { AccountingExportFormDialog } from './AccountingExportFormDialog';
+import { useAccountingExport } from '../hooks/useAccountingExport';
+import {
+  hasErrors,
+  validateConnectionConfig,
+  type ConnectionField,
+  type ValidationErrors,
+} from '../schemas/accounting-export.schema';
+import type {
+  AccountingConnectionConfig,
+  AccountingExportPopup,
+  AccountMappingInput,
+} from '../types/accounting-export.types';
 import styles from './AccountingExportPage.module.css';
-import { STATUS_TONE, isEditable, statusKey } from './status';
+import { ConnectionCard } from './connection/ConnectionCard';
+import { ExportHistoryCard } from './history/ExportHistoryCard';
+import { ExportRunDetailsDialog } from './history/ExportRunDetailsDialog';
+import { AccountMappingCard } from './mapping/AccountMappingCard';
+import { AccountMappingDialog } from './mapping/AccountMappingDialog';
+import { ACCOUNTING_EXPORT_AREA, formatPeriodRange, isConnectionDirty } from './status';
 
-/** TODO: your FR's permission area (AREAS in src/shared/lib/auth/permissions.ts). */
-const AREA: Area = 'trees-felling';
-
-/** Which popup is open – only one at a time, `null` when none is. */
-type Popup =
-  | { kind: 'create' }
-  | { kind: 'view'; item: AccountingExportItem }
-  | { kind: 'edit'; item: AccountingExportItem }
-  | { kind: 'approve'; item: AccountingExportItem }
-  | { kind: 'reject'; item: AccountingExportItem }
-  | null;
+interface FeedbackBanner {
+  tone: 'ok' | 'crit';
+  text: string;
+}
 
 export function AccountingExportPage() {
   const t = useT();
-  const locale = useLocale();
-  const { items, loading, error, replace } = useAccountingExportItems();
-  const canCreate = usePermission(AREA, 'C');
-  const canEdit = usePermission(AREA, 'U');
-  const canApprove = usePermission(AREA, 'A');
-  const [popup, setPopup] = useState<Popup>(null);
-  const [message, setMessage] = useState('');
+  const canCreate = usePermission(ACCOUNTING_EXPORT_AREA, 'C');
+  const canEdit = usePermission(ACCOUNTING_EXPORT_AREA, 'U');
+  const canApprove = usePermission(ACCOUNTING_EXPORT_AREA, 'A');
 
-  const close = () => setPopup(null);
-  const open = (next: Popup) => {
-    setMessage('');
-    setPopup(next);
-  };
+  const {
+    workspace,
+    loading,
+    error,
+    busyAction,
+    testResult,
+    clearTestResult,
+    reload,
+    saveConfig,
+    testConnection,
+    runExport,
+    retryRun,
+    approveRun,
+    saveMapping,
+    toggleMapping,
+    downloadRun,
+  } = useAccountingExport();
 
-  /** Show a saved record in the table at once and confirm it to the user. */
-  const saved = (item: AccountingExportItem, text: string) => {
-    replace(item);
-    setMessage(text);
-  };
+  const [draftConfig, setDraftConfig] = useState<AccountingConnectionConfig | null>(null);
+  const [configErrors, setConfigErrors] = useState<ValidationErrors<ConnectionField>>({});
+  const [popup, setPopup] = useState<AccountingExportPopup>({ type: 'none' });
+  const [feedback, setFeedback] = useState<FeedbackBanner | null>(null);
 
-  async function decide(item: AccountingExportItem, decision: AccountingExportDecision, reason: string) {
-    const updated = await decideAccountingExportItem(item.id, decision, reason);
-    saved(updated, t(decision === 'APPROVED' ? 'AccountingExport.approvedMsg' : 'AccountingExport.rejectedMsg', { ref: item.reference }));
+  const activeConfig = draftConfig ?? workspace?.config ?? null;
+  const dirty = Boolean(workspace && draftConfig && isConnectionDirty(workspace.config, draftConfig));
+
+  const latestRun = workspace?.runs[0] ?? null;
+  const pendingApprovalCount =
+    workspace?.runs.filter((r) => r.status === 'SUCCESS' && r.approvalStatus === 'PENDING').length ?? 0;
+
+  const selectedRun = popup.type === 'run-details' ? (workspace?.runs.find((r) => r.id === popup.runId) ?? null) : null;
+  const editingMapping =
+    popup.type === 'mapping-form' && popup.mappingId
+      ? (workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null)
+      : null;
+  const togglingMapping =
+    popup.type === 'mapping-toggle' ? (workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null) : null;
+
+  function validateActiveConfig(): boolean {
+    if (!activeConfig) return false;
+    const nextErrors = validateConnectionConfig(activeConfig);
+    setConfigErrors(nextErrors);
+    return !hasErrors(nextErrors);
   }
 
-  function actionsFor(item: AccountingExportItem): RowMenuItem[] {
-    const pending = item.status === 'PENDING';
-    const actions: RowMenuItem[] = [
-      { label: t('common.view'), icon: 'eye', onSelect: () => open({ kind: 'view', item }) },
-    ];
-    if (canEdit && isEditable(item.status))
-      actions.push({ label: t('common.edit'), icon: 'edit', onSelect: () => open({ kind: 'edit', item }) });
-    if (canApprove && pending) {
-      actions.push(
-        { label: t('common.approve'), icon: 'check', onSelect: () => open({ kind: 'approve', item }) },
-        { label: t('common.reject'), icon: 'blocked', danger: true, onSelect: () => open({ kind: 'reject', item }) },
-      );
+  function handleConfigChange(next: AccountingConnectionConfig) {
+    setDraftConfig(next);
+    setConfigErrors({});
+    clearTestResult();
+  }
+
+  async function handleSaveConfig() {
+    if (!activeConfig || !validateActiveConfig()) return;
+    setFeedback(null);
+    try {
+      await saveConfig(activeConfig);
+      setDraftConfig(null);
+      setFeedback({ tone: 'ok', text: t('accountingExport.connection.savedMsg') });
+    } catch {
+      setFeedback({ tone: 'crit', text: t('accountingExport.connection.saveError') });
     }
-    return actions;
+  }
+
+  async function handleTestConnection() {
+    if (!activeConfig || !validateActiveConfig()) return;
+    setFeedback(null);
+    try {
+      await testConnection(activeConfig);
+    } catch {
+      setFeedback({ tone: 'crit', text: t('accountingExport.testResult.failed') });
+    }
+  }
+
+  function handleOpenRunConfirm() {
+    if (!validateActiveConfig()) return;
+    setFeedback(null);
+    setPopup({ type: 'run-confirm' });
+  }
+
+  async function handleConfirmRun() {
+    if (!activeConfig) return;
+    const created = await runExport(activeConfig);
+    setDraftConfig(null);
+    setFeedback({
+      tone: 'ok',
+      text: t('accountingExport.runConfirm.startedMsg', {
+        ref: created.reference,
+        count: created.recordCount ?? 0,
+      }),
+    });
+  }
+
+  async function handleSaveMapping(input: AccountMappingInput, editingId?: string) {
+    const saved = await saveMapping(input, editingId);
+    setFeedback({
+      tone: 'ok',
+      text: editingId
+        ? t('accountingExport.mapping.updatedMsg', { code: saved.accountCode })
+        : t('accountingExport.mapping.createdMsg', { code: saved.accountCode }),
+    });
+  }
+
+  async function handleConfirmToggleMapping(reason: string) {
+    if (!togglingMapping) return;
+    const updated = await toggleMapping(togglingMapping.id, reason);
+    setFeedback({
+      tone: 'ok',
+      text: updated.active
+        ? t('accountingExport.mapping.reactivatedMsg', { code: updated.accountCode })
+        : t('accountingExport.mapping.deactivatedMsg', { code: updated.accountCode }),
+    });
+  }
+
+  async function handleRetryRun(runId: string) {
+    const retried = await retryRun(runId);
+    setPopup({ type: 'run-details', runId: retried.id });
+    setFeedback({
+      tone: 'ok',
+      text: t('accountingExport.details.retriedMsg', {
+        ref: retried.reference,
+        count: retried.recordCount ?? 0,
+      }),
+    });
+  }
+
+  async function handleApproveRun(runId: string, note: string) {
+    const approved = await approveRun(runId, note);
+    setFeedback({
+      tone: 'ok',
+      text: t('accountingExport.details.approvedMsg', { ref: approved.reference }),
+    });
   }
 
   return (
     <div className={styles.page}>
       <PageHeader
-        breadcrumb={[{ label: t('dashboard.home'), href: '/dashboard' }, { label: t('accounting-export.title') }]}
-        title={t('accounting-export.title')}
-        description={t('accounting-export.description')}
+        breadcrumb={[
+          { label: t('accountingExport.breadcrumbModule') },
+          { label: t('accountingExport.breadcrumbPage') },
+        ]}
+        title={t('accountingExport.title')}
         actions={
-          canCreate && (
-            <Button leftIcon={<Icon name="plus" />} onClick={() => open({ kind: 'create' })}>
-              {t('accounting-export.new')}
-            </Button>
-          )
+          canEdit || canCreate ? (
+            <>
+              {canEdit && (
+                <Button
+                  variant="secondary"
+                  loading={busyAction === 'test'}
+                  disabled={loading || !activeConfig}
+                  onClick={handleTestConnection}
+                >
+                  {t('accountingExport.testConnection')}
+                </Button>
+              )}
+              {canCreate && (
+                <Button
+                  variant="primary"
+                  loading={busyAction === 'run'}
+                  disabled={loading || !activeConfig}
+                  onClick={handleOpenRunConfirm}
+                >
+                  {t('accountingExport.runExport')}
+                </Button>
+              )}
+            </>
+          ) : undefined
         }
       />
 
-      <div aria-live="polite" className={styles.message}>
-        {message && <Callout tone="ok">{message}</Callout>}
-      </div>
+      {feedback && <Callout tone={feedback.tone}>{feedback.text}</Callout>}
 
-      <div className={styles.card}>
-        {loading && <p className={styles.muted}>{t('common.loading')}</p>}
-        {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
-        {!loading && !error && items.length === 0 && <p className={styles.muted}>{t('common.noRecords')}</p>}
-        {!loading && !error && items.length > 0 && (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">{t('accounting-export.field.reference')}</th>
-                  <th scope="col">{t('accounting-export.field.name')}</th>
-                  <th scope="col">{t('accounting-export.field.site')}</th>
-                  <th scope="col" className={styles.num}>
-                    {t('accounting-export.field.quantity')}
-                  </th>
-                  <th scope="col">{t('accounting-export.field.date')}</th>
-                  <th scope="col">{t('accounting-export.field.status')}</th>
-                  <th scope="col">
-                    <span className="sr-only">{t('common.actions')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      {/* Clicking the reference opens the review popup – the quickest way to check a record. */}
-                      <button type="button" className={styles.ref} onClick={() => open({ kind: 'view', item })}>
-                        {item.reference}
-                      </button>
-                    </td>
-                    <td>{item.name}</td>
-                    <td>{item.site || '—'}</td>
-                    <td className={styles.num}>{item.quantity ?? '—'}</td>
-                    <td>{item.date ? formatDate(item.date, locale) : '—'}</td>
-                    <td>
-                      <Badge tone={STATUS_TONE[item.status]}>{t(statusKey(item.status))}</Badge>
-                    </td>
-                    <td className={styles.actions}>
-                      <RowMenu label={t('common.moreActions', { name: item.reference })} items={actionsFor(item)} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {!loading && !error && !canCreate && !canEdit && !canApprove && (
+        <Callout tone="info">{t('accountingExport.readOnlyNotice')}</Callout>
+      )}
+
+      {!loading && !error && canCreate && latestRun?.status === 'FAILED' && (
+        <Callout tone="crit">
+          <div className={styles.calloutInline}>
+            <span>{t('accountingExport.failedRunAlert', { ref: latestRun.reference })}</span>
+            <Button variant="ghost" size="sm" onClick={() => setPopup({ type: 'run-details', runId: latestRun.id })}>
+              {t('accountingExport.viewLatestFailed')}
+            </Button>
           </div>
+        </Callout>
+      )}
+
+      {!loading && !error && canApprove && !canCreate && pendingApprovalCount > 0 && (
+        <Callout tone="warn">{t('accountingExport.pendingApprovalAlert', { count: pendingApprovalCount })}</Callout>
+      )}
+
+      {error && (
+        <Callout tone="crit">
+          <div className={styles.calloutInline}>
+            <span>{t('accountingExport.loadError')}</span>
+            <Button variant="secondary" size="sm" onClick={reload}>
+              {t('accountingExport.retryLoad')}
+            </Button>
+          </div>
+        </Callout>
+      )}
+
+      {!loading && workspace && activeConfig && (
+        <div className={styles.workspaceGrid}>
+          <div className={styles.mainColumn}>
+            <ConnectionCard
+              config={activeConfig}
+              canEdit={canEdit}
+              isDirty={dirty}
+              saving={busyAction === 'save-config'}
+              errors={configErrors}
+              testResult={testResult}
+              onChange={handleConfigChange}
+              onReset={() => {
+                setDraftConfig(null);
+                setConfigErrors({});
+              }}
+              onSave={handleSaveConfig}
+            />
+
+            <AccountMappingCard
+              mappings={workspace.mappings}
+              canCreate={canCreate}
+              canEdit={canEdit}
+              onAdd={() => setPopup({ type: 'mapping-form' })}
+              onEdit={(mapping) => setPopup({ type: 'mapping-form', mappingId: mapping.id })}
+              onToggleStatus={(mapping) => setPopup({ type: 'mapping-toggle', mappingId: mapping.id })}
+            />
+          </div>
+
+          <div className={styles.sideColumn}>
+            <ExportHistoryCard
+              runs={workspace.runs}
+              onSelectRun={(runId) => setPopup({ type: 'run-details', runId })}
+            />
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={popup.type === 'run-confirm'}
+        onClose={() => setPopup({ type: 'none' })}
+        title={t('accountingExport.runConfirm.title')}
+        description={t('accountingExport.runConfirm.description')}
+        confirmLabel={t('accountingExport.runConfirm.confirm')}
+        onConfirm={handleConfirmRun}
+      >
+        {activeConfig && (
+          <dl className={styles.confirmSummary}>
+            <div>
+              <dt>{t('accountingExport.connection.system')}</dt>
+              <dd>
+                {t(`accountingExport.systems.${activeConfig.system}`)} ·{' '}
+                {t(`accountingExport.modes.${activeConfig.mode}`)}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('accountingExport.connection.period')}</dt>
+              <dd className={styles.tabularNum}>
+                {formatPeriodRange(activeConfig.periodStart, activeConfig.periodEnd)}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('accountingExport.connection.exportScopes')}</dt>
+              <dd>{activeConfig.scopes.map((s) => t(`accountingExport.scopes.${s}`)).join(', ')}</dd>
+            </div>
+          </dl>
         )}
-      </div>
+      </ConfirmDialog>
 
-      {/* Popups: render each one only while it is open, so it always starts fresh. */}
-      {(popup?.kind === 'create' || popup?.kind === 'edit') && (
-        <AccountingExportFormDialog
-          item={popup.kind === 'edit' ? popup.item : undefined}
-          onClose={close}
-          onSaved={(item, { created, draft }) =>
-            saved(
-              item,
-              t(draft ? 'AccountingExport.draftMsg' : created ? 'AccountingExport.createdMsg' : 'AccountingExport.updatedMsg', {
-                ref: item.reference,
-              }),
-            )
-          }
-        />
-      )}
+      <AccountMappingDialog
+        open={popup.type === 'mapping-form'}
+        mapping={editingMapping}
+        existingMappings={workspace?.mappings ?? []}
+        onClose={() => setPopup({ type: 'none' })}
+        onSave={handleSaveMapping}
+      />
 
-      {popup?.kind === 'view' && (
-        <AccountingExportDetailsDialog
-          item={popup.item}
-          onClose={close}
-          onEdit={canEdit ? () => open({ kind: 'edit', item: popup.item }) : undefined}
-          onApprove={canApprove ? () => open({ kind: 'approve', item: popup.item }) : undefined}
-          onReject={canApprove ? () => open({ kind: 'reject', item: popup.item }) : undefined}
-        />
-      )}
+      <ConfirmDialog
+        open={popup.type === 'mapping-toggle' && Boolean(togglingMapping)}
+        onClose={() => setPopup({ type: 'none' })}
+        title={
+          togglingMapping
+            ? togglingMapping.active
+              ? t('accountingExport.mapping.deactivateTitle', {
+                  item: togglingMapping.systemItem,
+                  code: togglingMapping.accountCode,
+                })
+              : t('accountingExport.mapping.reactivateTitle', {
+                  item: togglingMapping.systemItem,
+                  code: togglingMapping.accountCode,
+                })
+            : ''
+        }
+        description={
+          togglingMapping?.active
+            ? t('accountingExport.mapping.deactivateDesc')
+            : t('accountingExport.mapping.reactivateDesc')
+        }
+        confirmLabel={
+          togglingMapping?.active
+            ? t('accountingExport.mapping.deactivateAction')
+            : t('accountingExport.mapping.reactivateAction')
+        }
+        tone={togglingMapping?.active ? 'danger' : 'primary'}
+        reason={{
+          label: t('accountingExport.mapping.reasonLabel'),
+          hint: t('accountingExport.mapping.reasonHint'),
+          required: true,
+        }}
+        onConfirm={handleConfirmToggleMapping}
+      />
 
-      {popup?.kind === 'approve' && (
-        <ConfirmDialog
-          open
-          onClose={close}
-          title={t('accounting-export.approveTitle', { ref: popup.item.reference })}
-          description={t('accounting-export.approveText')}
-          confirmLabel={t('common.approve')}
-          reason={{ label: t('accounting-export.field.decisionReason'), hint: t('accounting-export.reasonOptional') }}
-          onConfirm={(reason) => decide(popup.item, 'APPROVED', reason)}
-        />
-      )}
-
-      {popup?.kind === 'reject' && (
-        <ConfirmDialog
-          open
-          onClose={close}
-          title={t('accounting-export.rejectTitle', { ref: popup.item.reference })}
-          description={t('accounting-export.rejectText')}
-          confirmLabel={t('common.reject')}
-          tone="danger"
-          reason={{ label: t('common.reason'), required: true }}
-          onConfirm={(reason) => decide(popup.item, 'REJECTED', reason)}
-        />
-      )}
+      <ExportRunDetailsDialog
+        run={selectedRun}
+        canRetry={canCreate}
+        canApprove={canApprove}
+        busy={busyAction === 'retry' || busyAction === 'approve'}
+        onClose={() => setPopup({ type: 'none' })}
+        onDownload={downloadRun}
+        onRetry={handleRetryRun}
+        onApprove={handleApproveRun}
+      />
     </div>
   );
 }
