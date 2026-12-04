@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { ExpiryAlertsPage } from '@/modules/licence-permit/fr-07-expiry-alerts';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Expiry alerts"
-      requirement="FR-07"
-      codeFolder="src/modules/licence-permit/fr-07-expiry-alerts"
-    />
-  );
+  return <ExpiryAlertsPage />;
 }
