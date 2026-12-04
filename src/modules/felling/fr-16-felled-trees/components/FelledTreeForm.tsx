@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -56,6 +57,7 @@ export function FelledTreeForm({
   onCancel,
   mode,
 }: FelledTreeFormProps) {
+  const t = useT();
   const [step, setStep] = useState(0);
 
   const [values, setValues] = useState<FelledTreeCreateInput>({
@@ -91,11 +93,11 @@ export function FelledTreeForm({
     const error = errors[field];
 
     if (error === 'validation.required') {
-      return 'This field is required.';
+      return t('felledTrees.required');
     }
 
     if (error === 'validation.positiveNumber') {
-      return 'Enter a number greater than zero.';
+      return t('felledTrees.positiveNumber');
     }
 
     return error;
@@ -162,7 +164,7 @@ export function FelledTreeForm({
         remarks: values.remarks,
       });
     } catch {
-      setSubmitError('Unable to save the record. Please try again.');
+      setSubmitError(t('felledTrees.submitError'));
     } finally {
       setSubmitting(false);
     }
@@ -174,17 +176,17 @@ export function FelledTreeForm({
       onClose={onCancel}
       size="lg"
       bodyTone="sections"
-      eyebrow="Felling Operations"
-      title={mode === 'add' ? 'Add Felled Tree' : 'Edit Felled Tree'}
-      description="Enter and review the felling record details."
-      closeLabel="Close"
+      eyebrow={t("felledTrees.eyebrow")}
+      title={mode === 'add' ? t('felledTrees.add') : t('felledTrees.edit')}
+      description={t("felledTrees.description")}
+      closeLabel={t("felledTrees.close")}
       dismissible={!submitting}
       subheader={
         <Stepper
           steps={STEPS}
           current={step}
-          label="Form progress"
-          completedLabel="Completed"
+          label={t("felledTrees.formProgress")}
+          completedLabel={t("felledTrees.stepCompleted")}
           onStepClick={
             submitting
               ? undefined
@@ -202,7 +204,7 @@ export function FelledTreeForm({
             onClick={onCancel}
             disabled={submitting}
           >
-            Cancel
+            {t('felledTrees.cancel')}
           </Button>
 
           {step > 0 && (
@@ -211,7 +213,7 @@ export function FelledTreeForm({
               onClick={() => setStep((previous) => previous - 1)}
               disabled={submitting}
             >
-              Back
+              {t('felledTrees.back')}
             </Button>
           )}
 
@@ -222,10 +224,10 @@ export function FelledTreeForm({
             disabled={submitting}
           >
             {step < 2
-              ? 'Continue'
+              ? t('felledTrees.continue')
               : mode === 'add'
-                ? 'Save Record'
-                : 'Save Changes'}
+                ? t('felledTrees.saveRecord')
+                : t('felledTrees.saveChanges')}
           </Button>
         </>
       }
@@ -241,9 +243,9 @@ export function FelledTreeForm({
         )}
 
         {step === 0 && (
-          <FormSection number="01" title="Record Information">
+          <FormSection number="01" title={t("felledTrees.recordInformation")}>
             <TextField
-              label="Felling Date"
+              label={t("felledTrees.fellingDate")}
               type="date"
               value={values.fellingDate}
               onChange={(e) =>
@@ -255,7 +257,7 @@ export function FelledTreeForm({
             />
 
             <TextField
-              label="Felling Team"
+              label={t("felledTrees.fellingTeam")}
               value={values.fellingTeam}
               onChange={(e) =>
                 handleChange('fellingTeam', e.target.value)
@@ -265,7 +267,7 @@ export function FelledTreeForm({
             />
 
             <TextField
-              label="Site / Location"
+              label={t("felledTrees.siteLocation")}
               value={values.siteLocation}
               onChange={(e) =>
                 handleChange('siteLocation', e.target.value)
@@ -275,7 +277,7 @@ export function FelledTreeForm({
             />
 
             <TextField
-              label="Tree ID"
+              label={t("felledTrees.treeId")}
               value={values.treeId}
               onChange={(e) =>
                 handleChange('treeId', e.target.value)
@@ -285,7 +287,7 @@ export function FelledTreeForm({
             />
 
             <TextField
-              label="Permit ID"
+              label={t("felledTrees.permitId")}
               value={values.permitId}
               onChange={(e) =>
                 handleChange('permitId', e.target.value)
@@ -297,12 +299,12 @@ export function FelledTreeForm({
         )}
 
         {step === 1 && (
-          <FormSection number="02" title="Felling Details">
+          <FormSection number="02" title={t("felledTrees.fellingDetails")}>
             <SelectField
-              label="Felling Status"
+              label={t("felledTrees.fellingStatus")}
               options={[
-                { value: 'PENDING', label: 'Pending' },
-                { value: 'COMPLETED', label: 'Completed' },
+                { value: 'PENDING', label: t('felledTrees.pending') },
+                { value: 'COMPLETED', label: t('felledTrees.completed') },
               ]}
               value={values.status}
               onChange={(e) =>
@@ -313,7 +315,7 @@ export function FelledTreeForm({
             />
 
             <TextField
-              label="Actual Length (m)"
+              label={t("felledTrees.actualLength")}
               type="number"
               min={0}
               step="any"
@@ -326,7 +328,7 @@ export function FelledTreeForm({
             />
 
             <TextField
-              label="Actual Diameter (cm)"
+              label={t("felledTrees.actualDiameter")}
               type="number"
               min={0}
               step="any"
@@ -340,7 +342,7 @@ export function FelledTreeForm({
 
             <FullWidth>
               <TextField
-                label="Remarks (Optional)"
+                label={t("felledTrees.remarksOptional")}
                 value={values.remarks ?? ''}
                 onChange={(e) =>
                   handleChange('remarks', e.target.value)
@@ -353,26 +355,26 @@ export function FelledTreeForm({
         {step === 2 && (
           <FormSection
             number="03"
-            title="Review Record"
-            description="Check the details before saving."
+            title={t("felledTrees.reviewRecord")}
+            description={t("felledTrees.reviewDescription")}
             columns={1}
           >
             <dl className={styles.reviewGrid}>
               {[
-                ['Felling Date', values.fellingDate],
-                ['Felling Team', values.fellingTeam],
-                ['Site / Location', values.siteLocation],
-                ['Tree ID', values.treeId],
-                ['Permit ID', values.permitId],
+                                [t('felledTrees.fellingDate'), values.fellingDate],
+                [t('felledTrees.fellingTeam'), values.fellingTeam],
+                [t('felledTrees.siteLocation'), values.siteLocation],
+                [t('felledTrees.treeId'), values.treeId],
+                [t('felledTrees.permitId'), values.permitId],
                 [
-                  'Felling Status',
+                  t('felledTrees.fellingStatus'),
                   values.status === 'COMPLETED'
-                    ? 'Completed'
-                    : 'Pending',
+                    ? t('felledTrees.completed')
+                    : t('felledTrees.pending'),
                 ],
-                ['Actual Length', `${values.actualLength} m`],
-                ['Actual Diameter', `${values.actualDiameter} cm`],
-                ['Remarks', values.remarks || '—'],
+                [t('felledTrees.actualLength'), `${values.actualLength} m`],
+                [t('felledTrees.actualDiameter'), `${values.actualDiameter} cm`],
+                [t('felledTrees.remarks'), values.remarks || '—'],
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>
