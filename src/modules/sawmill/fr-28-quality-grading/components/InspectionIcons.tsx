@@ -74,6 +74,7 @@ const PATHS = {
   chevronLeft: <path d="m15 18-6-6 6-6" />,
   chevronRight: <path d="m9 18 6-6-6-6" />,
   dash: <path d="M5 12h14" />,
+  dot: <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />,
 } satisfies Record<string, ReactElement>;
 
 export type GlyphName = keyof typeof PATHS;
@@ -83,12 +84,14 @@ export interface GlyphProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   size?: number;
 }
 
-export function Glyph({ name, size = 16, strokeWidth = 1.8, ...rest }: GlyphProps) {
+export function Glyph({ name, size = 16, strokeWidth = 1.8, style, ...rest }: GlyphProps) {
   const labelled = Boolean(rest['aria-label'] || rest['aria-labelledby']);
+  const fixedSize = name === 'dot' ? 16 : size;
+
   return (
     <svg
-      width={size}
-      height={size}
+      width={fixedSize}
+      height={fixedSize}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -98,6 +101,14 @@ export function Glyph({ name, size = 16, strokeWidth = 1.8, ...rest }: GlyphProp
       focusable="false"
       aria-hidden={labelled ? undefined : true}
       role={labelled ? 'img' : undefined}
+      style={{
+        width: fixedSize,
+        height: fixedSize,
+        minWidth: fixedSize,
+        minHeight: fixedSize,
+        flexShrink: 0,
+        ...style,
+      }}
       {...rest}
     >
       {PATHS[name]}

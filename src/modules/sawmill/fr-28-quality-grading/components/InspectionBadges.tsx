@@ -13,10 +13,10 @@ const STATUS_CLASS: Record<InspectionStatus, string> = {
 
 /** Icons next to the text, so status never relies on colour alone. */
 const STATUS_ICON: Record<InspectionStatus, GlyphName> = {
-  PASSED: 'tick',
-  PENDING: 'clock',
-  REJECTED: 'close',
-  DRAFT: 'pencil',
+  PASSED: 'dot',
+  PENDING: 'dot',
+  REJECTED: 'dot',
+  DRAFT: 'dot',
 };
 
 export function StatusBadge({ status }: { status: InspectionStatus }) {
