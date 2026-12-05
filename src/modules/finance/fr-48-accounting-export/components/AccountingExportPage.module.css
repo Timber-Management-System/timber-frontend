@@ -131,12 +131,13 @@
 
 .dirtyText {
   flex: 1;
-  min-width: 180px;
+  min-width: 0;
 }
 
 .dirtyActions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -369,11 +370,6 @@
   .page {
     padding: 8px 12px 24px;
   }
-
-  .tableWrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
 }
 
 @media (max-width: 640px) {
@@ -384,15 +380,36 @@
   }
 
   .historyToolbar {
-    padding: 8px 12px;
+    padding: 8px 14px;
   }
 
-  .table {
-    font-size: var(--text-sm);
+  .pagination {
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 8px 8px 24px;
+    gap: 14px;
   }
 
-  .table thead th,
-  .table tbody td {
-    padding: 8px 10px;
+  .dirtyBar,
+  .discardBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dirtyActions {
+    justify-content: flex-end;
+  }
+
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .paginationButtons {
+    justify-content: space-between;
   }
 }

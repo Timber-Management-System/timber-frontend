@@ -10,6 +10,7 @@ import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { AccountMapping } from '../../types/accounting-export.types';
+import mobileStyles from '../AccountingExportMobile.module.css';
 import styles from '../AccountingExportPage.module.css';
 import { mappingStatusTone } from '../status';
 import { TablePagination } from '../TablePagination';
@@ -77,86 +78,142 @@ export function AccountMappingCard({
       {pageItems.length === 0 ? (
         <p className={styles.emptyState}>{t('accountingExport.mapping.empty')}</p>
       ) : (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>{t('accountingExport.mapping.colSystemItem')}</th>
-                <th>{t('accountingExport.mapping.colAccountCode')}</th>
-                <th>{t('accountingExport.mapping.colAccountName')}</th>
-                {hasInactive && <th>{t('accountingExport.mapping.colStatus')}</th>}
-                {canEdit && (
-                  <th className={styles.actionsCol}>
-                    <span className="sr-only">{t('accountingExport.mapping.colActions')}</span>
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {pageItems.map((mapping) => {
-                const rowClass = [!mapping.active && styles.inactiveRow, canEdit && styles.clickableRow]
-                  .filter(Boolean)
-                  .join(' ');
+        <>
+          <div className={`${styles.tableWrap} ${mobileStyles.desktopOnly}`}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>{t('accountingExport.mapping.colSystemItem')}</th>
+                  <th>{t('accountingExport.mapping.colAccountCode')}</th>
+                  <th>{t('accountingExport.mapping.colAccountName')}</th>
+                  {hasInactive && <th>{t('accountingExport.mapping.colStatus')}</th>}
+                  {canEdit && (
+                    <th className={styles.actionsCol}>
+                      <span className="sr-only">{t('accountingExport.mapping.colActions')}</span>
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {pageItems.map((mapping) => {
+                  const rowClass = [!mapping.active && styles.inactiveRow, canEdit && styles.clickableRow]
+                    .filter(Boolean)
+                    .join(' ');
 
-                return (
-                  <tr
-                    key={mapping.id}
-                    className={rowClass || undefined}
-                    onClick={canEdit ? () => onEdit(mapping) : undefined}
-                  >
-                    <td>
-                      {canEdit ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className={styles.mappingTrigger}
-                          aria-label={t('accountingExport.mapping.editAria', { item: mapping.systemItem })}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onEdit(mapping);
-                          }}
-                        >
+                  return (
+                    <tr
+                      key={mapping.id}
+                      className={rowClass || undefined}
+                      onClick={canEdit ? () => onEdit(mapping) : undefined}
+                    >
+                      <td>
+                        {canEdit ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className={styles.mappingTrigger}
+                            aria-label={t('accountingExport.mapping.editAria', { item: mapping.systemItem })}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEdit(mapping);
+                            }}
+                          >
+                            <span className={styles.clampedText} title={mapping.systemItem}>
+                              {mapping.systemItem}
+                            </span>
+                          </Button>
+                        ) : (
                           <span className={styles.clampedText} title={mapping.systemItem}>
                             {mapping.systemItem}
                           </span>
-                        </Button>
-                      ) : (
-                        <span className={styles.clampedText} title={mapping.systemItem}>
-                          {mapping.systemItem}
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      <span className={styles.monoCode}>{mapping.accountCode}</span>
-                    </td>
-                    <td>
-                      <span className={styles.clampedText} title={mapping.accountName}>
-                        {mapping.accountName}
-                      </span>
-                    </td>
-                    {hasInactive && (
-                      <td>
-                        <Badge tone={mappingStatusTone(mapping.active)}>
-                          {mapping.active
-                            ? t('accountingExport.mapping.active')
-                            : t('accountingExport.mapping.inactive')}
-                        </Badge>
+                        )}
                       </td>
+                      <td>
+                        <span className={styles.monoCode}>{mapping.accountCode}</span>
+                      </td>
+                      <td>
+                        <span className={styles.clampedText} title={mapping.accountName}>
+                          {mapping.accountName}
+                        </span>
+                      </td>
+                      {hasInactive && (
+                        <td>
+                          <Badge tone={mappingStatusTone(mapping.active)}>
+                            {mapping.active
+                              ? t('accountingExport.mapping.active')
+                              : t('accountingExport.mapping.inactive')}
+                          </Badge>
+                        </td>
+                      )}
+                      {canEdit && (
+                        <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
+                          <RowMenu
+                            label={t('accountingExport.mapping.moreActions', { item: mapping.systemItem })}
+                            items={buildMenuItems(mapping)}
+                          />
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className={`${mobileStyles.mobileList} ${mobileStyles.mobileOnly}`}>
+            {pageItems.map((mapping) => {
+              const itemClass = [
+                mobileStyles.mobileItem,
+                !mapping.active && mobileStyles.mobileInactive,
+                canEdit && mobileStyles.mobileClickable,
+              ]
+                .filter(Boolean)
+                .join(' ');
+
+              return (
+                <li key={mapping.id} className={itemClass} onClick={canEdit ? () => onEdit(mapping) : undefined}>
+                  <div className={mobileStyles.mobileTopRow}>
+                    {canEdit ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={mobileStyles.mobileTitleBtn}
+                        aria-label={t('accountingExport.mapping.editAria', { item: mapping.systemItem })}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEdit(mapping);
+                        }}
+                      >
+                        {mapping.systemItem}
+                      </Button>
+                    ) : (
+                      <span className={mobileStyles.mobileTitle}>{mapping.systemItem}</span>
                     )}
                     {canEdit && (
-                      <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
+                      <div onClick={(e) => e.stopPropagation()}>
                         <RowMenu
                           label={t('accountingExport.mapping.moreActions', { item: mapping.systemItem })}
                           items={buildMenuItems(mapping)}
                         />
-                      </td>
+                      </div>
                     )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                  <div className={mobileStyles.mobileMetaRow}>
+                    <span className={mobileStyles.mobileCodePill}>{mapping.accountCode}</span>
+                    <span className={mobileStyles.mobileSubtext}>{mapping.accountName}</span>
+                    {hasInactive && (
+                      <Badge tone={mappingStatusTone(mapping.active)}>
+                        {mapping.active
+                          ? t('accountingExport.mapping.active')
+                          : t('accountingExport.mapping.inactive')}
+                      </Badge>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
 
       <TablePagination
