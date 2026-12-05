@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { TripsPage } from '@/modules/transport/fr-20-trips';
 
 export default function Page() {
-  return <PagePlaceholder title="Trips" requirement="FR-20" codeFolder="src/modules/transport/fr-20-trips" />;
+  return <TripsPage />;
 }
