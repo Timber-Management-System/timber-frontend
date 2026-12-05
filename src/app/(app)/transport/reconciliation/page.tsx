@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { ReconciliationPage } from '@/modules/transport/fr-22-reconciliation';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Arrival & reconciliation"
-      requirement="FR-22"
-      codeFolder="src/modules/transport/fr-22-reconciliation"
-    />
-  );
+  return <ReconciliationPage />;
 }

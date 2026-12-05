@@ -34,11 +34,23 @@ CLAUDE.md
 **/CLAUDE.md
 CLAUDE.local.md
 .claude/
+AGENTS.md
+**/AGENTS.md
 
 # OS / editor
 .DS_Store
 Thumbs.db
 *.pem
+
+# Editor and IDE folders stay on each developer's machine. Never commit them:
+# a committed .vscode/tasks.json can run a program the moment the folder is opened,
+# and a committed extensions.json can push a look-alike extension.
+# (The "Repo safety scan" also fails any PR that adds these, even with git add -f.)
+.vscode/
 .idea/
-.vscode/*
-!.vscode/extensions.json
+.vs/
+.fleet/
+.devcontainer/
+*.code-workspace
+*.swp
+*.swo

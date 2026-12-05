@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { CustomerListView } from '@/modules/sales/fr-35-customers';
 
-export default function Page() {
-  return <PagePlaceholder title="Customers" requirement="FR-35" codeFolder="src/modules/sales/fr-35-customers" />;
+export default function CustomersPage() {
+  return <CustomerListView basePath="/sales/customers" />;
 }

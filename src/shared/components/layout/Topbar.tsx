@@ -26,6 +26,10 @@ export interface TopbarProps {
   languageSwitcher?: ReactNode;
   /** The bell + notification panel (NotificationCenter). Falls back to a plain link. */
   notifications?: ReactNode;
+  /** Staff only: global search (WR-03). Hidden in the customer portal. Default true. */
+  showSearch?: boolean;
+  /** Staff only: the bell and notification panel (FR-56). Hidden in the customer portal. Default true. */
+  showNotifications?: boolean;
   onSignOut: () => void;
 }
 
@@ -46,7 +50,15 @@ function useOnline(): boolean {
   );
 }
 
-export function Topbar({ user, t, languageSwitcher, notifications, onSignOut }: TopbarProps) {
+export function Topbar({
+  user,
+  t,
+  languageSwitcher,
+  notifications,
+  showSearch = true,
+  showNotifications = true,
+  onSignOut,
+}: TopbarProps) {
   const router = useRouter();
   const online = useOnline();
   const [query, setQuery] = useState('');
@@ -71,27 +83,33 @@ export function Topbar({ user, t, languageSwitcher, notifications, onSignOut }: 
 
   return (
     <header className={styles.bar}>
-      <form className={styles.search} role="search" onSubmit={search}>
-        <Icon name="search" size={16} className={styles.searchIcon} />
-        <label className="sr-only" htmlFor="global-search">
-          {t('topbar.search', 'Search')}
-        </label>
-        <input
-          id="global-search"
-          type="search"
-          className={styles.searchInput}
-          placeholder={t('topbar.searchPlaceholder', 'Search logs, permits, customers, orders…')}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-keyshortcuts="Control+K"
-        />
-        <kbd className={styles.kbd} aria-hidden="true">
-          Ctrl K
-        </kbd>
-      </form>
-      <Link href="/search" className={styles.searchMobile} aria-label={t('topbar.search', 'Search')}>
-        <Icon name="search" size={18} />
-      </Link>
+      {showSearch ? (
+        <>
+          <form className={styles.search} role="search" onSubmit={search}>
+            <Icon name="search" size={16} className={styles.searchIcon} />
+            <label className="sr-only" htmlFor="global-search">
+              {t('topbar.search', 'Search')}
+            </label>
+            <input
+              id="global-search"
+              type="search"
+              className={styles.searchInput}
+              placeholder={t('topbar.searchPlaceholder', 'Search logs, permits, customers, orders…')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-keyshortcuts="Control+K"
+            />
+            <kbd className={styles.kbd} aria-hidden="true">
+              Ctrl K
+            </kbd>
+          </form>
+          <Link href="/search" className={styles.searchMobile} aria-label={t('topbar.search', 'Search')}>
+            <Icon name="search" size={18} />
+          </Link>
+        </>
+      ) : (
+        <div className={styles.search} aria-hidden="true" />
+      )}
 
       <div className={styles.right}>
         <span className={[styles.status, !online && styles.offline].filter(Boolean).join(' ')} role="status">
@@ -99,15 +117,16 @@ export function Topbar({ user, t, languageSwitcher, notifications, onSignOut }: 
           {online ? t('topbar.online', 'Online') : t('topbar.offline', 'Offline')}
         </span>
         {languageSwitcher}
-        {notifications ?? (
-          <Link
-            href="/audit-admin/notifications"
-            className={styles.iconButton}
-            aria-label={t('topbar.notifications', 'Notifications')}
-          >
-            <Icon name="bell" size={18} />
-          </Link>
-        )}
+        {showNotifications &&
+          (notifications ?? (
+            <Link
+              href="/audit-admin/notifications"
+              className={styles.iconButton}
+              aria-label={t('topbar.notifications', 'Notifications')}
+            >
+              <Icon name="bell" size={18} />
+            </Link>
+          ))}
         {user && <AccountMenu user={user} t={t} onSignOut={onSignOut} />}
       </div>
     </header>

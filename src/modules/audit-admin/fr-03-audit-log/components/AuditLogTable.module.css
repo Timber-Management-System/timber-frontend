@@ -1,0 +1,109 @@
+.card {
+  overflow: hidden;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.refreshing {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 1000px;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--tt-border-default);
+  vertical-align: middle;
+}
+
+.table th {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--amber-400) 15%, var(--tt-surface-card));
+  border-bottom: 1px solid var(--tt-border-strong);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: var(--tt-bg-page);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+}
+
+.summary {
+  min-width: 220px;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.state p {
+  margin: 0;
+}
+
+.stateTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.skeleton {
+  height: 14px;
+  background: var(--tt-border-default);
+  border-radius: var(--radius-xs);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
