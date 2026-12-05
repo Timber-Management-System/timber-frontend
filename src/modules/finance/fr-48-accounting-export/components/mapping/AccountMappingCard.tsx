@@ -79,7 +79,7 @@ export function AccountMappingCard({
         <p className={styles.emptyState}>{t('accountingExport.mapping.empty')}</p>
       ) : (
         <>
-          <div className={`${styles.tableWrap} ${mobileStyles.desktopOnly}`}>
+          <div className={`${styles.tableWrap} ${mobileStyles.desktopTableWrap}`}>
             <table className={styles.table}>
               <thead>
                 <tr>
@@ -160,7 +160,7 @@ export function AccountMappingCard({
             </table>
           </div>
 
-          <ul className={`${mobileStyles.mobileList} ${mobileStyles.mobileOnly}`}>
+          <ul className={mobileStyles.mobileList}>
             {pageItems.map((mapping) => {
               const itemClass = [
                 mobileStyles.mobileItem,

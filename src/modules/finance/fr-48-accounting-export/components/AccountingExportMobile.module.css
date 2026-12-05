@@ -1,13 +1,5 @@
 /* Mobile card-list layouts for FR-48 tables (WR-01, <= 640px). Tokens only — zero hex colors. */
 
-.desktopOnly {
-  display: block;
-}
-
-.mobileOnly {
-  display: none;
-}
-
 .mobileList {
   display: flex;
   flex-direction: column;
@@ -124,12 +116,14 @@
   color: var(--tt-text-secondary);
 }
 
-@media (max-width: 640px) {
-  .desktopOnly {
+@media (min-width: 641px) {
+  .mobileList {
     display: none;
   }
+}
 
-  .mobileOnly {
-    display: block;
+@media (max-width: 640px) {
+  .desktopTableWrap {
+    display: none;
   }
 }

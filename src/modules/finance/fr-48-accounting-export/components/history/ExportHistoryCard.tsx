@@ -67,7 +67,7 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
         <p className={styles.emptyState}>{t('accountingExport.history.empty')}</p>
       ) : (
         <>
-          <div className={`${styles.tableWrap} ${mobileStyles.desktopOnly}`}>
+          <div className={`${styles.tableWrap} ${mobileStyles.desktopTableWrap}`}>
             <table className={styles.table}>
               <thead>
                 <tr>
@@ -112,7 +112,7 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
             </table>
           </div>
 
-          <ul className={`${mobileStyles.mobileList} ${mobileStyles.mobileOnly}`}>
+          <ul className={mobileStyles.mobileList}>
             {pageItems.map((run) => (
               <li
                 key={run.id}
