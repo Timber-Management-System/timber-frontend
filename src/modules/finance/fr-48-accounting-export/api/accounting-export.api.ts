@@ -8,8 +8,8 @@ import type {
   ConnectionTestResult,
   ExportRun,
 } from '../types/accounting-export.types';
+import { buildMockExportBlob } from './accounting-export.blob';
 import {
-  buildMockExportBlob,
   mockApproveRun,
   mockCreateMapping,
   mockGetWorkspace,
@@ -23,6 +23,41 @@ import {
 
 // TODO (FR-48): confirm exact backend endpoints in docs/api/ when backend contract is published.
 const ENDPOINT = '/finance/fr48-accounting-export';
+const DOWNLOAD_TIMEOUT_MS = 30_000;
+
+function sanitizeFileName(raw: string | undefined, fallback: string): string {
+  const cleaned = (raw ?? '')
+    .replace(/[/\\]+/g, '_')
+    .replace(/[\u0000-\u001F\u007F"<>:|?*]/g, '')
+    .replace(/^\.+/, '')
+    .trim();
+  return cleaned || fallback;
+}
+
+function parseContentDispositionName(header: string | null): string | undefined {
+  if (!header) return undefined;
+  const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1]);
+    } catch {
+      return utf8Match[1];
+    }
+  }
+  const plainMatch = /filename="?([^";]+)"?/i.exec(header);
+  return plainMatch?.[1];
+}
+
+function triggerBlobDownload(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export async function getAccountingExportWorkspace(): Promise<AccountingExportWorkspace> {
   if (USE_MOCK_API) return mockGetWorkspace();
@@ -42,19 +77,34 @@ export async function testAccountingConnection(config: AccountingConnectionConfi
   return api.post<ConnectionTestResult>(`${ENDPOINT}/connection/test`, config);
 }
 
-export async function runAccountingExport(config: AccountingConnectionConfig, actorName: string): Promise<ExportRun> {
-  if (USE_MOCK_API) return mockRunExport(config, actorName);
-  return api.post<ExportRun>(`${ENDPOINT}/runs`, config);
+export async function runAccountingExport(
+  config: AccountingConnectionConfig,
+  actorName: string,
+  actorId?: string,
+  idempotencyKey?: string,
+): Promise<ExportRun> {
+  if (USE_MOCK_API) return mockRunExport(config, actorName, actorId, idempotencyKey);
+  return api.post<ExportRun>(`${ENDPOINT}/runs`, { ...config, idempotencyKey });
 }
 
-export async function retryAccountingExport(runId: string, actorName: string): Promise<ExportRun> {
-  if (USE_MOCK_API) return mockRetryRun(runId, actorName);
-  return api.post<ExportRun>(`${ENDPOINT}/runs/${runId}/retry`);
+export async function retryAccountingExport(
+  runId: string,
+  actorName: string,
+  actorId?: string,
+  idempotencyKey?: string,
+): Promise<ExportRun> {
+  if (USE_MOCK_API) return mockRetryRun(runId, actorName, actorId, idempotencyKey);
+  return api.post<ExportRun>(`${ENDPOINT}/runs/${encodeURIComponent(runId)}/retry`, { idempotencyKey });
 }
 
-export async function approveExportRun(runId: string, note: string, actorName: string): Promise<ExportRun> {
-  if (USE_MOCK_API) return mockApproveRun(runId, note, actorName);
-  return api.post<ExportRun>(`${ENDPOINT}/runs/${runId}/approve`, { note });
+export async function approveExportRun(
+  runId: string,
+  note: string,
+  actorName: string,
+  actorId?: string,
+): Promise<ExportRun> {
+  if (USE_MOCK_API) return mockApproveRun(runId, note, actorName, actorId);
+  return api.post<ExportRun>(`${ENDPOINT}/runs/${encodeURIComponent(runId)}/approve`, { note });
 }
 
 export async function createAccountMapping(input: AccountMappingInput): Promise<AccountMapping> {
@@ -64,29 +114,44 @@ export async function createAccountMapping(input: AccountMappingInput): Promise<
 
 export async function updateAccountMapping(id: string, input: AccountMappingInput): Promise<AccountMapping> {
   if (USE_MOCK_API) return mockUpdateMapping(id, input);
-  return api.put<AccountMapping>(`${ENDPOINT}/mappings/${id}`, input);
+  return api.put<AccountMapping>(`${ENDPOINT}/mappings/${encodeURIComponent(id)}`, input);
 }
 
 /** BR-09: Account mappings are never deleted; they are deactivated or reactivated with a logged reason. */
 export async function toggleAccountMappingStatus(id: string, reason: string): Promise<AccountMapping> {
   if (USE_MOCK_API) return mockToggleMappingStatus(id, reason);
-  return api.post<AccountMapping>(`${ENDPOINT}/mappings/${id}/status-adjustment`, { reason });
+  return api.post<AccountMapping>(`${ENDPOINT}/mappings/${encodeURIComponent(id)}/status-adjustment`, { reason });
 }
 
-export function downloadExportRunFile(run: ExportRun, mappings: AccountMapping[]): void {
+/** Authenticated Blob download with timeout, MIME validation, and filename sanitization. */
+export async function downloadExportRunFile(run: ExportRun, mappings: AccountMapping[]): Promise<void> {
   if (typeof window === 'undefined') return;
-  if (!USE_MOCK_API) {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? '';
-    window.open(`${baseUrl}${ENDPOINT}/runs/${run.id}/download`, '_blank', 'noopener,noreferrer');
+  const fallbackName = `timbertrack-${sanitizeFileName(run.reference, 'export')}.csv`;
+
+  if (USE_MOCK_API) {
+    const { blob, fileName } = buildMockExportBlob(run, mappings);
+    triggerBlobDownload(blob, sanitizeFileName(fileName, fallbackName));
     return;
   }
-  const { blob, fileName } = buildMockExportBlob(run, mappings);
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = fileName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? '';
+  const response = await fetch(`${baseUrl}${ENDPOINT}/runs/${encodeURIComponent(run.id)}/download`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: { Accept: 'text/csv, application/json' },
+    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new Error(`EXPORT_DOWNLOAD_FAILED_${response.status}`);
+  }
+
+  const contentType = (response.headers.get('content-type') ?? '').toLowerCase();
+  if (!contentType.includes('text/csv') && !contentType.includes('application/json')) {
+    throw new Error('EXPORT_DOWNLOAD_UNEXPECTED_MIME');
+  }
+
+  const blob = await response.blob();
+  const headerName = parseContentDispositionName(response.headers.get('content-disposition'));
+  triggerBlobDownload(blob, sanitizeFileName(headerName ?? run.fileName, fallbackName));
 }

@@ -30,6 +30,7 @@ export type BusyAction = 'save-config' | 'test' | 'run' | 'retry' | 'approve' | 
 export function useAccountingExport() {
   const { user } = useSession();
   const actorName = user?.fullName || 'Accountant';
+  const actorId = user?.id;
 
   const [workspace, setWorkspace] = useState<AccountingExportWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
@@ -93,39 +94,47 @@ export function useAccountingExport() {
   }, []);
 
   const runExport = useCallback(
-    async (config: AccountingConnectionConfig): Promise<ExportRun> => {
+    async (config: AccountingConnectionConfig, idempotencyKey?: string): Promise<ExportRun> => {
       setBusyAction('run');
       try {
         const saved = await saveConnectionConfig(config, actorName);
-        const created = await runAccountingExport(saved, actorName);
-        setWorkspace((prev) => (prev ? { ...prev, config: saved, runs: [created, ...prev.runs] } : prev));
+        const created = await runAccountingExport(saved, actorName, actorId, idempotencyKey);
+        setWorkspace((prev) => {
+          if (!prev) return prev;
+          const exists = prev.runs.some((r) => r.id === created.id);
+          return { ...prev, config: saved, runs: exists ? prev.runs : [created, ...prev.runs] };
+        });
         return created;
       } finally {
         setBusyAction(null);
       }
     },
-    [actorName],
+    [actorId, actorName],
   );
 
   const retryRun = useCallback(
-    async (runId: string): Promise<ExportRun> => {
+    async (runId: string, idempotencyKey?: string): Promise<ExportRun> => {
       setBusyAction('retry');
       try {
-        const created = await retryAccountingExport(runId, actorName);
-        setWorkspace((prev) => (prev ? { ...prev, runs: [created, ...prev.runs] } : prev));
+        const created = await retryAccountingExport(runId, actorName, actorId, idempotencyKey);
+        setWorkspace((prev) => {
+          if (!prev) return prev;
+          const exists = prev.runs.some((r) => r.id === created.id);
+          return { ...prev, runs: exists ? prev.runs : [created, ...prev.runs] };
+        });
         return created;
       } finally {
         setBusyAction(null);
       }
     },
-    [actorName],
+    [actorId, actorName],
   );
 
   const approveRun = useCallback(
     async (runId: string, note: string): Promise<ExportRun> => {
       setBusyAction('approve');
       try {
-        const updated = await approveExportRun(runId, note, actorName);
+        const updated = await approveExportRun(runId, note, actorName, actorId);
         setWorkspace((prev) =>
           prev ? { ...prev, runs: prev.runs.map((r) => (r.id === updated.id ? updated : r)) } : prev,
         );
@@ -134,7 +143,7 @@ export function useAccountingExport() {
         setBusyAction(null);
       }
     },
-    [actorName],
+    [actorId, actorName],
   );
 
   const saveMapping = useCallback(async (input: AccountMappingInput, editingId?: string): Promise<AccountMapping> => {
@@ -158,14 +167,15 @@ export function useAccountingExport() {
   }, []);
 
   const downloadRun = useCallback(
-    (run: ExportRun) => {
-      downloadExportRunFile(run, workspace?.mappings ?? []);
+    async (run: ExportRun): Promise<void> => {
+      await downloadExportRunFile(run, workspace?.mappings ?? []);
     },
     [workspace?.mappings],
   );
 
   return {
     workspace,
+    currentUserId: actorId,
     loading,
     error,
     busyAction,

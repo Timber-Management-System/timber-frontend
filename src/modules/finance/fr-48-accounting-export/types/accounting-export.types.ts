@@ -48,6 +48,13 @@ export interface AccountMappingInput {
   accountName: string;
 }
 
+/** Point-in-time snapshot of active account mappings captured when an export batch runs. */
+export interface AccountMappingSnapshot {
+  systemItem: string;
+  accountCode: string;
+  accountName: string;
+}
+
 export interface ExportRun {
   id: string;
   reference: string;
@@ -63,11 +70,17 @@ export interface ExportRun {
   status: ExportRunStatus;
   approvalStatus: ExportApprovalStatus;
   triggeredBy: string;
+  /** Session user ID for maker-checker enforcement; undefined for scheduled runs. */
+  triggeredById?: string;
+  /** Client-generated key to prevent duplicate batch creation on double-submit/retry. */
+  idempotencyKey?: string;
   approvedBy?: string;
+  approvedById?: string;
   approvedAt?: string;
   approvalNote?: string;
   errorMessage?: string;
   fileName?: string;
+  mappingSnapshot?: AccountMappingSnapshot[];
 }
 
 export interface AccountingExportWorkspace {

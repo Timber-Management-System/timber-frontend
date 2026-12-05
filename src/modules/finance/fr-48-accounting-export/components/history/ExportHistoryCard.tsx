@@ -8,12 +8,13 @@ import { Card } from '@/shared/components/ui/Card';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { ExportRun, ExportRunStatus } from '../../types/accounting-export.types';
-import { formatRunTimestamp, runStatusTone } from '../status';
 import styles from '../AccountingExportPage.module.css';
+import { formatRunTimestamp, runStatusTone } from '../status';
+import { TablePagination } from '../TablePagination';
 
 type HistoryFilter = 'ALL' | ExportRunStatus;
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 export interface ExportHistoryCardProps {
   runs: ExportRun[];
@@ -110,35 +111,13 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
         </div>
       )}
 
-      {filtered.length > PAGE_SIZE && (
-        <nav className={styles.pagination} aria-label={t('accountingExport.history.paginationAria')}>
-          <span className={styles.paginationInfo}>
-            {t('accountingExport.history.paginationShowing', {
-              from: startIndex + 1,
-              to: Math.min(startIndex + PAGE_SIZE, filtered.length),
-              total: filtered.length,
-            })}
-          </span>
-          <div className={styles.paginationButtons}>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={currentPage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              {t('accountingExport.history.paginationPrev')}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={currentPage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            >
-              {t('accountingExport.history.paginationNext')}
-            </Button>
-          </div>
-        </nav>
-      )}
+      <TablePagination
+        ariaLabel={t('accountingExport.history.paginationAria')}
+        page={currentPage}
+        pageSize={PAGE_SIZE}
+        totalItems={filtered.length}
+        onPageChange={setPage}
+      />
     </Card>
   );
 }

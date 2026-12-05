@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
-import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
@@ -21,18 +20,16 @@ import type {
   AccountingExportPopup,
   AccountMappingInput,
 } from '../types/accounting-export.types';
+import { AccountingExportBanners, type FeedbackBanner } from './AccountingExportBanners';
 import styles from './AccountingExportPage.module.css';
+import { AccountingExportSkeleton } from './AccountingExportSkeleton';
 import { ConnectionCard } from './connection/ConnectionCard';
 import { ExportHistoryCard } from './history/ExportHistoryCard';
 import { ExportRunDetailsDialog } from './history/ExportRunDetailsDialog';
 import { AccountMappingCard } from './mapping/AccountMappingCard';
 import { AccountMappingDialog } from './mapping/AccountMappingDialog';
-import { ACCOUNTING_EXPORT_AREA, formatPeriodRange, isConnectionDirty } from './status';
-
-interface FeedbackBanner {
-  tone: 'ok' | 'crit';
-  text: string;
-}
+import { RunExportConfirmDialog } from './RunExportConfirmDialog';
+import { ACCOUNTING_EXPORT_AREA, findOverlapSummary, isConnectionDirty } from './status';
 
 export function AccountingExportPage() {
   const t = useT();
@@ -42,6 +39,7 @@ export function AccountingExportPage() {
 
   const {
     workspace,
+    currentUserId,
     loading,
     error,
     busyAction,
@@ -65,18 +63,32 @@ export function AccountingExportPage() {
 
   const activeConfig = draftConfig ?? workspace?.config ?? null;
   const dirty = Boolean(workspace && draftConfig && isConnectionDirty(workspace.config, draftConfig));
+  const activeMappingCount = workspace?.mappings.filter((m) => m.active).length ?? 0;
+  const overlap = workspace && activeConfig ? findOverlapSummary(workspace.runs, activeConfig) : { runs: [], scopes: [] };
+
+  useEffect(() => {
+    if (!dirty) return;
+    function handleBeforeUnload(e: BeforeUnloadEvent) {
+      e.preventDefault();
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [dirty]);
 
   const latestRun = workspace?.runs[0] ?? null;
   const pendingApprovalCount =
     workspace?.runs.filter((r) => r.status === 'SUCCESS' && r.approvalStatus === 'PENDING').length ?? 0;
 
-  const selectedRun = popup.type === 'run-details' ? (workspace?.runs.find((r) => r.id === popup.runId) ?? null) : null;
+  const selectedRun =
+    popup.type === 'run-details' ? workspace?.runs.find((r) => r.id === popup.runId) ?? null : null;
   const editingMapping =
     popup.type === 'mapping-form' && popup.mappingId
-      ? (workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null)
+      ? workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null
       : null;
   const togglingMapping =
-    popup.type === 'mapping-toggle' ? (workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null) : null;
+    popup.type === 'mapping-toggle'
+      ? workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null
+      : null;
 
   function validateActiveConfig(): boolean {
     if (!activeConfig) return false;
@@ -114,21 +126,22 @@ export function AccountingExportPage() {
   }
 
   function handleOpenRunConfirm() {
+    if (activeMappingCount === 0) {
+      setFeedback({ tone: 'crit', text: t('accountingExport.noActiveMappingsAlert') });
+      return;
+    }
     if (!validateActiveConfig()) return;
     setFeedback(null);
     setPopup({ type: 'run-confirm' });
   }
 
-  async function handleConfirmRun() {
+  async function handleConfirmRun(idempotencyKey: string) {
     if (!activeConfig) return;
-    const created = await runExport(activeConfig);
+    const created = await runExport(activeConfig, idempotencyKey);
     setDraftConfig(null);
     setFeedback({
       tone: 'ok',
-      text: t('accountingExport.runConfirm.startedMsg', {
-        ref: created.reference,
-        count: created.recordCount ?? 0,
-      }),
+      text: t('accountingExport.runConfirm.startedMsg', { ref: created.reference, count: created.recordCount ?? 0 }),
     });
   }
 
@@ -153,24 +166,18 @@ export function AccountingExportPage() {
     });
   }
 
-  async function handleRetryRun(runId: string) {
-    const retried = await retryRun(runId);
+  async function handleRetryRun(runId: string, idempotencyKey: string) {
+    const retried = await retryRun(runId, idempotencyKey);
     setPopup({ type: 'run-details', runId: retried.id });
     setFeedback({
       tone: 'ok',
-      text: t('accountingExport.details.retriedMsg', {
-        ref: retried.reference,
-        count: retried.recordCount ?? 0,
-      }),
+      text: t('accountingExport.details.retriedMsg', { ref: retried.reference, count: retried.recordCount ?? 0 }),
     });
   }
 
   async function handleApproveRun(runId: string, note: string) {
     const approved = await approveRun(runId, note);
-    setFeedback({
-      tone: 'ok',
-      text: t('accountingExport.details.approvedMsg', { ref: approved.reference }),
-    });
+    setFeedback({ tone: 'ok', text: t('accountingExport.details.approvedMsg', { ref: approved.reference }) });
   }
 
   return (
@@ -198,7 +205,7 @@ export function AccountingExportPage() {
                 <Button
                   variant="primary"
                   loading={busyAction === 'run'}
-                  disabled={loading || !activeConfig}
+                  disabled={loading || !activeConfig || activeMappingCount === 0}
                   onClick={handleOpenRunConfirm}
                 >
                   {t('accountingExport.runExport')}
@@ -209,37 +216,21 @@ export function AccountingExportPage() {
         }
       />
 
-      {feedback && <Callout tone={feedback.tone}>{feedback.text}</Callout>}
+      <AccountingExportBanners
+        loading={loading}
+        error={error}
+        feedback={feedback}
+        canCreate={canCreate}
+        canEdit={canEdit}
+        canApprove={canApprove}
+        activeMappingCount={activeMappingCount}
+        latestRun={latestRun}
+        pendingApprovalCount={pendingApprovalCount}
+        onReload={reload}
+        onInspectRun={(runId) => setPopup({ type: 'run-details', runId })}
+      />
 
-      {!loading && !error && !canCreate && !canEdit && !canApprove && (
-        <Callout tone="info">{t('accountingExport.readOnlyNotice')}</Callout>
-      )}
-
-      {!loading && !error && canCreate && latestRun?.status === 'FAILED' && (
-        <Callout tone="crit">
-          <div className={styles.calloutInline}>
-            <span>{t('accountingExport.failedRunAlert', { ref: latestRun.reference })}</span>
-            <Button variant="ghost" size="sm" onClick={() => setPopup({ type: 'run-details', runId: latestRun.id })}>
-              {t('accountingExport.viewLatestFailed')}
-            </Button>
-          </div>
-        </Callout>
-      )}
-
-      {!loading && !error && canApprove && !canCreate && pendingApprovalCount > 0 && (
-        <Callout tone="warn">{t('accountingExport.pendingApprovalAlert', { count: pendingApprovalCount })}</Callout>
-      )}
-
-      {error && (
-        <Callout tone="crit">
-          <div className={styles.calloutInline}>
-            <span>{t('accountingExport.loadError')}</span>
-            <Button variant="secondary" size="sm" onClick={reload}>
-              {t('accountingExport.retryLoad')}
-            </Button>
-          </div>
-        </Callout>
-      )}
+      {loading && <AccountingExportSkeleton />}
 
       {!loading && workspace && activeConfig && (
         <div className={styles.workspaceGrid}>
@@ -278,36 +269,14 @@ export function AccountingExportPage() {
         </div>
       )}
 
-      <ConfirmDialog
+      <RunExportConfirmDialog
         open={popup.type === 'run-confirm'}
+        config={activeConfig}
+        activeMappingCount={activeMappingCount}
+        overlap={overlap}
         onClose={() => setPopup({ type: 'none' })}
-        title={t('accountingExport.runConfirm.title')}
-        description={t('accountingExport.runConfirm.description')}
-        confirmLabel={t('accountingExport.runConfirm.confirm')}
         onConfirm={handleConfirmRun}
-      >
-        {activeConfig && (
-          <dl className={styles.confirmSummary}>
-            <div>
-              <dt>{t('accountingExport.connection.system')}</dt>
-              <dd>
-                {t(`accountingExport.systems.${activeConfig.system}`)} ·{' '}
-                {t(`accountingExport.modes.${activeConfig.mode}`)}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('accountingExport.connection.period')}</dt>
-              <dd className={styles.tabularNum}>
-                {formatPeriodRange(activeConfig.periodStart, activeConfig.periodEnd)}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('accountingExport.connection.exportScopes')}</dt>
-              <dd>{activeConfig.scopes.map((s) => t(`accountingExport.scopes.${s}`)).join(', ')}</dd>
-            </div>
-          </dl>
-        )}
-      </ConfirmDialog>
+      />
 
       <AccountMappingDialog
         open={popup.type === 'mapping-form'}
@@ -354,6 +323,7 @@ export function AccountingExportPage() {
 
       <ExportRunDetailsDialog
         run={selectedRun}
+        currentUserId={currentUserId}
         canRetry={canCreate}
         canApprove={canApprove}
         busy={busyAction === 'retry' || busyAction === 'approve'}

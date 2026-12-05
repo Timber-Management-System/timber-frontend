@@ -6,6 +6,7 @@ import type {
   AccountingSystem,
   ExportApprovalStatus,
   ExportMode,
+  ExportRun,
   ExportRunStatus,
   ExportSchedule,
   ExportScopeKey,
@@ -78,4 +79,66 @@ export function isConnectionDirty(saved: AccountingConnectionConfig, draft: Acco
   if (saved.scopes.length !== draft.scopes.length) return true;
   const savedSet = new Set(saved.scopes);
   return draft.scopes.some((s) => !savedSet.has(s));
+}
+
+export interface OverlapSummary {
+  runs: ExportRun[];
+  scopes: ExportScopeKey[];
+}
+
+/** Finds prior SUCCESS runs whose accounting period and ledger scopes overlap the draft config. */
+export function findOverlapSummary(runs: ExportRun[], config: AccountingConnectionConfig): OverlapSummary {
+  if (!config.periodStart || !config.periodEnd || config.scopes.length === 0) {
+    return { runs: [], scopes: [] };
+  }
+  const draftScopes = new Set(config.scopes);
+  const overlappingRuns: ExportRun[] = [];
+  const overlappingScopes = new Set<ExportScopeKey>();
+
+  for (const run of runs) {
+    if (
+      run.status !== 'SUCCESS' ||
+      !run.periodStart ||
+      !run.periodEnd ||
+      run.periodStart > config.periodEnd ||
+      run.periodEnd < config.periodStart
+    ) {
+      continue;
+    }
+    const matched = run.scopes.filter((scope) => draftScopes.has(scope));
+    if (matched.length > 0) {
+      overlappingRuns.push(run);
+      matched.forEach((s) => overlappingScopes.add(s));
+    }
+  }
+
+  return {
+    runs: overlappingRuns,
+    scopes: EXPORT_SCOPES.filter((s) => overlappingScopes.has(s)),
+  };
+}
+
+/** Maker-checker evaluation: blocks self-approval on manually triggered runs while allowing scheduled runs. */
+export function evaluateRunApproval(
+  run: ExportRun | null,
+  canApprove: boolean,
+  currentUserId?: string,
+): { canSignOff: boolean; selfApprovalBlocked: boolean } {
+  if (!run || run.status !== 'SUCCESS' || run.approvalStatus !== 'PENDING' || !canApprove) {
+    return { canSignOff: false, selfApprovalBlocked: false };
+  }
+  const selfTriggered = Boolean(currentUserId && run.triggeredById && run.triggeredById === currentUserId);
+  return { canSignOff: !selfTriggered, selfApprovalBlocked: selfTriggered };
+}
+
+export function buildConfigFingerprint(config: AccountingConnectionConfig): string {
+  const sortedScopes = [...config.scopes].sort().join(',');
+  return `${config.system}|${config.mode}|${config.periodStart}|${config.periodEnd}|${sortedScopes}`;
+}
+
+export function createIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `fr48-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }

@@ -7,7 +7,7 @@ import { Checkbox, RadioGroup } from '@/shared/components/ui/Checkbox';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
-import { useT } from '@/web-requirements/wr-08-multi-language';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { ConnectionField, ValidationErrors } from '../../schemas/accounting-export.schema';
 import type {
@@ -18,7 +18,7 @@ import type {
   ExportSchedule,
   ExportScopeKey,
 } from '../../types/accounting-export.types';
-import { ACCOUNTING_SYSTEMS, EXPORT_MODES, EXPORT_SCHEDULES, EXPORT_SCOPES } from '../status';
+import { ACCOUNTING_SYSTEMS, EXPORT_MODES, EXPORT_SCHEDULES, EXPORT_SCOPES, formatRunTimestamp } from '../status';
 import styles from '../AccountingExportPage.module.css';
 
 export interface ConnectionCardProps {
@@ -45,6 +45,7 @@ export function ConnectionCard({
   onSave,
 }: ConnectionCardProps) {
   const t = useT();
+  const locale = useLocale();
 
   const systemOptions = ACCOUNTING_SYSTEMS.map((value) => ({
     value,
@@ -173,6 +174,15 @@ export function ConnectionCard({
               </Button>
             </div>
           </div>
+        )}
+
+        {config.updatedAt && config.updatedBy && (
+          <p className={styles.connectionMeta}>
+            {t('accountingExport.connection.lastSaved', {
+              user: config.updatedBy,
+              time: formatRunTimestamp(config.updatedAt, locale),
+            })}
+          </p>
         )}
       </div>
     </Card>

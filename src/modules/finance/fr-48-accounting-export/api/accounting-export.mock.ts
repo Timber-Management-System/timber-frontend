@@ -9,6 +9,7 @@ import type {
   ExportRun,
   ExportScopeKey,
 } from '../types/accounting-export.types';
+import { toMappingSnapshot } from './accounting-export.blob';
 
 const CONFIG_KEY = 'fr48-accounting-config-v1';
 const MAPPINGS_KEY = 'fr48-accounting-mappings-v1';
@@ -37,42 +38,15 @@ function seedConfig(): AccountingConnectionConfig {
 function seedMappings(): AccountMapping[] {
   const ts = '2026-11-01T08:00:00.000Z';
   return [
-    {
-      id: 'map-1',
-      systemItem: 'Timber sales',
-      accountCode: '4010',
-      accountName: 'Sales – Timber',
-      active: true,
-      updatedAt: ts,
-    },
-    {
-      id: 'map-2',
-      systemItem: 'VAT output',
-      accountCode: '2200',
-      accountName: 'VAT payable',
-      active: true,
-      updatedAt: ts,
-    },
-    {
-      id: 'map-3',
-      systemItem: 'Felling cost',
-      accountCode: '5010',
-      accountName: 'Cost – Felling',
-      active: true,
-      updatedAt: ts,
-    },
-    {
-      id: 'map-4',
-      systemItem: 'Transport cost',
-      accountCode: '5020',
-      accountName: 'Cost – Transport',
-      active: true,
-      updatedAt: ts,
-    },
+    { id: 'map-1', systemItem: 'Timber sales', accountCode: '4010', accountName: 'Sales – Timber', active: true, updatedAt: ts },
+    { id: 'map-2', systemItem: 'VAT output', accountCode: '2200', accountName: 'VAT payable', active: true, updatedAt: ts },
+    { id: 'map-3', systemItem: 'Felling cost', accountCode: '5010', accountName: 'Cost – Felling', active: true, updatedAt: ts },
+    { id: 'map-4', systemItem: 'Transport cost', accountCode: '5020', accountName: 'Cost – Transport', active: true, updatedAt: ts },
   ];
 }
 
 function seedRuns(): ExportRun[] {
+  const snapshot = toMappingSnapshot(seedMappings());
   return [
     {
       id: 'run-3',
@@ -88,6 +62,7 @@ function seedRuns(): ExportRun[] {
       approvalStatus: 'PENDING',
       triggeredBy: 'Scheduled job',
       fileName: 'timbertrack-ACC-003-2026-11.csv',
+      mappingSnapshot: snapshot,
     },
     {
       id: 'run-2',
@@ -106,6 +81,7 @@ function seedRuns(): ExportRun[] {
       approvedAt: '2026-11-12T08:45:00.000Z',
       approvalNote: 'Reconciled with trial balance.',
       fileName: 'timbertrack-ACC-002-2026-11.csv',
+      mappingSnapshot: snapshot,
     },
     {
       id: 'run-1',
@@ -120,17 +96,13 @@ function seedRuns(): ExportRun[] {
       status: 'FAILED',
       approvalStatus: 'PENDING',
       triggeredBy: 'Scheduled job',
-      errorMessage:
-        'Accounting gateway timed out while posting cost journals (HTTP 504). Retry after checking connection.',
+      errorMessage: 'Accounting gateway timed out while posting cost journals (HTTP 504). Retry after checking connection.',
     },
   ];
 }
 
 function nextRef(runs: ExportRun[]): string {
-  const max = runs.reduce((acc, run) => {
-    const n = Number(run.reference.replace(/\D/g, '')) || 0;
-    return Math.max(acc, n);
-  }, 0);
+  const max = runs.reduce((acc, run) => Math.max(acc, Number(run.reference.replace(/\D/g, '')) || 0), 0);
   return `ACC-${String(max + 1).padStart(3, '0')}`;
 }
 
@@ -148,20 +120,15 @@ export async function mockSaveConfig(
   actorName: string,
 ): Promise<AccountingConnectionConfig> {
   await mockDelay(240);
-  const next: AccountingConnectionConfig = {
-    ...config,
-    updatedAt: new Date().toISOString(),
-    updatedBy: actorName,
-  };
+  const next: AccountingConnectionConfig = { ...config, updatedAt: new Date().toISOString(), updatedBy: actorName };
   writeMock(CONFIG_KEY, next);
   return next;
 }
 
 export async function mockTestConnection(config: AccountingConnectionConfig): Promise<ConnectionTestResult> {
   await mockDelay(320);
-  const ok = config.scopes.length > 0;
   return {
-    ok,
+    ok: config.scopes.length > 0,
     checkedAt: new Date().toISOString(),
     latencyMs: config.mode === 'API_SYNC' ? 184 : 24,
     system: config.system,
@@ -170,9 +137,22 @@ export async function mockTestConnection(config: AccountingConnectionConfig): Pr
   };
 }
 
-export async function mockRunExport(config: AccountingConnectionConfig, actorName: string): Promise<ExportRun> {
+export async function mockRunExport(
+  config: AccountingConnectionConfig,
+  actorName: string,
+  actorId?: string,
+  idempotencyKey?: string,
+): Promise<ExportRun> {
   await mockDelay(360);
+  const snapshot = toMappingSnapshot(readMock(MAPPINGS_KEY, seedMappings));
+  if (snapshot.length === 0) throw new MockApiError('NO_ACTIVE_MAPPINGS', 400);
+
   const runs = readMock(RUNS_KEY, seedRuns);
+  if (idempotencyKey) {
+    const existing = runs.find((r) => r.idempotencyKey === idempotencyKey);
+    if (existing) return existing;
+  }
+
   const reference = nextRef(runs);
   const recordCount = config.scopes.reduce((sum, scope) => sum + SCOPE_WEIGHT[scope], 0);
   const monthTag = config.periodStart.slice(0, 7) || 'batch';
@@ -191,18 +171,35 @@ export async function mockRunExport(config: AccountingConnectionConfig, actorNam
     status: 'SUCCESS',
     approvalStatus: 'PENDING',
     triggeredBy: actorName,
+    triggeredById: actorId,
+    idempotencyKey,
     fileName: `timbertrack-${reference}-${monthTag}.${ext}`,
+    mappingSnapshot: snapshot,
   };
 
   writeMock(RUNS_KEY, [run, ...runs]);
   return run;
 }
 
-export async function mockRetryRun(runId: string, actorName: string): Promise<ExportRun> {
+export async function mockRetryRun(
+  runId: string,
+  actorName: string,
+  actorId?: string,
+  idempotencyKey?: string,
+): Promise<ExportRun> {
   await mockDelay(320);
+  const snapshot = toMappingSnapshot(readMock(MAPPINGS_KEY, seedMappings));
+  if (snapshot.length === 0) throw new MockApiError('NO_ACTIVE_MAPPINGS', 400);
+
   const runs = readMock(RUNS_KEY, seedRuns);
+  if (idempotencyKey) {
+    const existing = runs.find((r) => r.idempotencyKey === idempotencyKey);
+    if (existing) return existing;
+  }
+
   const target = runs.find((r) => r.id === runId);
   if (!target) throw new MockApiError('RUN_NOT_FOUND', 404);
+  if (target.status !== 'FAILED') throw new MockApiError('RUN_NOT_FAILED', 409);
 
   const reference = nextRef(runs);
   const recordCount = target.scopes.reduce((sum, scope) => sum + SCOPE_WEIGHT[scope], 0);
@@ -222,23 +219,38 @@ export async function mockRetryRun(runId: string, actorName: string): Promise<Ex
     status: 'SUCCESS',
     approvalStatus: 'PENDING',
     triggeredBy: actorName,
+    triggeredById: actorId,
+    idempotencyKey,
     fileName: `timbertrack-${reference}-${monthTag}.${ext}`,
+    mappingSnapshot: snapshot,
   };
 
   writeMock(RUNS_KEY, [retryRun, ...runs]);
   return retryRun;
 }
 
-export async function mockApproveRun(runId: string, note: string, actorName: string): Promise<ExportRun> {
+export async function mockApproveRun(
+  runId: string,
+  note: string,
+  actorName: string,
+  actorId?: string,
+): Promise<ExportRun> {
   await mockDelay(240);
   const runs = readMock(RUNS_KEY, seedRuns);
   let updated: ExportRun | undefined;
   const next = runs.map((run) => {
     if (run.id !== runId) return run;
+    if (run.status !== 'SUCCESS' || run.approvalStatus !== 'PENDING') {
+      throw new MockApiError('RUN_NOT_APPROVABLE', 409);
+    }
+    if (actorId && run.triggeredById && run.triggeredById === actorId) {
+      throw new MockApiError('SELF_APPROVAL_FORBIDDEN', 403);
+    }
     updated = {
       ...run,
       approvalStatus: 'APPROVED',
       approvedBy: actorName,
+      approvedById: actorId,
       approvedAt: new Date().toISOString(),
       approvalNote: note.trim() || undefined,
     };
@@ -301,63 +313,4 @@ export async function mockToggleMappingStatus(id: string, reason: string): Promi
   if (!updated) throw new MockApiError('MAPPING_NOT_FOUND', 404);
   writeMock(MAPPINGS_KEY, next);
   return updated;
-}
-
-function escapeCsvCell(value: string | number): string {
-  const raw = String(value);
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
-
-/** Builds a downloadable sample ledger export using active account mappings. */
-export function buildMockExportBlob(run: ExportRun, mappings: AccountMapping[]): { blob: Blob; fileName: string } {
-  const activeMappings = mappings.filter((m) => m.active);
-  const baseName = run.fileName ?? `timbertrack-${run.reference}.csv`;
-
-  if (baseName.endsWith('.json')) {
-    const payload = {
-      reference: run.reference,
-      system: run.system,
-      mode: run.mode,
-      period: { start: run.periodStart, end: run.periodEnd },
-      scopes: run.scopes,
-      recordCount: run.recordCount ?? 0,
-      exportedAt: run.ranAt,
-      accountMappings: activeMappings.map((m) => ({
-        systemItem: m.systemItem,
-        accountCode: m.accountCode,
-        accountName: m.accountName,
-      })),
-    };
-    return {
-      blob: new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }),
-      fileName: baseName,
-    };
-  }
-
-  const header = [
-    'RunReference',
-    'PeriodStart',
-    'PeriodEnd',
-    'SystemItem',
-    'AccountCode',
-    'AccountName',
-    'Currency',
-    'Amount',
-  ];
-  const rows = activeMappings.map((m, idx) => [
-    run.reference,
-    run.periodStart,
-    run.periodEnd,
-    m.systemItem,
-    m.accountCode,
-    m.accountName,
-    'LKR',
-    ((idx + 1) * 185000).toFixed(2),
-  ]);
-  const csv = [header, ...rows].map((cols) => cols.map(escapeCsvCell).join(',')).join('\r\n');
-  return {
-    blob: new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    fileName: baseName,
-  };
 }

@@ -10,8 +10,9 @@ import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { AccountMapping } from '../../types/accounting-export.types';
-import { mappingStatusTone } from '../status';
 import styles from '../AccountingExportPage.module.css';
+import { mappingStatusTone } from '../status';
+import { TablePagination } from '../TablePagination';
 
 const PAGE_SIZE = 10;
 
@@ -103,9 +104,26 @@ export function AccountMappingCard({
                     onClick={canEdit ? () => onEdit(mapping) : undefined}
                   >
                     <td>
-                      <span className={styles.clampedText} title={mapping.systemItem}>
-                        {mapping.systemItem}
-                      </span>
+                      {canEdit ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className={styles.mappingTrigger}
+                          aria-label={t('accountingExport.mapping.editAria', { item: mapping.systemItem })}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onEdit(mapping);
+                          }}
+                        >
+                          <span className={styles.clampedText} title={mapping.systemItem}>
+                            {mapping.systemItem}
+                          </span>
+                        </Button>
+                      ) : (
+                        <span className={styles.clampedText} title={mapping.systemItem}>
+                          {mapping.systemItem}
+                        </span>
+                      )}
                     </td>
                     <td>
                       <span className={styles.monoCode}>{mapping.accountCode}</span>
@@ -140,35 +158,13 @@ export function AccountMappingCard({
         </div>
       )}
 
-      {mappings.length > PAGE_SIZE && (
-        <nav className={styles.pagination} aria-label={t('accountingExport.mapping.title')}>
-          <span className={styles.paginationInfo}>
-            {t('accountingExport.history.paginationShowing', {
-              from: startIndex + 1,
-              to: Math.min(startIndex + PAGE_SIZE, mappings.length),
-              total: mappings.length,
-            })}
-          </span>
-          <div className={styles.paginationButtons}>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={currentPage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              {t('accountingExport.history.paginationPrev')}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={currentPage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            >
-              {t('accountingExport.history.paginationNext')}
-            </Button>
-          </div>
-        </nav>
-      )}
+      <TablePagination
+        ariaLabel={t('accountingExport.mapping.paginationAria')}
+        page={currentPage}
+        pageSize={PAGE_SIZE}
+        totalItems={mappings.length}
+        onPageChange={setPage}
+      />
     </Card>
   );
 }

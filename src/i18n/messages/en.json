@@ -1988,9 +1988,16 @@
     "loadError": "Could not load accounting integration settings. Try refreshing the page.",
     "retryLoad": "Retry",
     "readOnlyNotice": "You have read-only access to accounting integration. You can inspect export runs and download exported files.",
+    "noActiveMappingsAlert": "At least one active account mapping is required before running an accounting export.",
     "failedRunAlert": "Latest export run ({ref}) failed. Open run details to inspect the error and retry.",
     "pendingApprovalAlert": "{count} completed export batch(es) awaiting sign-off.",
     "viewLatestFailed": "Inspect failure",
+    "loadingLabel": "Loading accounting integration workspace",
+    "pagination": {
+      "showing": "Showing {from}–{to} of {total}",
+      "prev": "Previous",
+      "next": "Next"
+    },
     "connection": {
       "title": "Connection",
       "system": "Accounting system",
@@ -2005,7 +2012,8 @@
       "reset": "Reset",
       "saveSettings": "Save settings",
       "savedMsg": "Connection settings saved.",
-      "saveError": "Could not save connection settings. Try again."
+      "saveError": "Could not save connection settings. Try again.",
+      "lastSaved": "Last saved by {user} · {time}"
     },
     "systems": {
       "QUICKBOOKS": "QuickBooks",
@@ -2070,6 +2078,8 @@
       "reasonLabel": "Adjustment reason",
       "reasonHint": "Required. Recorded in the audit log (BR-09).",
       "deactivatedMsg": "Mapping {code} deactivated.",
+      "editAria": "Edit account mapping {item}",
+      "paginationAria": "Account mapping pagination",
       "reactivatedMsg": "Mapping {code} reactivated."
     },
     "history": {
@@ -2084,9 +2094,6 @@
       "empty": "No export runs match the selected filter.",
       "openRunAria": "Inspect export run {ref}",
       "paginationAria": "Export history pagination",
-      "paginationShowing": "Showing {from}–{to} of {total}",
-      "paginationPrev": "Previous",
-      "paginationNext": "Next",
       "status": {
         "SUCCESS": "Success",
         "FAILED": "Failed"
@@ -2099,6 +2106,10 @@
     "runConfirm": {
       "title": "Run accounting export now?",
       "description": "This will save any pending connection changes and generate a new accounting export batch.",
+      "activeMappings": "Active mappings",
+      "overlapTitle": "Overlapping export period detected",
+      "overlapWarning": "Completed export batch(es) {refs} already cover {scopes} in this period. Running again may cause duplicate ledger postings.",
+      "overlapAcknowledge": "I have verified this will not duplicate posted ledger entries.",
       "confirm": "Run export",
       "startedMsg": "Export {ref} completed ({count} records)."
     },
@@ -2118,8 +2129,10 @@
       "approvedBy": "Approved by",
       "approvalNote": "Approval note",
       "approvalNotePlaceholder": "Optional reconciliation note for the audit log…",
+      "selfApprovalBlocked": "Maker-checker policy: another authorized approver must sign off an export batch that you triggered.",
       "errorTitle": "Export error",
       "download": "Download file",
+      "downloadError": "Could not download the export file. Check your connection or permissions and try again.",
       "retry": "Retry export",
       "approve": "Approve & mark posted",
       "close": "Close",

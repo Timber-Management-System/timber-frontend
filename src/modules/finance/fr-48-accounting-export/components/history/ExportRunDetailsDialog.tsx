@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
@@ -12,22 +12,31 @@ import { TextField } from '@/shared/components/ui/TextField';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { ExportRun } from '../../types/accounting-export.types';
-import { approvalStatusTone, formatPeriodRange, formatRunTimestamp, runStatusTone } from '../status';
 import styles from '../AccountingExportPage.module.css';
+import {
+  approvalStatusTone,
+  createIdempotencyKey,
+  evaluateRunApproval,
+  formatPeriodRange,
+  formatRunTimestamp,
+  runStatusTone,
+} from '../status';
 
 export interface ExportRunDetailsDialogProps {
   run: ExportRun | null;
+  currentUserId?: string;
   canRetry: boolean;
   canApprove: boolean;
   busy: boolean;
   onClose: () => void;
-  onDownload: (run: ExportRun) => void;
-  onRetry: (runId: string) => Promise<void>;
+  onDownload: (run: ExportRun) => Promise<void>;
+  onRetry: (runId: string, idempotencyKey: string) => Promise<void>;
   onApprove: (runId: string, note: string) => Promise<void>;
 }
 
 export function ExportRunDetailsDialog({
   run,
+  currentUserId,
   canRetry,
   canApprove,
   busy,
@@ -40,22 +49,43 @@ export function ExportRunDetailsDialog({
   const locale = useLocale();
   const open = Boolean(run);
   const key = run?.id ?? 'closed';
+  const retryKeyRef = useRef<{ runId: string; key: string } | null>(null);
 
   const [lastKey, setLastKey] = useState(key);
   const [approvalNote, setApprovalNote] = useState('');
   const [failed, setFailed] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadFailed, setDownloadFailed] = useState(false);
 
   if (key !== lastKey) {
     setLastKey(key);
     setApprovalNote('');
     setFailed(false);
+    setDownloadFailed(false);
+  }
+
+  async function handleDownload() {
+    if (!run || downloading) return;
+    setDownloadFailed(false);
+    setDownloading(true);
+    try {
+      await onDownload(run);
+    } catch {
+      setDownloadFailed(true);
+    } finally {
+      setDownloading(false);
+    }
   }
 
   async function handleRetry() {
     if (!run) return;
     setFailed(false);
+    if (!retryKeyRef.current || retryKeyRef.current.runId !== run.id) {
+      retryKeyRef.current = { runId: run.id, key: createIdempotencyKey() };
+    }
     try {
-      await onRetry(run.id);
+      await onRetry(run.id, retryKeyRef.current.key);
+      retryKeyRef.current = null;
     } catch {
       setFailed(true);
     }
@@ -71,21 +101,28 @@ export function ExportRunDetailsDialog({
     }
   }
 
-  const showApproveAction = Boolean(run && run.status === 'SUCCESS' && canApprove && run.approvalStatus === 'PENDING');
+  function handleClose() {
+    if (busy || downloading) return;
+    retryKeyRef.current = null;
+    onClose();
+  }
+
+  const { canSignOff, selfApprovalBlocked } = evaluateRunApproval(run, canApprove, currentUserId);
   const showRetryAction = Boolean(run && run.status === 'FAILED' && canRetry);
+  const isBusy = busy || downloading;
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       size="lg"
       bodyTone="sections"
       eyebrow={t('accountingExport.eyebrow')}
       title={run ? t('accountingExport.details.title', { ref: run.reference }) : ''}
       closeLabel={t('accountingExport.details.close')}
-      dismissible={!busy}
+      dismissible={!isBusy}
       footerStart={
-        <Button variant="secondary" disabled={busy} onClick={onClose}>
+        <Button variant="secondary" disabled={isBusy} onClick={handleClose}>
           {t('accountingExport.details.close')}
         </Button>
       }
@@ -96,8 +133,9 @@ export function ExportRunDetailsDialog({
               <Button
                 variant="secondary"
                 leftIcon={<Icon name="download" size={16} />}
+                loading={downloading}
                 disabled={busy}
-                onClick={() => onDownload(run)}
+                onClick={handleDownload}
               >
                 {t('accountingExport.details.download')}
               </Button>
@@ -107,7 +145,7 @@ export function ExportRunDetailsDialog({
                 {t('accountingExport.details.retry')}
               </Button>
             )}
-            {showApproveAction && (
+            {canSignOff && (
               <Button leftIcon={<Icon name="check" size={16} />} loading={busy} onClick={handleApprove}>
                 {t('accountingExport.details.approve')}
               </Button>
@@ -119,6 +157,7 @@ export function ExportRunDetailsDialog({
       {run && (
         <div className={styles.dialogStack}>
           {failed && <Callout tone="crit">{t('accountingExport.details.actionError')}</Callout>}
+          {downloadFailed && <Callout tone="crit">{t('accountingExport.details.downloadError')}</Callout>}
 
           {run.status === 'FAILED' && run.errorMessage && (
             <Callout tone="crit" title={t('accountingExport.details.errorTitle')}>
@@ -197,13 +236,19 @@ export function ExportRunDetailsDialog({
                 )}
               </dl>
 
-              {showApproveAction && (
+              {selfApprovalBlocked && (
+                <FullWidth>
+                  <Callout tone="warn">{t('accountingExport.details.selfApprovalBlocked')}</Callout>
+                </FullWidth>
+              )}
+
+              {canSignOff && (
                 <FullWidth>
                   <TextField
                     label={t('accountingExport.details.approvalNote')}
                     placeholder={t('accountingExport.details.approvalNotePlaceholder')}
                     value={approvalNote}
-                    disabled={busy}
+                    disabled={isBusy}
                     onChange={(e) => setApprovalNote(e.target.value)}
                   />
                 </FullWidth>
