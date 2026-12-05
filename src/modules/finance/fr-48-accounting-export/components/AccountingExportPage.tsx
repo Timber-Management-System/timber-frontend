@@ -65,6 +65,7 @@ export function AccountingExportPage() {
   const dirty = Boolean(workspace && draftConfig && isConnectionDirty(workspace.config, draftConfig));
   const activeMappingCount = workspace?.mappings.filter((m) => m.active).length ?? 0;
   const overlap = workspace && activeConfig ? findOverlapSummary(workspace.runs, activeConfig) : { runs: [], scopes: [] };
+  const isModalOpen = popup.type !== 'none';
 
   useEffect(() => {
     if (!dirty) return;
@@ -74,6 +75,15 @@ export function AccountingExportPage() {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [dirty]);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isModalOpen]);
 
   const latestRun = workspace?.runs[0] ?? null;
   const pendingApprovalCount =
