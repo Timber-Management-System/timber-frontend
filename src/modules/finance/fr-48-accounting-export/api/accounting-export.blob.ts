@@ -1,4 +1,9 @@
-import type { AccountMapping, AccountMappingSnapshot, ExportRun } from '../types/accounting-export.types';
+import type {
+  AccountMapping,
+  AccountMappingSnapshot,
+  ExportDownloadFormat,
+  ExportRun,
+} from '../types/accounting-export.types';
 
 /** Neutralizes CSV formula injection (DDE) on string cells while keeping numeric values numeric. */
 function escapeCsvCell(value: string | number): string {
@@ -19,12 +24,23 @@ export function toMappingSnapshot(mappings: AccountMapping[]): AccountMappingSna
     }));
 }
 
-/** Builds a downloadable sample ledger export using the run's immutable mapping snapshot. */
-export function buildMockExportBlob(run: ExportRun, liveMappings: AccountMapping[]): { blob: Blob; fileName: string } {
-  const snapshot = run.mappingSnapshot ?? toMappingSnapshot(liveMappings);
-  const baseName = run.fileName ?? `timbertrack-${run.reference}.csv`;
+function resolveFileName(run: ExportRun, format: ExportDownloadFormat): string {
+  const stem = (run.fileName ?? `timbertrack-${run.reference}`).replace(/\.(csv|json)$/i, '');
+  return `${stem}.${format}`;
+}
 
-  if (baseName.endsWith('.json')) {
+/** Builds a downloadable sample ledger export in CSV or JSON using the run's immutable mapping snapshot. */
+export function buildMockExportBlob(
+  run: ExportRun,
+  liveMappings: AccountMapping[],
+  format?: ExportDownloadFormat,
+): { blob: Blob; fileName: string } {
+  const snapshot = run.mappingSnapshot ?? toMappingSnapshot(liveMappings);
+  const resolvedFormat: ExportDownloadFormat =
+    format ?? (run.fileName?.endsWith('.json') || run.mode === 'API_SYNC' ? 'json' : 'csv');
+  const fileName = resolveFileName(run, resolvedFormat);
+
+  if (resolvedFormat === 'json') {
     const payload = {
       reference: run.reference,
       system: run.system,
@@ -37,7 +53,7 @@ export function buildMockExportBlob(run: ExportRun, liveMappings: AccountMapping
     };
     return {
       blob: new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }),
-      fileName: baseName,
+      fileName,
     };
   }
 
@@ -53,5 +69,5 @@ export function buildMockExportBlob(run: ExportRun, liveMappings: AccountMapping
     (idx + 1) * 185000,
   ]);
   const csv = [header, ...rows].map((cols) => cols.map(escapeCsvCell).join(',')).join('\r\n');
-  return { blob: new Blob([csv], { type: 'text/csv;charset=utf-8' }), fileName: baseName };
+  return { blob: new Blob([csv], { type: 'text/csv;charset=utf-8' }), fileName };
 }

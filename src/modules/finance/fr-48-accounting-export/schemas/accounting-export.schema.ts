@@ -8,6 +8,7 @@ export type MappingField = 'systemItem' | 'accountCode' | 'accountName';
 export const SYSTEM_ITEM_MAX = 80;
 export const ACCOUNT_NAME_MAX = 100;
 const ACCOUNT_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{1,19}$/;
+const UNSAFE_FORMULA_PREFIX = /^[=+\-@\t\r]/;
 const MAX_PERIOD_DAYS = 366;
 const MS_PER_DAY = 86_400_000;
 
@@ -57,6 +58,8 @@ export function validateAccountMapping(
     errors.systemItem = 'accountingExport.validation.required';
   } else if (item.length > SYSTEM_ITEM_MAX) {
     errors.systemItem = 'accountingExport.validation.systemItemMax';
+  } else if (UNSAFE_FORMULA_PREFIX.test(item)) {
+    errors.systemItem = 'accountingExport.validation.unsafeFormulaPrefix';
   }
 
   if (!code) {
@@ -77,6 +80,8 @@ export function validateAccountMapping(
     errors.accountName = 'accountingExport.validation.required';
   } else if (name.length > ACCOUNT_NAME_MAX) {
     errors.accountName = 'accountingExport.validation.accountNameMax';
+  } else if (UNSAFE_FORMULA_PREFIX.test(name)) {
+    errors.accountName = 'accountingExport.validation.unsafeFormulaPrefix';
   }
 
   return errors;

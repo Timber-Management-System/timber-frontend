@@ -110,6 +110,8 @@ export function ExportRunDetailsDialog({
   const { canSignOff, selfApprovalBlocked } = evaluateRunApproval(run, canApprove, currentUserId);
   const showRetryAction = Boolean(run && run.status === 'FAILED' && canRetry);
   const isBusy = busy || downloading;
+  const downloadLabel =
+    run?.mode === 'API_SYNC' ? t('accountingExport.details.downloadJson') : t('accountingExport.details.downloadCsv');
 
   return (
     <Dialog
@@ -137,7 +139,7 @@ export function ExportRunDetailsDialog({
                 disabled={busy}
                 onClick={handleDownload}
               >
-                {t('accountingExport.details.download')}
+                {downloadLabel}
               </Button>
             )}
             {showRetryAction && (

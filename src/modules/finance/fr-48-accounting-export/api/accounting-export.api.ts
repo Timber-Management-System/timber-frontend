@@ -6,6 +6,7 @@ import type {
   AccountMapping,
   AccountMappingInput,
   ConnectionTestResult,
+  ExportDownloadFormat,
   ExportRun,
 } from '../types/accounting-export.types';
 import { buildMockExportBlob } from './accounting-export.blob';
@@ -123,22 +124,29 @@ export async function toggleAccountMappingStatus(id: string, reason: string): Pr
   return api.post<AccountMapping>(`${ENDPOINT}/mappings/${encodeURIComponent(id)}/status-adjustment`, { reason });
 }
 
-/** Authenticated Blob download with timeout, MIME validation, and filename sanitization. */
-export async function downloadExportRunFile(run: ExportRun, mappings: AccountMapping[]): Promise<void> {
+/** Authenticated Blob download with optional format override, timeout, MIME check, and filename sanitization. */
+export async function downloadExportRunFile(
+  run: ExportRun,
+  mappings: AccountMapping[],
+  format?: ExportDownloadFormat,
+): Promise<void> {
   if (typeof window === 'undefined') return;
-  const fallbackName = `timbertrack-${sanitizeFileName(run.reference, 'export')}.csv`;
+  const ext: ExportDownloadFormat = format ?? (run.mode === 'API_SYNC' ? 'json' : 'csv');
+  const fallbackName = `timbertrack-${sanitizeFileName(run.reference, 'export')}.${ext}`;
 
   if (USE_MOCK_API) {
-    const { blob, fileName } = buildMockExportBlob(run, mappings);
+    const { blob, fileName } = buildMockExportBlob(run, mappings, format);
     triggerBlobDownload(blob, sanitizeFileName(fileName, fallbackName));
     return;
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? '';
-  const response = await fetch(`${baseUrl}${ENDPOINT}/runs/${encodeURIComponent(run.id)}/download`, {
+  const query = format ? `?format=${encodeURIComponent(format)}` : '';
+  const accept = format === 'csv' ? 'text/csv' : format === 'json' ? 'application/json' : 'text/csv, application/json';
+  const response = await fetch(`${baseUrl}${ENDPOINT}/runs/${encodeURIComponent(run.id)}/download${query}`, {
     method: 'GET',
     credentials: 'include',
-    headers: { Accept: 'text/csv, application/json' },
+    headers: { Accept: accept },
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
   });
 

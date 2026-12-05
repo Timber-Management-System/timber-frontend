@@ -2,6 +2,8 @@ export type AccountingSystem = 'QUICKBOOKS' | 'XERO' | 'CSV_FILE';
 
 export type ExportMode = 'FILE_EXPORT' | 'API_SYNC';
 
+export type ExportDownloadFormat = 'csv' | 'json';
+
 export type ExportSchedule = 'MANUAL' | 'DAILY_2300' | 'WEEKLY_SUN_2300' | 'MONTHLY_END';
 
 export type ExportScopeKey = 'invoices' | 'payments' | 'supplierBills' | 'costJournals';

@@ -28,6 +28,11 @@
   min-width: 0;
 }
 
+/* Overrides shared Card .flush overflow:hidden so RowMenu on the last row is never clipped. */
+.mainColumn .mappingCard {
+  overflow: visible;
+}
+
 .calloutInline {
   display: flex;
   align-items: center;
@@ -184,11 +189,13 @@
   color: var(--tt-text-muted);
 }
 
-.numCol {
+.table th.numCol,
+.table td.numCol {
   text-align: right;
 }
 
-.actionsCol {
+.table th.actionsCol,
+.table td.actionsCol {
   width: 48px;
   text-align: right;
 }
@@ -218,11 +225,11 @@
   height: auto;
   min-height: 32px;
   padding: 4px 6px;
+  margin-left: -6px;
   text-align: left;
 }
 
 .mappingTrigger {
-  margin-left: -6px;
   color: inherit;
   font-weight: 500;
 }

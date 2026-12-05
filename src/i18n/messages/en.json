@@ -2111,7 +2111,10 @@
       "overlapWarning": "Completed export batch(es) {refs} already cover {scopes} in this period. Running again may cause duplicate ledger postings.",
       "overlapAcknowledge": "I have verified this will not duplicate posted ledger entries.",
       "confirm": "Run export",
-      "startedMsg": "Export {ref} completed ({count} records)."
+      "startedMsg": "Export {ref} completed ({count} records).",
+      "downloadAfterLabel": "Download a copy after export (optional)",
+      "downloadCsv": "CSV",
+      "downloadJson": "JSON"
     },
     "details": {
       "title": "Export run {ref}",
@@ -2138,6 +2141,8 @@
       "close": "Close",
       "retriedMsg": "Retry export {ref} completed ({count} records).",
       "approvedMsg": "Export {ref} approved and marked as posted.",
+      "downloadCsv": "Download CSV",
+      "downloadJson": "Download JSON",
       "actionError": "Action could not be completed. Try again."
     },
     "validation": {
@@ -2149,6 +2154,7 @@
       "systemItemMax": "System item must be 80 characters or fewer.",
       "accountCodeFormat": "Use 2–20 letters, digits, or hyphens (e.g. 4010 or EXP-01).",
       "duplicateCode": "An active mapping already uses this account code.",
+      "unsafeFormulaPrefix": "Cannot start with =, +, -, or @.",
       "accountNameMax": "Account name must be 100 characters or fewer."
     }
   }

@@ -22,6 +22,7 @@ import type {
   AccountMapping,
   AccountMappingInput,
   ConnectionTestResult,
+  ExportDownloadFormat,
   ExportRun,
 } from '../types/accounting-export.types';
 
@@ -167,8 +168,8 @@ export function useAccountingExport() {
   }, []);
 
   const downloadRun = useCallback(
-    async (run: ExportRun): Promise<void> => {
-      await downloadExportRunFile(run, workspace?.mappings ?? []);
+    async (run: ExportRun, format?: ExportDownloadFormat): Promise<void> => {
+      await downloadExportRunFile(run, workspace?.mappings ?? [], format);
     },
     [workspace?.mappings],
   );

@@ -8,7 +8,7 @@ import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import type { AccountingConnectionConfig } from '../types/accounting-export.types';
+import type { AccountingConnectionConfig, ExportDownloadFormat } from '../types/accounting-export.types';
 import styles from './AccountingExportPage.module.css';
 import { buildConfigFingerprint, createIdempotencyKey, formatPeriodRange, type OverlapSummary } from './status';
 
@@ -18,7 +18,7 @@ export interface RunExportConfirmDialogProps {
   activeMappingCount: number;
   overlap: OverlapSummary;
   onClose: () => void;
-  onConfirm: (idempotencyKey: string) => Promise<void>;
+  onConfirm: (idempotencyKey: string, downloadFormats: ExportDownloadFormat[]) => Promise<void>;
 }
 
 export function RunExportConfirmDialog({
@@ -34,6 +34,8 @@ export function RunExportConfirmDialog({
 
   const [wasOpen, setWasOpen] = useState(open);
   const [acknowledged, setAcknowledged] = useState(false);
+  const [downloadCsv, setDownloadCsv] = useState(false);
+  const [downloadJson, setDownloadJson] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -41,6 +43,8 @@ export function RunExportConfirmDialog({
     setWasOpen(open);
     if (open) {
       setAcknowledged(false);
+      setDownloadCsv(false);
+      setDownloadJson(false);
       setFailed(false);
     }
   }
@@ -66,8 +70,12 @@ export function RunExportConfirmDialog({
     if (!idempotencyKeyRef.current || idempotencyKeyRef.current.fingerprint !== fingerprint) {
       idempotencyKeyRef.current = { fingerprint, key: createIdempotencyKey() };
     }
+    const downloadFormats: ExportDownloadFormat[] = [
+      ...(downloadCsv ? (['csv'] as const) : []),
+      ...(downloadJson ? (['json'] as const) : []),
+    ];
     try {
-      await onConfirm(idempotencyKeyRef.current.key);
+      await onConfirm(idempotencyKeyRef.current.key, downloadFormats);
       idempotencyKeyRef.current = null;
       onClose();
     } catch {
@@ -128,6 +136,24 @@ export function RunExportConfirmDialog({
               <dd className={styles.tabularNum}>{activeMappingCount}</dd>
             </div>
           </dl>
+
+          <div className={styles.scopeSection}>
+            <span className={styles.fieldLabel}>{t('accountingExport.runConfirm.downloadAfterLabel')}</span>
+            <div className={styles.scopeRow}>
+              <Checkbox
+                label={t('accountingExport.runConfirm.downloadCsv')}
+                checked={downloadCsv}
+                disabled={busy}
+                onChange={(e) => setDownloadCsv(e.target.checked)}
+              />
+              <Checkbox
+                label={t('accountingExport.runConfirm.downloadJson')}
+                checked={downloadJson}
+                disabled={busy}
+                onChange={(e) => setDownloadJson(e.target.checked)}
+              />
+            </div>
+          </div>
 
           {hasOverlap && (
             <Checkbox

@@ -19,6 +19,7 @@ import type {
   AccountingConnectionConfig,
   AccountingExportPopup,
   AccountMappingInput,
+  ExportDownloadFormat,
 } from '../types/accounting-export.types';
 import { AccountingExportBanners, type FeedbackBanner } from './AccountingExportBanners';
 import styles from './AccountingExportPage.module.css';
@@ -88,7 +89,6 @@ export function AccountingExportPage() {
   const latestRun = workspace?.runs[0] ?? null;
   const pendingApprovalCount =
     workspace?.runs.filter((r) => r.status === 'SUCCESS' && r.approvalStatus === 'PENDING').length ?? 0;
-
   const selectedRun =
     popup.type === 'run-details' ? workspace?.runs.find((r) => r.id === popup.runId) ?? null : null;
   const editingMapping =
@@ -96,9 +96,7 @@ export function AccountingExportPage() {
       ? workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null
       : null;
   const togglingMapping =
-    popup.type === 'mapping-toggle'
-      ? workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null
-      : null;
+    popup.type === 'mapping-toggle' ? workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null : null;
 
   function validateActiveConfig(): boolean {
     if (!activeConfig) return false;
@@ -145,14 +143,27 @@ export function AccountingExportPage() {
     setPopup({ type: 'run-confirm' });
   }
 
-  async function handleConfirmRun(idempotencyKey: string) {
+  async function handleConfirmRun(idempotencyKey: string, downloadFormats: ExportDownloadFormat[]) {
     if (!activeConfig) return;
     const created = await runExport(activeConfig, idempotencyKey);
     setDraftConfig(null);
-    setFeedback({
-      tone: 'ok',
-      text: t('accountingExport.runConfirm.startedMsg', { ref: created.reference, count: created.recordCount ?? 0 }),
-    });
+    let downloadError = false;
+    for (let i = 0; i < downloadFormats.length; i += 1) {
+      if (i > 0) await new Promise((resolve) => window.setTimeout(resolve, 150));
+      try {
+        await downloadRun(created, downloadFormats[i]);
+      } catch {
+        downloadError = true;
+      }
+    }
+    setFeedback(
+      downloadError
+        ? { tone: 'crit', text: t('accountingExport.details.downloadError') }
+        : {
+            tone: 'ok',
+            text: t('accountingExport.runConfirm.startedMsg', { ref: created.reference, count: created.recordCount ?? 0 }),
+          },
+    );
   }
 
   async function handleSaveMapping(input: AccountMappingInput, editingId?: string) {

@@ -65,6 +65,7 @@ export function AccountMappingCard({
     <Card
       title={t('accountingExport.mapping.title')}
       flush
+      className={styles.mappingCard}
       actions={
         canCreate ? (
           <Button variant="secondary" size="sm" leftIcon={<Icon name="plus" size={16} />} onClick={onAdd}>
