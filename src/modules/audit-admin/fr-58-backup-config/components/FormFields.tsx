@@ -7,11 +7,20 @@ import type { FieldError } from '../schemas/backupSchedule';
 import type { BackupErrorCode } from '../types/backupConfig';
 import styles from './FormFields.module.css';
 
-export function FormSection({ title, children }: { title: string; children: ReactNode }) {
+export function FormSection({
+  title,
+  children,
+  footer,
+}: {
+  title: string;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
   return (
     <section className={styles.section}>
       <h3 className={styles.sectionTitle}>{title}</h3>
       <div className={styles.grid}>{children}</div>
+      {footer && <div className={styles.sectionFooter}>{footer}</div>}
     </section>
   );
 }

@@ -8,7 +8,7 @@ import type { BackupErrorCode, SecuritySettings } from '../types/backupConfig';
 import { CheckField, FormFooter, FormSection, FormState, SwitchField, TextField } from './FormFields';
 import styles from './SettingsPanel.module.css';
 
-const S = 'backupConfig.config.security.'; 
+const S = 'backupConfig.config.security.';
 
 interface SecurityFormProps {
   initial: SecuritySettings;
@@ -58,25 +58,31 @@ function SecurityFormView({ initial, isSaving, errorCode, onSave }: SecurityForm
         {numberField('lockoutMinutes')}
       </FormSection>
 
-      <FormSection title={t(`${S}password`)}>
+      <FormSection
+        title={t(`${S}password`)}
+        footer={
+          <>
+            <CheckField
+              label={t(`${S}rule.requireUppercase`)}
+              checked={draft.requireUppercase}
+              onChange={(checked) => update({ requireUppercase: checked })}
+            />
+            <CheckField
+              label={t(`${S}rule.requireNumber`)}
+              checked={draft.requireNumber}
+              onChange={(checked) => update({ requireNumber: checked })}
+            />
+            <CheckField
+              label={t(`${S}rule.requireSpecialChar`)}
+              checked={draft.requireSpecialChar}
+              onChange={(checked) => update({ requireSpecialChar: checked })}
+            />
+          </>
+        }
+      >
         {numberField('passwordMinLength')}
         {numberField('passwordExpiryDays')}
         {numberField('passwordHistoryCount')}
-        <CheckField
-          label={t(`${S}rule.requireUppercase`)}
-          checked={draft.requireUppercase}
-          onChange={(checked) => update({ requireUppercase: checked })}
-        />
-        <CheckField
-          label={t(`${S}rule.requireNumber`)}
-          checked={draft.requireNumber}
-          onChange={(checked) => update({ requireNumber: checked })}
-        />
-        <CheckField
-          label={t(`${S}rule.requireSpecialChar`)}
-          checked={draft.requireSpecialChar}
-          onChange={(checked) => update({ requireSpecialChar: checked })}
-        />
       </FormSection>
 
       <FormSection title={t(`${S}mfa`)}>
