@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
@@ -45,21 +46,23 @@ export function AccountMappingCard({
 
   function buildMenuItems(mapping: AccountMapping): RowMenuItem[] {
     if (!canEdit) return [];
-    return [
-      {
+    const items: RowMenuItem[] = [];
+    if (mapping.active) {
+      items.push({
         label: t('accountingExport.mapping.editAction'),
         icon: 'edit',
         onSelect: () => onEdit(mapping),
-      },
-      {
-        label: mapping.active
-          ? t('accountingExport.mapping.deactivateAction')
-          : t('accountingExport.mapping.reactivateAction'),
-        icon: mapping.active ? 'blocked' : 'check',
-        danger: mapping.active,
-        onSelect: () => onToggleStatus(mapping),
-      },
-    ];
+      });
+    }
+    items.push({
+      label: mapping.active
+        ? t('accountingExport.mapping.deactivateAction')
+        : t('accountingExport.mapping.reactivateAction'),
+      icon: mapping.active ? 'blocked' : 'check',
+      danger: mapping.active,
+      onSelect: () => onToggleStatus(mapping),
+    });
+    return items;
   }
 
   return (
@@ -75,6 +78,12 @@ export function AccountMappingCard({
         ) : undefined
       }
     >
+      {canEdit && hasInactive && (
+        <div className={styles.historyToolbar}>
+          <Callout tone="info">{t('accountingExport.mapping.inactiveLockedNotice')}</Callout>
+        </div>
+      )}
+
       {pageItems.length === 0 ? (
         <p className={styles.emptyState}>{t('accountingExport.mapping.empty')}</p>
       ) : (
@@ -96,7 +105,8 @@ export function AccountMappingCard({
               </thead>
               <tbody>
                 {pageItems.map((mapping) => {
-                  const rowClass = [!mapping.active && styles.inactiveRow, canEdit && styles.clickableRow]
+                  const canEditRow = canEdit && mapping.active;
+                  const rowClass = [!mapping.active && styles.inactiveRow, canEditRow && styles.clickableRow]
                     .filter(Boolean)
                     .join(' ');
 
@@ -104,10 +114,10 @@ export function AccountMappingCard({
                     <tr
                       key={mapping.id}
                       className={rowClass || undefined}
-                      onClick={canEdit ? () => onEdit(mapping) : undefined}
+                      onClick={canEditRow ? () => onEdit(mapping) : undefined}
                     >
                       <td>
-                        {canEdit ? (
+                        {canEditRow ? (
                           <Button
                             variant="ghost"
                             size="sm"
@@ -162,18 +172,19 @@ export function AccountMappingCard({
 
           <ul className={mobileStyles.mobileList}>
             {pageItems.map((mapping) => {
+              const canEditRow = canEdit && mapping.active;
               const itemClass = [
                 mobileStyles.mobileItem,
                 !mapping.active && mobileStyles.mobileInactive,
-                canEdit && mobileStyles.mobileClickable,
+                canEditRow && mobileStyles.mobileClickable,
               ]
                 .filter(Boolean)
                 .join(' ');
 
               return (
-                <li key={mapping.id} className={itemClass} onClick={canEdit ? () => onEdit(mapping) : undefined}>
+                <li key={mapping.id} className={itemClass} onClick={canEditRow ? () => onEdit(mapping) : undefined}>
                   <div className={mobileStyles.mobileTopRow}>
-                    {canEdit ? (
+                    {canEditRow ? (
                       <Button
                         variant="ghost"
                         size="sm"

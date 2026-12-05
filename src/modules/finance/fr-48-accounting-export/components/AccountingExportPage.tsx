@@ -65,7 +65,8 @@ export function AccountingExportPage() {
   const activeConfig = draftConfig ?? workspace?.config ?? null;
   const dirty = Boolean(workspace && draftConfig && isConnectionDirty(workspace.config, draftConfig));
   const activeMappingCount = workspace?.mappings.filter((m) => m.active).length ?? 0;
-  const overlap = workspace && activeConfig ? findOverlapSummary(workspace.runs, activeConfig) : { runs: [], scopes: [] };
+  const overlap =
+    workspace && activeConfig ? findOverlapSummary(workspace.runs, activeConfig) : { runs: [], scopes: [] };
   const isModalOpen = popup.type !== 'none';
 
   useEffect(() => {
@@ -89,14 +90,13 @@ export function AccountingExportPage() {
   const latestRun = workspace?.runs[0] ?? null;
   const pendingApprovalCount =
     workspace?.runs.filter((r) => r.status === 'SUCCESS' && r.approvalStatus === 'PENDING').length ?? 0;
-  const selectedRun =
-    popup.type === 'run-details' ? workspace?.runs.find((r) => r.id === popup.runId) ?? null : null;
+  const selectedRun = popup.type === 'run-details' ? (workspace?.runs.find((r) => r.id === popup.runId) ?? null) : null;
   const editingMapping =
     popup.type === 'mapping-form' && popup.mappingId
-      ? workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null
+      ? (workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null)
       : null;
   const togglingMapping =
-    popup.type === 'mapping-toggle' ? workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null : null;
+    popup.type === 'mapping-toggle' ? (workspace?.mappings.find((m) => m.id === popup.mappingId) ?? null) : null;
 
   function validateActiveConfig(): boolean {
     if (!activeConfig) return false;
@@ -161,7 +161,10 @@ export function AccountingExportPage() {
         ? { tone: 'crit', text: t('accountingExport.details.downloadError') }
         : {
             tone: 'ok',
-            text: t('accountingExport.runConfirm.startedMsg', { ref: created.reference, count: created.recordCount ?? 0 }),
+            text: t('accountingExport.runConfirm.startedMsg', {
+              ref: created.reference,
+              count: created.recordCount ?? 0,
+            }),
           },
     );
   }

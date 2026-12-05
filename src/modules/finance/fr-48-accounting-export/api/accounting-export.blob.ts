@@ -57,7 +57,16 @@ export function buildMockExportBlob(
     };
   }
 
-  const header = ['RunReference', 'PeriodStart', 'PeriodEnd', 'SystemItem', 'AccountCode', 'AccountName', 'Currency', 'Amount'];
+  const header = [
+    'RunReference',
+    'PeriodStart',
+    'PeriodEnd',
+    'SystemItem',
+    'AccountCode',
+    'AccountName',
+    'Currency',
+    'Amount',
+  ];
   const rows: (string | number)[][] = snapshot.map((m, idx) => [
     run.reference,
     run.periodStart,

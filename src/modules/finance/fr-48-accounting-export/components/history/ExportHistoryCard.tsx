@@ -132,9 +132,7 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
                   >
                     {run.reference}
                   </Button>
-                  <Badge tone={runStatusTone(run.status)}>
-                    {t(`accountingExport.history.status.${run.status}`)}
-                  </Badge>
+                  <Badge tone={runStatusTone(run.status)}>{t(`accountingExport.history.status.${run.status}`)}</Badge>
                 </div>
                 <div className={mobileStyles.mobileMetaRow}>
                   <span>{formatRunTimestamp(run.ranAt, locale)}</span>

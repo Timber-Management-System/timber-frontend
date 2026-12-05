@@ -38,10 +38,38 @@ function seedConfig(): AccountingConnectionConfig {
 function seedMappings(): AccountMapping[] {
   const ts = '2026-11-01T08:00:00.000Z';
   return [
-    { id: 'map-1', systemItem: 'Timber sales', accountCode: '4010', accountName: 'Sales – Timber', active: true, updatedAt: ts },
-    { id: 'map-2', systemItem: 'VAT output', accountCode: '2200', accountName: 'VAT payable', active: true, updatedAt: ts },
-    { id: 'map-3', systemItem: 'Felling cost', accountCode: '5010', accountName: 'Cost – Felling', active: true, updatedAt: ts },
-    { id: 'map-4', systemItem: 'Transport cost', accountCode: '5020', accountName: 'Cost – Transport', active: true, updatedAt: ts },
+    {
+      id: 'map-1',
+      systemItem: 'Timber sales',
+      accountCode: '4010',
+      accountName: 'Sales – Timber',
+      active: true,
+      updatedAt: ts,
+    },
+    {
+      id: 'map-2',
+      systemItem: 'VAT output',
+      accountCode: '2200',
+      accountName: 'VAT payable',
+      active: true,
+      updatedAt: ts,
+    },
+    {
+      id: 'map-3',
+      systemItem: 'Felling cost',
+      accountCode: '5010',
+      accountName: 'Cost – Felling',
+      active: true,
+      updatedAt: ts,
+    },
+    {
+      id: 'map-4',
+      systemItem: 'Transport cost',
+      accountCode: '5020',
+      accountName: 'Cost – Transport',
+      active: true,
+      updatedAt: ts,
+    },
   ];
 }
 
@@ -96,7 +124,8 @@ function seedRuns(): ExportRun[] {
       status: 'FAILED',
       approvalStatus: 'PENDING',
       triggeredBy: 'Scheduled job',
-      errorMessage: 'Accounting gateway timed out while posting cost journals (HTTP 504). Retry after checking connection.',
+      errorMessage:
+        'Accounting gateway timed out while posting cost journals (HTTP 504). Retry after checking connection.',
     },
   ];
 }
@@ -282,6 +311,7 @@ export async function mockUpdateMapping(id: string, input: AccountMappingInput):
   let updated: AccountMapping | undefined;
   const next = mappings.map((m) => {
     if (m.id !== id) return m;
+    if (!m.active) throw new MockApiError('MAPPING_INACTIVE_LOCKED', 409);
     updated = {
       ...m,
       systemItem: input.systemItem.trim(),

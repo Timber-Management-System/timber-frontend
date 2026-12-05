@@ -68,9 +68,7 @@ export function validateAccountMapping(
     errors.accountCode = 'accountingExport.validation.accountCodeFormat';
   } else {
     const normalized = code.toLowerCase();
-    const duplicate = existing.some(
-      (m) => m.id !== editingId && m.active && m.accountCode.trim().toLowerCase() === normalized,
-    );
+    const duplicate = existing.some((m) => m.id !== editingId && m.accountCode.trim().toLowerCase() === normalized);
     if (duplicate) {
       errors.accountCode = 'accountingExport.validation.duplicateCode';
     }

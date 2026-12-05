@@ -2062,7 +2062,8 @@
       "sectionDetails": "Ledger mapping",
       "systemItemPlaceholder": "e.g. Kiln drying cost",
       "accountCodePlaceholder": "e.g. 5030",
-      "accountCodeHint": "2–20 letters, numbers, or hyphens. Must be unique among active mappings.",
+      "accountCodeHint": "2–20 letters, numbers, or hyphens. Must be unique across all mappings.",
+      "inactiveLockedNotice": "Inactive mappings are locked for audit compliance (BR-09). Reactivate a mapping from its menu to edit it.",
       "accountNamePlaceholder": "e.g. Cost – Kiln drying",
       "save": "Save mapping",
       "cancel": "Cancel",
@@ -2081,6 +2082,7 @@
       "editAria": "Edit account mapping {item}",
       "paginationAria": "Account mapping pagination",
       "reactivatedMsg": "Mapping {code} reactivated."
+      
     },
     "history": {
       "title": "Export history",
@@ -2153,7 +2155,7 @@
       "periodTooLong": "Export period cannot exceed 366 days.",
       "systemItemMax": "System item must be 80 characters or fewer.",
       "accountCodeFormat": "Use 2–20 letters, digits, or hyphens (e.g. 4010 or EXP-01).",
-      "duplicateCode": "An active mapping already uses this account code.",
+      "duplicateCode": "Another mapping already uses this account code.",
       "unsafeFormulaPrefix": "Cannot start with =, +, -, or @.",
       "accountNameMax": "Account name must be 100 characters or fewer."
     }
