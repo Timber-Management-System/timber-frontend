@@ -1,58 +1,56 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { ApprovalError, approveTree, getTrees, rejectTree, type ApprovalErrorCode } from '../api/trees';
-import type { Tree } from '../types/tree';
+import { approveTree, getTrees, rejectTree } from '../api/trees';
+import type { Tree, TreeFilters } from '../types/tree';
 
-export function useTrees() {
+export function useTrees(filters: TreeFilters) {
   const [trees, setTrees] = useState<Tree[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    getTrees()
-      .then((data) => {
-        if (active) setTrees([...data]);
-      })
-      .catch(() => {
-        if (active) setLoadFailed(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    getTrees(filters).then((data) => {
+      if (active) {
+        setTrees(data);
+        setLoading(false);
+      }
+    });
     return () => {
       active = false;
     };
-  }, []);
+  }, [filters]);
 
-  const refresh = useCallback(async () => {
-    setTrees([...(await getTrees())]);
-  }, []);
+  async function refresh() {
+    setTrees(await getTrees(filters));
+  }
 
-  /** Resolves to null on success, or the reason it was refused. */
-  const approve = useCallback(
-    async (id: number): Promise<ApprovalErrorCode | 'FAILED' | null> => {
-      try {
-        await approveTree(id);
-        await refresh();
-        return null;
-      } catch (e) {
-        return e instanceof ApprovalError ? e.code : 'FAILED';
-      }
-    },
-    [refresh],
-  );
+  /** Returns true when the change was saved. */
+  async function approve(id: number): Promise<boolean> {
+    try {
+      setError(null);
+      await approveTree(id);
+      await refresh();
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'common.saveError');
+      return false;
+    }
+  }
 
-  /** Throws when refused, so the reason popup stays open (ConfirmDialog shows the error). */
-  const reject = useCallback(
-    async (id: number, reason: string) => {
+  async function reject(id: number, reason: string): Promise<boolean> {
+    try {
+      setError(null);
       await rejectTree(id, reason);
       await refresh();
-    },
-    [refresh],
-  );
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'common.saveError');
+      return false;
+    }
+  }
 
-  return { trees, loading, loadFailed, approve, reject };
+  return { trees, loading, error, approve, reject };
 }

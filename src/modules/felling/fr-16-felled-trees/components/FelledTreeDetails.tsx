@@ -1,6 +1,7 @@
 'use client';
 
 import { Badge } from '@/shared/components/ui/Badge';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import type { FelledTree } from '../types/felled-trees.types';
@@ -10,29 +11,32 @@ interface FelledTreeDetailsProps {
   record: FelledTree;
   onBack: () => void;
   onEdit?: () => void;
+  onManageLogs?: () => void;
 }
 
 export function FelledTreeDetails({
   record,
   onBack,
-  onEdit,
+    onEdit,
+  onManageLogs,
 }: FelledTreeDetailsProps) {
+  const t = useT();
   const isCompleted = record.status === 'COMPLETED';
 
   // Record information
   const details = [
-    { label: 'Record ID', value: record.recordId },
-    { label: 'Felling Date', value: record.fellingDate },
-    { label: 'Felling Team', value: record.fellingTeam },
-    { label: 'Site / Location', value: record.siteLocation },
-    { label: 'Tree ID', value: record.treeId },
-    { label: 'Permit ID', value: record.permitId },
+    { label: t('felledTrees.recordId'), value: record.recordId },
+    { label: t('felledTrees.fellingDate'), value: record.fellingDate },
+    { label: t('felledTrees.fellingTeam'), value: record.fellingTeam },
+    { label: t('felledTrees.siteLocation'), value: record.siteLocation },
+    { label: t('felledTrees.treeId'), value: record.treeId },
+    { label: t('felledTrees.permitId'), value: record.permitId },
     {
-      label: 'Actual Length',
+      label: t('felledTrees.actualLength'),
       value: `${record.actualLength} m`,
     },
     {
-      label: 'Actual Diameter',
+      label: t('felledTrees.actualDiameter'),
       value: `${record.actualDiameter} cm`,
     },
   ];
@@ -41,23 +45,27 @@ export function FelledTreeDetails({
     <Dialog
       open
       onClose={onBack}
-      eyebrow="Felling Operations"
-      title={`Felled Tree Details - ${record.recordId}`}
+      eyebrow={t("felledTrees.eyebrow")}
+      title={`${t("felledTrees.detailsTitle")} - ${record.recordId}`}
       size="lg"
-      closeLabel="Close"
+      closeLabel={t("felledTrees.close")}
       footer={
         <>
           <Button variant="secondary" onClick={onBack}>
-            Close
+            {t('felledTrees.close')}
           </Button>
 
-          <Button variant="secondary" disabled>
-            Manage Logs
+          <Button
+            variant="secondary"
+            onClick={onManageLogs}
+            disabled={!onManageLogs}
+          >
+            {t('felledTrees.manageLogs')}
           </Button>
 
           {onEdit && (
             <Button onClick={onEdit}>
-              Edit Record
+              {t('felledTrees.editRecord')}
             </Button>
           )}
         </>
@@ -65,11 +73,11 @@ export function FelledTreeDetails({
     >
       <div className={styles.cardHeader}>
         <h3 className={styles.sectionTitle}>
-          Record Information
+          {t('felledTrees.recordInformation')}
         </h3>
 
         <Badge tone={isCompleted ? 'ok' : 'warn'}>
-          {isCompleted ? 'Completed' : 'Pending'}
+          {isCompleted ? t('felledTrees.completed') : t('felledTrees.pending')}
         </Badge>
       </div>
 
@@ -82,9 +90,9 @@ export function FelledTreeDetails({
         ))}
 
         <div className={`${styles.field} ${styles.fullWidth}`}>
-          <dt className={styles.label}>Remarks</dt>
+          <dt className={styles.label}>{t("felledTrees.remarks")}</dt>
           <dd className={styles.value}>
-            {record.remarks?.trim() || 'No remarks provided.'}
+            {record.remarks?.trim() || t('felledTrees.noRemarks')}
           </dd>
         </div>
       </dl>

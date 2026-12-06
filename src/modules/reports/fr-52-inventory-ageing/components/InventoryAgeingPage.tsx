@@ -3,7 +3,6 @@
 import { useInventoryReport } from '../hooks/useInventoryReport';
 import { AgeingSection } from './AgeingSection';
 import { InventoryHeader } from './InventoryHeader';
-import { StockFilters } from './StockFilters';
 import { StockGroupSummarySection } from './StockGroupSummarySection';
 import { StockSummaryCards } from './StockSummaryCards';
 import { StockTable } from './StockTable';
@@ -22,7 +21,6 @@ export function InventoryAgeingPage() {
     applyFilters,
     resetFilters,
     retry,
-    simulateState,
   } = useInventoryReport();
 
   const handleExportPdf = () => {
@@ -30,37 +28,43 @@ export function InventoryAgeingPage() {
   };
 
   const handleExportExcel = () => {
-    alert('Exporting inventory report dataset to Excel (.xlsx)...');
+    const itemsToExport = data?.items ?? [];
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      'Item Code,Type,Species,Grade,Size,Location,Reference,Volume (m3),Age (days),Status\n' +
+      itemsToExport
+        .map(
+          (i) =>
+            `"${i.itemCode}","${i.type}","${i.species}","${i.grade}","${i.size}","${i.location}","${i.reference}",${i.quantityM3},${i.ageDays},"${i.status}"`
+        )
+        .join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `inventory_ageing_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '1.5rem' }}>
-      <InventoryHeader
-        viewState={viewState}
-        onSimulateState={simulateState}
-      />
+    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      {/* 1. Page Header with Title and Breadcrumb */}
+      <InventoryHeader />
 
-      <StockFilters
-        filters={filters}
-        onChange={setFilters}
-        onCategoryTabChange={setCategoryTab}
-        onApply={applyFilters}
-        onReset={resetFilters}
-        isLoading={viewState === 'loading'}
-      />
-
+      {/* 2. Stock Summary KPI Cards */}
       <StockSummaryCards
         summary={data?.summary ?? null}
         isLoading={viewState === 'loading'}
-        onExportPdf={handleExportPdf}
-        onExportExcel={handleExportExcel}
       />
 
+      {/* 3. Ageing Buckets Section */}
       <AgeingSection
         buckets={data?.ageingBuckets ?? []}
         isLoading={viewState === 'loading'}
       />
 
+      {/* 4. Stock Group Summary Section (Species / Grade / Size / Location) */}
       <StockGroupSummarySection
         groupBy={groupBy}
         onGroupByChange={setGroupBy}
@@ -68,6 +72,7 @@ export function InventoryAgeingPage() {
         isLoading={viewState === 'loading'}
       />
 
+      {/* 5. Self-Contained Stock Details Table with Integrated Filters, Category Tabs & Pagination */}
       <StockTable
         items={data?.items ?? []}
         viewState={viewState}
@@ -75,8 +80,14 @@ export function InventoryAgeingPage() {
         totalItems={data?.summary?.totalItems ?? 248}
         totalVolumeM3={data?.summary?.totalVolumeM3 ?? 1240.0}
         reservedVolumeM3={data?.summary?.reservedVolumeM3 ?? 120.0}
+        filters={filters}
+        onFilterChange={setFilters}
+        onCategoryTabChange={setCategoryTab}
+        onApplyFilters={applyFilters}
         onResetFilters={resetFilters}
         onRetry={retry}
+        onExportPdf={handleExportPdf}
+        onExportExcel={handleExportExcel}
       />
     </div>
   );

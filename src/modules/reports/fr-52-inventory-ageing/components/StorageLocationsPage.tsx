@@ -1,32 +1,175 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { MOCK_STORAGE_ZONES } from '../api/inventoryReportApi';
-import { StorageZone } from '../types';
-import styles from './StorageLocationsPage.module.css';
+import {
+  getZoneStockItems,
+  getZoneSubBays,
+  MOCK_STORAGE_ZONES,
+} from '../api/inventoryReportApi';
+import type { AgeBucketId, StockItem, StorageZone } from '../types';
+import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
+import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import styles from './StorageLocationsPage.module.css';
+
+const AGE_BRACKET_META: Record<
+  AgeBucketId,
+  {
+    badgeTone: BadgeTone;
+    statusLabel: string;
+    legendLabel: string;
+    boxClass: string;
+  }
+> = {
+  '0-30': {
+    badgeTone: 'ok',
+    statusLabel: 'Healthy · 0–30d',
+    legendLabel: '0–30 days',
+    boxClass: styles.bracket0To30,
+  },
+  '31-60': {
+    badgeTone: 'neutral',
+    statusLabel: 'Normal · 31–60d',
+    legendLabel: '31–60 days',
+    boxClass: styles.bracket31To60,
+  },
+  '61-90': {
+    badgeTone: 'warn',
+    statusLabel: 'Watch · 61–90d',
+    legendLabel: '61–90 days',
+    boxClass: styles.bracket61To90,
+  },
+  '90+': {
+    badgeTone: 'crit',
+    statusLabel: 'Overdue · 90+d',
+    legendLabel: '90+ days',
+    boxClass: styles.bracket90Plus,
+  },
+};
+
+const BRACKET_ORDER: AgeBucketId[] = ['0-30', '31-60', '61-90', '90+'];
+
+function getAgeBracket(days: number): AgeBucketId {
+  if (days <= 30) return '0-30';
+  if (days <= 60) return '31-60';
+  if (days <= 90) return '61-90';
+  return '90+';
+}
+
+function getStatusTone(status: StockItem['status']): BadgeTone {
+  switch (status) {
+    case 'Available':
+      return 'ok';
+    case 'Reserved':
+    case 'In processing':
+    case 'Low stock':
+      return 'warn';
+    case 'Damaged':
+      return 'crit';
+    default:
+      return 'neutral';
+  }
+}
 
 export function StorageLocationsPage() {
-  const [selectedZoneId, setSelectedZoneId] = useState<string>('rack-17');
+  const [selectedZoneId, setSelectedZoneId] = useState<string>('yard-a');
+  const [highlightedBracket, setHighlightedBracket] = useState<AgeBucketId | null>(null);
+  const [selectedSubBay, setSelectedSubBay] = useState<string>('ALL');
+  const [itemSearch, setItemSearch] = useState<string>('');
+  const [speciesFilter, setSpeciesFilter] = useState<string>('ALL');
+  const [ageFilter, setAgeFilter] = useState<AgeBucketId | 'ALL'>('ALL');
+  const detailSectionRef = useRef<HTMLDivElement>(null);
 
   const selectedZone =
-    MOCK_STORAGE_ZONES.find((z) => z.id === selectedZoneId) ||
-    MOCK_STORAGE_ZONES[3];
+    MOCK_STORAGE_ZONES.find((z) => z.id === selectedZoneId) || MOCK_STORAGE_ZONES[0];
 
-  const getBracketClass = (bracket: StorageZone['ageBracket']) => {
-    switch (bracket) {
-      case '0-30':
-        return styles.bracket0To30;
-      case '31-60':
-        return styles.bracket31To60;
-      case '61-90':
-        return styles.bracket61To90;
-      case '90+':
-        return styles.bracket90Plus;
-      default:
-        return styles.bracket0To30;
+  const totals = useMemo(() => {
+    const items = MOCK_STORAGE_ZONES.reduce((sum, z) => sum + z.itemCount, 0);
+    const volumeM3 = MOCK_STORAGE_ZONES.reduce((sum, z) => sum + z.volumeM3, 0);
+    const reservedM3 = MOCK_STORAGE_ZONES.reduce((sum, z) => sum + (z.reservedM3 ?? 0), 0);
+    const overdueCount = MOCK_STORAGE_ZONES.filter((z) => z.ageBracket === '90+').length;
+    return { items, volumeM3, reservedM3, overdueCount };
+  }, []);
+
+  const subBays = useMemo(() => getZoneSubBays(selectedZone.id), [selectedZone.id]);
+  const zoneItems = useMemo(() => getZoneStockItems(selectedZone.name), [selectedZone.name]);
+
+  const speciesBreakdown = useMemo(() => {
+    const map = new Map<string, { count: number; volumeM3: number; oldestDays: number }>();
+    for (const item of zoneItems) {
+      const prev = map.get(item.species) ?? { count: 0, volumeM3: 0, oldestDays: 0 };
+      map.set(item.species, {
+        count: prev.count + 1,
+        volumeM3: prev.volumeM3 + item.quantityM3,
+        oldestDays: Math.max(prev.oldestDays, item.ageDays),
+      });
     }
+    const totalVol = zoneItems.reduce((sum, i) => sum + i.quantityM3, 0);
+    return Array.from(map.entries())
+      .map(([species, stat]) => ({
+        species,
+        ...stat,
+        pct: totalVol > 0 ? Math.round((stat.volumeM3 / totalVol) * 100) : 0,
+      }))
+      .sort((a, b) => b.volumeM3 - a.volumeM3);
+  }, [zoneItems]);
+
+  const ageBreakdown = useMemo(() => {
+    const counts: Record<AgeBucketId, number> = { '0-30': 0, '31-60': 0, '61-90': 0, '90+': 0 };
+    for (const item of zoneItems) {
+      counts[getAgeBracket(item.ageDays)] += 1;
+    }
+    return BRACKET_ORDER.map((bracket) => ({
+      bracket,
+      label: AGE_BRACKET_META[bracket].legendLabel,
+      tone: AGE_BRACKET_META[bracket].badgeTone,
+      count: counts[bracket],
+    }));
+  }, [zoneItems]);
+
+  const speciesOptions = useMemo(
+    () => Array.from(new Set(zoneItems.map((i) => i.species))).sort(),
+    [zoneItems]
+  );
+
+  const filteredItems = useMemo(() => {
+    const q = itemSearch.trim().toLowerCase();
+    return zoneItems.filter((item) => {
+      if (selectedSubBay !== 'ALL' && item.subBay !== selectedSubBay) return false;
+      if (speciesFilter !== 'ALL' && item.species !== speciesFilter) return false;
+      if (ageFilter !== 'ALL' && getAgeBracket(item.ageDays) !== ageFilter) return false;
+      if (
+        q &&
+        !item.itemCode.toLowerCase().includes(q) &&
+        !item.species.toLowerCase().includes(q) &&
+        !(item.subBay ?? '').toLowerCase().includes(q) &&
+        !item.reference.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [zoneItems, selectedSubBay, speciesFilter, ageFilter, itemSearch]);
+
+  const handleSelectZone = (zoneId: string) => {
+    setSelectedZoneId(zoneId);
+    setSelectedSubBay('ALL');
+    setItemSearch('');
+    setSpeciesFilter('ALL');
+    setAgeFilter('ALL');
+    detailSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const handleToggleBracket = (bracket: AgeBucketId) => {
+    setHighlightedBracket((prev) => (prev === bracket ? null : bracket));
+  };
+
+  const handleResetZoneFilters = () => {
+    setSelectedSubBay('ALL');
+    setItemSearch('');
+    setSpeciesFilter('ALL');
+    setAgeFilter('ALL');
   };
 
   const handleExportPdf = () => {
@@ -37,6 +180,63 @@ export function StorageLocationsPage() {
 
   const topRowZones = MOCK_STORAGE_ZONES.slice(0, 3);
   const bottomRowZones = MOCK_STORAGE_ZONES.slice(3, 6);
+  const selectedMeta = AGE_BRACKET_META[selectedZone.ageBracket];
+  const selectedVolumeShare =
+    totals.volumeM3 > 0 ? Math.round((selectedZone.volumeM3 / totals.volumeM3) * 100) : 0;
+  const availableVolumeM3 = Math.max(0, selectedZone.volumeM3 - (selectedZone.reservedM3 ?? 0));
+  const hasZoneFilters =
+    selectedSubBay !== 'ALL' ||
+    speciesFilter !== 'ALL' ||
+    ageFilter !== 'ALL' ||
+    itemSearch.trim() !== '';
+
+  const renderZoneButton = (zone: StorageZone) => {
+    const isSelected = zone.id === selectedZone.id;
+    const isDimmed = highlightedBracket !== null && zone.ageBracket !== highlightedBracket;
+    const meta = AGE_BRACKET_META[zone.ageBracket];
+    const volumePct = totals.volumeM3 > 0 ? Math.round((zone.volumeM3 / totals.volumeM3) * 100) : 0;
+
+    return (
+      <button
+        key={zone.id}
+        type="button"
+        className={`${styles.zoneBox} ${meta.boxClass} ${
+          isSelected ? styles.zoneBoxSelected : ''
+        } ${isDimmed ? styles.zoneBoxDimmed : ''}`}
+        onClick={() => handleSelectZone(zone.id)}
+        aria-pressed={isSelected}
+      >
+        <div className={styles.zoneTop}>
+          <div className={styles.zoneHeaderLine}>
+            <span className={styles.zoneName}>{zone.name}</span>
+            {(zone.ageBracket === '90+' || zone.ageBracket === '61-90') && (
+              <span
+                className={`${styles.zoneAlertChip} ${
+                  zone.ageBracket === '90+' ? styles.zoneAlertCrit : styles.zoneAlertWarn
+                }`}
+              >
+                {zone.oldestDays}d
+              </span>
+            )}
+          </div>
+          <span className={styles.zoneSubtitle}>{zone.subtitle}</span>
+        </div>
+
+        <div className={styles.zoneBottom}>
+          <span className={styles.zoneMeta}>
+            {zone.itemCount} items · {zone.volumeM3.toFixed(1)} m³
+          </span>
+          <div className={styles.zoneShareTrack} aria-hidden="true">
+            <div className={styles.zoneShareFill} style={{ width: `${volumePct}%` }} />
+          </div>
+          <div className={styles.zoneFooterRow}>
+            <span className={styles.zoneOldest}>Oldest {zone.oldestDays} days</span>
+            <span className={styles.zoneSharePct}>{volumePct}% stock</span>
+          </div>
+        </div>
+      </button>
+    );
+  };
 
   return (
     <div className={styles.container}>
@@ -54,264 +254,404 @@ export function StorageLocationsPage() {
         <div className={styles.titleArea}>
           <div className={styles.titleGroup}>
             <h1 className={styles.title}>Storage Locations</h1>
-            <span className={styles.optionalBadge}>Optional page</span>
+            <Badge tone="neutral">Optional page</Badge>
           </div>
           <p className={styles.subtitle}>
-            Schematic view of yards, sawmill and racks. Optional · confirm zones with the
-            Inventory team (FR-30, FR-57).
+            Schematic view of yards, sawmill and racks. Click any zone to inspect its racks,
+            species, logs and ageing details below (FR-30, FR-57).
           </p>
         </div>
 
         <div className={styles.actions}>
-          <Link href="/reports/inventory-ageing" className={styles.btnSecondary}>
+          <Link
+            href="/reports/inventory-ageing"
+            className={buttonClassName({ variant: 'secondary', size: 'sm' })}
+          >
             Back to report
           </Link>
-          <button
-            type="button"
-            className={styles.btnSecondary}
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<Icon name="file" size={14} />}
             onClick={handleExportPdf}
           >
-            <Icon name="file" size={14} />
             Export PDF
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* Top 2-Column Section: Map + Selected Zone details */}
-      <div className={styles.topGrid}>
-        {/* Left: Schematic Site Layout */}
-        <div className={styles.mapCard}>
-          <div className={styles.cardHeader}>
-            <h2 className={styles.cardTitle}>Site layout</h2>
-            <span className={styles.cardHint}>Shade = oldest item in the location</span>
-          </div>
-
-          <div className={styles.schematicLayout}>
-            {/* Top row: Yard A, Yard B, Sawmill A */}
-            <div className={styles.schematicRowTop}>
-              {topRowZones.map((zone) => {
-                const isSelected = zone.id === selectedZone.id;
-                return (
-                  <button
-                    key={zone.id}
-                    type="button"
-                    className={`${styles.zoneBox} ${getBracketClass(zone.ageBracket)} ${
-                      isSelected ? styles.zoneBoxSelected : ''
-                    }`}
-                    onClick={() => setSelectedZoneId(zone.id)}
-                    aria-pressed={isSelected}
-                  >
-                    <div className={styles.zoneTop}>
-                      <span className={styles.zoneName}>{zone.name}</span>
-                      <span className={styles.zoneSubtitle}>{zone.subtitle}</span>
-                    </div>
-                    <div className={styles.zoneBottom}>
-                      <span className={styles.zoneMeta}>
-                        {zone.itemCount} items · {zone.volumeM3.toFixed(1)} m³
-                      </span>
-                      <span className={styles.zoneOldest}>
-                        Oldest {zone.oldestDays} days
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Bottom row: Rack 17, Rack 18, Rack 19 */}
-            <div className={styles.schematicRowBottom}>
-              {bottomRowZones.map((zone) => {
-                const isSelected = zone.id === selectedZone.id;
-                return (
-                  <button
-                    key={zone.id}
-                    type="button"
-                    className={`${styles.zoneBox} ${getBracketClass(zone.ageBracket)} ${
-                      isSelected ? styles.zoneBoxSelected : ''
-                    }`}
-                    onClick={() => setSelectedZoneId(zone.id)}
-                    aria-pressed={isSelected}
-                  >
-                    <div className={styles.zoneTop}>
-                      <span className={styles.zoneName}>{zone.name}</span>
-                      <span className={styles.zoneSubtitle}>{zone.subtitle}</span>
-                    </div>
-                    <div className={styles.zoneBottom}>
-                      <span className={styles.zoneMeta}>
-                        {zone.itemCount} items · {zone.volumeM3.toFixed(1)} m³
-                      </span>
-                      <span className={styles.zoneOldest}>
-                        Oldest {zone.oldestDays} days
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Age Legend */}
-          <div className={styles.legend}>
-            <span className={styles.legendLabel}>Oldest item:</span>
-            <div className={styles.legendItems}>
-              <div className={styles.legendItem}>
-                <span
-                  className={styles.legendSwatch}
-                  style={{ backgroundColor: '#f7f3ed' }}
-                />
-                <span>0–30 days</span>
-              </div>
-              <div className={styles.legendItem}>
-                <span
-                  className={styles.legendSwatch}
-                  style={{ backgroundColor: '#eae1d3' }}
-                />
-                <span>31–60</span>
-              </div>
-              <div className={styles.legendItem}>
-                <span
-                  className={styles.legendSwatch}
-                  style={{ backgroundColor: '#c9bbae' }}
-                />
-                <span>61–90</span>
-              </div>
-              <div className={styles.legendItem}>
-                <span
-                  className={styles.legendSwatch}
-                  style={{ backgroundColor: '#52443a' }}
-                />
-                <span>90+ days</span>
-              </div>
-            </div>
-          </div>
+      {/* Site-wide Summary Strip */}
+      <div className={styles.summaryStrip} aria-label="Yard totals">
+        <div className={styles.summaryStat}>
+          <span className={styles.summaryLabel}>Active zones</span>
+          <span className={styles.summaryValue}>{MOCK_STORAGE_ZONES.length}</span>
         </div>
-
-        {/* Right: Selected Zone Details Card */}
-        <div className={styles.detailCard}>
-          <div className={styles.detailHeader}>
-            <h2 className={styles.detailTitle}>{selectedZone.name}</h2>
-            <span className={styles.selectedPill}>Selected location</span>
-          </div>
-
-          <div className={styles.fieldGroup}>
-            <span className={styles.fieldLabel}>Type</span>
-            <div className={styles.fieldValueBox}>{selectedZone.type}</div>
-          </div>
-
-          <div className={styles.fieldGrid2}>
-            <div className={styles.fieldGroup}>
-              <span className={styles.fieldLabel}>Items</span>
-              <div className={styles.fieldValueBox}>{selectedZone.itemCount}</div>
-            </div>
-            <div className={styles.fieldGroup}>
-              <span className={styles.fieldLabel}>Volume (m³)</span>
-              <div className={styles.fieldValueBox}>
-                {selectedZone.volumeM3.toFixed(1)}
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.fieldGrid2}>
-            <div className={styles.fieldGroup}>
-              <span className={styles.fieldLabel}>Oldest item (days)</span>
-              <div className={styles.fieldValueBox}>{selectedZone.oldestDays}</div>
-            </div>
-            <div className={styles.fieldGroup}>
-              <span className={styles.fieldLabel}>Reserved (m³)</span>
-              <div className={styles.fieldValueBox}>
-                {(selectedZone.reservedM3 ?? 0).toFixed(1)}
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.detailActions}>
-            <Link
-              href={`/reports/inventory-ageing?location=${encodeURIComponent(
-                selectedZone.name
-              )}`}
-              className={styles.btnPrimary}
-            >
-              View items in this location
-            </Link>
-            <Link
-              href="/reports/inventory-ageing"
-              className={styles.btnSecondary}
-              style={{ justifyContent: 'center' }}
-            >
-              Open in stock details
-            </Link>
-          </div>
-
-          <div className={styles.helperTextGroup}>
-            <span>Click a zone on the map to select it.</span>
-            <span>Zones are schematic, not GPS positions.</span>
-          </div>
+        <div className={styles.summaryStat}>
+          <span className={styles.summaryLabel}>Total items</span>
+          <span className={styles.summaryValue}>{totals.items}</span>
+        </div>
+        <div className={styles.summaryStat}>
+          <span className={styles.summaryLabel}>Total volume</span>
+          <span className={styles.summaryValue}>{totals.volumeM3.toFixed(1)} m³</span>
+        </div>
+        <div className={styles.summaryStat}>
+          <span className={styles.summaryLabel}>Reserved</span>
+          <span className={styles.summaryValue}>{totals.reservedM3.toFixed(1)} m³</span>
+        </div>
+        <div className={styles.summaryStat}>
+          <span className={styles.summaryLabel}>Zones 90+ days</span>
+          <span
+            className={`${styles.summaryValue} ${
+              totals.overdueCount > 0 ? styles.summaryCrit : ''
+            }`}
+          >
+            {totals.overdueCount}
+          </span>
         </div>
       </div>
 
-      {/* Bottom Card: Locations Table */}
-      <div className={styles.tableCard}>
-        <div className={styles.tableHeaderRow}>
-          <h2 className={styles.cardTitle}>Locations</h2>
-          <span className={styles.tableCount}>
-            {MOCK_STORAGE_ZONES.length} locations
+      {/* Full-Width Schematic Site Layout Map */}
+      <div className={styles.mapCard}>
+        <div className={styles.cardHeader}>
+          <h2 className={styles.cardTitle}>Site layout</h2>
+          <span className={styles.cardHint}>
+            Click a zone to inspect racks &amp; logs below · Shade = oldest item
           </span>
         </div>
 
-        <div className={styles.tableWrapper}>
-          <table className={styles.table}>
-            <colgroup>
-              <col style={{ width: '22%' }} />
-              <col style={{ width: '26%' }} />
-              <col style={{ width: '13%' }} />
-              <col style={{ width: '15%' }} />
-              <col style={{ width: '12%' }} />
-              <col style={{ width: '12%' }} />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Location</th>
-                <th>Type</th>
-                <th className={styles.alignRight}>Items</th>
-                <th className={styles.alignRight}>Volume (m³)</th>
-                <th className={styles.alignRight}>Oldest (days)</th>
-                <th className={styles.alignRight}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MOCK_STORAGE_ZONES.map((zone) => {
-                const isSelected = zone.id === selectedZone.id;
-                return (
-                  <tr
-                    key={zone.id}
-                    className={isSelected ? styles.rowSelected : ''}
-                    onClick={() => setSelectedZoneId(zone.id)}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <td className={styles.locationNameCell}>{zone.name}</td>
-                    <td>{zone.subtitle || zone.type}</td>
-                    <td className={`${styles.numberCell} ${styles.alignRight}`}>{zone.itemCount}</td>
-                    <td className={`${styles.numberCell} ${styles.alignRight}`}>{zone.volumeM3.toFixed(1)}</td>
-                    <td className={`${styles.numberCell} ${styles.alignRight}`}>{zone.oldestDays}</td>
-                    <td className={styles.alignRight}>
-                      <button
-                        type="button"
-                        className={styles.btnTableView}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedZoneId(zone.id);
-                        }}
-                      >
-                        View
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className={styles.schematicLayout}>
+          <div className={styles.schematicRowTop}>{topRowZones.map(renderZoneButton)}</div>
+          <div className={styles.schematicRowBottom}>{bottomRowZones.map(renderZoneButton)}</div>
+        </div>
+
+        {/* Interactive Age Legend */}
+        <div className={styles.legend}>
+          <span className={styles.legendLabel}>Oldest item:</span>
+          <div className={styles.legendItems}>
+            {BRACKET_ORDER.map((bracket) => {
+              const meta = AGE_BRACKET_META[bracket];
+              const isActive = highlightedBracket === bracket;
+              return (
+                <button
+                  key={bracket}
+                  type="button"
+                  onClick={() => handleToggleBracket(bracket)}
+                  className={`${styles.legendItemBtn} ${
+                    isActive ? styles.legendItemBtnActive : ''
+                  }`}
+                  aria-pressed={isActive}
+                >
+                  <span className={`${styles.legendSwatch} ${meta.boxClass}`} />
+                  <span>{meta.legendLabel}</span>
+                </button>
+              );
+            })}
+            {highlightedBracket && (
+              <button
+                type="button"
+                onClick={() => setHighlightedBracket(null)}
+                className={styles.legendResetBtn}
+              >
+                Show all
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Full Zone Breakdown Section directly under the Site Layout Map */}
+      <section
+        ref={detailSectionRef}
+        className={styles.zoneDetailSection}
+        aria-label={`Details for ${selectedZone.name}`}
+      >
+        {/* 1. Selected Zone Overview Card */}
+        <div className={styles.zoneOverviewCard}>
+          <div className={styles.zoneOverviewHeader}>
+            <div className={styles.zoneOverviewTitleBlock}>
+              <div className={styles.zoneOverviewBadges}>
+                <span className={styles.selectedEyebrow}>Selected Zone Breakdown</span>
+                <Badge tone={selectedMeta.badgeTone}>{selectedMeta.statusLabel}</Badge>
+              </div>
+              <h2 className={styles.zoneOverviewTitle}>
+                {selectedZone.name} · {selectedZone.subtitle}
+              </h2>
+              <p className={styles.zoneOverviewDesc}>
+                <strong>{selectedZone.type}</strong> — {selectedZone.description}
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.zoneKpiGrid}>
+            <div className={styles.zoneKpiBox}>
+              <span className={styles.fieldLabel}>Items in Zone</span>
+              <span className={styles.zoneKpiValue}>{selectedZone.itemCount}</span>
+            </div>
+            <div className={styles.zoneKpiBox}>
+              <span className={styles.fieldLabel}>Total Volume ({selectedVolumeShare}% site)</span>
+              <span className={styles.zoneKpiValue}>{selectedZone.volumeM3.toFixed(1)} m³</span>
+            </div>
+            <div className={styles.zoneKpiBox}>
+              <span className={styles.fieldLabel}>Available Volume</span>
+              <span className={styles.zoneKpiValue}>{availableVolumeM3.toFixed(1)} m³</span>
+            </div>
+            <div className={styles.zoneKpiBox}>
+              <span className={styles.fieldLabel}>Reserved Volume</span>
+              <span className={styles.zoneKpiValue}>
+                {(selectedZone.reservedM3 ?? 0).toFixed(1)} m³
+              </span>
+            </div>
+            <div className={styles.zoneKpiBox}>
+              <span className={styles.fieldLabel}>Oldest Item</span>
+              <span className={styles.zoneKpiValue}>{selectedZone.oldestDays} days</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Racks / Sub-Bays inside this Zone */}
+        <div className={styles.subCard}>
+          <div className={styles.subCardHeader}>
+            <div>
+              <h3 className={styles.cardTitle}>Racks &amp; Sub-Bays in {selectedZone.name}</h3>
+              <span className={styles.cardHint}>
+                Click a rack or bay to filter the logs and stock items below
+              </span>
+            </div>
+            {selectedSubBay !== 'ALL' && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setSelectedSubBay('ALL')}
+              >
+                Show all bays ({subBays.length})
+              </Button>
+            )}
+          </div>
+
+          <div className={styles.subBayGrid}>
+            {subBays.map((bay) => {
+              const baySelected = selectedSubBay === bay.name;
+              const bayMeta = AGE_BRACKET_META[bay.ageBracket];
+              return (
+                <button
+                  key={bay.id}
+                  type="button"
+                  onClick={() => setSelectedSubBay(baySelected ? 'ALL' : bay.name)}
+                  className={`${styles.subBayCard} ${baySelected ? styles.subBayCardSelected : ''}`}
+                  aria-pressed={baySelected}
+                >
+                  <div className={styles.subBayTop}>
+                    <div>
+                      <div className={styles.subBayName}>{bay.name}</div>
+                      <div className={styles.subBayCategory}>{bay.category}</div>
+                    </div>
+                    <Badge tone={bayMeta.badgeTone}>{bay.oldestDays}d max</Badge>
+                  </div>
+
+                  <div className={styles.subBayMetaRow}>
+                    <span className={styles.numberCell}>
+                      {bay.itemCount} items · {bay.volumeM3.toFixed(1)} m³
+                    </span>
+                  </div>
+
+                  <div className={styles.subBaySpecies}>
+                    <span className={styles.subBaySpeciesLabel}>Species:</span>{' '}
+                    <span>{bay.speciesSummary}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 3. Species Mix & Age Distribution inside this Zone */}
+        <div className={styles.breakdownGrid}>
+          <div className={styles.subCard}>
+            <div className={styles.subCardHeader}>
+              <h3 className={styles.cardTitle}>Species in {selectedZone.name}</h3>
+              <span className={styles.tableCount}>{speciesBreakdown.length} species</span>
+            </div>
+            <div className={styles.speciesBarList}>
+              {speciesBreakdown.map((sp) => (
+                <div key={sp.species} className={styles.speciesBarRow}>
+                  <div className={styles.speciesBarLabels}>
+                    <span className={styles.speciesBarName}>{sp.species}</span>
+                    <span className={styles.speciesBarStats}>
+                      {sp.count} sample {sp.count === 1 ? 'lot' : 'lots'} ·{' '}
+                      {sp.volumeM3.toFixed(2)} m³ · oldest {sp.oldestDays}d
+                    </span>
+                  </div>
+                  <div className={styles.speciesTrack} aria-hidden="true">
+                    <div className={styles.speciesFill} style={{ width: `${sp.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.subCard}>
+            <div className={styles.subCardHeader}>
+              <h3 className={styles.cardTitle}>Age Profile ({selectedZone.name})</h3>
+              <span className={styles.tableCount}>Click bracket to filter logs</span>
+            </div>
+            <div className={styles.agePillGrid}>
+              {ageBreakdown.map((bucket) => {
+                const isActive = ageFilter === bucket.bracket;
+                return (
+                  <button
+                    key={bucket.bracket}
+                    type="button"
+                    onClick={() => setAgeFilter(isActive ? 'ALL' : bucket.bracket)}
+                    className={`${styles.ageStatCard} ${
+                      isActive ? styles.ageStatCardActive : ''
+                    }`}
+                    aria-pressed={isActive}
+                  >
+                    <Badge tone={bucket.tone}>{bucket.label}</Badge>
+                    <span className={styles.ageStatCount}>
+                      {bucket.count} {bucket.count === 1 ? 'record' : 'records'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Logs & Stock Items Table inside Selected Location */}
+        <div className={styles.tableCard}>
+          <div className={styles.tableHeaderRow}>
+            <div className={styles.tableTitleGroup}>
+              <h3 className={styles.cardTitle}>
+                Logs &amp; Stock Items in {selectedZone.name}
+                {selectedSubBay !== 'ALL' ? ` · ${selectedSubBay}` : ''}
+              </h3>
+              <span className={styles.tableCount}>
+                Showing {filteredItems.length} of {zoneItems.length} tracked lots
+              </span>
+            </div>
+
+            <div className={styles.tableFilters}>
+              <div className={styles.searchBox}>
+                <Icon name="search" size={14} className={styles.searchIcon} />
+                <input
+                  type="text"
+                  className={styles.filterInput}
+                  placeholder="Search log ID, species, bay..."
+                  value={itemSearch}
+                  onChange={(e) => setItemSearch(e.target.value)}
+                  aria-label="Search logs in this location"
+                />
+              </div>
+
+              <select
+                className={styles.filterSelect}
+                value={speciesFilter}
+                onChange={(e) => setSpeciesFilter(e.target.value)}
+                aria-label="Filter by species"
+              >
+                <option value="ALL">All species</option>
+                {speciesOptions.map((sp) => (
+                  <option key={sp} value={sp}>
+                    {sp}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className={styles.filterSelect}
+                value={ageFilter}
+                onChange={(e) => setAgeFilter(e.target.value as AgeBucketId | 'ALL')}
+                aria-label="Filter by age"
+              >
+                <option value="ALL">All ages</option>
+                {BRACKET_ORDER.map((b) => (
+                  <option key={b} value={b}>
+                    {AGE_BRACKET_META[b].legendLabel}
+                  </option>
+                ))}
+              </select>
+
+              {hasZoneFilters && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleResetZoneFilters}
+                >
+                  Clear
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.tableWrapper}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Item / Log ID</th>
+                  <th>Rack / Bay</th>
+                  <th>Type</th>
+                  <th>Species</th>
+                  <th>Grade &amp; Size</th>
+                  <th className={styles.alignRight}>Volume (m³)</th>
+                  <th className={styles.alignRight}>Age</th>
+                  <th>Status</th>
+                  <th className={styles.alignRight}>Traceability</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className={styles.emptyTableCell}>
+                      No logs or stock items match your selected bay or filters in{' '}
+                      {selectedZone.name}.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredItems.map((item) => {
+                    const itemBracket = getAgeBracket(item.ageDays);
+                    const itemMeta = AGE_BRACKET_META[itemBracket];
+                    return (
+                      <tr key={item.id}>
+                        <td className={`${styles.locationNameCell} ${styles.numberCell}`}>
+                          {item.itemCode}
+                        </td>
+                        <td>{item.subBay ?? 'General'}</td>
+                        <td>{item.type}</td>
+                        <td className={styles.speciesCell}>{item.species}</td>
+                        <td className={styles.numberCell}>
+                          {item.grade !== '—' && item.grade !== 'N/A'
+                            ? `Gr ${item.grade} · ${item.size}`
+                            : item.size}
+                        </td>
+                        <td className={`${styles.numberCell} ${styles.alignRight}`}>
+                          {item.quantityM3.toFixed(3)}
+                        </td>
+                        <td className={styles.alignRight}>
+                          <Badge tone={itemMeta.badgeTone}>{item.ageDays}d</Badge>
+                        </td>
+                        <td>
+                          <Badge tone={getStatusTone(item.status)}>{item.status}</Badge>
+                        </td>
+                        <td className={styles.alignRight}>
+                          <Link
+                            href={`/reports/inventory-ageing/${encodeURIComponent(item.id)}`}
+                            className={styles.traceLink}
+                          >
+                            Traceability →
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

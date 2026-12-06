@@ -9,6 +9,14 @@
 /package-lock.json      @chathuka55 @Pasinduteshan7
 /.npmrc                 @chathuka55 @Pasinduteshan7
 /next.config.ts         @chathuka55 @Pasinduteshan7
+/.gitignore            @chathuka55 @Pasinduteshan7
+/.gitattributes        @chathuka55 @Pasinduteshan7
+/eslint.config.mjs     @chathuka55 @Pasinduteshan7
+/tsconfig.json         @chathuka55 @Pasinduteshan7
+/tsconfig*.json        @chathuka55 @Pasinduteshan7
+/scripts/              @chathuka55 @Pasinduteshan7
+/SECURITY.md           @chathuka55 @Pasinduteshan7
+/public/sw.js          @chathuka55 @Pasinduteshan7
 /src/proxy.ts           @chathuka55 @Pasinduteshan7
 /src/shared/            @chathuka55 @Pasinduteshan7
 /src/styles/            @chathuka55 @Pasinduteshan7
