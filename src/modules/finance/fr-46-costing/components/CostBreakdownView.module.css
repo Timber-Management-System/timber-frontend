@@ -1,0 +1,336 @@
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  width: 100%;
+  min-width: 0;
+  padding-top: 12px;
+}
+
+/* ==============================
+   SUMMARY CARDS
+============================== */
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.summaryCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+  min-height: 165px;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.summaryCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--text-primary);
+  opacity: 0.7;
+}
+
+.summaryCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--text-secondary);
+}
+
+.summaryTop {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.summaryIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.summaryLabel {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: 0.35px;
+}
+
+.summaryValue {
+  color: var(--text-primary);
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.summaryNote {
+  margin-top: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   COST DISTRIBUTION
+============================== */
+
+.distribution {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 2px;
+}
+
+.distributionItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 16px;
+  padding: 22px 8px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s ease;
+}
+
+.distributionItem:last-child {
+  border-bottom: none;
+}
+
+.distributionItem:hover {
+  background: var(--surface-subtle);
+}
+
+.categoryInfo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.categoryIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.categoryText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.categoryText strong {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.categoryText span {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.costDetails {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 13px;
+  flex-shrink: 0;
+}
+
+.categoryAmount {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* ==============================
+   PROGRESS BAR
+============================== */
+
+.progressSection {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface-muted);
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d6a23b, #edc66f);
+  transition: width 0.5s ease;
+}
+
+.progressLabel {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+/* ==============================
+   TOTAL COST
+============================== */
+
+.totalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 19px 8px 5px;
+  border-top: 1px solid var(--border);
+}
+
+.totalLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.totalLabel span {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.totalLabel small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.totalRow strong {
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+
+/* ==============================
+   FOOTER NOTE
+============================== */
+
+.footerNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.footerNote svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ==============================
+   TABLET
+============================== */
+
+@media (max-width: 900px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .summaryCard {
+    min-height: 150px;
+  }
+}
+
+/* ==============================
+   MOBILE
+============================== */
+
+@media (max-width: 600px) {
+  .page {
+    gap: 21px;
+  }
+
+  .summaryGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .summaryCard {
+    min-height: 135px;
+    padding: 19px;
+  }
+
+  .distributionItem {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding: 19px 4px;
+  }
+
+  .costDetails {
+    justify-content: space-between;
+    padding-left: 60px;
+  }
+
+  .progressSection {
+    grid-column: 1;
+  }
+
+  .totalRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .totalRow strong {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summaryCard,
+  .distributionItem,
+  .progressFill {
+    transition: none;
+  }
+}

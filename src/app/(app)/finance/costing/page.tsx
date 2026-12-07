@@ -1,7 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { CostOverviewView } from '@/modules/finance/fr-46-costing';
 
 export default function Page() {
-  return (
-    <PagePlaceholder title="Cost per log & m³" requirement="FR-46" codeFolder="src/modules/finance/fr-46-costing" />
-  );
+  return <CostOverviewView />;
 }

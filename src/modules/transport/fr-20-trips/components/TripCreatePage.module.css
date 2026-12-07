@@ -1,0 +1,183 @@
+/* FR-20 Create trip page (S-05.2). Design tokens only, no hex colours. */
+.page {
+  padding: 24px 28px 40px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.subText {
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* ---------- Load logs ---------- */
+.scanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: 16px;
+  border: 1px dashed var(--tt-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--tt-green-50);
+  color: var(--tt-green-700);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.scanBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scanRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.inlineError {
+  margin: 0;
+  color: var(--crit-fg);
+  font-size: var(--text-xs);
+}
+
+/* ---------- Logs loaded ---------- */
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.numCell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableFoot {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.emptyRow {
+  margin: 0;
+  padding: 20px 12px;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.warnText {
+  color: var(--crit-fg);
+  font-size: var(--text-xs);
+}
+
+/* ---------- Dispatch checks ---------- */
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.checkOk {
+  color: var(--ok-fg);
+}
+
+.checkFail {
+  color: var(--crit-fg);
+}
+
+.note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--tt-warn-line);
+  border-radius: var(--radius-control);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 16px 14px 32px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .headerActions {
+    flex-wrap: wrap;
+  }
+}
