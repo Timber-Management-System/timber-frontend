@@ -138,6 +138,7 @@ export function ProductionOutputForm({ orderId }: { orderId: string }) {
               <div>
                 <span className={styles.label}>Machine (FR-27)</span>
                 <select
+                  aria-label="Machine (FR-27)"
                   className={styles.input}
                   value={data.machineId}
                   disabled={readOnly}
@@ -181,20 +182,20 @@ export function ProductionOutputForm({ orderId }: { orderId: string }) {
                   const bad = errors.badLineIds.includes(l.id) || (!!errors.banner && !readOnly);
                   return (
                     <div key={l.id} className={styles.lineRow}>
-                      <select className={styles.input} value={l.species} disabled={readOnly}
+                      <select aria-label="Species" className={styles.input} value={l.species} disabled={readOnly}
                         onChange={(e) => changeLine(l.id, { species: e.target.value })}>
                         {SPECIES.map((s) => <option key={s}>{s}</option>)}
                       </select>
-                      <select className={styles.input} value={l.grade} disabled={readOnly}
+                      <select aria-label="Grade" className={styles.input} value={l.grade} disabled={readOnly}
                         onChange={(e) => changeLine(l.id, { grade: e.target.value })}>
                         {GRADES.map((g) => <option key={g}>{g}</option>)}
                       </select>
-                      <input className={`${styles.input} ${bad ? styles.inputBad : ''}`} value={l.size}
+                      <input aria-label="Size (T×W×L)" className={`${styles.input} ${bad ? styles.inputBad : ''}`} value={l.size}
                         placeholder="2×6×10 ft" disabled={readOnly}
                         onChange={(e) => changeLine(l.id, { size: e.target.value })} />
-                      <input className={styles.input} type="number" min={0} value={l.pieces} disabled={readOnly}
+                      <input aria-label="Pieces" className={styles.input} type="number" min={0} value={l.pieces} disabled={readOnly}
                         onChange={(e) => changeLine(l.id, { pieces: Number(e.target.value) || 0 })} />
-                      <input className={`${styles.input} ${bad ? styles.inputBad : ''}`} type="number" min={0} step={0.001}
+                      <input aria-label="Volume m³" className={`${styles.input} ${bad ? styles.inputBad : ''}`} type="number" min={0} step={0.001}
                         value={l.volumeM3} disabled={readOnly}
                         onChange={(e) => changeLine(l.id, { volumeM3: Number(e.target.value) || 0 })} />
                       {!readOnly ? (
@@ -213,7 +214,7 @@ export function ProductionOutputForm({ orderId }: { orderId: string }) {
             {WASTAGE_ROWS.map((row) => (
               <div key={row.key} className={styles.wasteRow}>
                 <span className={styles.wasteLabel}>{row.label}</span>
-                <input className={styles.input} type="number" min={0} step={0.001}
+                <input aria-label={`${row.label} (m³)`} className={styles.input} type="number" min={0} step={0.001}
                   value={data.wastage[row.key].volumeM3} disabled={readOnly}
                   onChange={(e) => changeWastage(row.key, { volumeM3: Number(e.target.value) || 0 })} />
                 <label className={styles.check}>

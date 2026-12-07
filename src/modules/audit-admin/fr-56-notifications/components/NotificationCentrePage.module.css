@@ -186,6 +186,7 @@
 
   .tabs {
     display: flex;
+    flex-wrap: wrap;
   }
 
   .tabs button {

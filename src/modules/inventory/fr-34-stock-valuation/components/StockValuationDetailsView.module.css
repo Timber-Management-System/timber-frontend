@@ -4,7 +4,8 @@
   flex-direction: column;
   gap: 18px;
   min-width: 0;
-  padding-bottom: 12px;
+  /* Each page brings its own spacing; the app shell has none (same as the other modules). */
+  padding: 24px 28px 36px;
 }
 
 /* BACK TO OVERVIEW */
@@ -319,5 +320,11 @@
 
   .reportItem:hover {
     transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 16px 16px 28px;
   }
 }
