@@ -5,7 +5,8 @@
   gap: 26px;
   width: 100%;
   min-width: 0;
-  padding-top: 12px;
+  /* Each page brings its own spacing; the app shell has none (same as the other modules). */
+  padding: 24px 28px 36px;
 }
 
 /* ==============================
@@ -504,5 +505,11 @@
 @media (prefers-reduced-motion: reduce) {
   .distributionFill {
     transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 16px 16px 28px;
   }
 }
