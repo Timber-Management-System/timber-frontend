@@ -1,0 +1,1 @@
+export { LogTagsPage } from './components/LogTagsPage';

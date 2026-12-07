@@ -76,14 +76,31 @@ export function TreeSurveyPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { items, loading, error, reload } = useTrees(filters);
 
-  // One pin per surveyed tree in the list (all pages), coloured by status.
-  const pins: MapMarker[] = items.map((tr) => ({
-    id: tr.id,
-    latitude: tr.latitude,
-    longitude: tr.longitude,
-    label: `${tr.treeId} · ${tr.species}`,
-    tone: MAP_TONE[tr.status],
-  }));
+  // WR-06: the map is scoped to a site. "All sites" shows one pin per site (with its tree count);
+  // choosing a site (pin or filter) zooms to that site and shows only its own trees, coloured by status.
+  const [pickedSite, setPickedSite] = useState<string | null>(null);
+  const activeSite = pickedSite ?? (filters.siteLotId || null);
+  const siteGroups = useMemo(() => {
+    const groups = new Map<string, SurveyTree[]>();
+    for (const tr of items) groups.set(tr.siteLotId, [...(groups.get(tr.siteLotId) ?? []), tr]);
+    return groups;
+  }, [items]);
+  const siteTrees = activeSite ? (siteGroups.get(activeSite) ?? []) : [];
+  const pins: MapMarker[] = activeSite
+    ? siteTrees.map((tr) => ({
+        id: tr.id,
+        latitude: tr.latitude,
+        longitude: tr.longitude,
+        label: `${tr.treeId} · ${tr.species}`,
+        tone: MAP_TONE[tr.status],
+      }))
+    : [...siteGroups.entries()].map(([id, list]) => ({
+        id,
+        latitude: list.reduce((n, r) => n + r.latitude, 0) / list.length,
+        longitude: list.reduce((n, r) => n + r.longitude, 0) / list.length,
+        label: t('treeSurvey.map.sitePin', { site: list[0].siteLot, count: list.length }),
+        tone: 'brand' as const,
+      }));
 
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const shown = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -215,12 +232,34 @@ export function TreeSurveyPage() {
       <section className={styles.mapCard} aria-label={t('treeSurvey.map.title')}>
         <div className={styles.mapHead}>
           <h2 className={styles.mapTitle}>{t('treeSurvey.map.title')}</h2>
-          <p className={styles.mapHint}>{t('treeSurvey.map.hint', { count: items.length })}</p>
+          <p className={styles.mapHint}>
+            {activeSite
+              ? t('treeSurvey.map.siteHint', { site: siteTrees[0]?.siteLot ?? '', count: siteTrees.length })
+              : t('treeSurvey.map.allHint', { count: siteGroups.size })}
+          </p>
+          {activeSite && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setPickedSite(null);
+                setDraft({ ...draft, siteLotId: '' });
+                setFilters({ ...filters, siteLotId: '' });
+                setPage(1);
+                setSelectedId(null);
+              }}
+            >
+              {t('treeSurvey.map.allSites')}
+            </Button>
+          )}
         </div>
         <OsmMap
           markers={pins}
           selectedId={selectedId}
-          onMarkerClick={(id) => setSelectedId((cur) => (cur === id ? null : id))}
+          onMarkerClick={(id) => {
+            if (activeSite) setSelectedId((cur) => (cur === id ? null : id));
+            else setPickedSite(id);
+          }}
           ariaLabel={t('treeSurvey.map.title')}
           height={360}
         />

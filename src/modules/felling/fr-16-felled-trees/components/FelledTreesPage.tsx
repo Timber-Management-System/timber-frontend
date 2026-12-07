@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/web-requirements/wr-08-multi-language';
+import { useRouter } from 'next/navigation';
 import { FelledTreeForm } from './FelledTreeForm';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
@@ -18,7 +20,9 @@ import { Badge } from '@/shared/components/ui/Badge';
 import styles from './FelledTreesPage.module.css';
 
 export function FelledTreesPage() {
+  const t = useT();
   const [showAddForm, setShowAddForm] = useState(false);
+  const router = useRouter();
   const [selectedRecord, setSelectedRecord] =
   useState<FelledTree | null>(null);
   const [editingRecord, setEditingRecord] =
@@ -83,7 +87,7 @@ export function FelledTreesPage() {
   // Validate and apply selected filters.
   function handleSearch() {
     if (dateFrom && dateTo && dateFrom > dateTo) {
-      setFilterError('From date cannot be later than To date.');
+      setFilterError(t('felledTrees.dateError'));
       return;
     }
 
@@ -145,7 +149,7 @@ export function FelledTreesPage() {
     function actionsFor(item: FelledTree): RowMenuItem[] {
     const actions: RowMenuItem[] = [
       {
-        label: 'View',
+        label: t('felledTrees.view'),
         icon: 'eye',
         onSelect: () => setSelectedRecord(item),
       },
@@ -153,7 +157,7 @@ export function FelledTreesPage() {
 
     if (canEdit) {
       actions.push({
-        label: 'Edit',
+        label: t('felledTrees.editAction'),
         icon: 'edit',
         onSelect: () => setEditingRecord(item),
       });
@@ -168,7 +172,7 @@ return (
         <div>
           <p className={styles.kicker}>FR-16</p>
           <h1 id="felled-trees-title" className={styles.title}>
-            Felled Trees
+            {t('felledTrees.title')}
           </h1>
         </div>
 
@@ -177,7 +181,7 @@ return (
           leftIcon={<Icon name="plus" />}
           onClick={() => setShowAddForm(true)}
           >
-            Add Felled Tree
+            {t('felledTrees.add')}
           </Button>
         )}
       </header>
@@ -191,7 +195,7 @@ return (
   >
       <div className={styles.filterGrid}>
         <label className={styles.filterField}>
-          Felling Date From
+          {t('felledTrees.dateFrom')}
           <input
             type="date"
             value={dateFrom}
@@ -200,7 +204,7 @@ return (
         </label>
 
         <label className={styles.filterField}>
-          Felling Date To
+          {t('felledTrees.dateTo')}
           <input
             type="date"
             value={dateTo}
@@ -209,42 +213,42 @@ return (
         </label>
 
         <label className={styles.filterField}>
-          Site / Location
+          {t('felledTrees.siteLocation')}
           <input
             type="text"
-            placeholder="Enter site or location"
+            placeholder={t("felledTrees.sitePlaceholder")}
             value={siteLocation}
             onChange={(event) => setSiteLocation(event.target.value)}
           />
         </label>
 
         <label className={styles.filterField}>
-          Tree ID
+          {t('felledTrees.treeId')}
           <input
             type="text"
-            placeholder="e.g. TREE-001"
+            placeholder={t("felledTrees.treePlaceholder")}
             value={treeId}
             onChange={(event) => setTreeId(event.target.value)}
           />
         </label>
 
         <label className={styles.filterField}>
-          Status
+          {t('felledTrees.status')}
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
           >
-            <option value="">All statuses</option>
-            <option value="PENDING">Pending</option>
-            <option value="COMPLETED">Completed</option>
+            <option value="">{t('felledTrees.allStatuses')}</option>
+            <option value="PENDING">{t('felledTrees.pending')}</option>
+            <option value="COMPLETED">{t('felledTrees.completed')}</option>
           </select>
         </label>
 
         <label className={styles.filterField}>
-          Record ID
+          {t('felledTrees.recordId')}
           <input
             type="text"
-            placeholder="e.g. FR-001"
+            placeholder={t("felledTrees.recordPlaceholder")}
             value={recordId}
             onChange={(event) => setRecordId(event.target.value)}
           />
@@ -263,24 +267,24 @@ return (
         variant="secondary"
         leftIcon={<Icon name="search" />}
       >
-        Search
+        {t('felledTrees.search')}
       </Button>
 
       <Button
         variant="secondary"
         onClick={handleReset}
       >
-        Reset
+        {t('felledTrees.reset')}
       </Button>
     </div>
   </form>
 </div>
 
       <div className={styles.card}>
-        {loading && <p className={styles.muted}>Loading records...</p>}
+        {loading && <p className={styles.muted}>{t('felledTrees.loading')}</p>}
 
         {Boolean(error) && (
-          <p role="alert">Could not load felled tree records.</p>
+          <p role="alert">{t('felledTrees.loadError')}</p>
         )}
 
         {!loading && !error && (
@@ -289,15 +293,15 @@ return (
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Record ID</th>
-                    <th scope="col">Felling Date</th>
-                    <th scope="col">Site / Location</th>
-                    <th scope="col">Tree ID</th>
-                    <th scope="col">Actual Dimensions</th>
-                    <th scope="col">Felling Team</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">{t("felledTrees.number")}</th>
+                    <th scope="col">{t("felledTrees.recordId")}</th>
+                    <th scope="col">{t("felledTrees.fellingDate")}</th>
+                    <th scope="col">{t("felledTrees.siteLocation")}</th>
+                    <th scope="col">{t("felledTrees.treeId")}</th>
+                    <th scope="col">{t("felledTrees.actualDimensions")}</th>
+                    <th scope="col">{t("felledTrees.fellingTeam")}</th>
+                    <th scope="col">{t("felledTrees.status")}</th>
+                    <th scope="col">{t("felledTrees.actions")}</th>
                   </tr>
                 </thead>
 
@@ -325,13 +329,13 @@ return (
 
                       <td>
                         <Badge tone={item.status === 'COMPLETED' ? 'ok' : 'warn'}>
-                          {item.status === 'COMPLETED' ? 'Completed' : 'Pending'}
+                          {item.status === 'COMPLETED' ? t('felledTrees.completed') : t('felledTrees.pending')}
                         </Badge>
                       </td>
 
                       <td>
                         <RowMenu
-                          label={`Actions for ${item.recordId}`}
+                          label={`${t("felledTrees.actionsFor")} ${item.recordId}`}
                           items={actionsFor(item)}
                         />
                       </td>
@@ -340,7 +344,7 @@ return (
 
                   {filteredItems.length === 0 && (
                     <tr>
-                      <td colSpan={9}>No felled tree records found.</td>
+                      <td colSpan={9}>{t('felledTrees.noRecords')}</td>
                     </tr>
                   )}
                 </tbody>
@@ -348,7 +352,7 @@ return (
             </div>
 
             <p className={styles.muted}>
-              Total records: {filteredItems.length}
+              {t('felledTrees.totalRecords')} {filteredItems.length}
             </p>
           </>
         )}
@@ -359,6 +363,11 @@ return (
           record={selectedRecord}
           onBack={() => setSelectedRecord(null)}
           onEdit={canEdit ? () => setEditingRecord(selectedRecord) : undefined}
+          onManageLogs={() =>
+            router.push(
+           `/felling/log-tags?treeId=${encodeURIComponent(selectedRecord.treeId)}&permitId=${encodeURIComponent(selectedRecord.permitId)}`
+           )
+          }
         />
       )}
 
