@@ -111,6 +111,90 @@
     "progress": "Progress",
     "completed": "completed"
   },
+  "rules": {
+    "label": "Business rule {rule}",
+    "br01": {
+      "invalidQuantity": "Enter a volume greater than 0 m³.",
+      "quotaExhausted": "This permit has no quota left. Felling is blocked (BR-01).",
+      "quotaExceeded": "Only {available} m³ is left on this permit; you entered {requested} m³ ({deficit} m³ over)."
+    },
+    "br02": {
+      "speciesProtected": "{species} is a protected species and can never be selected for felling (BR-02)."
+    },
+    "br03": {
+      "invalidLogId": "\"{logId}\" is not a valid log ID (for example LOG-001).",
+      "treeMissing": "{logId} is not linked to a tree. Every log must trace back to its tree (BR-03).",
+      "permitMissing": "{logId} is not linked to a felling permit (BR-03).",
+      "duplicateLogId": "{logId} is used twice. Each log needs its own ID."
+    },
+    "br04": {
+      "permitMissing": "A valid transport permit is required before the trip can leave (BR-04).",
+      "permitNotStarted": "Transport permit {reference} is only valid from {validFrom}.",
+      "permitExpired": "Transport permit {reference} expired on {validUntil}. Renew it first (BR-04, BR-06).",
+      "deliveryNoteMissing": "Create a delivery note for this trip first (BR-04)."
+    },
+    "br05": {
+      "invalidQuantity": "Enter a quantity greater than 0.",
+      "stockNegative": "Only {available} is available; you asked for {requested} ({shortBy} short). Stock can't go negative (BR-05)."
+    },
+    "br06": {
+      "documentExpired": "{reference} expired on {expiresOn}. Expired licences and permits block this action (BR-06)."
+    },
+    "br07": {
+      "notApprover": "Your role can't approve this. Ask a manager with approval rights (BR-07).",
+      "selfApproval": "You asked for this change, so someone else must approve it (BR-07).",
+      "approvalRequired": "This change needs approval before it takes effect (BR-07)."
+    },
+    "br08": {
+      "onHold": "This customer is on credit hold. New orders and dispatches are blocked (BR-08).",
+      "limitExceeded": "This takes the customer to LKR {exposure}, over the LKR {limit} credit limit by LKR {over}. It needs a credit override approval (BR-08)."
+    },
+    "br09": {
+      "deleteNotAllowed": "{reference} can't be deleted. Correct it with a logged adjustment instead (BR-09).",
+      "reasonRequired": "Explain the correction in at least {min} characters. It is saved in the audit log (BR-09)."
+    },
+    "br10": {
+      "futureDate": "{date} is in the future. Enter what has already happened.",
+      "tooLate": "This is {days} days after the event; records must be entered within {maxDays} days (BR-10)."
+    },
+    "br11": {
+      "beyondTolerance": "Received volume differs by {difference} m³ ({percent}%), over the {tolerance}% tolerance. An investigation is opened (BR-11)."
+    },
+    "br12": {
+      "documentMissing": "Export document {type} is missing or not approved (BR-12).",
+      "documentExpired": "Export document {type} expired on {expiresOn} (BR-12)."
+    },
+    "br13": {
+      "wrongMethod": "Measured with {used}, but master data sets {configured}. Use the configured volume method (BR-13).",
+      "invalidMeasurement": "Enter diameters and length greater than 0."
+    },
+    "br14": {
+      "invalidVolume": "Enter an input volume greater than 0 m³.",
+      "outputExceedsInput": "Output {output} m³ is more than the input {input} m³. Check the figures (BR-14)."
+    },
+    "br15": {
+      "basisMissing": "State whether the volume is under-bark or over-bark (BR-15).",
+      "basisMismatch": "Input is {input} but output is {output}. Use the same bark basis (BR-15)."
+    }
+  },
+  "ui": {
+    "print": "Print",
+    "printOrPdf": "Print / save as PDF",
+    "searchPlaceholder": "Search…",
+    "clearFilters": "Clear filters",
+    "showing": "Showing {count} of {total}",
+    "filters": "Filters",
+    "summary": "Summary",
+    "nothingHere": "Nothing here yet",
+    "noMatch": "No records match these filters",
+    "noMatchHint": "Try another search or clear the filters.",
+    "percentUsed": "{percent}% used",
+    "readOnly": "Read-only",
+    "tabs": "Sections",
+    "lkr": "LKR {amount}",
+    "generatedOn": "Generated on {date}",
+    "pageOf": "Page {page} of {pages}"
+  },
   "map": {
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"
