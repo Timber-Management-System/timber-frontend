@@ -5,6 +5,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { useMachineData } from '../hooks/useMachineData';
 import { SessionsTab } from './SessionsTab';
 import { StartSessionDialog } from './StartSessionDialog';
+import { DowntimeTab } from './DowntimeTab';
 import styles from './machines.module.css';
 
 type Tab = 'sessions' | 'downtime' | 'machines';
@@ -64,8 +65,13 @@ export function MachinesPage() {
         />
       )}
       {tab === 'downtime' && (
-        <p className={styles.hint}>Downtime tab comes in step 9.</p>
+        <DowntimeTab
+          machines={machines}
+          downtime={downtime}
+          onSaved={() => void reload()}
+        />
       )}
+      
       {tab === 'machines' && (
         <p className={styles.hint}>Machines tab comes in step 10.</p>
       )}

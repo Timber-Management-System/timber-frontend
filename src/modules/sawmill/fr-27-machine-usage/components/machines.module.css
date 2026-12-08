@@ -58,3 +58,51 @@
   .formGrid { grid-template-columns: 1fr; }
   .field { min-width: 100%; }
 }
+
+/* ===== Mobile and tablet ===== */
+
+.tabs { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.tab { min-height: 44px; flex-shrink: 0; }
+
+@media (max-width: 900px) {
+  .filters { gap: 12px; }
+  .field { flex: 1 1 160px; min-width: 0; }
+}
+
+@media (max-width: 700px) {
+  .page { padding: 12px; gap: 12px; }
+
+  .header { flex-direction: column; align-items: stretch; }
+  .title { font-size: 1.25rem; }
+  .header button { width: 100%; min-height: 48px; }
+
+  /* big touch targets, 16px text stops the iPhone zoom on focus */
+  .input { min-height: 48px; font-size: 16px; }
+  .textarea { min-height: 110px; }
+  .check { min-height: 44px; }
+  .check input { width: 22px; height: 22px; }
+
+  /* table becomes a list of cards */
+  .tableScroll { overflow-x: visible; }
+  .table { min-width: 0; }
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; box-sizing: border-box; }
+  .table tr { border: 1px solid var(--tt-border-default); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; background: var(--tt-surface-card); }
+  .table td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; text-align: right; }
+  .table td::before { content: attr(data-label); font-weight: 600; font-size: 0.8rem; text-align: left; opacity: 0.75; }
+
+  .cards { grid-template-columns: 1fr; gap: 10px; }
+  .cardValue { font-size: 1.6rem; }
+
+  /* popup slides up from the bottom */
+  .overlay { align-items: flex-end; padding: 0; }
+  .dialog { max-width: 100%; border-radius: 16px 16px 0 0; max-height: 92vh; overflow-y: auto; padding: 20px 16px; }
+
+  /* big full-width buttons */
+  .actions { flex-direction: column-reverse; }
+  .actions button { width: 100%; min-height: 48px; }
+
+  .formGrid { grid-template-columns: 1fr; }
+  .recentItem { padding: 12px 0; }
+  .timer { font-size: 2rem; }
+}

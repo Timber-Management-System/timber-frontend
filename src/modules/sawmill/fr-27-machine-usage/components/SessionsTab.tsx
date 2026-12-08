@@ -93,14 +93,18 @@ export function SessionsTab({ machines, sessions, downtime, onStart }: Props) {
                 const hours = sessionHours(s, downtime);
                 return (
                   <tr key={s.id}>
-                    <td>{machineName(s.machineId)}</td>
-                    <td>{s.operator}</td>
-                    <td>{s.orderId}</td>
-                    <td>{formatTime(s.startAt)}</td>
-                    <td>{formatTime(s.endAt)}</td>
-                    <td>{hours === null ? <strong>running</strong> : hours.toFixed(1)}</td>
-                    <td>{formatHours(downtimeHours(s, downtime))}</td>
-                    <td>
+                    <td data-label="Machine">{machineName(s.machineId)}</td>
+                    <td data-label="Operator">{s.operator}</td>
+                    <td data-label="Order">{s.orderId}</td>
+                    <td data-label="Start">{formatTime(s.startAt)}</td>
+                    <td data-label="End">{formatTime(s.endAt)}</td>
+                    <td data-label="Hours">
+                      {hours === null ? <strong>running</strong> : hours.toFixed(1)}
+                    </td>
+                    <td data-label="Downtime">
+                      {formatHours(downtimeHours(s, downtime))}
+                    </td>
+                    <td data-label="Status">
                       {s.status === 'running' ? <strong>Running</strong> : 'Completed'}
                     </td>
                   </tr>
