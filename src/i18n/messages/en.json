@@ -843,6 +843,189 @@
       "yesterday": "Yesterday"
     }
   },
+  "creditControl": {
+    "breadcrumb": "Customers & sales",
+    "title": "Credit control",
+    "description": "See who owes what, who is close to or over their credit limit, and decide credit overrides.",
+    "searchCustomers": "Customer name or code",
+    "searchOverrides": "Order no, customer or requested by",
+    "openStatement": "Open statement",
+    "notFound": "This customer could not be found.",
+    "cashOnly": "Cash only",
+    "daysOverdue": "{days} days overdue",
+    "termsDays": "{days} days",
+    "exposureOf": "{amount} in use",
+    "usedLabel": "Credit used by {name}",
+    "reasonHint": "At least 10 characters. Saved in the credit history (BR-09).",
+    "ruleNote": "BR-08: a customer over their credit limit or on hold can't get new orders or dispatches. Going over the limit for one order needs an override approved by someone else (BR-07). Limits and holds are never edited silently: every change is logged with a reason.",
+    "tabs": {
+      "customers": "Customers",
+      "ageing": "Ageing",
+      "overrides": "Override requests"
+    },
+    "kpi": {
+      "receivables": "Total receivables",
+      "lateShare": "{percent} is over 60 days late",
+      "overdue": "Overdue",
+      "overdueHint": "{count} customers past their terms",
+      "overLimit": "Over the limit",
+      "onHold": "{count} on credit hold",
+      "pending": "Overrides to decide",
+      "pendingHint": "Waiting for approval"
+    },
+    "standing": {
+      "ALL": "All",
+      "ACTION": "Needs action",
+      "ON_HOLD": "On hold",
+      "OVER_LIMIT": "Over limit",
+      "NEAR_LIMIT": "Near limit",
+      "OVERDUE": "Overdue",
+      "OK": "Good standing"
+    },
+    "approval": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "ageing": {
+      "CURRENT": "Not yet due",
+      "D1_30": "1–30 days",
+      "D31_60": "31–60 days",
+      "D61_90": "61–90 days",
+      "D90_PLUS": "Over 90 days",
+      "empty": "Nothing is owed right now."
+    },
+    "field": {
+      "customer": "Customer",
+      "limit": "Credit limit",
+      "used": "Credit used",
+      "available": "Available",
+      "outstanding": "Unpaid invoices",
+      "uninvoiced": "Orders not invoiced",
+      "overdue": "Overdue",
+      "oldest": "Oldest overdue",
+      "terms": "Payment terms",
+      "standing": "Standing",
+      "order": "Order",
+      "amount": "Order value",
+      "reason": "Reason",
+      "requested": "Requested",
+      "status": "Status",
+      "total": "Total",
+      "date": "Date",
+      "contact": "Contact",
+      "email": "Email"
+    },
+    "override": {
+      "action": "Request credit override",
+      "title": "Credit override",
+      "text": "Ask for approval to go over the credit limit for one order. A manager or the accountant decides; you can't approve your own request.",
+      "current": "Owed now (without this order)",
+      "thisOrder": "This order",
+      "after": "Owed with this order",
+      "notNeeded": "This order stays within the credit limit. No override is needed.",
+      "noOrders": "No open orders without an override",
+      "reason": "Why should this order go ahead?",
+      "reasonHint": "e.g. payment promised, long-standing customer, security cheque received. At least 10 characters.",
+      "send": "Send for approval",
+      "sentMsg": "Override for {ref} sent for approval.",
+      "empty": "No override requests",
+      "emptyHint": "Requests appear here when an order would take a customer over their credit limit.",
+      "none": "No override requests for this customer."
+    },
+    "decide": {
+      "approveTitle": "Approve the override for {ref}?",
+      "rejectTitle": "Reject the override for {ref}?",
+      "text": "{name} – order of {amount}, requested by {by}.",
+      "note": "Note (optional)",
+      "error": "Could not save the decision. It may already be decided, or it is your own request.",
+      "ownRequest": "Your request – someone else decides",
+      "approvedMsg": "Override for {ref} approved. The order can go ahead.",
+      "rejectedMsg": "Override for {ref} rejected."
+    },
+    "hold": {
+      "action": "Put on credit hold",
+      "title": "Put {name} on credit hold?",
+      "text": "New orders and dispatches for this customer will be blocked until the hold is released (BR-08). Existing invoices are not changed.",
+      "doneMsg": "{name} is on credit hold."
+    },
+    "release": {
+      "action": "Release hold",
+      "title": "Release the credit hold for {name}?",
+      "text": "New orders and dispatches will be allowed again, within the credit limit.",
+      "doneMsg": "Credit hold for {name} released."
+    },
+    "remind": {
+      "action": "Send payment reminder",
+      "title": "Send a payment reminder to {name}?",
+      "text": "A reminder with the current statement goes to {email}.",
+      "note": "Message (optional)",
+      "doneMsg": "Reminder sent to {email}."
+    },
+    "limit": {
+      "title": "Change credit limit",
+      "text": "Current limit {current}. Currently in use: {exposure}.",
+      "newLimit": "New credit limit (LKR)",
+      "hint": "0 means cash only: every order needs payment first or an override.",
+      "belowExposure": "The new limit is below what this customer already owes. New orders will need an override until they pay.",
+      "save": "Save limit",
+      "savedMsg": "Credit limit for {name} is now {limit}."
+    },
+    "customer": {
+      "description": "{code} · {type}",
+      "onHold": "On credit hold: {reason}. New orders and dispatches are blocked.",
+      "pendingCheques": "{count} cheque(s) for {amount} are waiting to clear and are not counted as paid yet."
+    },
+    "statement": {
+      "title": "Customer statement",
+      "heading": "Statement of account",
+      "docTitle": "Statement – {name}",
+      "print": "Print statement",
+      "from": "From",
+      "to": "To",
+      "lastYear": "Last 12 months",
+      "badPeriod": "The start date must be on or before the end date.",
+      "to_customer": "Statement for",
+      "opening": "Opening balance",
+      "closing": "Balance due",
+      "totals": "Period totals and balance due",
+      "ref": "Reference",
+      "detail": "Details",
+      "debit": "Charged",
+      "credit": "Paid / credited",
+      "balance": "Balance",
+      "noLines": "No invoices, payments or credit notes in this period.",
+      "foot": "Cheques are shown once they clear. Please quote the invoice numbers with your payment. Questions about this statement: accounts department.",
+      "kind": {
+        "INVOICE": "Invoice",
+        "PAYMENT": "Payment",
+        "CREDIT_NOTE": "Credit note"
+      }
+    },
+    "doc": {
+      "company": "TimberCo (Pvt) Ltd",
+      "companyLine": "Timber production and sales · VAT registered"
+    },
+    "history": {
+      "title": "Credit history",
+      "none": "No credit changes recorded.",
+      "HOLD": "Put on credit hold",
+      "RELEASE": "Credit hold released",
+      "LIMIT": "Credit limit changed from {from} to {to}",
+      "REMINDER": "Payment reminder sent"
+    },
+    "errors": {
+      "REASON_REQUIRED": "Give a reason of at least 10 characters.",
+      "SELF_APPROVAL": "You asked for this override, so someone else must approve it (BR-07).",
+      "NOT_AN_APPROVER": "Your role can't approve credit overrides (BR-07).",
+      "NOT_PENDING": "This request has already been decided. Refresh the page.",
+      "NOT_NEEDED": "This order is within the credit limit, so no override is needed.",
+      "CUSTOMER_ON_HOLD": "The customer is on credit hold. Release the hold before asking for an override.",
+      "ALREADY_REQUESTED": "This order already has an override request.",
+      "INVALID_LIMIT": "Enter a credit limit of 0 or more.",
+      "NOT_FOUND": "Not found. Refresh the page."
+    }
+  },
   "users": {
     "title": "Users",
     "add": "Add user",
