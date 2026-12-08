@@ -1148,6 +1148,109 @@
       "evening": "Good evening, {name}"
     }
   },
+  "wages": {
+    "breadcrumb": "Finance",
+    "title": "Wage inputs",
+    "description": "Enter each worker's days, overtime, allowances and deductions for the week. Someone else approves them, and approved labour cost feeds cost per m³.",
+    "weekLabel": "Week {from} – {to}",
+    "closedWeek": "This week is closed for new entries (more than {days} days after it ended). Corrections are still possible with a reason.",
+    "search": "Worker name or ID",
+    "empty": "No wage records match",
+    "emptyHint": "Pick another week or crew, or add a record for a worker.",
+    "adjusted": "adjusted {count}×",
+    "ruleNote": "Rules: records are never deleted; a correction keeps the old and new values with a reason (BR-09). Wages can be entered up to 7 days after the week ends (BR-10). The person who entered or corrected a record cannot approve it (BR-07).",
+    "private": {
+      "title": "Wages are private",
+      "text": "Only the Accountant, Owner and Auditor can see workers' pay. Ask the Accountant if you need a labour cost figure."
+    },
+    "tabs": {
+      "records": "Wage records",
+      "crews": "Labour by crew"
+    },
+    "kpi": {
+      "gross": "Gross wages this week",
+      "records": "{count} records",
+      "waiting": "Waiting for approval",
+      "waitingHint": "Approved by someone other than the person who entered them",
+      "missing": "Workers without a record",
+      "allIn": "Everyone is entered",
+      "perM3": "Labour cost per m³",
+      "perM3Hint": "Gross wages ÷ m³ handled this week"
+    },
+    "crews": {
+      "workers": "Workers",
+      "days": "Days worked",
+      "output": "m³ handled"
+    },
+    "crew": {
+      "FELLING": "Felling",
+      "TRANSPORT": "Transport",
+      "SAWMILL": "Sawmill",
+      "YARD": "Yard"
+    },
+    "status": {
+      "SUBMITTED": "Waiting",
+      "APPROVED": "Approved"
+    },
+    "field": {
+      "week": "Week",
+      "crew": "Crew",
+      "worker": "Worker",
+      "status": "Status",
+      "daysWorked": "Days worked",
+      "dailyRate": "Daily rate (LKR)",
+      "otHours": "Overtime hours",
+      "otRate": "Overtime rate per hour (LKR)",
+      "allowances": "Allowances (LKR)",
+      "deductions": "Deductions (LKR)",
+      "gross": "Gross pay",
+      "net": "Net pay"
+    },
+    "add": {
+      "action": "Add wage record",
+      "title": "Add wage record",
+      "text": "One record per worker per week. Rates start from the worker's agreed rates.",
+      "save": "Save record",
+      "allEntered": "Every worker already has a record for this week.",
+      "savedMsg": "Wage record for {name} saved. It now needs approval."
+    },
+    "adjust": {
+      "action": "Correct record",
+      "title": "Correct wage record",
+      "text": "Change the numbers and say why. The old values are kept, and the record needs approval again.",
+      "save": "Save correction",
+      "reasonHint": "For example: overtime on Saturday was missed on the timesheet.",
+      "savedMsg": "Correction for {name} saved. It needs approval again."
+    },
+    "approve": {
+      "action": "Approve {count} records",
+      "doneMsg": "{count} records approved."
+    },
+    "history": {
+      "action": "See corrections",
+      "title": "Corrections to this record"
+    },
+    "errors": {
+      "NEGATIVE": "Numbers cannot be negative.",
+      "TOO_MANY_DAYS": "A week has at most 7 working days.",
+      "TOO_MUCH_OT": "Overtime looks too high (more than 40 hours in a week). Check the timesheet.",
+      "DEDUCTIONS_TOO_HIGH": "Deductions cannot be more than gross pay.",
+      "INVALID_NUMBERS": "Some numbers are not valid. Check the highlighted fields.",
+      "ENTRY_TOO_LATE": "This week is closed: wages must be entered within 7 days after the week ends.",
+      "FUTURE_DATE": "You cannot enter wages for a future week.",
+      "DUPLICATE": "This worker already has a record for this week. Correct it instead.",
+      "REASON_REQUIRED": "Give a reason of at least 10 characters.",
+      "SELF_APPROVAL": "You entered or corrected this record, so someone else must approve it.",
+      "NOT_AN_APPROVER": "Your role cannot approve wages.",
+      "WRONG_STATUS": "This record is not waiting for approval.",
+      "NOT_FOUND": "This record no longer exists. Refresh the page."
+    },
+    "col": {
+      "days": "Days",
+      "ot": "OT hrs",
+      "deductions": "Deductions"
+    }
+  },
   "replanting": {
     "form": {
       "eyebrow": "Replanting Records",
