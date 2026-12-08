@@ -812,6 +812,162 @@
       "stay": "Stay signed in"
     }
   },
+  "invoicing": {
+    "breadcrumb": "Customers & sales",
+    "title": "Invoices & payments",
+    "description": "Raise invoices for ready or dispatched orders, record what customers pay and follow up what is still open.",
+    "create": "Create invoice",
+    "createText": "Choose the order to invoice. Lines and VAT are filled in for you.",
+    "recordPayment": "Record payment",
+    "savePayment": "Save payment",
+    "issueNow": "Issue invoice",
+    "openInvoice": "Open invoice",
+    "openReceipt": "Open receipt",
+    "searchInvoices": "Invoice no, order no or customer",
+    "searchPayments": "Receipt no, cheque / bank ref or invoice no",
+    "notFound": "This invoice or receipt could not be found.",
+    "lines": "Invoice lines",
+    "subtotal": "Subtotal",
+    "vat": "VAT ({rate}%)",
+    "vatHint": "The VAT rate comes from master data (tax rates). The invoice keeps the rate used on the day it is raised.",
+    "balanceDue": "Balance due",
+    "credited": "Credit notes",
+    "termsDays": "{days} days",
+    "orderHint": "Only orders that are ready, dispatched or delivered and not invoiced yet are listed.",
+    "noOrders": "Every ready or dispatched order already has an invoice.",
+    "onAccount": "On account",
+    "allocate": "Apply the payment to invoices",
+    "allocateTo": "Amount applied to {ref}",
+    "noOpenInvoices": "This customer has no open invoices. The payment is kept on account.",
+    "leftOnAccount": "{amount} is not applied and stays on account.",
+    "fullyAllocated": "The whole payment is applied.",
+    "chequeHint": "A cheque only reduces the balance once it clears.",
+    "ruleNote": "BR-09: an issued invoice is never deleted or changed. Mistakes are corrected with a credit note (returns & complaints) or, if nothing was paid, by voiding it with a reason.",
+    "draftMsg": "{ref} was saved as a draft.",
+    "issuedMsg": "{ref} was issued.",
+    "voidedMsg": "{ref} was voided.",
+    "voidedNote": "This invoice was voided: {reason}",
+    "paymentSavedMsg": "Payment {ref} for {amount} was recorded.",
+    "chequeSavedMsg": "Cheque {ref} for {amount} was recorded. It reduces the balance once it clears.",
+    "tabs": {
+      "invoices": "Invoices",
+      "payments": "Payments & receipts"
+    },
+    "filter": {
+      "ALL": "All",
+      "UNPAID": "Unpaid",
+      "OVERDUE": "Overdue",
+      "PAID": "Paid",
+      "DRAFT": "Drafts"
+    },
+    "kpi": {
+      "outstanding": "Outstanding",
+      "outstandingHint": "{count} unpaid invoices",
+      "overdue": "Overdue",
+      "overdueHint": "{count} past the due date",
+      "received": "Received this month",
+      "cheques": "Cheques to clear"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "UNPAID": "Due",
+      "PART_PAID": "Part paid",
+      "PAID": "Paid",
+      "OVERDUE": "Overdue",
+      "VOID": "Void"
+    },
+    "paymentStatus": {
+      "CLEARED": "Cleared",
+      "PENDING_CLEARANCE": "Waiting to clear",
+      "BOUNCED": "Bounced"
+    },
+    "receiptNote": {
+      "PENDING_CLEARANCE": "This cheque has not cleared yet. The invoices stay open until it does.",
+      "BOUNCED": "This cheque bounced. The invoices it was applied to are open again."
+    },
+    "method": {
+      "BANK_TRANSFER": "Bank transfer",
+      "CHEQUE": "Cheque",
+      "CASH": "Cash",
+      "CARD": "Card"
+    },
+    "orderStatus": {
+      "CONFIRMED": "Confirmed",
+      "IN_PRODUCTION": "In production",
+      "READY": "Ready",
+      "DISPATCHED": "Dispatched",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "field": {
+      "invoice": "Invoice",
+      "receipt": "Receipt",
+      "customer": "Customer",
+      "date": "Date",
+      "due": "Due",
+      "order": "Order",
+      "dispatch": "Dispatch",
+      "terms": "Payment terms",
+      "item": "Item",
+      "grade": "Grade",
+      "qty": "Qty",
+      "unitPrice": "Unit price (LKR/m³)",
+      "amount": "Amount",
+      "amountReceived": "Amount received",
+      "total": "Total",
+      "paid": "Paid",
+      "balance": "Balance",
+      "status": "Status",
+      "method": "Method",
+      "reference": "Cheque / bank reference",
+      "allocatedTo": "Applied to",
+      "allocate": "Apply (LKR)"
+    },
+    "issue": {
+      "action": "Issue",
+      "title": "Issue {ref}?",
+      "text": "Once issued the invoice can't be changed. It is dated today and the due date follows the customer's terms."
+    },
+    "void": {
+      "action": "Void invoice",
+      "title": "Void {ref}?",
+      "text": "Only invoices with no payments can be voided. The invoice stays in the records, marked void.",
+      "hint": "At least 10 characters. Saved in the audit log (BR-09).",
+      "error": "Could not void. It may have a payment now, or the reason is too short."
+    },
+    "cheque": {
+      "clear": "Mark as cleared",
+      "bounce": "Mark as bounced",
+      "clearTitle": "Has {ref} cleared?",
+      "clearText": "{amount} will be taken off the invoices it was applied to.",
+      "bounceTitle": "Did {ref} bounce?",
+      "bounceText": "The {amount} will not count; the invoices stay open. Follow up with the customer.",
+      "clearedMsg": "{ref} cleared.",
+      "bouncedMsg": "{ref} marked as bounced."
+    },
+    "doc": {
+      "company": "TimberCo (Pvt) Ltd",
+      "companyLine": "Timber production and sales · VAT registered",
+      "taxInvoice": "Tax invoice",
+      "receipt": "Payment receipt",
+      "invoiceTitle": "Invoice {ref}",
+      "receiptTitle": "Receipt {ref}",
+      "billTo": "Bill to",
+      "terms": "Payment due within {days} days. Please quote the invoice number with your payment.",
+      "receivedFrom": "Received with thanks from {customer} the sum of {amount}.",
+      "recordedBy": "Recorded by {name}"
+    },
+    "errors": {
+      "ORDER_ALREADY_INVOICED": "This order already has an invoice.",
+      "OVER_ALLOCATED": "More is applied to invoices than was received.",
+      "ALLOCATION_EXCEEDS_BALANCE": "An amount is more than that invoice's balance.",
+      "REFERENCE_REQUIRED": "Enter the cheque number or bank reference.",
+      "HAS_PAYMENTS": "This invoice has payments. Correct it with a credit note instead.",
+      "REASON_REQUIRED": "Give a reason of at least 10 characters.",
+      "NOT_EDITABLE": "This invoice can't be changed in its current status.",
+      "NOT_FOUND": "Not found. Refresh the page."
+    }
+  },
   "profile": {
     "title": "My profile",
     "details": "Personal details",
