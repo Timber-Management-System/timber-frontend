@@ -17,12 +17,12 @@ import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Meter } from '@/shared/components/ui/Meter';
-import { SelectField } from '@/shared/components/ui/SelectField';
+import { PeriodSelect } from '@/shared/components/ui/PeriodSelect';
 import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
 import { companyToday } from '@/shared/lib/dates';
-import { formatDate, formatLkr, formatNumber } from '@/shared/lib/format';
+import { formatLkr, formatNumber } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { loadProfitability, type ProfitabilityData } from '../api/profitability.api';
@@ -31,8 +31,6 @@ import {
   groupProfit,
   inPeriod,
   marginTone,
-  PERIODS,
-  periodStart,
   totals,
   type Dimension,
   type Period,
@@ -96,16 +94,7 @@ export function ProfitabilityPage() {
       />
 
       <div className={styles.toolbar}>
-        <SelectField
-          label={t('profit.period.label')}
-          value={period}
-          onChange={(e) => setPeriod(e.target.value as Period)}
-          options={PERIODS.map((p) => ({ value: p, label: t(`profit.period.${p}`) }))}
-          hint={t('profit.period.range', {
-            from: formatDate(periodStart(period, today), locale),
-            to: formatDate(today, locale),
-          })}
-        />
+        <PeriodSelect value={period} onChange={setPeriod} today={today} />
         <p className={styles.target}>
           {t('profit.targetNote', { target: settings.targetPct, floor: settings.floorPct })}
         </p>

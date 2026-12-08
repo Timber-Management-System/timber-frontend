@@ -3,11 +3,13 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { BreadcrumbProvider } from '@/shared/components/layout/Breadcrumbs';
 import { NotificationCenter } from '@/shared/components/layout/NotificationCenter';
 import { Sidebar } from '@/shared/components/layout/Sidebar';
 import { Topbar } from '@/shared/components/layout/Topbar';
 import { SessionProvider, useSession, type SignOutReason } from '@/shared/lib/auth/SessionProvider';
 import { initialsOf } from '@/shared/lib/auth/session';
+import { loadSystemSettings } from '@/shared/lib/system-settings';
 import { filterNavigation, isPortalRole, NAVIGATION, PORTAL_NAVIGATION } from '@/shared/config/navigation';
 import { getMenuCounts } from '@/shared/lib/notifications.api';
 import { getLiveMenuCounts } from '@/web-requirements/wr-02-role-dashboards';
@@ -58,6 +60,19 @@ function Shell({ children }: { children: ReactNode }) {
 
   const pathname = usePathname();
 
+  // Company settings (FR-58: date format) apply to every page, so load them before showing one.
+  // When an administrator changes them, the language provider re-draws the pages (WR-08).
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void loadSystemSettings().finally(() => {
+      if (active) setSettingsLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Counts on the sidebar menu (e.g. Approval queue), as in the Option B example. They are loaded
   // again on every page change, so approving a tree lowers the number at once. Live numbers from
   // the finished modules (WR-02) replace the sample ones.
@@ -99,10 +114,13 @@ function Shell({ children }: { children: ReactNode }) {
           onSignOut={() => void signOut('signedOut')}
         />
         <main className={styles.content} id="main-content">
-          <RouteGuard>{children}</RouteGuard>
+          <BreadcrumbProvider groups={groups} t={tOr} home={portal ? '/portal' : '/dashboard'}>
+            <RouteGuard>{settingsLoaded ? children : null}</RouteGuard>
+          </BreadcrumbProvider>
         </main>
       </div>
       {user && <SessionTimeoutDialog onTimeout={onTimeout} />}
     </div>
   );
 }
+

@@ -56,6 +56,39 @@ button.tile:focus-visible {
   border-left-color: var(--crit-solid);
 }
 
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  background: var(--tt-green-50);
+  color: var(--tt-green-700);
+}
+
+.icon_ok {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.icon_warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.icon_crit {
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
 .label {
   color: var(--tt-text-secondary);
   font-size: var(--text-sm);

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
 import en from '@/i18n/messages/en.json';
@@ -47,6 +47,8 @@ interface I18nContextValue {
   t: Translator;
   /** (key, fallback) form used by the Sidebar's `t` prop. */
   tOr: (key: string, fallback: string) => string;
+  /** Changes when an administrator changes company settings (date format), so pages re-draw. */
+  settingsVersion: number;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -60,13 +62,23 @@ export function I18nProvider({ locale, children }: { locale: Locale; children: R
     [locale],
   );
 
+  // Dates are formatted with the administrator's date format (FR-58). Every page reads this
+  // context, so bumping the version re-draws them all when the format changes.
+  const [settingsVersion, setSettingsVersion] = useState(0);
+  useEffect(() => {
+    const onChange = () => setSettingsVersion((v) => v + 1);
+    window.addEventListener('tt:settings', onChange);
+    return () => window.removeEventListener('tt:settings', onChange);
+  }, []);
+
   const value = useMemo<I18nContextValue>(
     () => ({
       locale,
       t: (key, params) => translate(key, params),
       tOr: (key, fallback) => translate(key, undefined, fallback),
+      settingsVersion,
     }),
-    [locale, translate],
+    [locale, translate, settingsVersion],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

@@ -48,7 +48,6 @@
       "notFound": "This species was not found."
     }
   },
-
   "treeApprovalPage": {
     "title": "Tree Approval",
     "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",
@@ -243,7 +242,27 @@
     "tabs": "Sections",
     "lkr": "LKR {amount}",
     "generatedOn": "Generated on {date}",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "pagination": "Pages",
+    "rangeOf": "Showing {from}–{to} of {total}",
+    "rowsPerPage": "Rows per page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageN": "Page {page}",
+    "period": {
+      "label": "Period",
+      "range": "{from} to {to}",
+      "MONTH": "This month",
+      "QUARTER": "Last 3 months",
+      "YEAR": "This year",
+      "LAST_YEAR": "Last year"
+    },
+    "downloaded": "Downloaded {file}",
+    "downloadPdf": "Download PDF",
+    "preparingPdf": "Preparing PDF…",
+    "pdfFailed": "The PDF could not be created. Try again, or use Print instead.",
+    "exportCsv": "Export CSV",
+    "close": "Close"
   },
   "map": {
     "zoomIn": "Zoom in",
@@ -310,7 +329,9 @@
     },
     "portal-account": {
       "label": "My account"
-    }
+    },
+    "home": "Home",
+    "breadcrumb": "Breadcrumb"
   },
   "areas": {
     "users-settings": "Users & settings",
@@ -3434,7 +3455,7 @@
       "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
     }
   },
-    "backupConfig": {
+  "backupConfig": {
     "title": "Backup & configuration",
     "subtitle": "Protect the system’s data and manage company-wide settings.",
     "tabs": {
@@ -4079,7 +4100,6 @@
       "editAria": "Edit account mapping {item}",
       "paginationAria": "Account mapping pagination",
       "reactivatedMsg": "Mapping {code} reactivated."
-      
     },
     "history": {
       "title": "Export history",

@@ -48,3 +48,19 @@
   max-width: 100%;
   gap: 8px;
 }
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: var(--tt-green-50);
+  color: var(--tt-green-700);
+}
+
+.headText {
+  flex: 1 1 auto;
+  min-width: 0;
+}

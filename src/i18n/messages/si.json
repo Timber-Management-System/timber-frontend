@@ -1,5 +1,4 @@
 {
-
   "speciesPage": {
     "title": "ආරක්ෂිත විශේෂ",
     "description": "ආරක්ෂිත හෝ සීමා කළ ලෙස සලකුණු කර ඇති විශේෂ කළමනාකරණය කරන්න.",
@@ -49,7 +48,6 @@
       "notFound": "මෙම විශේෂය සොයා ගත නොහැකි විය."
     }
   },
-  
   "common": {
     "actions": "ක්‍රියා",
     "all": "සියල්ල",
@@ -386,7 +384,9 @@
     },
     "portal-invoices": {
       "label": "මගේ ඉන්වොයිස්"
-    }
+    },
+    "home": "මුල් පිටුව",
+    "breadcrumb": "සංචාලන මාර්ගය"
   },
   "areas": {
     "users-settings": "පරිශීලකයින් සහ සැකසුම්",
@@ -1123,7 +1123,7 @@
       }
     }
   },
-    "backupConfig": {
+  "backupConfig": {
     "title": "උපස්ථ සහ වින්‍යාසය",
     "subtitle": "පද්ධතියේ දත්ත ආරක්ෂා කර සමාගම පුරා සැකසුම් කළමනාකරණය කරන්න.",
     "tabs": {
@@ -1853,9 +1853,9 @@
     "viewLatestFailed": "දෝෂය බලන්න",
     "loadingLabel": "ගිණුම්කරණ ඒකාබද්ධ කිරීමේ වැඩබිම පූරණය වෙමින් පවතී",
     "pagination": {
-    "showing": "{total} න් {from}–{to} පෙන්වයි",
-    "prev": "පෙර",
-    "next": "ඊළඟ"
+      "showing": "{total} න් {from}–{to} පෙන්වයි",
+      "prev": "පෙර",
+      "next": "ඊළඟ"
     },
     "connection": {
       "title": "සම්බන්ධතාවය",
@@ -1938,7 +1938,7 @@
       "reasonLabel": "සංශෝධන හේතුව",
       "reasonHint": "අනිවාර්යයි. විගණන ලොගයේ සටහන් වේ (BR-09).",
       "deactivatedMsg": "{code} සිතියම අක්‍රිය කරන ලදී.",
-      "editAria": "{item} ගිණුම් සිතියම සංස්කරණය කරන්න", 
+      "editAria": "{item} ගිණුම් සිතියම සංස්කරණය කරන්න",
       "paginationAria": "ගිණුම් සිතියම් පිටුකරණය",
       "reactivatedMsg": "{code} සිතියම නැවත සක්‍රිය කරන ලදී."
     },
@@ -2290,5 +2290,30 @@
       "shiftTooLong": "මාරුවක් පැය {max} ට වඩා දිගු විය නොහැක.",
       "injuredCount": "තුවාලයක් සඳහා අවම වශයෙන් තුවාල වූ පුද්ගලයෙකු 1 ක් අවශ්‍යයි."
     }
+  },
+  "ui": {
+    "pagination": "පිටු",
+    "rangeOf": "{total} න් {from}–{to} පෙන්වයි",
+    "rowsPerPage": "පිටුවකට පේළි",
+    "previousPage": "පෙර පිටුව",
+    "nextPage": "ඊළඟ පිටුව",
+    "pageN": "පිටුව {page}",
+    "period": {
+      "label": "කාල සීමාව",
+      "range": "{from} සිට {to} දක්වා",
+      "MONTH": "මෙම මාසය",
+      "QUARTER": "පසුගිය මාස 3",
+      "YEAR": "මෙම වර්ෂය",
+      "LAST_YEAR": "පසුගිය වර්ෂය"
+    },
+    "downloaded": "{file} බාගත කළා",
+    "downloadPdf": "PDF බාගන්න",
+    "preparingPdf": "PDF සකසමින්…",
+    "pdfFailed": "PDF සෑදිය නොහැකි විය. නැවත උත්සාහ කරන්න, නැතහොත් මුද්‍රණය භාවිතා කරන්න.",
+    "exportCsv": "CSV ලෙස අපනයනය",
+    "close": "වසන්න",
+    "clearFilters": "පෙරහන් ඉවත් කරන්න",
+    "filters": "පෙරහන්",
+    "showing": "{total} න් {count} පෙන්වයි"
   }
 }
