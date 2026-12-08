@@ -3964,66 +3964,6 @@
       "actionError": "Could not reach the server. Try again when you are online."
     }
   },
-  "felledTrees": {
-    "title": "Felled Trees",
-    "add": "Add Felled Tree",
-    "edit": "Edit Felled Tree",
-    "eyebrow": "Felling Operations",
-    "description": "Enter and review the felling record details.",
-    "close": "Close",
-    "cancel": "Cancel",
-    "back": "Back",
-    "continue": "Continue",
-    "saveRecord": "Save Record",
-    "saveChanges": "Save Changes",
-    "search": "Search",
-    "reset": "Reset",
-    "dateFrom": "Felling Date From",
-    "dateTo": "Felling Date To",
-    "siteLocation": "Site / Location",
-    "sitePlaceholder": "Enter site or location",
-    "treeId": "Tree ID",
-    "treePlaceholder": "e.g. TREE-001",
-    "status": "Status",
-    "allStatuses": "All statuses",
-    "pending": "Pending",
-    "completed": "Completed",
-    "recordId": "Record ID",
-    "recordPlaceholder": "e.g. FR-001",
-    "dateError": "From date cannot be later than To date.",
-    "loading": "Loading records...",
-    "loadError": "Could not load felled tree records.",
-    "number": "#",
-    "fellingDate": "Felling Date",
-    "actualDimensions": "Actual Dimensions",
-    "fellingTeam": "Felling Team",
-    "actions": "Actions",
-    "noRecords": "No felled tree records found.",
-    "totalRecords": "Total records:",
-    "view": "View",
-    "editAction": "Edit",
-    "actionsFor": "Actions for",
-    "recordInformation": "Record Information",
-    "fellingDetails": "Felling Details",
-    "review": "Review",
-    "formProgress": "Form progress",
-    "stepCompleted": "Completed",
-    "required": "This field is required.",
-    "positiveNumber": "Enter a number greater than zero.",
-    "submitError": "Unable to save the record. Please try again.",
-    "permitId": "Permit ID",
-    "fellingStatus": "Felling Status",
-    "actualLength": "Actual Length (m)",
-    "actualDiameter": "Actual Diameter (cm)",
-    "remarksOptional": "Remarks (Optional)",
-    "reviewRecord": "Review Record",
-    "reviewDescription": "Check the details before saving.",
-    "remarks": "Remarks",
-    "detailsTitle": "Felled Tree Details",
-    "manageLogs": "Manage Logs",
-    "editRecord": "Edit Record",
-    "noRemarks": "No remarks provided."
-  },
   "accountingExport": {
     "breadcrumbModule": "Finance & Costing",
     "breadcrumbPage": "Accounting integration",
@@ -5086,6 +5026,138 @@
       "equipment": "Choose at least one piece of equipment.",
       "target": "Enter a whole number from 1 to 500.",
       "range": "The end date is before the start date."
+    },
+    "recordFelled": "Record felled tree"
+  },
+  "felledTrees": {
+    "module": "Felling & Logs",
+    "title": "Felled trees",
+    "intro": "One record per tree cut down: the approved tree, its lot and permit, the team and coordinator, its measured size and who recorded it. The volume is taken from the permit quota.",
+    "add": "Record felled tree",
+    "searchPlaceholder": "Record, tree, lot, permit, work order, person…",
+    "tilesLabel": "Felled trees by status",
+    "empty": "No felled trees recorded yet",
+    "emptyHint": "Record each tree as it is cut down.",
+    "showing": "Showing {count} of {total} · {volume} m³",
+    "coordinatorIs": "Coordinator: {name}",
+    "sizeValue": "{length} m × {diameter} cm",
+    "volumeValue": "{volume} m³",
+    "correct": "Correct",
+    "void": "Void record",
+    "manageLogs": "Log tags",
+    "status": {
+      "PENDING_LOGS": "Awaiting log tags",
+      "LOGGED": "Logs tagged",
+      "VOIDED": "Voided"
+    },
+    "tile": {
+      "all": "Trees felled",
+      "allHint": "{volume} m³ in total",
+      "PENDING_LOGS": "Logs still to tag (FR-17)",
+      "LOGGED": "Ready to transport",
+      "VOIDED": "Recorded by mistake, kept on record"
+    },
+    "col": {
+      "record": "Record",
+      "species": "Species",
+      "permit": "Permit",
+      "size": "Length × diameter",
+      "volume": "Volume (m³)",
+      "recordedBy": "Recorded by",
+      "recordedAt": "Recorded on",
+      "status": "Status",
+      "quotaEntries": "Quota entries (FR-06)"
+    },
+    "field": {
+      "workOrder": "Work order",
+      "siteLot": "Site / lot",
+      "tree": "Tree",
+      "fellingDate": "Felling date",
+      "team": "Felling team",
+      "coordinator": "Coordinator",
+      "length": "Length (m)",
+      "diameter": "Diameter (cm)",
+      "logs": "Logs",
+      "remarks": "Remarks",
+      "reason": "Reason for the change"
+    },
+    "filter": {
+      "from": "Felled from",
+      "to": "Felled to"
+    },
+    "section": {
+      "tree": "Tree",
+      "who": "When and who",
+      "measure": "Measurements",
+      "history": "History"
+    },
+    "form": {
+      "newTitle": "Record a felled tree",
+      "correctTitle": "Correct {id}",
+      "description": "Pick the approved tree that was cut down and enter its measured size. The volume is taken from the lot's permit quota.",
+      "correctDescription": "Fix a mistake. The old values stay in the history with your reason (BR-09).",
+      "save": "Record felled tree",
+      "saveCorrection": "Save correction",
+      "noWorkOrder": "No work order",
+      "workOrderHint": "Choosing a work order fills in the lot, team and coordinator.",
+      "permitHint": "Felling permit: {permit}",
+      "pickLotFirst": "Choose the lot first",
+      "noTrees": "No approved trees left on this lot",
+      "treeOption": "{id} · {species} · girth {girth} cm · {height} m",
+      "treeHint": "Only trees approved in the approval queue are listed. Protected species can never be felled (BR-02).",
+      "treeLocked": "To change the tree, void this record and record the right tree.",
+      "surveyed": "Surveyed as {species}, estimated {volume} m³, by {by}.",
+      "diameterHint": "Measured at the middle of the stem.",
+      "logsHint": "Suggested from the length (4 m logs).",
+      "volume": "{volume} m³",
+      "quotaPickLot": "Choose the lot to see the permit quota.",
+      "quotaUnknown": "Quota for {permit} is not available.",
+      "quotaUses": "Uses {needed} m³ of {permit} ({left} m³ left).",
+      "quotaExtra": "Takes {needed} m³ more from {permit} ({left} m³ left).",
+      "quotaShort": "Needs {needed} m³ but {permit} has only {left} m³ left. Saving will be refused (BR-01).",
+      "reasonHint": "At least {min} characters. Kept in the history.",
+      "recordedBy": "Recorded by {name}"
+    },
+    "view": {
+      "description": "{tree} at {site}",
+      "quotaEarlier": "Counted in the permit's earlier quota total"
+    },
+    "action": {
+      "RECORDED": "Recorded by {name}",
+      "CORRECTED": "Corrected by {name}",
+      "VOIDED": "Voided by {name}",
+      "LOGGED": "Logs tagged by {name}"
+    },
+    "quota": {
+      "taken": "{volume} m³ taken from {permit} ({entry}); {left} m³ left.",
+      "extra": "{volume} m³ more taken from the quota ({entry}); {left} m³ left.",
+      "notReturned": "{volume} m³ stays counted on the permit until the compliance officer adjusts the quota.",
+      "leftNow": "{volume} m³ left on the permit now."
+    },
+    "confirmVoid": {
+      "title": "Void {id}?",
+      "text": "Use this only if {tree} was recorded by mistake. The record stays in the list as voided and the tree can be recorded again."
+    },
+    "done": {
+      "created": "{id} recorded: {tree} felled.",
+      "corrected": "{id} corrected.",
+      "voided": "{id} voided. {tree} can be recorded again."
+    },
+    "failure": {
+      "NOT_FOUND": "This record no longer exists. Reload the page.",
+      "VOIDED": "A voided record cannot be changed.",
+      "TREE_NOT_FOUND": "This tree is not in the tree survey.",
+      "TREE_PROTECTED": "This is a protected species and cannot be felled (BR-02).",
+      "TREE_NOT_APPROVED": "This tree has not been approved for felling yet.",
+      "TREE_ALREADY_FELLED": "This tree has already been recorded as felled.",
+      "NO_PERMIT": "This lot has no active felling permit, so the felling cannot be recorded."
+    },
+    "error": {
+      "future": "The felling date cannot be in the future.",
+      "length": "Enter a length between 0 and 60 m.",
+      "diameter": "Enter a diameter between 0 and 400 cm.",
+      "logs": "Enter a whole number of logs from 1 to 30.",
+      "reason": "Give a reason of at least {min} characters."
     }
   }
 }

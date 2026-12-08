@@ -6,6 +6,7 @@
  * (BR-09). The open order and the form are in the address (?order=…, ?form=new|<id>) so the
  * browser Back button closes them.
  */
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { PageBody } from '@/shared/components/layout/PageBody';
@@ -47,6 +48,7 @@ type Decision = { kind: 'start' | 'complete' | 'cancel'; order: FellingWorkOrder
 export function WorkOrdersPage() {
   const t = useT();
   const locale = useLocale();
+  const router = useRouter();
   const { user } = useSession();
   const canCreate = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
@@ -110,6 +112,11 @@ export function WorkOrdersPage() {
         });
       }
       if (o.status === 'IN_PROGRESS') {
+        actions.push({
+          label: t('workOrders.recordFelled'),
+          icon: 'tree',
+          onSelect: () => router.push(`/felling/felled-trees?form=new&workOrder=${encodeURIComponent(o.id)}`),
+        });
         actions.push({
           label: t('workOrders.complete'),
           icon: 'check',
