@@ -43,14 +43,14 @@ const ALL_READ: PermissionSet = {
 export const DEFAULT_PERMISSIONS: Record<RoleId, PermissionSet> = {
   // --- Proposal section 12 ---
   ADMIN: { ...ALL_READ, 'users-settings': 'CRU' },
-  MANAGEMENT: { ...ALL_READ, 'users-settings': 'R', 'customers-sales': 'RA' },
+  MANAGEMENT: { ...ALL_READ, 'users-settings': 'R', 'customers-sales': 'RA', reports: 'CRU' },
   COMPLIANCE: {
     'licences-permits': 'CRUA',
     'trees-felling': 'R',
     transport: 'R',
     production: 'R',
     inventory: 'R',
-    reports: 'R',
+    reports: 'CRU',
   },
   FORESTRY_SUPERVISOR: {
     'licences-permits': 'R',
@@ -88,10 +88,17 @@ export const DEFAULT_PERMISSIONS: Record<RoleId, PermissionSet> = {
     'customers-sales': 'R',
     'invoices-payments': 'CRUA',
     procurement: 'R',
-    reports: 'R',
+    reports: 'CRU',
   },
   // --- Roles from the dashboard wireframes (not in section 12: confirm with the owner) ---
-  OWNER: { ...ALL_READ, 'users-settings': 'R', 'customers-sales': 'RA', 'invoices-payments': 'RA' },
+  OWNER: {
+    ...ALL_READ,
+    'users-settings': 'R',
+    'customers-sales': 'RA',
+    'invoices-payments': 'RA',
+    // FR-55: may schedule and edit report exports.
+    reports: 'CRU',
+  },
   FIELD_TEAM: { 'licences-permits': 'R', 'trees-felling': 'CRU', transport: 'R' },
   SAWMILL_MANAGER: { 'trees-felling': 'R', transport: 'R', production: 'CRU', inventory: 'R', reports: 'R' },
   PURCHASING: { inventory: 'R', procurement: 'CRU', 'invoices-payments': 'R', reports: 'R' },
@@ -139,4 +146,18 @@ export function areaForPath(pathname: string): Area | null {
 export function canOpenPath(permissions: PermissionSet | undefined, pathname: string): boolean {
   const area = areaForPath(pathname);
   return area === null || can(permissions, area, 'R');
+}
+
+/**
+ * Customers (FR-42) only use the portal and their own profile. Pages "open to every signed-in user"
+ * (dashboard, search, notifications) are staff pages, so they are not open to customers.
+ */
+export function customerCanOpenPath(pathname: string): boolean {
+  const path = pathname.replace(/\/$/, '') || '/';
+  return path === '/portal' || path.startsWith('/portal/') || path === '/user-access/profile';
+}
+
+/** Read access for a role: customers are limited to the portal, staff follow the permission matrix. */
+export function roleCanOpenPath(role: string | undefined, permissions: PermissionSet | undefined, pathname: string) {
+  return role === 'CUSTOMER' ? customerCanOpenPath(pathname) : canOpenPath(permissions, pathname);
 }
