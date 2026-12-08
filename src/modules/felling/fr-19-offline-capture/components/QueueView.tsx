@@ -3,8 +3,9 @@
 import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
-import { Button } from '@/shared/components/ui/Button';
+import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { formatTime } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
@@ -107,7 +108,18 @@ export function QueueView() {
         {!loaded ? (
           <p className={styles.muted}>{t('common.loading')}</p>
         ) : queued.length === 0 ? (
-          <p className={styles.muted}>{t('offlineCapture.queue.empty')}</p>
+          <EmptyState
+            icon="check"
+            title={t('offlineCapture.queue.empty')}
+            text={t('offlineCapture.queue.emptyHint')}
+            action={
+              canCreate && (
+                <ViewLink view="capture" className={buttonClassName({ variant: 'secondary' })}>
+                  {t('offlineCapture.queue.emptyAction')}
+                </ViewLink>
+              )
+            }
+          />
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>

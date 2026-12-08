@@ -3729,10 +3729,10 @@
       "offlineTitle": "Offline – working without connection",
       "onlineTitle": "Online – entries are sent automatically",
       "syncingTitle": "Sending entries to the server…",
-      "syncingText": "{done} of {total} sent",
+      "syncingText": "Sent: {done} / {total}",
       "finishedTitle": "Back online – sync finished",
-      "finishedText": "{time} · {synced} synced · {review} need review",
-      "saved": "{count} entries saved on this device",
+      "finishedText": "{time} · Synced: {synced} · Needs review: {review}",
+      "saved": "Saved on this device: {count}",
       "lastSynced": "Last synced {time}",
       "neverSynced": "Not synced from this device yet",
       "offline": "Offline",
@@ -3859,6 +3859,8 @@
       "selectAll": "Select all entries that can be discarded",
       "select": "Select {ref}",
       "empty": "Nothing is waiting to sync.",
+      "emptyHint": "Every entry on this device has reached the server. New entries wait here until they sync.",
+      "emptyAction": "Capture an entry",
       "howTitle": "How sync works",
       "how1": "Entries stay on this device and are sent to the server when the connection returns.",
       "how2": "The same record entered twice is flagged for review, never overwritten.",
@@ -3872,7 +3874,7 @@
       "pick": "Choose the entries to discard. Only entries the server has not received can be discarded.",
       "confirm": "Discard",
       "none": "Nothing can be discarded: every entry has reached the server or is waiting for a decision.",
-      "doneMsg": "{count} entries discarded."
+      "doneMsg": "Entries discarded: {count}."
     },
     "review": {
       "title": "Sync result & conflicts",
@@ -3885,6 +3887,7 @@
       "needsReview": "Needs review",
       "savedForLater": "Saved for later",
       "nothing": "Nothing needs review.",
+      "nothingHint": "Duplicates and quota holds show up here after a sync. Until then there is nothing to decide.",
       "conflictTitle": {
         "FELLING_LOG": "Duplicate log {ref}",
         "LOG_TAG": "Duplicate tag {ref}",
