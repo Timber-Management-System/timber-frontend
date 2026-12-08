@@ -1,0 +1,48 @@
+/* WR-07: an A4-like document on screen; the only thing printed while PrintButton is printing. */
+.sheet {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 36px 40px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+  color: var(--tt-text-primary);
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    padding: 20px 16px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  :global(body.tt-printing *) {
+    visibility: hidden;
+  }
+
+  :global(body.tt-printing) .sheet,
+  :global(body.tt-printing) .sheet * {
+    visibility: visible;
+  }
+
+  :global(body.tt-printing) .sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  :global(body.tt-printing) .noPrint {
+    display: none;
+  }
+}

@@ -14,11 +14,39 @@
   box-shadow: var(--shadow-card);
 }
 
-.empty {
+.card > p {
   margin: 0;
   padding: 32px 16px;
-  color: var(--tt-text-muted);
   text-align: center;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+}
+
+.filters {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.filterButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.count {
+  margin: 0 0 12px;
+  color: var(--tt-text-muted);
 }
 
 .tableWrap {
@@ -53,22 +81,22 @@
   background: var(--tt-surface-subtle);
 }
 
-.code {
-  font-family: var(--font-mono);
-  color: var(--tt-text-primary);
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
-  display: flex;
-  gap: 8px;
-}
-
-.reason {
-  font-size: var(--text-sm);
+  width: 56px;
+  text-align: right;
 }
 
 @media (max-width: 760px) {
   .page {
-    padding: 16px 16px 28px;
+    padding: 18px 14px 28px;
+  }
+
+  .filterGrid {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,4 +1,77 @@
 {
+  "treeApprovalPage": {
+    "title": "Tree Approval",
+    "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",
+    "filter": {
+      "lot": "Site / Lot",
+      "species": "Species",
+      "status": "Status",
+      "treeCode": "Tree ID",
+      "allLots": "All sites",
+      "allSpecies": "All species",
+      "allStatuses": "All statuses",
+      "search": "Search",
+      "reset": "Reset"
+    },
+    "col": {
+      "treeCode": "Tree ID",
+      "species": "Species",
+      "lot": "Site / Lot",
+      "girth": "Girth (cm)",
+      "volume": "Volume (m³)",
+      "status": "Status",
+      "surveyedBy": "Surveyed by",
+      "details": "Details"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "protected": "Protected"
+    },
+    "approveTitle": "Approve {ref}?",
+    "approveText": "The tree will be marked for felling and the permit quota will be used.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Tell the survey team why, so they can fix it and send it again.",
+    "approvedMsg": "{ref} was approved.",
+    "rejectedMsg": "{ref} was rejected.",
+    "showing": "Showing {count} trees",
+    "review": {
+      "title": "Tree Review",
+      "photo": "Tree photo",
+      "reviewBtn": "Review",
+      "species": "Species",
+      "siteLot": "Site / Lot",
+      "gps": "GPS",
+      "girthHeight": "Girth / Height",
+      "volume": "Est. volume",
+      "surveyedBy": "Surveyed by",
+      "permit": "Permit",
+      "quotaLeft": "Quota left",
+      "currentStatus": "Current status",
+      "protectedTitle": "Protected species",
+      "protectedText": "{species} cannot be approved or selected for felling.",
+      "protectedHint": "If this flag is wrong, contact the Compliance Officer.",
+      "checksTitle": "Approval checks",
+      "check": {
+        "notProtected": "Species is not protected",
+        "validPermit": "Valid permit: {permit} (valid until {date})",
+        "quotaEnough": "Quota enough: {left} m³ left, tree needs {needs} m³",
+        "surveyComplete": "Tree survey complete",
+        "photoGps": "Photo and GPS recorded"
+      },
+      "reason": "Reason / note (required for Reject)",
+      "approveDisabled": "Approve is disabled because a check failed. You can still reject this tree."
+    },
+    "error": {
+      "notFound": "This tree was not found.",
+      "notPending": "Only trees waiting for approval can be approved or rejected.",
+      "protected": "Protected species cannot be approved for felling (BR-02).",
+      "permit": "The permit is not valid, so this tree cannot be approved (BR-06).",
+      "quota": "The permit quota is not enough for this tree (BR-01).",
+      "reasonRequired": "A reason is required to reject a tree."
+    }
+  },
   "common": {
     "actions": "Actions",
     "all": "All",
@@ -38,6 +111,94 @@
     "progress": "Progress",
     "completed": "completed"
   },
+  "rules": {
+    "label": "Business rule {rule}",
+    "br01": {
+      "invalidQuantity": "Enter a volume greater than 0 m³.",
+      "quotaExhausted": "This permit has no quota left. Felling is blocked (BR-01).",
+      "quotaExceeded": "Only {available} m³ is left on this permit; you entered {requested} m³ ({deficit} m³ over)."
+    },
+    "br02": {
+      "speciesProtected": "{species} is a protected species and can never be selected for felling (BR-02)."
+    },
+    "br03": {
+      "invalidLogId": "\"{logId}\" is not a valid log ID (for example LOG-001).",
+      "treeMissing": "{logId} is not linked to a tree. Every log must trace back to its tree (BR-03).",
+      "permitMissing": "{logId} is not linked to a felling permit (BR-03).",
+      "duplicateLogId": "{logId} is used twice. Each log needs its own ID."
+    },
+    "br04": {
+      "permitMissing": "A valid transport permit is required before the trip can leave (BR-04).",
+      "permitNotStarted": "Transport permit {reference} is only valid from {validFrom}.",
+      "permitExpired": "Transport permit {reference} expired on {validUntil}. Renew it first (BR-04, BR-06).",
+      "deliveryNoteMissing": "Create a delivery note for this trip first (BR-04)."
+    },
+    "br05": {
+      "invalidQuantity": "Enter a quantity greater than 0.",
+      "stockNegative": "Only {available} is available; you asked for {requested} ({shortBy} short). Stock can't go negative (BR-05)."
+    },
+    "br06": {
+      "documentExpired": "{reference} expired on {expiresOn}. Expired licences and permits block this action (BR-06)."
+    },
+    "br07": {
+      "notApprover": "Your role can't approve this. Ask a manager with approval rights (BR-07).",
+      "selfApproval": "You asked for this change, so someone else must approve it (BR-07).",
+      "approvalRequired": "This change needs approval before it takes effect (BR-07)."
+    },
+    "br08": {
+      "onHold": "This customer is on credit hold. New orders and dispatches are blocked (BR-08).",
+      "limitExceeded": "This takes the customer to LKR {exposure}, over the LKR {limit} credit limit by LKR {over}. It needs a credit override approval (BR-08)."
+    },
+    "br09": {
+      "deleteNotAllowed": "{reference} can't be deleted. Correct it with a logged adjustment instead (BR-09).",
+      "reasonRequired": "Explain the correction in at least {min} characters. It is saved in the audit log (BR-09)."
+    },
+    "br10": {
+      "futureDate": "{date} is in the future. Enter what has already happened.",
+      "tooLate": "This is {days} days after the event; records must be entered within {maxDays} days (BR-10)."
+    },
+    "br11": {
+      "beyondTolerance": "Received volume differs by {difference} m³ ({percent}%), over the {tolerance}% tolerance. An investigation is opened (BR-11)."
+    },
+    "br12": {
+      "documentMissing": "Export document {type} is missing or not approved (BR-12).",
+      "documentExpired": "Export document {type} expired on {expiresOn} (BR-12)."
+    },
+    "br13": {
+      "wrongMethod": "Measured with {used}, but master data sets {configured}. Use the configured volume method (BR-13).",
+      "invalidMeasurement": "Enter diameters and length greater than 0."
+    },
+    "br14": {
+      "invalidVolume": "Enter an input volume greater than 0 m³.",
+      "outputExceedsInput": "Output {output} m³ is more than the input {input} m³. Check the figures (BR-14)."
+    },
+    "br15": {
+      "basisMissing": "State whether the volume is under-bark or over-bark (BR-15).",
+      "basisMismatch": "Input is {input} but output is {output}. Use the same bark basis (BR-15)."
+    }
+  },
+  "ui": {
+    "print": "Print",
+    "printOrPdf": "Print / save as PDF",
+    "searchPlaceholder": "Search…",
+    "clearFilters": "Clear filters",
+    "showing": "Showing {count} of {total}",
+    "filters": "Filters",
+    "summary": "Summary",
+    "nothingHere": "Nothing here yet",
+    "noMatch": "No records match these filters",
+    "noMatchHint": "Try another search or clear the filters.",
+    "percentUsed": "{percent}% used",
+    "readOnly": "Read-only",
+    "tabs": "Sections",
+    "lkr": "LKR {amount}",
+    "generatedOn": "Generated on {date}",
+    "pageOf": "Page {page} of {pages}"
+  },
+  "map": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
   "validation": {
     "required": "This field is required.",
     "email": "Enter a valid email address.",
@@ -50,7 +211,17 @@
     "pending": "Pending",
     "approved": "Approved",
     "rejected": "Rejected",
-    "draft": "Draft"
+    "draft": "Draft",
+    "error": {
+      "title": "Something went wrong",
+      "text": "Please try again. If it keeps happening, tell an administrator.",
+      "retry": "Try again"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The page you are looking for does not exist or has moved.",
+      "back": "Back to dashboard"
+    }
   },
   "time": {
     "today": "Today",
@@ -149,6 +320,252 @@
     "title": "Administration",
     "sections": "Administration sections",
     "auditLog": "Audit log"
+  },
+  "exportSales": {
+    "title": "Export sales",
+    "description": "Manage international timber orders, export documents (BR-12), and dispatch releases without leaving this page.",
+    "new": "New export order",
+    "eyebrow": "Customers & Sales · Export sales",
+    "createTitle": "New export order",
+    "editTitle": "Edit {ref}",
+    "viewTitleWithCustomer": "Export sale {ref} · {customer}",
+    "formDescription": "Fill in shipment, timber, and valuation details. You can save a draft and upload export documents afterwards.",
+    "submit": "Create export order",
+    "releaseForDispatch": "Release for dispatch",
+    "selectDestination": "Select a destination country",
+    "selectIncoterm": "Select an incoterm",
+    "selectSpeciesGrade": "Select species & grade",
+    "autoRef": "Assigned when saved",
+    "autoRefHint": "Generated automatically (EXP-xxx & SO-EXP-xxx).",
+    "etdHint": "Estimated Time of Departure.",
+    "volumeBasisHint": "Calculated using master data formula (BR-13).",
+    "unitRateHint": "Avg. rate: {rate} / m³",
+    "unitRateAutoHint": "Unit rate per m³ calculates automatically.",
+    "reviewHint": "Check the shipment and valuation details before saving. Use Back to change anything.",
+    "br12ReviewNotice": "BR-12 Export Compliance: Export permit (Forest Department), Commercial invoice, Packing list, and Phytosanitary certificate (NPQS) must be uploaded and verified before releasing for dispatch.",
+    "revisionReviewNotice": "Saving updates only the fields unlocked by the revision request. Return to the order details to resubmit for re-verification.",
+    "br12MissingSpecific": "Dispatch blocked — missing: {docs} (BR-12).",
+    "br12DefectiveSpecific": "Dispatch blocked — defective document(s): {docs}. Send back for targeted revision or resolve before releasing.",
+    "br12VerifyPrompt": "Verify uploaded BR-12 documents before releasing for dispatch: {docs}.",
+    "br12AwaitingVerification": "All mandatory pre-dispatch documents are uploaded and awaiting Management verification.",
+    "br12ReadyForManagement": "BR-12 verification passed: all required pre-dispatch documents are verified and ready to release for dispatch.",
+    "br12AwaitingManagement": "BR-12 verification passed: all required pre-dispatch documents are verified; awaiting Management release.",
+    "br12ReleaseDisabled": "Upload all mandatory pre-dispatch documents (BR-12) before releasing for dispatch.",
+    "br12VerifyDisabled": "Verify all mandatory pre-dispatch documents and resolve any defective items before releasing for dispatch.",
+    "and": "and",
+    "discardTitle": "Discard unsaved changes?",
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
+    "submitOrder": "Submit order",
+    "submittedMsg": "{ref} was submitted for document clearance.",
+    "submitIncomplete": "Cannot submit yet: complete all required order, ETD, and valuation fields via Edit first.",
+    "clearFilters": "Clear filters",
+    "exportCsv": "Export CSV",
+    "statsLabel": "Export sales summary",
+    "lifecycleAria": "Export order lifecycle",
+    "documentsHeading": "Export documents",
+    "shipmentHeading": "Shipment",
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "replace": "Replace",
+    "remove": "Remove",
+    "removing": "Removing…",
+    "confirmRemovePrompt": "Remove file?",
+    "confirmRemove": "Yes, remove",
+    "afterLoading": "After loading",
+    "verifiedProgress": "{verified} / {total} mandatory verified",
+    "previewTitle": "{doc} · {ref}",
+    "previewFileAction": "Preview {file}",
+    "openNewTab": "Open in new tab",
+    "downloadFile": "Download",
+    "previewUnavailable": "Inline preview is unavailable for seeded demo files or expired mock sessions. Re-upload a file in this session to preview it inline.",
+    "previewOfficeNotice": "Spreadsheets and Word documents cannot be previewed inline. Download the file to inspect it.",
+    "previewImageError": "Unable to display this image. Try downloading or re-uploading the file.",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "resetView": "Reset",
+    "rotateImage": "Rotate 90°",
+    "markVerified": "Verified",
+    "markDefective": "Mark defective",
+    "editDefect": "Edit defect note",
+    "defectNoteLabel": "Defect note",
+    "defectNoteField": "Defect note for {doc}",
+    "defectNotePlaceholder": "Explain what is missing, illegible, or mismatched in this document…",
+    "saveDefect": "Save defect",
+    "docVerifiedMsg": "{doc} on {ref} was marked verified.",
+    "docDefectiveMsg": "{doc} on {ref} was flagged as defective.",
+    "docUnverifiedMsg": "Verification cleared for {doc} on {ref}.",
+    "requestRevision": "Send back for revision",
+    "sendForRevision": "Send back for revision",
+    "resubmitRevision": "Resubmit for verification",
+    "editAllowedFields": "Edit allowed fields",
+    "editOrder": "Edit order",
+    "doneUploading": "Done",
+    "saveRevisionChanges": "Save revision changes",
+    "lockedDuringRevision": "Locked during revision",
+    "lockedFieldHint": "Locked — not included in the revision checklist.",
+    "revisionRequiredTag": "Revision required",
+    "revisionBannerTitle": "Targeted revision requested",
+    "revisionFormBannerTitle": "Revision mode — only highlighted fields are editable",
+    "revisionBannerDocs": "Documents to fix / re-upload:",
+    "revisionBannerFields": "Permitted order & shipment fields:",
+    "revisionPendingDocsHint": "Pending re-upload before resubmission: {docs}.",
+    "resubmitDocsPending": "Cannot resubmit yet — re-upload or replace flagged document(s): {docs}.",
+    "revisionRequestedMsg": "{ref} was sent back to Sales for targeted revision.",
+    "revisionResubmittedMsg": "{ref} was resubmitted for document re-verification.",
+    "resubmittedBannerTitle": "Resubmitted by Sales — ready for re-verification:",
+    "resubmittedBannerDocs": "Re-uploaded documents:",
+    "resubmittedBannerFields": "Updated order fields:",
+    "resubmittedBannerNote": "Original request:",
+    "revisionDialogTitle": "Send {ref} back for revision",
+    "revisionDialogDesc": "Select the exact documents and/or order fields Sales is allowed to fix. Untouched verified items will stay locked.",
+    "revisionSectionDocs": "Documents requiring revision",
+    "revisionSectionDocsDesc": "Checked documents will be unlocked for Sales to re-upload or replace.",
+    "revisionDocNoteLabel": "Document defect note (optional)",
+    "revisionDocNotePlaceholder": "Specific issue with this file (defaults to the overall note if left blank).",
+    "revisionSectionFields": "Permitted order & shipment edits",
+    "revisionSectionFieldsDesc": "Only selected fields will be editable in the order form during revision.",
+    "revisionFieldGroup": {
+      "order": "Order & schedule",
+      "buyer": "Buyer & shipping terms",
+      "valuation": "Timber & valuation"
+    },
+    "revisionSectionNote": "Revision instructions",
+    "revisionNoteLabel": "Revision note for Sales",
+    "revisionNotePlaceholder": "Summarize the corrections required before re-verification…",
+    "revisionNoteHint": "Required. Shown to Sales while the order is in revision.",
+    "revisionValidationSelectOne": "Select at least one document or order field to unlock for revision.",
+    "revisionValidationNoteRequired": "Enter a revision note explaining what needs to be corrected.",
+    "releaseNotReady": "All mandatory pre-dispatch documents must be verified with zero defective items before releasing for dispatch.",
+    "releaseShipmentHeading": "Shipment snapshot",
+    "releaseChecklistHeading": "Verified BR-12 document checklist",
+    "docMandatoryTag": "(Mandatory)",
+    "docOptionalTag": "(Optional)",
+    "searchPlaceholder": "Search by EXP ref, SO ref, customer, country or species…",
+    "searchAria": "Search export orders",
+    "filterAria": "Filter by order status",
+    "allStatuses": "All statuses",
+    "stat": {
+      "totalOrders": "Total orders",
+      "dispatched": "Dispatched / Delivered",
+      "pendingDocs": "Blocked by BR-12",
+      "br12Sub": "Click to filter pending / revision",
+      "totalVolume": "Total volume",
+      "multiCurrencySub": "Across all active currencies"
+    },
+    "step": {
+      "information": "Order & shipping",
+      "valuation": "Timber & value",
+      "review": "Review"
+    },
+    "section": {
+      "order": "Order & schedule",
+      "buyer": "Buyer & shipping terms",
+      "valuation": "Timber & valuation",
+      "review": "Shipment summary"
+    },
+    "docCol": {
+      "document": "Document",
+      "number": "Number",
+      "issuedBy": "Issued by",
+      "file": "File",
+      "status": "Status"
+    },
+    "docType": {
+      "EXPORT_PERMIT": "Export permit",
+      "COMMERCIAL_INVOICE": "Commercial invoice",
+      "PACKING_LIST": "Packing list",
+      "PHYTOSANITARY": "Phytosanitary certificate",
+      "CERTIFICATE_OF_ORIGIN": "Certificate of origin",
+      "BILL_OF_LADING": "Bill of lading"
+    },
+    "itemDocStatus": {
+      "MISSING": "Missing",
+      "PENDING": "Pending",
+      "READY": "Uploaded"
+    },
+    "docVerification": {
+      "UNVERIFIED": "Unverified",
+      "VERIFIED": "Verified",
+      "DEFECTIVE": "Defective"
+    },
+    "approveTitle": "Release {ref} for dispatch?",
+    "approveText": "Review the verified BR-12 checklist below. Confirming releases this order for dispatch (DOCS_READY) and locks the document record.",
+    "rejectTitle": "Cancel / reject {ref}?",
+    "rejectText": "Explain why this export order is being cancelled so the reason is recorded in the audit log (BR-09).",
+    "reasonOptional": "Optional. Saved in the audit log.",
+    "createdMsg": "{ref} was created. Attach the required export documents to proceed.",
+    "updatedMsg": "{ref} was saved.",
+    "draftMsg": "{ref} was saved as a draft.",
+    "docUploadedMsg": "Export document updated on {ref}.",
+    "approvedMsg": "{ref} cleared — ready for dispatch.",
+    "rejectedMsg": "{ref} was cancelled.",
+    "dispatchedMsg": "{ref} was marked as dispatched.",
+    "markAsDispatched": "Mark as dispatched",
+    "dispatchDialogTitle": "Mark {ref} as dispatched?",
+    "dispatchDialogText": "Confirm the physical dispatch date and optional transport handover note for this shipment.",
+    "dispatchNoteLabel": "Dispatch note",
+    "dispatchNotePlaceholder": "Vehicle number, container seal, or handover remarks…",
+    "docsReadyForTransport": "BR-12 documents are cleared. Confirm physical dispatch once the shipment leaves the yard.",
+    "docsReadyAwaitingTransport": "BR-12 documents are cleared and ready for Transport dispatch.",
+    "alertSalesRevision": "Revision required — action needed on {refs}.",
+    "alertManagementPending": "Awaiting document verification: {refs}.",
+    "alertTransportReady": "Cleared and ready for dispatch: {refs}.",
+    "alertShowOrders": "Show orders",
+    "paginationAria": "Export sales table pagination",
+    "paginationShowing": "Showing {from}–{to} of {total} orders",
+    "paginationPage": "Page {current} of {total}",
+    "paginationPrev": "Previous",
+    "paginationNext": "Next",
+    "orderStatus": {
+      "DRAFT": "Draft",
+      "PENDING_DOCS": "Pending docs",
+      "REVISION_REQUIRED": "Revision required",
+      "DOCS_READY": "Ready for dispatch",
+      "DISPATCHED": "Dispatched",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "docStatus": {
+      "MISSING": "Missing",
+      "PENDING": "Pending",
+      "APPROVED": "Verified"
+    },
+    "field": {
+      "reference": "Reference",
+      "salesOrder": "Order",
+      "orderDate": "Order date",
+      "etd": "ETD",
+      "dispatchDate": "Dispatch date",
+      "customerName": "Customer",
+      "destinationCountry": "Destination",
+      "incoterm": "Incoterm",
+      "container": "Container",
+      "speciesGrade": "Species & grade",
+      "currency": "Currency",
+      "volume": "Volume",
+      "volumeM3": "Volume (m³)",
+      "totalValue": "Contract value ({currency})",
+      "contractValue": "Value",
+      "unitRate": "Avg. unit rate",
+      "note": "Note",
+      "orderStatus": "Order status",
+      "documentStatus": "Documents",
+      "updatedAt": "Last updated",
+      "decisionReason": "Decision note",
+      "dispatchNote": "Dispatch note"
+    },
+    "validation": {
+      "fileType": "Only PDF, JPG, PNG, Excel, Word, or CSV files are allowed.",
+      "fileTooLarge": "File is too large ({size} MB). Maximum size is 10 MB.",
+      "orderDateTooOld": "Order date cannot be more than 7 days in the past.",
+      "etdBeforeOrder": "ETD cannot be earlier than the order date.",
+      "dispatchBeforeOrder": "Dispatch date cannot be earlier than the order date.",
+      "maxTwoDecimals": "Enter a valid positive number with up to 2 decimal places.",
+      "volumeRange": "Volume must be between 0.01 and 10,000 m³.",
+      "valueRange": "Contract value must be between 1 and 100,000,000.",
+      "noteTooLong": "Note must be {max} characters or fewer."
+    }
   },
   "masterData": {
     "title": "Master data",
@@ -731,6 +1148,109 @@
       "evening": "Good evening, {name}"
     }
   },
+  "wages": {
+    "breadcrumb": "Finance",
+    "title": "Wage inputs",
+    "description": "Enter each worker's days, overtime, allowances and deductions for the week. Someone else approves them, and approved labour cost feeds cost per m³.",
+    "weekLabel": "Week {from} – {to}",
+    "closedWeek": "This week is closed for new entries (more than {days} days after it ended). Corrections are still possible with a reason.",
+    "search": "Worker name or ID",
+    "empty": "No wage records match",
+    "emptyHint": "Pick another week or crew, or add a record for a worker.",
+    "adjusted": "adjusted {count}×",
+    "ruleNote": "Rules: records are never deleted; a correction keeps the old and new values with a reason (BR-09). Wages can be entered up to 7 days after the week ends (BR-10). The person who entered or corrected a record cannot approve it (BR-07).",
+    "private": {
+      "title": "Wages are private",
+      "text": "Only the Accountant, Owner and Auditor can see workers' pay. Ask the Accountant if you need a labour cost figure."
+    },
+    "tabs": {
+      "records": "Wage records",
+      "crews": "Labour by crew"
+    },
+    "kpi": {
+      "gross": "Gross wages this week",
+      "records": "{count} records",
+      "waiting": "Waiting for approval",
+      "waitingHint": "Approved by someone other than the person who entered them",
+      "missing": "Workers without a record",
+      "allIn": "Everyone is entered",
+      "perM3": "Labour cost per m³",
+      "perM3Hint": "Gross wages ÷ m³ handled this week"
+    },
+    "crews": {
+      "workers": "Workers",
+      "days": "Days worked",
+      "output": "m³ handled"
+    },
+    "crew": {
+      "FELLING": "Felling",
+      "TRANSPORT": "Transport",
+      "SAWMILL": "Sawmill",
+      "YARD": "Yard"
+    },
+    "status": {
+      "SUBMITTED": "Waiting",
+      "APPROVED": "Approved"
+    },
+    "field": {
+      "week": "Week",
+      "crew": "Crew",
+      "worker": "Worker",
+      "status": "Status",
+      "daysWorked": "Days worked",
+      "dailyRate": "Daily rate (LKR)",
+      "otHours": "Overtime hours",
+      "otRate": "Overtime rate per hour (LKR)",
+      "allowances": "Allowances (LKR)",
+      "deductions": "Deductions (LKR)",
+      "gross": "Gross pay",
+      "net": "Net pay"
+    },
+    "add": {
+      "action": "Add wage record",
+      "title": "Add wage record",
+      "text": "One record per worker per week. Rates start from the worker's agreed rates.",
+      "save": "Save record",
+      "allEntered": "Every worker already has a record for this week.",
+      "savedMsg": "Wage record for {name} saved. It now needs approval."
+    },
+    "adjust": {
+      "action": "Correct record",
+      "title": "Correct wage record",
+      "text": "Change the numbers and say why. The old values are kept, and the record needs approval again.",
+      "save": "Save correction",
+      "reasonHint": "For example: overtime on Saturday was missed on the timesheet.",
+      "savedMsg": "Correction for {name} saved. It needs approval again."
+    },
+    "approve": {
+      "action": "Approve {count} records",
+      "doneMsg": "{count} records approved."
+    },
+    "history": {
+      "action": "See corrections",
+      "title": "Corrections to this record"
+    },
+    "errors": {
+      "NEGATIVE": "Numbers cannot be negative.",
+      "TOO_MANY_DAYS": "A week has at most 7 working days.",
+      "TOO_MUCH_OT": "Overtime looks too high (more than 40 hours in a week). Check the timesheet.",
+      "DEDUCTIONS_TOO_HIGH": "Deductions cannot be more than gross pay.",
+      "INVALID_NUMBERS": "Some numbers are not valid. Check the highlighted fields.",
+      "ENTRY_TOO_LATE": "This week is closed: wages must be entered within 7 days after the week ends.",
+      "FUTURE_DATE": "You cannot enter wages for a future week.",
+      "DUPLICATE": "This worker already has a record for this week. Correct it instead.",
+      "REASON_REQUIRED": "Give a reason of at least 10 characters.",
+      "SELF_APPROVAL": "You entered or corrected this record, so someone else must approve it.",
+      "NOT_AN_APPROVER": "Your role cannot approve wages.",
+      "WRONG_STATUS": "This record is not waiting for approval.",
+      "NOT_FOUND": "This record no longer exists. Refresh the page."
+    },
+    "col": {
+      "days": "Days",
+      "ot": "OT hrs",
+      "deductions": "Deductions"
+    }
+  },
   "replanting": {
     "form": {
       "eyebrow": "Replanting Records",
@@ -756,6 +1276,81 @@
       "responsibleTeam": "Responsible Team",
       "responsibleTeamPlaceholder": "Enter responsible team",
       "status": "Status"
+    }
+  },
+  "profit": {
+    "breadcrumb": "Finance",
+    "title": "Profitability",
+    "description": "Where we make money and where we don't: revenue, cost and margin by site, product and customer.",
+    "targetNote": "Margin target {target} %. Rows below the target are marked amber, and below {floor} % red.",
+    "empty": "No sales in this period",
+    "emptyHint": "Pick a longer period. Only issued invoices count.",
+    "lines": "Invoice lines: {count}",
+    "total": "Total",
+    "ruleNote": "Revenue is the invoice value before VAT, less approved credit notes. Drafts and void invoices are not counted. Cost is the approved cost per m³ from Costing for the site the timber came from (traced from the invoice back to the log and permit).",
+    "private": {
+      "title": "Margins are confidential",
+      "text": "Only Finance, Management, the Owner and Auditors can see profitability. Ask the Accountant if you need a figure."
+    },
+    "period": {
+      "label": "Period",
+      "range": "{from} to {to}",
+      "MONTH": "This month",
+      "QUARTER": "Last 3 months",
+      "YEAR": "This year"
+    },
+    "kpi": {
+      "revenue": "Revenue (before VAT)",
+      "revenueHint": "{m3} m³ sold",
+      "cost": "Cost of timber sold",
+      "costHint": "Timber, felling, transport, sawmill and overhead",
+      "margin": "Gross margin",
+      "perM3": "{amount} per m³",
+      "pct": "Margin %",
+      "pctHint": "Target {target} %"
+    },
+    "by": {
+      "site": "By site",
+      "product": "By product",
+      "customer": "By customer"
+    },
+    "col": {
+      "site": "Source site",
+      "product": "Product",
+      "customer": "Customer",
+      "m3": "m³ sold",
+      "revenue": "Revenue",
+      "cost": "Cost",
+      "margin": "Margin",
+      "pct": "Margin %"
+    },
+    "tone": {
+      "ok": "On target",
+      "warn": "Below target",
+      "crit": "Well below target"
+    },
+    "below": {
+      "site": "Below the {target} % target ({count}): {names}. Check timber and transport cost in Costing.",
+      "product": "Below the {target} % target ({count}): {names}. Review the price in Pricing.",
+      "customer": "Below the {target} % target ({count}): {names}. Check discounts and credit notes."
+    },
+    "allOk": {
+      "site": "All sites are on or above the {target} % target.",
+      "product": "All products are on or above the {target} % target.",
+      "customer": "All customers are on or above the {target} % target."
+    },
+    "costs": {
+      "title": "Where the cost goes",
+      "text": "Share of the cost of timber sold in this period.",
+      "costingLink": "Open cost per log & m³",
+      "wagesLink": "Open wage inputs"
+    },
+    "part": {
+      "TIMBER": "Timber (royalty & stumpage)",
+      "FELLING": "Felling labour",
+      "TRANSPORT": "Transport",
+      "SAWMILL": "Sawmill & yard",
+      "OVERHEAD": "Overhead"
     }
   },
   "notifications": {
@@ -785,6 +1380,8 @@
       "info": "Info"
     },
     "time": {
+      "today": "Today",
+      "yesterday": "Yesterday",
       "justNow": "Just now",
       "minutes": "{n} min ago",
       "hours": "{n} h ago",
@@ -847,6 +1444,76 @@
       }
     }
   },
+  "permitReport": {
+    "breadcrumb": "Reports",
+    "title": "Permit utilisation & expiry",
+    "description": "How much of each felling permit's quota is used, what happens at the current felling rate, and which licences and permits expire soon.",
+    "toAlerts": "Expiry alerts",
+    "toQuota": "Quota tracking",
+    "search": "Permit, site or species",
+    "empty": "No permits match",
+    "emptyHint": "Clear the filters to see every permit.",
+    "attention": "Needs action ({count}): {refs}. Plan a new permit or an amendment before felling stops.",
+    "daysLeft": "{days} days left",
+    "expiredAgo": "Expired {days} days ago",
+    "none": "None yet",
+    "blocked": "Blocked attempts: {count}",
+    "meterLabel": "Quota used for {ref}",
+    "ruleNote": "Felling is only allowed on a valid permit with quota left (BR-01); attempts over the quota are blocked and counted here. The forecast uses the average felling rate since the permit became valid. Expiry bands match the expiry alerts: 30, 14 and 7 days.",
+    "tabs": {
+      "usage": "Quota utilisation",
+      "expiry": "Expiry calendar"
+    },
+    "kpi": {
+      "used": "Quota used (active permits)",
+      "usedHint": "{used} of {allocated} across {count} permits",
+      "nearFull": "Permits nearly used up",
+      "nearFullHint": "{pct} % or more of the quota used",
+      "unused": "Quota likely to go unused",
+      "unusedHint": "At the current felling rate, by the expiry dates",
+      "expiring": "Expiring within 30 days",
+      "expiringHint": "Licences and permits; open the calendar"
+    },
+    "col": {
+      "permit": "Permit",
+      "validUntil": "Valid until",
+      "used": "Quota used",
+      "remaining": "Remaining",
+      "outlook": "Outlook",
+      "lastFelling": "Last felling",
+      "document": "Document",
+      "holder": "Holder",
+      "expires": "Expires",
+      "status": "Status"
+    },
+    "outlook": {
+      "RUNS_OUT_FIRST": "Runs out before expiry",
+      "USED_UP": "Quota used up",
+      "UNDERUSED": "Quota will be left",
+      "ON_TRACK": "On track",
+      "CLOSED": "Closed"
+    },
+    "explain": {
+      "RUNS_OUT_FIRST": "At this rate the quota runs out around {date}, {days} days before the permit expires.",
+      "USED_UP": "No quota left. Felling on this permit is blocked.",
+      "UNDERUSED": "About {m3} will be unused when the permit expires.",
+      "ON_TRACK": "Expected to use most of the quota before expiry.",
+      "CLOSED_EXPIRED": "Expired with {m3} unused.",
+      "CLOSED_SUSPENDED": "Suspended with {m3} unused."
+    },
+    "kind": {
+      "COMPANY_LICENCE": "Company licence",
+      "FELLING_PERMIT": "Felling permit",
+      "TRANSPORT_PERMIT": "Transport permit"
+    },
+    "band": {
+      "expired": "Expired",
+      "d7": "7 days or less",
+      "d14": "14 days or less",
+      "d30": "30 days or less",
+      "valid": "Valid"
+    }
+  },
   "siteLot": {
     "module": "Site & Trees",
     "title": "Sites & lots",
@@ -903,9 +1570,10 @@
       "details": "Site details"
     },
     "map": {
-      "list": "Map – site boundaries & tree pins (coming with WR-06)",
-      "form": "Map to pick a point / draw a boundary (coming with WR-06)",
-      "detail": "Map – lot boundary and tree pins (coming with WR-06)"
+      "list": "Map of sites and lots. Pins are coloured by status; select a pin to see its name.",
+      "form": "Map – click to set the site location",
+      "detail": "Map – location of this site",
+      "picked": "Selected location"
     },
     "form": {
       "newTitle": "Register site / lot",
@@ -931,6 +1599,289 @@
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
       "longitude": "Longitude must be between -180 and 180."
+    }
+  },
+  "fellingReport": {
+    "breadcrumb": "Reports",
+    "title": "Felling, production & yield",
+    "description": "How much timber was felled, how much the sawmill cut, and how much became sawn timber versus wastage.",
+    "basisNote": "Felled volumes are over-bark; sawmill volumes are under-bark. Volume method: {method}. Yield target {target} %.",
+    "empty": "Nothing recorded in this period",
+    "emptyHint": "Pick a longer period.",
+    "groupBy": "Group by",
+    "runsLogs": "Runs: {runs} · logs: {logs}",
+    "counted": "Counted",
+    "leftOut": "Left out",
+    "ruleNote": "Yield % = output m³ ÷ input m³; wastage % = 100 − yield %, so they always add up to 100 (BR-14). A run only counts when input and output use the same bark basis (BR-15) and the output is not more than the input. Volumes use the one method set in master data (BR-13).",
+    "period": {
+      "label": "Period",
+      "range": "{from} to {to}",
+      "MONTH": "This month",
+      "QUARTER": "Last 3 months",
+      "YEAR": "This year"
+    },
+    "method": {
+      "SMALIAN": "Smalian",
+      "HUBER": "Huber"
+    },
+    "bark": {
+      "UNDER_BARK": "Under-bark",
+      "OVER_BARK": "Over-bark"
+    },
+    "flow": {
+      "label": "From forest to sawn timber",
+      "felled": "Felled",
+      "felledSub": "Trees: {trees} (over-bark)",
+      "sawn": "Logs sawn",
+      "sawnSub": "Logs: {logs} in {runs} runs (under-bark)",
+      "output": "Sawn timber out",
+      "outputSub": "Yield {pct}",
+      "wastage": "Wastage",
+      "wastageSub": "{pct}; by-products {byProduct}"
+    },
+    "kpi": {
+      "yield": "Yield",
+      "yieldHint": "Target {target} % or more",
+      "wastage": "Wastage",
+      "wastageHint": "Yield + wastage = 100 % (BR-14)",
+      "recovered": "Wastage recovered",
+      "recoveredHint": "Sold or reused as firewood, fuel or chips",
+      "excluded": "Runs left out",
+      "excludedHint": "Fix these so the yield is complete"
+    },
+    "excluded": {
+      "title": "Left out of the yield until fixed ({count}):"
+    },
+    "tabs": {
+      "yield": "Production & yield",
+      "felling": "Felling",
+      "runs": "Sawmill runs"
+    },
+    "col": {
+      "species": "Species",
+      "machine": "Machine",
+      "site": "Site",
+      "permitRef": "Permit",
+      "input": "Input",
+      "output": "Output",
+      "yield": "Yield",
+      "wastage": "Wastage",
+      "byProduct": "By-products",
+      "trees": "Trees",
+      "logs": "Logs",
+      "felledM3": "Volume felled",
+      "perTree": "m³ per tree",
+      "run": "Production order",
+      "counted": "In the yield?"
+    },
+    "waste": {
+      "SAWDUST": "Sawdust",
+      "SLABS": "Slabs & edgings",
+      "TRIMMINGS": "Trimmings",
+      "DEFECTS": "Defects"
+    }
+  },
+  "treeSurvey": {
+    "module": "Site & Trees",
+    "title": "Tree survey",
+    "add": "Add tree",
+    "showing": "Showing {from}–{to} of {total}",
+    "createdMsg": "{id} saved.",
+    "updatedMsg": "{id} updated.",
+    "viewFor": "View {id}",
+    "editFor": "Edit {id}",
+    "note": "Estimated volume = girth² × height ÷ 4π × 0.5 (BR-13). It will use the method set in master data when that is ready.",
+    "cards": {
+      "label": "Survey totals",
+      "surveyed": "Trees surveyed",
+      "volume": "Est. volume",
+      "awaiting": "Awaiting approval",
+      "protected": "Protected (blocked)"
+    },
+    "col": {
+      "treeId": "Tree ID",
+      "girth": "Girth (cm)",
+      "height": "Height (m)",
+      "volume": "Est. vol (m³)",
+      "gps": "GPS",
+      "surveyedBy": "Surveyed by",
+      "status": "Status"
+    },
+    "field": {
+      "siteLot": "Site / lot",
+      "treeId": "Tree ID",
+      "species": "Species",
+      "girth": "Girth (cm)",
+      "height": "Height (m)",
+      "volume": "Estimated volume",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "photo": "Photo",
+      "notes": "Notes"
+    },
+    "status": {
+      "PENDING_APPROVAL": "Pending approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "PROTECTED": "Protected – blocked",
+      "FELLED": "Felled"
+    },
+    "photo": {
+      "yes": "Yes"
+    },
+    "section": {
+      "tree": "Tree details",
+      "location": "Location and photo"
+    },
+    "form": {
+      "newTitle": "Add tree",
+      "newTitleAt": "Add tree · {site}",
+      "editTitle": "Edit {id}",
+      "description": "Record one tree in the field.",
+      "save": "Save tree",
+      "saveAndAdd": "Save & add another",
+      "selectSiteLot": "Select site / lot",
+      "selectSpecies": "Select species",
+      "auto": "{id} (auto)",
+      "protected": "protected",
+      "calculated": "{volume} m³ (calculated)",
+      "calculatedEmpty": "Calculated from girth and height",
+      "captureGps": "Capture GPS",
+      "gpsFound": "Location found (±{accuracy} m).",
+      "gpsBlocked": "Location is not available. Enter the coordinates manually.",
+      "photoHint": "Tap to take or upload a photo",
+      "notesHint": "Condition, defects, access…",
+      "offline": "No connection. Records are saved on this phone and sync later.",
+      "protectedInfo": "Choosing a protected species saves the tree as Protected and blocks it from felling (BR-02).",
+      "protectedChosen": "This species is protected. The tree will be saved as Protected and blocked from felling (BR-02)."
+    },
+    "view": {
+      "edit": "Edit tree",
+      "surveyedAt": "Surveyed on"
+    },
+    "errors": {
+      "latitude": "Latitude must be between -90 and 90.",
+      "longitude": "Longitude must be between -180 and 180."
+    },
+    "map": {
+      "title": "Tree map",
+      "hint": "{count} surveyed trees shown. Select a pin to see the tree.",
+      "detail": "Map – location of this tree",
+      "form": "Map – click to set the tree location",
+      "picked": "Selected location",
+      "sitePin": "{site} · {count} trees",
+      "siteHint": "{site}: {count} surveyed trees. Pins are coloured by approval status; select a pin to see the tree.",
+      "allHint": "{count} sites with surveyed trees. Select a site to zoom in and see its trees.",
+      "allSites": "All sites"
+    }
+  },
+  "traceAudit": {
+    "breadcrumb": "Reports",
+    "title": "Traceability & audit",
+    "description": "Trace any timber back to its tree and permit, or forward to the customers who bought it, and check that every permit's volumes add up.",
+    "readOnly": "Read-only report. Every figure comes from a source record; corrections are made there as logged adjustments, never by deleting (BR-09).",
+    "scoped": "This view is limited to permit {permit}.",
+    "showAll": "Show all permits",
+    "brokenAll": "Broken links ({count}): {ids} cannot be traced to a tree and permit (BR-03). Link them in Log tags before the next audit.",
+    "ruleNote": "Every log keeps its own ID linked to its tree and permit (BR-03). A received volume that differs from the loaded volume by more than the tolerance opens an investigation (BR-11). Records tied to a permit cannot be deleted; corrections appear as logged adjustments (BR-09).",
+    "kind": {
+      "PERMIT": "Permit",
+      "TREE": "Tree",
+      "LOG": "Log",
+      "PRODUCTION": "Production order",
+      "BATCH": "Sawn batch",
+      "INVOICE": "Invoice",
+      "CUSTOMER": "Customer"
+    },
+    "trace": {
+      "title": "Trace a record",
+      "label": "Record ID",
+      "hint": "Permit, tree, log, production order, sawn batch, invoice number, or customer name.",
+      "placeholder": "For example LOG-2026-00105",
+      "action": "Trace",
+      "examples": "Try:",
+      "notFound": "No record found for \"{query}\". Check the ID, for example LOG-2026-00105 or FP-2026-001.",
+      "summary": "{id} ({kind}). Records back to the source: {back}. Records forward to customers: {forward}. Select any record to trace from it.",
+      "broken": "Broken link: {ids} cannot be traced to a tree and permit (BR-03).",
+      "chainLabel": "Trace chain for {id}",
+      "traceFrom": "Trace from {id}",
+      "more": "and {count} more"
+    },
+    "recon": {
+      "title": "Permit reconciliation",
+      "text": "Volumes in m³ from quota to sale. Transport difference = received − loaded; over {tolerance} % needs an investigation.",
+      "permit": "Permit",
+      "quota": "Quota",
+      "felled": "Felled",
+      "received": "Received",
+      "inTransit": "In transit: {m3}",
+      "sawn": "Sawn (in)",
+      "output": "Sawn timber",
+      "soldYard": "Sold {sold} · in yard {yard}",
+      "difference": "Transport diff.",
+      "status": "Status",
+      "overQuota": "felled {felled} m³ is more than the {quota} m³ quota (BR-01). Report it to the Forest Department."
+    },
+    "status": {
+      "RECONCILED": "Reconciled",
+      "IN_TRANSIT": "Logs in transit",
+      "INVESTIGATION": "Investigation",
+      "OVER_QUOTA": "Over quota"
+    },
+    "share": {
+      "action": "Share read-only link",
+      "title": "Share a read-only link",
+      "text": "The regulator or auditor signs in with an Auditor account and sees this report for the permits you choose. They cannot change anything.",
+      "recipient": "Recipient",
+      "recipientHint": "Organisation or person, for example Forest Department – Ratnapura range office.",
+      "email": "Recipient email",
+      "scope": "Permits",
+      "allPermits": "All permits",
+      "validFor": "Link valid for",
+      "days": "{days} days",
+      "expiresOn": "Expires on {date}.",
+      "create": "Create link",
+      "createdMsg": "Link created for {recipient}. It stops working after {date}.",
+      "link": "Link",
+      "copy": "Copy link",
+      "copied": "Copied"
+    },
+    "links": {
+      "title": "Shared links",
+      "text": "Links given to regulators and auditors. Revoke a link as soon as it is no longer needed.",
+      "empty": "No links shared yet",
+      "emptyHint": "Use \"Share read-only link\" to give a regulator access.",
+      "expires": "Expires",
+      "createdBy": "Created by",
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke this link?",
+      "revokeText": "{recipient} will no longer be able to open the report with this link.",
+      "revokedMsg": "Link for {recipient} revoked."
+    },
+    "pack": {
+      "action": "Audit pack (PDF)",
+      "title": "Traceability & audit pack",
+      "text": "A printable summary for a regulator or auditor. Use Print / save as PDF.",
+      "scope": "Scope",
+      "generated": "Generated",
+      "by": "Generated by",
+      "tolerance": "Transport tolerance",
+      "s1": "1. Permit mass balance",
+      "s2": "2. Records traced per permit",
+      "s3": "3. Exceptions",
+      "sold": "Sold",
+      "unit": "All volumes in m³.",
+      "none": "No exceptions: every permit is reconciled and every log is traceable.",
+      "preparedBy": "Prepared by (name, signature, date)",
+      "reviewedBy": "Reviewed by (name, signature, date)"
+    },
+    "errors": {
+      "INVALID_RECIPIENT": "Enter the recipient's name and a valid email address.",
+      "INVALID_EXPIRY": "A link can be valid for at most 30 days.",
+      "NOT_FOUND": "This link no longer exists. Refresh the page."
     }
   },
   "treeApproval": {
@@ -983,6 +1934,207 @@
       "REASON_REQUIRED": "Enter a reason.",
       "NOT_FOUND": "That species could not be found.",
       "FAILED": "Could not save. Please try again."
+    }
+  },
+  "exports": {
+    "breadcrumb": "Reports",
+    "title": "Scheduled exports",
+    "description": "Reports emailed automatically on a schedule, plus every export that was sent or downloaded.",
+    "readOnly": "You can see schedules and their history. Ask a manager, the accountant or the compliance officer to add or change a schedule.",
+    "failedNotice": "Some deliveries failed. Check the reason and retry.",
+    "openHistory": "Open the delivery log",
+    "andMore": "and {count} more",
+    "never": "Not run yet",
+    "ruleNote": "Schedules are paused, not deleted, so their delivery history is kept (BR-09). Scheduled files are produced and emailed by the server; Export now builds a CSV in your browser from the data you can see.",
+    "tabs": {
+      "schedules": "Schedules",
+      "history": "Delivery log"
+    },
+    "col": {
+      "schedule": "Schedule",
+      "when": "When",
+      "recipients": "Recipients",
+      "next": "Next run",
+      "last": "Last run",
+      "report": "Report",
+      "delivery": "Delivery",
+      "size": "Size",
+      "status": "Status"
+    },
+    "field": {
+      "report": "Report",
+      "name": "Schedule name",
+      "frequency": "How often",
+      "weekday": "Day of the week",
+      "monthDay": "Day of the month",
+      "monthDayHint": "1 to 28, so it runs every month.",
+      "time": "Time",
+      "format": "Format",
+      "coverage": "Covers",
+      "period": "Period",
+      "recipients": "Email to",
+      "recipientsHint": "Email addresses separated by commas, up to {max}."
+    },
+    "frequency": {
+      "DAILY": "Every day",
+      "WEEKLY": "Every week",
+      "MONTHLY": "Every month"
+    },
+    "when": {
+      "DAILY": "Every day at {time}",
+      "WEEKLY": "Every {day} at {time}",
+      "MONTHLY": "On day {day} of every month at {time}"
+    },
+    "weekday": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "format": {
+      "PDF": "PDF",
+      "XLSX": "Excel (.xlsx)",
+      "CSV": "CSV"
+    },
+    "coverage": {
+      "PREVIOUS_DAY": "The previous day",
+      "PREVIOUS_WEEK": "The previous week (Mon–Sun)",
+      "PREVIOUS_MONTH": "The previous month",
+      "SNAPSHOT": "The situation on the day it runs"
+    },
+    "period": {
+      "THIS_MONTH": "This month",
+      "PREVIOUS_MONTH": "Last month",
+      "THIS_YEAR": "This year"
+    },
+    "run": {
+      "DELIVERED": "Delivered",
+      "FAILED": "Failed",
+      "RUNNING": "Running"
+    },
+    "runError": {
+      "MAILBOX_FULL": "A recipient's mailbox was full. Retry, or remove that address.",
+      "RENDER_FAILED": "The report could not be produced. Retry later."
+    },
+    "schedule": {
+      "new": "New schedule",
+      "newTitle": "New scheduled export",
+      "editTitle": "Edit scheduled export",
+      "text": "Choose the report, how often it is sent, and who receives it.",
+      "defaultName": "{report} – weekly",
+      "save": "Save schedule",
+      "preview": "{when}. Next run: {next}.",
+      "edit": "Edit",
+      "runNow": "Run now",
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": "Paused",
+      "empty": "No scheduled exports yet",
+      "emptyHint": "Schedule a report to have it emailed every day, week or month.",
+      "savedMsg": "Schedule \"{name}\" saved.",
+      "ranMsg": "\"{name}\" was run and emailed.",
+      "pausedMsg": "\"{name}\" is paused. Its history is kept.",
+      "resumedMsg": "\"{name}\" is running again."
+    },
+    "history": {
+      "empty": "Nothing exported yet",
+      "emptyHint": "Exports and scheduled deliveries appear here.",
+      "emailed": "Emailed to recipients: {count}",
+      "downloaded": "Downloaded by {name}",
+      "rows": "Rows: {count}",
+      "retry": "Retry"
+    },
+    "now": {
+      "action": "Export now",
+      "title": "Export a report",
+      "text": "Download the report as a spreadsheet file.",
+      "download": "Download CSV",
+      "snapshot": "This report is exported as it stands today ({date}).",
+      "range": "{from} to {to}",
+      "formatNote": "CSV opens in Excel. For a PDF, open the report and use Print / save as PDF.",
+      "doneMsg": "Downloaded {file} (rows: {rows}).",
+      "failed": "The export could not be made. Please try again."
+    },
+    "hub": {
+      "title": "Reports",
+      "description": "Pick the question you want answered. Every report can be opened, exported, or emailed on a schedule.",
+      "open": "Open",
+      "export": "Export",
+      "schedule": "Schedule",
+      "empty": "No reports for your role",
+      "emptyHint": "Ask an administrator if you need access to a report."
+    },
+    "report": {
+      "permit-utilization": {
+        "title": "Permit utilisation & expiry",
+        "answers": "How much quota is left on each permit, will it run out or go unused, and what expires soon?"
+      },
+      "expiry": {
+        "title": "Licence & permit expiry",
+        "answers": "Which licences and permits expire in the next 30, 14 or 7 days?"
+      },
+      "felling-production": {
+        "title": "Felling, production & yield",
+        "answers": "How much was felled and sawn, and how much became sawn timber versus wastage?"
+      },
+      "inventory-ageing": {
+        "title": "Inventory & stock ageing",
+        "answers": "What is in stock, where, and what has been sitting too long?"
+      },
+      "sales-receivables": {
+        "title": "Sales & receivables",
+        "answers": "What did we sell, who owes us money, and how overdue is it?"
+      },
+      "profitability": {
+        "title": "Profitability",
+        "answers": "Where do we make money? Margin by site, product and customer."
+      },
+      "traceability-audit": {
+        "title": "Traceability & audit",
+        "answers": "Can every piece of timber be traced back to its tree and permit, and do the volumes add up?"
+      }
+    },
+    "csv": {
+      "invoices": {
+        "number": "Invoice",
+        "customerCode": "Customer code",
+        "customer": "Customer",
+        "issueDate": "Issue date",
+        "dueDate": "Due date",
+        "total": "Total (LKR)",
+        "paid": "Paid (LKR)",
+        "balance": "Balance (LKR)",
+        "status": "Status"
+      },
+      "permits": {
+        "permit": "Permit",
+        "site": "Site",
+        "species": "Species",
+        "allocated": "Quota (m³)",
+        "used": "Used (m³)",
+        "remaining": "Remaining (m³)",
+        "status": "Status",
+        "validUntil": "Valid until"
+      },
+      "expiry": {
+        "document": "Document",
+        "kind": "Type",
+        "holder": "Holder",
+        "expiresOn": "Expires on",
+        "daysLeft": "Days left"
+      }
+    },
+    "errors": {
+      "NAME_REQUIRED": "Give the schedule a name.",
+      "INVALID_TIME": "Enter a time such as 07:00.",
+      "INVALID_DAY": "Choose a valid day.",
+      "INVALID_EMAIL": "One of the email addresses is not valid.",
+      "RECIPIENT_REQUIRED": "Add at least one email address.",
+      "TOO_MANY_RECIPIENTS": "Send to 10 addresses or fewer; use a group mailbox for more.",
+      "NOT_FOUND": "This schedule no longer exists. Refresh the page."
     }
   },
   "stockTake": {
@@ -1195,6 +2347,194 @@
       "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
     }
   },
+    "backupConfig": {
+    "title": "Backup & configuration",
+    "subtitle": "Protect the system’s data and manage company-wide settings.",
+    "tabs": {
+      "aria": "Backup and configuration sections",
+      "backups": "Backup & restore",
+      "config": "Configuration"
+    },
+    "backups": {
+      "overview": "Backup overview",
+      "cards": {
+        "last": "Last backup",
+        "next": "Next scheduled backup",
+        "scheduleOff": "Schedule is off",
+        "noneYet": "No backups yet",
+        "retention": "Retention",
+        "retentionDays": "{days} days",
+        "oldestKept": "Oldest kept: {date}",
+        "storage": "Storage used",
+        "storageOf": "of {limit}"
+      },
+      "run": "Run backup now",
+      "running": "Backup running…",
+      "started": "Backup started. It will appear in the history below.",
+      "history": {
+        "title": "Backup history",
+        "filter": "Backup type",
+        "allTypes": "All types",
+        "caption": "Backup history",
+        "col": {
+          "id": "Backup ID",
+          "created": "Date and time",
+          "type": "Type",
+          "size": "Size",
+          "status": "Status",
+          "createdBy": "Created by",
+          "actions": "Actions"
+        },
+        "system": "System",
+        "download": "Download",
+        "downloadAria": "Download backup {code}",
+        "restore": "Restore",
+        "restoreAria": "Restore backup {code}",
+        "failedHint": "This backup failed and cannot be used.",
+        "empty": "No backups found",
+        "emptyText": "Backups appear here after the first one runs.",
+        "loadError": "Couldn’t load the backups",
+        "loadErrorText": "Check your connection and try again.",
+        "retry": "Try again"
+      },
+      "pagination": {
+        "label": "Backup history pages",
+        "showing": "Showing {from}–{to} of {total} backups",
+        "page": "Page {page} of {pages}"
+      },
+      "type": {
+        "AUTO": "Automatic",
+        "MANUAL": "Manual",
+        "SAFETY": "Safety backup"
+      },
+      "status": {
+        "RUNNING": "Running",
+        "SUCCESS": "Successful",
+        "FAILED": "Failed"
+      }
+    },
+    "schedule": {
+      "title": "Backup schedule",
+      "enabled": "Automatic daily backup",
+      "enabledHint": "Runs every day at the time below.",
+      "time": "Backup time",
+      "timeHint": "Uses the company time zone.",
+      "retention": "Retention period (days)",
+      "retentionHint": "Older backups are deleted automatically.",
+      "location": "Storage location",
+      "locations": {
+        "LOCAL": "Local server",
+        "CLOUD": "Cloud storage"
+      },
+      "notify": "Email the administrator if a backup fails"
+    },
+    "restore": {
+      "title": "Restore {code}",
+      "warningTitle": "Restoring replaces all current data with this backup.",
+      "warningText": "Changes made after {date} will be lost. A safety backup of the current data is taken first.",
+      "understand": "I understand that all current data will be overwritten.",
+      "password": "Your password",
+      "passwordHint": "Enter the password you use to sign in.",
+      "confirmLabel": "Type {word} to confirm",
+      "helper": "Restore now stays disabled until all three checks are done.",
+      "submit": "Restore now",
+      "submitting": "Restoring…",
+      "done": "Backup {code} was restored.",
+      "doneReload": "The page will now reload to show the restored data."
+    },
+    "config": {
+      "sections": {
+        "aria": "Configuration sections",
+        "general": "General",
+        "security": "Security"
+      },
+      "note": "Every change is recorded in the audit log.",
+      "discard": "Discard changes",
+      "unsaved": "You have unsaved changes.",
+      "general": {
+        "company": "Company information",
+        "regional": "Regional settings",
+        "field": {
+          "companyName": "Company name",
+          "registrationNo": "Registration number",
+          "phone": "Phone",
+          "email": "Email",
+          "address": "Address",
+          "currency": "Currency",
+          "dateFormat": "Date format",
+          "timeZone": "Time zone",
+          "lengthUnit": "Default length unit",
+          "language": "Default language",
+          "fiscalYearStartMonth": "Financial year starts in"
+        },
+        "currency": {
+          "LKR": "Sri Lankan rupee (LKR)",
+          "USD": "US dollar (USD)",
+          "EUR": "Euro (EUR)"
+        },
+        "lengthUnit": {
+          "m": "Metres (m)",
+          "ft": "Feet (ft)"
+        },
+        "language": {
+          "en": "English",
+          "si": "සිංහල",
+          "ta": "தமிழ்"
+        },
+        "month": {
+          "1": "January",
+          "2": "February",
+          "3": "March",
+          "4": "April",
+          "5": "May",
+          "6": "June",
+          "7": "July",
+          "8": "August",
+          "9": "September",
+          "10": "October",
+          "11": "November",
+          "12": "December"
+        }
+      },
+      "security": {
+        "login": "Login & session",
+        "password": "Password policy",
+        "mfa": "Multi-factor authentication (MFA)",
+        "applies": "Security changes apply from each user’s next sign-in.",
+        "field": {
+          "sessionTimeoutMinutes": "Session timeout (minutes)",
+          "maxFailedLogins": "Failed sign-ins before lockout",
+          "lockoutMinutes": "Lockout duration (minutes)",
+          "passwordMinLength": "Minimum password length",
+          "passwordExpiryDays": "Password expiry (days)",
+          "passwordHistoryCount": "Previous passwords that cannot be reused"
+        },
+        "rule": {
+          "requireUppercase": "Require an uppercase letter",
+          "requireNumber": "Require a number",
+          "requireSpecialChar": "Require a special character"
+        },
+        "mfaFor": {
+          "admins": "Require MFA for administrators",
+          "adminsHint": "Administrators can change every setting, so MFA is strongly advised.",
+          "all": "Require MFA for all users"
+        }
+      }
+    },
+    "validation": {
+      "range": "Enter a whole number between {min} and {max}.",
+      "time": "Enter a time, for example 02:00.",
+      "timeZone": "Enter a valid time zone, for example Asia/Colombo."
+    },
+    "errors": {
+      "INVALID_PASSWORD": "The password is incorrect.",
+      "INVALID_CONFIRMATION": "The confirmation word does not match.",
+      "BACKUP_NOT_RESTORABLE": "This backup cannot be restored.",
+      "OPERATION_IN_PROGRESS": "Another backup or restore is already running. Try again when it has finished.",
+      "VALIDATION_FAILED": "Some values are not valid. Check the form and try again.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    }
+  },
   "auditLog": {
     "title": "Audit log",
     "subtitle": "Every change across the system, traceable to a person and a record.",
@@ -1272,6 +2612,462 @@
       "newValue": "New value",
       "reason": "Reason / note",
       "viewAll": "View all changes to {id}"
+    }
+  },
+  "offlineCapture": {
+    "title": "Offline field capture",
+    "description": "Capture trees, logs and tags in the browser without a connection. Entries sync later.",
+    "breadcrumb": "Field capture",
+    "viewPending": "View pending ({count})",
+    "tabs": {
+      "label": "Field capture sections",
+      "capture": "Capture",
+      "queue": "Pending sync",
+      "review": "Sync review"
+    },
+    "kinds": {
+      "label": "Entry type",
+      "TREE_SURVEY": "Tree survey",
+      "FELLING_LOG": "Felling log",
+      "LOG_TAG": "Log tag"
+    },
+    "mobileNav": {
+      "label": "Field capture",
+      "survey": "Survey",
+      "felling": "Felling",
+      "tags": "Log tags",
+      "pending": "Pending ({count})"
+    },
+    "banner": {
+      "offlineTitle": "Offline – working without connection",
+      "onlineTitle": "Online – entries are sent automatically",
+      "syncingTitle": "Sending entries to the server…",
+      "syncingText": "{done} of {total} sent",
+      "finishedTitle": "Back online – sync finished",
+      "finishedText": "{time} · {synced} synced · {review} need review",
+      "saved": "{count} entries saved on this device",
+      "lastSynced": "Last synced {time}",
+      "neverSynced": "Not synced from this device yet",
+      "offline": "Offline",
+      "online": "Online"
+    },
+    "capture": {
+      "title": {
+        "TREE_SURVEY": "New tree survey entry",
+        "FELLING_LOG": "New felling log entry",
+        "LOG_TAG": "New log tag entry"
+      },
+      "readOnly": "Your role can view the sync queue but cannot capture field entries.",
+      "noReference": "The site and species lists are not on this device yet. Connect to the internet once to download them; after that the form works offline.",
+      "saveOnDevice": "Save on device",
+      "saveAndNext": "Save & add next",
+      "clear": "Clear",
+      "savedMsg": "{ref} was saved on this device."
+    },
+    "field": {
+      "site": "Site / lot",
+      "selectSite": "Select a site",
+      "treeIdDevice": "Tree ID (device)",
+      "treeIdDeviceHint": "The server gives the final ID when the entry syncs.",
+      "species": "Species",
+      "selectSpecies": "Select species",
+      "protectedSuffix": "(protected)",
+      "protectedHint": "Protected species: it can be surveyed but never felled (BR-02).",
+      "girth": "Girth (cm)",
+      "height": "Height (m)",
+      "volume": "Volume (calculated on device)",
+      "volumeHint": "same formula as server",
+      "logId": "Log ID",
+      "logIdHint": "As printed on the log tag.",
+      "treeId": "Tree ID",
+      "treeIdHint": "The surveyed tree this log comes from (BR-03).",
+      "length": "Length (m)",
+      "midGirth": "Mid girth (cm)",
+      "tagCode": "Tag / QR code",
+      "permit": "Permit",
+      "type": "Type",
+      "recordId": "Record ID",
+      "entry": "Entry",
+      "saved": "Saved",
+      "savedBy": "Saved by",
+      "status": "Status",
+      "details": "Details",
+      "attempts": "Send attempts",
+      "lastError": "Last problem",
+      "syncedAt": "Synced",
+      "gps": "GPS location",
+      "photo": "Photo",
+      "lengthM": "Length",
+      "midGirthCm": "Mid girth",
+      "treeIdShort": "Tree",
+      "example": "e.g. {value}"
+    },
+    "gps": {
+      "title": "GPS location",
+      "recapture": "Recapture",
+      "locating": "Finding your location…",
+      "denied": "Location is blocked. Allow location for this site in the browser settings, then press Recapture.",
+      "unavailable": "No GPS fix. Move to an open spot and press Recapture.",
+      "fix": "{lat}, {lng} · ±{accuracy} m"
+    },
+    "photo": {
+      "none": "No photo",
+      "take": "Take photo",
+      "retake": "Retake photo",
+      "remove": "Remove photo",
+      "alt": "Photo for {ref}",
+      "errors": {
+        "NOT_IMAGE": "Choose an image file.",
+        "TOO_LARGE": "The photo is too large, even after shrinking it.",
+        "UNREADABLE": "The photo could not be read. Try again."
+      }
+    },
+    "quota": {
+      "title": "Quota check (offline):",
+      "text": "{left} m³ left on permit {permit} (last sync {time}). Re-checked on the server when this entry syncs.",
+      "noData": "No quota data on this device for {permit}. The server checks it when this entry syncs.",
+      "over": "This entry ({volume} m³) is more than the quota left. You can save it, but the server may hold it for the compliance officer."
+    },
+    "saved": {
+      "title": "Saved on this device",
+      "empty": "Nothing is waiting. New entries appear here until they reach the server.",
+      "footer": "Entries are sent automatically when you are back online, or use Sync now.",
+      "meta": "{site} · {time}"
+    },
+    "sync": {
+      "now": "Sync now",
+      "offline": "Sync now (offline)",
+      "syncing": "Syncing…"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "FAILED": "Failed",
+      "CONFLICT": "Conflict",
+      "QUOTA_HOLD": "Quota hold",
+      "SYNCED": "Synced"
+    },
+    "errors": {
+      "number": "Enter a number.",
+      "range": "Enter a value from {min} to {max}.",
+      "idFormat": "Use capital letters, numbers and dashes, e.g. LG-0236.",
+      "protectedSpecies": "This species is protected and can't be felled (BR-02).",
+      "gpsRequired": "Capture the GPS location before saving.",
+      "STORAGE_UNAVAILABLE": "This browser can't keep entries offline (private window?). Open the app in a normal window.",
+      "STORAGE_FULL": "The device storage is full. Sync or discard entries, then try again.",
+      "STORAGE_FAILED": "Could not save on this device. Try again.",
+      "NETWORK": "No connection. It is sent again on the next sync.",
+      "SERVER_ERROR": "The server had a problem. It is sent again on the next sync.",
+      "REJECTED": "The server did not accept this entry. Check it with your supervisor."
+    },
+    "queue": {
+      "title": "Pending sync queue",
+      "description": "Entries saved on this device that have not reached the server yet.",
+      "discardSelected": "Discard selected",
+      "discardMobile": "Discard…",
+      "waiting": "Waiting",
+      "failed": "Failed",
+      "syncedToday": "Synced today",
+      "storage": "Storage used",
+      "tableLabel": "Entries on this device",
+      "selectAll": "Select all entries that can be discarded",
+      "select": "Select {ref}",
+      "empty": "Nothing is waiting to sync.",
+      "howTitle": "How sync works",
+      "how1": "Entries stay on this device and are sent to the server when the connection returns.",
+      "how2": "The same record entered twice is flagged for review, never overwritten.",
+      "how3": "Quota is re-checked on the server when each entry syncs.",
+      "mobileHint": "Entries stay on this device until you are back online. They are sent automatically.",
+      "openReview": "Open review"
+    },
+    "discard": {
+      "title": "Discard entries?",
+      "text": "These entries never reached the server. Discarding removes them from this device for good.",
+      "pick": "Choose the entries to discard. Only entries the server has not received can be discarded.",
+      "confirm": "Discard",
+      "none": "Nothing can be discarded: every entry has reached the server or is waiting for a decision.",
+      "doneMsg": "{count} entries discarded."
+    },
+    "review": {
+      "title": "Sync result & conflicts",
+      "description": "Check entries that need a decision after syncing. Nothing is overwritten automatically.",
+      "backToQueue": "Back to queue",
+      "done": "Done",
+      "sent": "Sent to server",
+      "counts": "Synced: {synced} · Conflicts: {conflicts} · Quota hold: {quota}",
+      "noRun": "No sync has finished on this device yet.",
+      "needsReview": "Needs review",
+      "savedForLater": "Saved for later",
+      "nothing": "Nothing needs review.",
+      "conflictTitle": {
+        "FELLING_LOG": "Duplicate log {ref}",
+        "LOG_TAG": "Duplicate tag {ref}",
+        "TREE_SURVEY": "Duplicate tree {ref}"
+      },
+      "conflictText": "The same record was entered twice. Nothing was overwritten.",
+      "thisDevice": "This device",
+      "server": "Server",
+      "savedOn": "Saved {time}",
+      "keepMine": "Keep mine",
+      "keepServer": "Keep server",
+      "later": "Review later",
+      "keepMineTitle": "Replace the server copy of {ref}?",
+      "keepMineText": "The server copy is replaced by the one from this device. The change is logged (BR-09).",
+      "keepServerTitle": "Keep the server copy of {ref}?",
+      "keepServerText": "The copy on this device is dropped. The server copy stays as it is.",
+      "resolvedMine": "{ref}: the copy from this device was kept.",
+      "resolvedServer": "{ref}: the server copy was kept.",
+      "quotaText": "Server re-check: permit {permit} has only {left} m³ left. This entry is held for the compliance officer.",
+      "entryVolume": "Entry volume",
+      "quotaLeft": "Permit quota left",
+      "viewDetails": "View details",
+      "notify": "Notify compliance",
+      "notified": "Compliance notified",
+      "notifiedMsg": "The compliance officer was told about {ref}.",
+      "cannotDecide": "Your role can't decide conflicts. Ask a supervisor.",
+      "needsOnline": "Connect to the internet to send your decision.",
+      "actionError": "Could not reach the server. Try again when you are online."
+    }
+  },
+  "felledTrees": {
+    "title": "Felled Trees",
+    "add": "Add Felled Tree",
+    "edit": "Edit Felled Tree",
+    "eyebrow": "Felling Operations",
+    "description": "Enter and review the felling record details.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "back": "Back",
+    "continue": "Continue",
+    "saveRecord": "Save Record",
+    "saveChanges": "Save Changes",
+    "search": "Search",
+    "reset": "Reset",
+    "dateFrom": "Felling Date From",
+    "dateTo": "Felling Date To",
+    "siteLocation": "Site / Location",
+    "sitePlaceholder": "Enter site or location",
+    "treeId": "Tree ID",
+    "treePlaceholder": "e.g. TREE-001",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "pending": "Pending",
+    "completed": "Completed",
+    "recordId": "Record ID",
+    "recordPlaceholder": "e.g. FR-001",
+    "dateError": "From date cannot be later than To date.",
+    "loading": "Loading records...",
+    "loadError": "Could not load felled tree records.",
+    "number": "#",
+    "fellingDate": "Felling Date",
+    "actualDimensions": "Actual Dimensions",
+    "fellingTeam": "Felling Team",
+    "actions": "Actions",
+    "noRecords": "No felled tree records found.",
+    "totalRecords": "Total records:",
+    "view": "View",
+    "editAction": "Edit",
+    "actionsFor": "Actions for",
+    "recordInformation": "Record Information",
+    "fellingDetails": "Felling Details",
+    "review": "Review",
+    "formProgress": "Form progress",
+    "stepCompleted": "Completed",
+    "required": "This field is required.",
+    "positiveNumber": "Enter a number greater than zero.",
+    "submitError": "Unable to save the record. Please try again.",
+    "permitId": "Permit ID",
+    "fellingStatus": "Felling Status",
+    "actualLength": "Actual Length (m)",
+    "actualDiameter": "Actual Diameter (cm)",
+    "remarksOptional": "Remarks (Optional)",
+    "reviewRecord": "Review Record",
+    "reviewDescription": "Check the details before saving.",
+    "remarks": "Remarks",
+    "detailsTitle": "Felled Tree Details",
+    "manageLogs": "Manage Logs",
+    "editRecord": "Edit Record",
+    "noRemarks": "No remarks provided."
+  },
+  "accountingExport": {
+    "breadcrumbModule": "Finance & Costing",
+    "breadcrumbPage": "Accounting integration",
+    "title": "Accounting integration",
+    "eyebrow": "Finance & Costing · Accounting integration",
+    "testConnection": "Test connection",
+    "runExport": "Run export",
+    "loadError": "Could not load accounting integration settings. Try refreshing the page.",
+    "retryLoad": "Retry",
+    "readOnlyNotice": "You have read-only access to accounting integration. You can inspect export runs and download exported files.",
+    "noActiveMappingsAlert": "At least one active account mapping is required before running an accounting export.",
+    "failedRunAlert": "Latest export run ({ref}) failed. Open run details to inspect the error and retry.",
+    "pendingApprovalAlert": "{count} completed export batch(es) awaiting sign-off.",
+    "viewLatestFailed": "Inspect failure",
+    "loadingLabel": "Loading accounting integration workspace",
+    "pagination": {
+      "showing": "Showing {from}–{to} of {total}",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "connection": {
+      "title": "Connection",
+      "system": "Accounting system",
+      "mode": "Mode",
+      "exportScopes": "Export",
+      "period": "Period",
+      "periodStart": "Period start",
+      "periodEnd": "Period end",
+      "schedule": "Schedule",
+      "apiSyncNotice": "API credentials and OAuth tokens are managed securely on the server. No secret keys are stored in the browser.",
+      "unsavedChanges": "You have unsaved connection changes.",
+      "reset": "Reset",
+      "saveSettings": "Save settings",
+      "savedMsg": "Connection settings saved.",
+      "saveError": "Could not save connection settings. Try again.",
+      "lastSaved": "Last saved by {user} · {time}"
+    },
+    "systems": {
+      "QUICKBOOKS": "QuickBooks",
+      "XERO": "Xero",
+      "CSV_FILE": "CSV file"
+    },
+    "modes": {
+      "FILE_EXPORT": "File export",
+      "API_SYNC": "API sync"
+    },
+    "scopes": {
+      "invoices": "Invoices",
+      "payments": "Payments",
+      "supplierBills": "Supplier bills",
+      "costJournals": "Cost journals"
+    },
+    "schedules": {
+      "MANUAL": "Manual only",
+      "DAILY_2300": "Daily at 23:00",
+      "WEEKLY_SUN_2300": "Weekly (Sunday 23:00)",
+      "MONTHLY_END": "Monthly (month-end 23:00)"
+    },
+    "testResult": {
+      "apiOk": "Connected to {system} API gateway in {ms} ms.",
+      "fileOk": "{system} file export configuration verified ({ms} ms).",
+      "failed": "Connection check failed. Verify selected export scopes and dates."
+    },
+    "mapping": {
+      "title": "Account mapping",
+      "add": "Add mapping",
+      "colSystemItem": "System item",
+      "colAccountCode": "Account code",
+      "colAccountName": "Account name",
+      "colStatus": "Status",
+      "colActions": "Actions",
+      "active": "Active",
+      "inactive": "Inactive",
+      "empty": "No account mappings configured yet.",
+      "moreActions": "More actions for {item}",
+      "editAction": "Edit mapping",
+      "deactivateAction": "Deactivate",
+      "reactivateAction": "Reactivate",
+      "addTitle": "Add account mapping",
+      "editTitle": "Edit account mapping",
+      "formDesc": "Map a TimberTrack ledger category to your accounting chart of accounts.",
+      "sectionDetails": "Ledger mapping",
+      "systemItemPlaceholder": "e.g. Kiln drying cost",
+      "accountCodePlaceholder": "e.g. 5030",
+      "accountCodeHint": "2–20 letters, numbers, or hyphens. Must be unique across all mappings.",
+      "inactiveLockedNotice": "Inactive mappings are locked for audit compliance (BR-09). Reactivate a mapping from its menu to edit it.",
+      "accountNamePlaceholder": "e.g. Cost – Kiln drying",
+      "save": "Save mapping",
+      "cancel": "Cancel",
+      "discardTitle": "Discard unsaved changes?",
+      "keepEditing": "Keep editing",
+      "discard": "Discard",
+      "createdMsg": "Account mapping {code} added.",
+      "updatedMsg": "Account mapping {code} updated.",
+      "deactivateTitle": "Deactivate {item} ({code})?",
+      "deactivateDesc": "Mappings are never deleted (BR-09). Deactivated mappings stay in the audit trail but are excluded from new exports.",
+      "reactivateTitle": "Reactivate {item} ({code})?",
+      "reactivateDesc": "Reactivating includes this account mapping in future accounting exports.",
+      "reasonLabel": "Adjustment reason",
+      "reasonHint": "Required. Recorded in the audit log (BR-09).",
+      "deactivatedMsg": "Mapping {code} deactivated.",
+      "editAria": "Edit account mapping {item}",
+      "paginationAria": "Account mapping pagination",
+      "reactivatedMsg": "Mapping {code} reactivated."
+      
+    },
+    "history": {
+      "title": "Export history",
+      "colRun": "Run",
+      "colRecords": "Records",
+      "colStatus": "Status",
+      "filterAria": "Filter export runs by status",
+      "filterAll": "All",
+      "filterSuccess": "Success",
+      "filterFailed": "Failed",
+      "empty": "No export runs match the selected filter.",
+      "openRunAria": "Inspect export run {ref}",
+      "paginationAria": "Export history pagination",
+      "status": {
+        "SUCCESS": "Success",
+        "FAILED": "Failed"
+      },
+      "approval": {
+        "PENDING": "Pending sign-off",
+        "APPROVED": "Approved"
+      }
+    },
+    "runConfirm": {
+      "title": "Run accounting export now?",
+      "description": "This will save any pending connection changes and generate a new accounting export batch.",
+      "activeMappings": "Active mappings",
+      "overlapTitle": "Overlapping export period detected",
+      "overlapWarning": "Completed export batch(es) {refs} already cover {scopes} in this period. Running again may cause duplicate ledger postings.",
+      "overlapAcknowledge": "I have verified this will not duplicate posted ledger entries.",
+      "confirm": "Run export",
+      "startedMsg": "Export {ref} completed ({count} records).",
+      "downloadAfterLabel": "Download a copy after export (optional)",
+      "downloadCsv": "CSV",
+      "downloadJson": "JSON"
+    },
+    "details": {
+      "title": "Export run {ref}",
+      "sectionSummary": "Batch summary",
+      "sectionApproval": "Sign-off & audit",
+      "reference": "Batch reference",
+      "ranAt": "Run time",
+      "system": "System & mode",
+      "period": "Accounting period",
+      "scopes": "Included ledgers",
+      "records": "Records exported",
+      "triggeredBy": "Triggered by",
+      "status": "Run status",
+      "approvalStatus": "Sign-off status",
+      "approvedBy": "Approved by",
+      "approvalNote": "Approval note",
+      "approvalNotePlaceholder": "Optional reconciliation note for the audit log…",
+      "selfApprovalBlocked": "Maker-checker policy: another authorized approver must sign off an export batch that you triggered.",
+      "errorTitle": "Export error",
+      "download": "Download file",
+      "downloadError": "Could not download the export file. Check your connection or permissions and try again.",
+      "retry": "Retry export",
+      "approve": "Approve & mark posted",
+      "close": "Close",
+      "retriedMsg": "Retry export {ref} completed ({count} records).",
+      "approvedMsg": "Export {ref} approved and marked as posted.",
+      "downloadCsv": "Download CSV",
+      "downloadJson": "Download JSON",
+      "actionError": "Action could not be completed. Try again."
+    },
+    "validation": {
+      "required": "This field is required.",
+      "selectScope": "Select at least one ledger category to export.",
+      "invalidDate": "Enter a valid date.",
+      "periodOrder": "End date cannot be earlier than start date.",
+      "periodTooLong": "Export period cannot exceed 366 days.",
+      "systemItemMax": "System item must be 80 characters or fewer.",
+      "accountCodeFormat": "Use 2–20 letters, digits, or hyphens (e.g. 4010 or EXP-01).",
+      "duplicateCode": "Another mapping already uses this account code.",
+      "unsafeFormulaPrefix": "Cannot start with =, +, -, or @.",
+      "accountNameMax": "Account name must be 100 characters or fewer."
     }
   }
 }

@@ -113,6 +113,29 @@ All in `src/shared/components/` and built on the tokens. Text is passed in alrea
 | `LinkTabs`                 | Tabs that are separate pages                          | `<LinkTabs label="…" tabs={[{ href, label }]} />`                                                                                                                                          |
 | `PageHeader`               | Breadcrumb + title + actions at the top of every page | `<PageHeader breadcrumb={[…]} title={t('users.title')} actions={…} />`                                                                                                                     |
 
+### List and report pages (one layout everywhere)
+
+Every register and report page uses the same order, so people who move between modules always know
+where to look: **PageHeader → StatTiles → Tabs (if any) → FilterBar → DataTable → popups**.
+How these pages should behave (urgent rows first, status words, roles, wording, mobile) is in
+[`docs/ux-guidelines.md`](ux-guidelines.md).
+
+| Component                                   | Use for                                                       | Example                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `PageBody`, `Stack`, `SplitLayout` (layout) | Standard page padding / section spacing / main + side panel   | `<PageBody><PageHeader …/>…</PageBody>`                                                                             |
+| `StatTiles`                                 | Summary numbers at the top; a tile can filter the list        | `<StatTiles label={t('ui.summary')} tiles={[{ id: 'overdue', label, value: 3, tone: 'crit', onClick }]} />`         |
+| `Tabs`                                      | In-page tabs (`LinkTabs` is for tabs that are separate pages) | `<Tabs label={t('ui.tabs')} tabs={[{ id: 'open', label, count: 4 }]} value={tab} onChange={setTab} />`              |
+| `FilterBar`                                 | Search + filters that apply at once, "Clear filters", count   | `<FilterBar search={{ label, value: q, onChange: setQ }} summary={t('ui.showing', { count, total })}>…</FilterBar>` |
+| `DataTable`, `tableStyles`                  | The list table; `num`, `mono`, `ref`, `actions`, `rowCrit`    | `<DataTable caption={…}><thead>…</thead><tbody>…</tbody></DataTable>`                                               |
+| `EmptyState`                                | Empty list or no filter match, with the next step             | `<EmptyState title={t('ui.noMatch')} text={t('ui.noMatchHint')} />`                                                 |
+| `Meter`                                     | Quota / credit / utilisation bar (number always shown)        | `<Meter value={80} label={…} warnAt={80} critAt={100} />`                                                           |
+| `DetailList`                                | Label / value pairs in a details popup or side panel          | `<DetailList items={[{ label: t('x.permit'), value: 'FP-2026-001' }]} />`                                           |
+| `PrintButton`, `PrintSheet` (WR-07)         | Invoices, credit notes, statements, report print / PDF        | `<PrintButton label={t('ui.printOrPdf')} /><PrintSheet title={…}>…</PrintSheet>`                                    |
+
+Numbers: `formatLkr`, `formatM3`, `formatNumber`, `formatPercent` in `src/shared/lib/format.ts`.
+Business-rule messages: show `t(result.messageKey, result.params)` from `src/business-rules/br-xx-*` in a
+`Callout`; the message already names the rule (e.g. "(BR-08)") so staff learn why something is blocked.
+
 Real examples: `src/modules/user-access/fr-01-authentication/` and `fr-02-user-management/`.
 
 **Popups for record actions.** Create, view, edit, approve and reject records in popups on the list
