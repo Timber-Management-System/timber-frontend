@@ -6,33 +6,29 @@ import { useRef, useState } from 'react';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DetailList } from '@/shared/components/ui/DetailList';
 import { Dialog } from '@/shared/components/ui/Dialog';
-import { formatDate } from '@/shared/lib/format';
+import { Icon } from '@/shared/components/ui/Icon';
+import { formatDate, formatDateTime } from '@/shared/lib/format';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { ExpiryAlert } from '../types/expiry.types';
-import {
-  daysText,
-  KIND_HREF,
-  KIND_LABEL,
-  NOTIFICATION_LABEL,
-  SEVERITY_LABEL,
-  SEVERITY_TONE,
-  thresholdLabel,
-} from '../utils/labels';
-
-import styles from './ExpiryAlerts.module.css';
+import { daysText, NOTIFICATION_TONE, SEVERITY_TONE } from '../utils/labels';
 
 interface Props {
   alert: ExpiryAlert | null;
   /** Days left today (negative = expired). */
   days: number;
-  locale: string;
+  /** The record in the module that owns the document. */
+  href: string;
   canAcknowledge: boolean;
   onClose: () => void;
   onAcknowledge: (id: string) => Promise<unknown>;
 }
 
-export function AlertDetailDialog({ alert, days, locale, canAcknowledge, onClose, onAcknowledge }: Props) {
+export function AlertDetailDialog({ alert, days, href, canAcknowledge, onClose, onAcknowledge }: Props) {
+  const t = useT();
+  const locale = useLocale();
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const inFlight = useRef(false);
@@ -60,21 +56,22 @@ export function AlertDetailDialog({ alert, days, locale, canAcknowledge, onClose
       onClose={onClose}
       dismissible={!saving}
       size="md"
-      eyebrow="Expiry alert"
-      title={alert ? `${alert.documentRef} · ${thresholdLabel(alert.threshold)}` : 'Expiry alert'}
+      eyebrow={t('expiry.dialog.eyebrow')}
+      title={alert ? `${alert.documentRef} · ${t(`expiry.threshold.${alert.threshold}`)}` : t('expiry.dialog.eyebrow')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
-            Close
+            {t('ui.close')}
           </Button>
           {alert && (
-            <Link href={KIND_HREF[alert.documentKind]} className={buttonClassName({ variant: 'secondary' })}>
-              Open {KIND_LABEL[alert.documentKind].toLowerCase()}s
+            <Link href={href} className={buttonClassName({ variant: 'secondary' })}>
+              {t('expiry.openRecord')}
+              <Icon name="arrowUpRight" size={14} />
             </Link>
           )}
           {alert && canAcknowledge && !acknowledged && (
-            <Button onClick={acknowledge} loading={saving}>
-              Acknowledge alert
+            <Button onClick={acknowledge} loading={saving} leftIcon={<Icon name="check" />}>
+              {t('expiry.acknowledge')}
             </Button>
           )}
         </>
@@ -84,61 +81,55 @@ export function AlertDetailDialog({ alert, days, locale, canAcknowledge, onClose
         <>
           <Callout
             tone={alert.severity === 'notice' ? 'info' : alert.severity === 'urgent' ? 'warn' : 'crit'}
-            title={daysText(days)}
+            title={daysText(days, t)}
           >
             {days < 0
-              ? 'This document has expired. Transactions that depend on it are blocked until it is renewed.'
-              : `Renew ${alert.documentRef} before ${formatDate(alert.expiresOn, locale)} to avoid blocked transactions.`}
+              ? t('expiry.dialog.expiredText')
+              : t('expiry.dialog.renewText', { ref: alert.documentRef, date: formatDate(alert.expiresOn, locale) })}
           </Callout>
           {failed && (
-            <div style={{ marginTop: 12 }}>
-              <Callout tone="crit" title="Could not save the acknowledgement">
-                Nothing was changed. Try again.
+            <div style={{ marginTop: 12 }} role="alert">
+              <Callout tone="crit" title={t('expiry.ackFailedTitle')}>
+                {t('expiry.ackFailed')}
               </Callout>
             </div>
           )}
-          <dl className={styles.details}>
-            <div>
-              <dt>Document</dt>
-              <dd>
-                {alert.documentRef} · {KIND_LABEL[alert.documentKind]}
-              </dd>
-            </div>
-            <div>
-              <dt>Holder</dt>
-              <dd>{alert.holder}</dd>
-            </div>
-            <div>
-              <dt>Expiry date</dt>
-              <dd>{formatDate(alert.expiresOn, locale)}</dd>
-            </div>
-            <div>
-              <dt>Days remaining</dt>
-              <dd>{daysText(days)}</dd>
-            </div>
-            <div>
-              <dt>Severity</dt>
-              <dd>
-                <Badge tone={SEVERITY_TONE[alert.severity]}>{SEVERITY_LABEL[alert.severity]}</Badge>
-              </dd>
-            </div>
-            <div>
-              <dt>Generated</dt>
-              <dd>{formatDate(alert.generatedAt, locale)}</dd>
-            </div>
-            <div>
-              <dt>Notification</dt>
-              <dd>{NOTIFICATION_LABEL[alert.notificationStatus]}</dd>
-            </div>
-            <div>
-              <dt>Acknowledgement</dt>
-              <dd>
-                {acknowledged
-                  ? `By ${alert.acknowledgedBy} on ${formatDate(alert.acknowledgedAt!, locale)}`
-                  : 'Not acknowledged'}
-              </dd>
-            </div>
-          </dl>
+          <div style={{ marginTop: 16 }}>
+            <DetailList
+              columns={2}
+              items={[
+                {
+                  label: t('expiry.col.document'),
+                  value: `${alert.documentRef} · ${t(`expiry.kind.${alert.documentKind}`)}`,
+                },
+                { label: t('expiry.col.holder'), value: alert.holder },
+                { label: t('expiry.col.expires'), value: formatDate(alert.expiresOn, locale) },
+                { label: t('expiry.col.daysLeft'), value: daysText(days, t) },
+                {
+                  label: t('expiry.col.threshold'),
+                  value: <Badge tone={SEVERITY_TONE[alert.severity]}>{t(`expiry.severity.${alert.severity}`)}</Badge>,
+                },
+                { label: t('expiry.col.generated'), value: formatDateTime(alert.generatedAt, locale) },
+                {
+                  label: t('expiry.col.notification'),
+                  value: (
+                    <Badge tone={NOTIFICATION_TONE[alert.notificationStatus]}>
+                      {t(`expiry.notification.${alert.notificationStatus}`)}
+                    </Badge>
+                  ),
+                },
+                {
+                  label: t('expiry.col.acknowledged'),
+                  value: acknowledged
+                    ? t('expiry.ack.by', {
+                        name: alert.acknowledgedBy ?? '',
+                        date: formatDateTime(alert.acknowledgedAt, locale),
+                      })
+                    : t('expiry.ack.needed'),
+                },
+              ]}
+            />
+          </div>
         </>
       )}
     </Dialog>
