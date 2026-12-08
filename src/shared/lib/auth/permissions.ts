@@ -140,3 +140,17 @@ export function canOpenPath(permissions: PermissionSet | undefined, pathname: st
   const area = areaForPath(pathname);
   return area === null || can(permissions, area, 'R');
 }
+
+/**
+ * Customers (FR-42) only use the portal and their own profile. Pages "open to every signed-in user"
+ * (dashboard, search, notifications) are staff pages, so they are not open to customers.
+ */
+export function customerCanOpenPath(pathname: string): boolean {
+  const path = pathname.replace(/\/$/, '') || '/';
+  return path === '/portal' || path.startsWith('/portal/') || path === '/user-access/profile';
+}
+
+/** Read access for a role: customers are limited to the portal, staff follow the permission matrix. */
+export function roleCanOpenPath(role: string | undefined, permissions: PermissionSet | undefined, pathname: string) {
+  return role === 'CUSTOMER' ? customerCanOpenPath(pathname) : canOpenPath(permissions, pathname);
+}
