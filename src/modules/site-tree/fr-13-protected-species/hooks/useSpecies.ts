@@ -1,58 +1,55 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { addSpecies, getSpecies, setSpeciesActive, SpeciesError, type SpeciesErrorCode } from '../api/species';
-import type { ProtectedSpecies } from '../types/species';
+import { addSpecies, getSpecies, updateSpecies } from '../api/species';
+import type {
+  ProtectedSpecies,
+  SpeciesInput,
+  SpeciesStatus,
+} from '../types/species';
 
-export function useSpecies() {
+export function useSpecies(search: string, status: SpeciesStatus | '') {
   const [species, setSpecies] = useState<ProtectedSpecies[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
-    getSpecies()
-      .then((data) => {
-        if (active) setSpecies([...data]);
-      })
-      .catch(() => {
-        if (active) setLoadFailed(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    getSpecies({ search, status }).then((data) => {
+      if (active) {
+        setSpecies(data);
+        setLoading(false);
+      }
+    });
     return () => {
       active = false;
     };
-  }, []);
+  }, [search, status]);
 
-  const refresh = useCallback(async () => {
-    setSpecies([...(await getSpecies())]);
-  }, []);
+  async function refresh() {
+    setSpecies(await getSpecies({ search, status }));
+  }
 
-  /** Resolves to null on success, or the reason it was refused. */
-  const add = useCallback(
-    async (name: string, reason: string): Promise<SpeciesErrorCode | 'FAILED' | null> => {
-      try {
-        await addSpecies(name, reason);
-        await refresh();
-        return null;
-      } catch (e) {
-        return e instanceof SpeciesError ? e.code : 'FAILED';
-      }
-    },
-    [refresh],
-  );
-
-  /** Throws when refused, so the reason popup stays open. */
-  const setActive = useCallback(
-    async (id: number, active: boolean, reason = '') => {
-      await setSpeciesActive(id, active, reason);
+  /** Both functions return an error message key, or null when the change was saved. */
+  async function add(input: SpeciesInput): Promise<string | null> {
+    try {
+      await addSpecies(input);
       await refresh();
-    },
-    [refresh],
-  );
+      return null;
+    } catch (e) {
+      return e instanceof Error ? e.message : 'common.saveError';
+    }
+  }
 
-  return { species, loading, loadFailed, add, setActive };
+  async function update(id: number, input: SpeciesInput): Promise<string | null> {
+    try {
+      await updateSpecies(id, input);
+      await refresh();
+      return null;
+    } catch (e) {
+      return e instanceof Error ? e.message : 'common.saveError';
+    }
+  }
+
+  return { species, loading, add, update };
 }

@@ -1,4 +1,54 @@
 {
+  "speciesPage": {
+    "title": "Protected Species",
+    "description": "Manage the species that are flagged as protected or restricted.",
+    "banner": "Protected species cannot be selected for felling or approved. The system blocks them automatically.",
+    "add": "Add Species",
+    "searchLabel": "Search species or scientific name",
+    "allStatuses": "All statuses",
+    "eyebrow": "Sites & Trees",
+    "addTitle": "Add species",
+    "editTitle": "Edit {name}",
+    "formDescription": "Enter the species details and who protects it.",
+    "addSubmit": "Add species",
+    "selectStatus": "Select a status",
+    "selectAuthority": "Select an authority",
+    "addedMsg": "{name} was added to the list.",
+    "updatedMsg": "{name} was updated.",
+    "showing": "Showing {from}–{to} of {total} species",
+    "section": {
+      "details": "Species details",
+      "protection": "Protection"
+    },
+    "field": {
+      "name": "Species name",
+      "scientificName": "Scientific name",
+      "status": "Status",
+      "authority": "Authority / Source"
+    },
+    "col": {
+      "name": "Species",
+      "scientificName": "Scientific name",
+      "status": "Status",
+      "authority": "Authority / Source",
+      "treesFlagged": "Trees flagged",
+      "updatedAt": "Last updated"
+    },
+    "status": {
+      "protected": "Protected",
+      "restricted": "Restricted"
+    },
+    "authority": {
+      "forest": "Forest Dept.",
+      "wildlife": "Wildlife Dept.",
+      "other": "Other"
+    },
+    "error": {
+      "duplicate": "This species is already on the list.",
+      "notFound": "This species was not found."
+    }
+  },
+
   "treeApprovalPage": {
     "title": "Tree Approval",
     "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",
