@@ -2,36 +2,45 @@
 
 import { useMemo, useState } from 'react';
 
+import { remainingQuota, utilizationPercent } from '@/business-rules/br-01-permit-quota';
+import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
-import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
+import { Meter } from '@/shared/components/ui/Meter';
 import { SelectField } from '@/shared/components/ui/SelectField';
-import { TextField } from '@/shared/components/ui/TextField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { useUrlParam } from '@/shared/hooks/useUrlParam';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
-import { companyToday } from '@/shared/lib/dates';
+import { downloadCsv } from '@/shared/lib/csv';
+import { companyToday, diffDays } from '@/shared/lib/dates';
 import { formatDate } from '@/shared/lib/format';
-import { useLocale } from '@/web-requirements/wr-08-multi-language';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { remainingQuota, utilizationPercent } from '@/business-rules/br-01-permit-quota';
 import { useQuotaTracking } from '../hooks/useQuotaTracking';
 import type { FellingEntry } from '../types/quota.types';
 import { formatM3, quotaTone } from '../utils/format';
 
-import { RecordFellingDialog } from './RecordFellingDialog';
 import styles from './QuotaTracking.module.css';
+import { RecordFellingDialog } from './RecordFellingDialog';
 
-const PAGE_SIZE = 5;
-type SortKey = 'fellingDate' | 'volumeM3';
-type StatusFilter = 'ALL' | 'APPROVED' | 'BLOCKED';
+type StatusFilter = '' | 'APPROVED' | 'BLOCKED';
 
+/**
+ * FR-06 Felling quota tracking (BR-01): how much of each felling permit is used and left.
+ * Cards read left to right the way people ask: which permit → how much it allows → used → left.
+ * The chosen permit is in the address (?permit=FP-2026-001) so links and Back work.
+ */
 export function QuotaTrackingPage() {
+  const t = useT();
   const locale = useLocale();
   const canCreate = usePermission('trees-felling', 'C');
-
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useUrlParam('permit');
   const { permits, entries, selectedPermitId, loading, error, refresh } = useQuotaTracking(chosen);
   const permit = permits.find((p) => p.id === selectedPermitId);
 
@@ -39,34 +48,23 @@ export function QuotaTrackingPage() {
   const [dialogKey, setDialogKey] = useState(0);
   const [saved, setSaved] = useState('');
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('ALL');
-  const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'fellingDate', dir: 'desc' });
-  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState<StatusFilter>('');
 
-  // Entries state can briefly belong to the previously selected permit: never show those rows.
+  // Entries can briefly belong to the previously selected permit: never show those rows.
   const permitEntries = useMemo(
     () => entries.filter((e) => e.permitId === selectedPermitId),
     [entries, selectedPermitId],
   );
-
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = permitEntries.filter(
-      (e) =>
-        (status === 'ALL' || e.status === status) &&
-        (!q || [e.reference, e.species, e.siteName].some((v) => v.toLowerCase().includes(q))),
-    );
-    const sign = sort.dir === 'asc' ? 1 : -1;
-    return [...list].sort((a, b) =>
-      sort.key === 'volumeM3'
-        ? (a.volumeM3 - b.volumeM3) * sign
-        : (a.fellingDate.localeCompare(b.fellingDate) || a.recordedAt.localeCompare(b.recordedAt)) * sign,
-    );
-  }, [permitEntries, search, status, sort]);
-
-  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const visible = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    return permitEntries
+      .filter(
+        (e) =>
+          (!status || e.status === status) &&
+          (!q || [e.reference, e.species, e.siteName].some((v) => v.toLowerCase().includes(q))),
+      )
+      .sort((a, b) => b.fellingDate.localeCompare(a.fellingDate) || b.recordedAt.localeCompare(a.recordedAt));
+  }, [permitEntries, search, status]);
 
   const allocated = permit?.allocatedM3 ?? 0;
   const used = permit?.usedM3 ?? 0;
@@ -76,8 +74,11 @@ export function QuotaTrackingPage() {
   const today = companyToday();
   const expired = !!permit && (permit.status !== 'ACTIVE' || today > permit.validUntil);
   const exhausted = !!permit && remaining <= 0;
+  const daysLeft = permit ? diffDays(today, permit.validUntil) : 0;
   const approvedCount = permitEntries.filter((e) => e.status === 'APPROVED').length;
+  const blockedCount = permitEntries.filter((e) => e.status === 'BLOCKED').length;
   const canRecord = canCreate && !!permit && !expired && !exhausted;
+  const m3 = (n: number) => `${formatM3(n, locale)} m³`;
 
   const openDialog = () => {
     setSaved('');
@@ -85,283 +86,263 @@ export function QuotaTrackingPage() {
     setDialogOpen(true);
   };
 
-  const toggleSort = (key: SortKey) => {
-    setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' }));
-    setPage(1);
-  };
-  const ariaSort = (key: SortKey) => (sort.key === key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
-
-  const recordDisabledReason = !canCreate
-    ? 'You do not have permission to record felling.'
+  const blockedReason = !canCreate
+    ? 'quota.noPermission'
     : expired
-      ? 'This permit is expired.'
+      ? 'quota.expiredShort'
       : exhausted
-        ? 'Quota is exhausted on this permit.'
+        ? 'quota.exhaustedShort'
         : '';
 
+  function exportCsv() {
+    if (!permit) return;
+    downloadCsv(
+      `quota-${permit.reference}`,
+      [
+        t('quota.col.entry'),
+        t('quota.col.date'),
+        t('quota.col.site'),
+        t('quota.col.species'),
+        t('quota.col.logs'),
+        t('quota.col.volume'),
+        t('quota.col.after'),
+        t('quota.col.status'),
+      ],
+      rows.map((e) => [
+        e.reference,
+        formatDate(e.fellingDate, locale),
+        e.siteName,
+        e.species,
+        e.logCount,
+        e.volumeM3,
+        e.remainingAfterM3,
+        t(`quota.status.${e.status}`),
+      ]),
+    );
+  }
+
   return (
-    <div className={styles.page}>
+    <PageBody>
       <PageHeader
-        breadcrumb={[{ label: 'Licences & permits' }, { label: 'Quota tracking' }]}
-        title="Felling quota tracking"
-        description="Quota used and remaining per felling permit. Entries above the remaining quota are blocked."
+        title={t('quota.title')}
+        description={t('quota.description')}
         actions={
-          <div className={styles.headerActions}>
-            <SelectField
-              className={styles.permitPicker}
-              label="Permit"
-              options={permits.map((p) => ({ value: p.id, label: `${p.reference} · ${p.siteName}` }))}
-              value={selectedPermitId}
-              onChange={(e) => {
-                setChosen(e.target.value);
-                setPage(1);
-                setSaved('');
-              }}
-              disabled={permits.length === 0}
-            />
+          canCreate && (
             <Button
               leftIcon={<Icon name="plus" />}
               onClick={openDialog}
               disabled={!canRecord}
-              title={recordDisabledReason || undefined}
+              title={blockedReason ? t(blockedReason) : undefined}
             >
-              Record felling entry
+              {t('quota.record')}
             </Button>
-          </div>
+          )
         }
       />
 
+      <div className={styles.picker}>
+        <SelectField
+          label={t('quota.permit')}
+          options={permits.map((p) => ({
+            value: p.id,
+            label: `${p.reference} · ${p.siteName}${p.status === 'ACTIVE' ? '' : ` (${t('quota.notActive')})`}`,
+          }))}
+          value={selectedPermitId}
+          onChange={(e) => {
+            setChosen(e.target.value, { replace: true });
+            setSaved('');
+          }}
+          disabled={permits.length === 0}
+        />
+      </div>
+
       <div className={styles.stack}>
         {error != null && (
-          <Callout tone="crit" title="Could not load the latest quota data">
-            What you see may be out of date.{' '}
+          <Callout tone="crit" title={t('quota.loadFailed')}>
+            {t('quota.loadFailedText')}{' '}
             <Button variant="ghost" size="sm" onClick={refresh}>
-              Try again
+              {t('status.error.retry')}
             </Button>
           </Callout>
         )}
-        {saved && <Callout tone="ok">{saved}</Callout>}
+        {saved && (
+          <div aria-live="polite">
+            <Callout tone="ok">{saved}</Callout>
+          </div>
+        )}
 
         {loading ? (
-          <Card>
-            <div className={styles.empty} role="status">
-              Loading quota…
-            </div>
-          </Card>
+          <p role="status">{t('common.loading')}</p>
         ) : !permit ? (
-          <Card>
-            <div className={styles.empty}>
-              <Icon name="file" size={28} />
-              <h3>No felling permits found</h3>
-              <p>Quota is tracked per felling permit. Add a permit under Licences &amp; permits first.</p>
-            </div>
-          </Card>
+          <EmptyState icon="file" title={t('quota.noPermits')} text={t('quota.noPermitsHint')} />
         ) : (
           <>
             {expired && (
-              <Callout tone="crit" title="Permit not active">
-                {permit.reference}{' '}
-                {today > permit.validUntil ? `expired on ${formatDate(permit.validUntil, locale)}` : 'is not active'}.
-                New felling entries are blocked.
+              <Callout tone="crit" title={t('quota.expiredTitle')}>
+                {today > permit.validUntil
+                  ? t('quota.expiredOn', { permit: permit.reference, date: formatDate(permit.validUntil, locale) })
+                  : t('quota.inactive', { permit: permit.reference })}
               </Callout>
             )}
             {!expired && exhausted && (
-              <Callout tone="crit" title="Quota exhausted">
-                No quota is left on {permit.reference}. Recording is disabled until the quota is amended.
+              <Callout tone="crit" title={t('quota.exhaustedTitle')}>
+                {t('quota.exhaustedText', { permit: permit.reference })}
               </Callout>
             )}
             {!expired && !exhausted && percent >= 90 && (
-              <Callout tone="warn" title="Quota almost used">
-                Only {formatM3(remaining, locale)} m³ ({formatM3(100 - percent, locale)}%) is left on {permit.reference}
-                .
+              <Callout tone="warn" title={t('quota.almostTitle')}>
+                {t('quota.almostText', {
+                  remaining: m3(remaining),
+                  percent: formatM3(100 - percent, locale),
+                  permit: permit.reference,
+                })}
+              </Callout>
+            )}
+            {!expired && daysLeft <= 30 && (
+              <Callout tone="warn" title={t('quota.expiresSoonTitle', { days: daysLeft })}>
+                {t('quota.expiresSoonText', { permit: permit.reference, date: formatDate(permit.validUntil, locale) })}
               </Callout>
             )}
 
-            <section className={styles.kpiGrid} aria-label="Quota summary">
-              <div className={styles.kpi}>
-                <h2 className={styles.kpiLabel}>Total allocated quota</h2>
-                <div className={styles.kpiValue}>
-                  {formatM3(allocated, locale)}
-                  <small>m³</small>
-                </div>
-                <p className={styles.kpiNote}>Permit {permit.reference}</p>
-              </div>
-              <div className={styles.kpi}>
-                <h2 className={styles.kpiLabel}>Quota used</h2>
-                <div className={styles.kpiValue}>
-                  {formatM3(used, locale)}
-                  <small>m³</small>
-                </div>
-                <p className={styles.kpiNote}>
-                  {formatM3(percent, locale)}% utilised · {approvedCount} approved{' '}
-                  {approvedCount === 1 ? 'entry' : 'entries'}
-                </p>
-              </div>
-              <div
-                className={`${styles.kpi} ${tone === 'ok' ? styles.kpiOk : tone === 'warn' ? styles.kpiWarn : styles.kpiCrit}`}
+            <StatTiles
+              label={t('ui.summary')}
+              tiles={[
+                {
+                  id: 'permit',
+                  icon: 'file',
+                  label: t('quota.kpi.permit'),
+                  value: <span className={styles.mono}>{permit.reference}</span>,
+                  tone: expired ? 'crit' : daysLeft <= 30 ? 'warn' : 'ok',
+                  hint: (
+                    <>
+                      {permit.siteName} · {permit.species.join(', ')}
+                      <br />
+                      <Badge tone={expired ? 'crit' : daysLeft <= 30 ? 'warn' : 'ok'}>
+                        {expired
+                          ? t('quota.notActive')
+                          : t('quota.validUntil', { date: formatDate(permit.validUntil, locale) })}
+                      </Badge>
+                    </>
+                  ),
+                },
+                {
+                  id: 'allocated',
+                  icon: 'chart',
+                  label: t('quota.kpi.allocated'),
+                  value: m3(allocated),
+                  hint: t('quota.kpi.allocatedHint'),
+                },
+                {
+                  id: 'used',
+                  icon: 'axe',
+                  label: t('quota.kpi.used'),
+                  value: m3(used),
+                  hint: t('quota.kpi.usedHint', { percent: formatM3(percent, locale), count: approvedCount }),
+                },
+                {
+                  id: 'remaining',
+                  icon: 'tree',
+                  label: t('quota.kpi.remaining'),
+                  value: m3(remaining),
+                  tone: tone === 'ok' ? 'ok' : tone === 'warn' ? 'warn' : 'crit',
+                  hint: (
+                    <Meter
+                      value={Math.min(100, percent)}
+                      label={t('ui.percentUsed', { percent: formatM3(percent, locale) })}
+                      warnAt={80}
+                      critAt={100}
+                    />
+                  ),
+                },
+              ]}
+            />
+
+            <section aria-labelledby="entries-title">
+              <h2 id="entries-title" className={styles.sectionTitle}>
+                {t('quota.entriesTitle')}
+              </h2>
+              <p className={styles.sectionText}>{t('quota.entriesText')}</p>
+              <FilterBar
+                search={{
+                  label: t('common.search'),
+                  value: search,
+                  onChange: setSearch,
+                  placeholder: t('quota.searchHint'),
+                }}
+                activeCount={status ? 1 : 0}
+                onClear={status || search ? () => (setStatus(''), setSearch('')) : undefined}
+                summary={t('ui.showing', { count: rows.length, total: permitEntries.length })}
+                actions={
+                  <Button
+                    variant="secondary"
+                    leftIcon={<Icon name="download" />}
+                    onClick={exportCsv}
+                    disabled={!rows.length}
+                  >
+                    {t('ui.exportCsv')}
+                  </Button>
+                }
               >
-                <h2 className={styles.kpiLabel}>Remaining quota</h2>
-                <div className={styles.kpiValue}>
-                  {formatM3(remaining, locale)}
-                  <small>m³</small>
-                </div>
-                <div
-                  className={styles.bar}
-                  role="progressbar"
-                  aria-label="Quota utilisation"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.min(100, Math.round(percent))}
-                >
-                  <div
-                    className={`${styles.barFill} ${tone === 'ok' ? styles.fillOk : tone === 'warn' ? styles.fillWarn : styles.fillCrit}`}
-                    style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
-                  />
-                </div>
-                <div className={styles.barScale}>
-                  <span>0%</span>
-                  <span>{formatM3(percent, locale)}% used</span>
-                  <span>100%</span>
-                </div>
-              </div>
-              <div className={styles.kpi}>
-                <h2 className={styles.kpiLabel}>Permit</h2>
-                <div className={styles.kpiValue}>
-                  <span className={styles.mono}>{permit.reference}</span>
-                </div>
-                <p className={styles.kpiNote}>{permit.siteName}</p>
-                <p className={styles.kpiNote}>
-                  <Badge tone={expired ? 'crit' : 'ok'}>{expired ? 'Not active' : 'Active'}</Badge> Valid until{' '}
-                  {formatDate(permit.validUntil, locale)}
-                </p>
-              </div>
-            </section>
-
-            <Card
-              flush
-              title="Recorded felling entries"
-              subtitle="Approved and blocked entries for this permit. Entries cannot be edited or deleted."
-            >
-              <div className={styles.toolbar}>
-                <TextField
-                  label="Search"
-                  icon="search"
-                  placeholder="Entry no., species or site"
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setPage(1);
-                  }}
-                />
                 <SelectField
-                  label="Status"
-                  options={[
-                    { value: 'ALL', label: 'All statuses' },
-                    { value: 'APPROVED', label: 'Approved' },
-                    { value: 'BLOCKED', label: 'Blocked' },
-                  ]}
+                  label={t('quota.col.status')}
                   value={status}
-                  onChange={(e) => {
-                    setStatus(e.target.value as StatusFilter);
-                    setPage(1);
-                  }}
+                  onChange={(e) => setStatus(e.target.value as StatusFilter)}
+                  options={[
+                    { value: '', label: t('quota.allStatuses', { count: permitEntries.length }) },
+                    { value: 'APPROVED', label: `${t('quota.status.APPROVED')} (${approvedCount})` },
+                    { value: 'BLOCKED', label: `${t('quota.status.BLOCKED')} (${blockedCount})` },
+                  ]}
                 />
-                <span className={styles.toolbarCount} aria-live="polite">
-                  {rows.length} {rows.length === 1 ? 'entry' : 'entries'}
-                </span>
-              </div>
+              </FilterBar>
 
-              {permitEntries.length === 0 ? (
-                <div className={styles.empty}>
-                  <Icon name="axe" size={28} />
-                  <h3>No felling records logged yet — {formatM3(remaining, locale)} m³ available</h3>
-                  <p>Record the first felling entry to start tracking quota use on this permit.</p>
-                  {canRecord && (
-                    <Button leftIcon={<Icon name="plus" />} onClick={openDialog}>
-                      Record first felling entry
-                    </Button>
-                  )}
-                </div>
-              ) : rows.length === 0 ? (
-                <div className={styles.empty}>
-                  <h3>No entries match your search</h3>
-                  <p>Clear the search or change the status filter.</p>
-                </div>
-              ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Entry</th>
-                        <th scope="col" aria-sort={ariaSort('fellingDate')}>
-                          <button type="button" className={styles.sortBtn} onClick={() => toggleSort('fellingDate')}>
-                            Felling date {sort.key === 'fellingDate' ? (sort.dir === 'asc' ? '↑' : '↓') : ''}
-                          </button>
-                        </th>
-                        <th scope="col">Site</th>
-                        <th scope="col">Species</th>
-                        <th scope="col" className={styles.num} aria-sort={ariaSort('volumeM3')}>
-                          <button type="button" className={styles.sortBtn} onClick={() => toggleSort('volumeM3')}>
-                            Volume (m³) {sort.key === 'volumeM3' ? (sort.dir === 'asc' ? '↑' : '↓') : ''}
-                          </button>
-                        </th>
-                        <th scope="col" className={styles.num}>
-                          Remaining after
-                        </th>
-                        <th scope="col">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visible.map((e) => (
-                        <EntryRow key={e.id} entry={e} locale={locale} />
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {rows.length > 0 && (
-                <div className={styles.pager}>
-                  <span>
-                    Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, rows.length)} of{' '}
-                    {rows.length}
-                  </span>
-                  <div className={styles.pagerBtns}>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={currentPage <= 1}
-                      onClick={() => setPage(currentPage - 1)}
-                    >
-                      Previous
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={currentPage >= pageCount}
-                      onClick={() => setPage(currentPage + 1)}
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </Card>
+              <DataTable
+                caption={t('quota.entriesTitle')}
+                minWidth={820}
+                empty={
+                  permitEntries.length === 0 ? (
+                    <EmptyState
+                      icon="axe"
+                      title={t('quota.noEntries', { remaining: m3(remaining) })}
+                      text={t('quota.noEntriesHint')}
+                      action={
+                        canRecord && (
+                          <Button leftIcon={<Icon name="plus" />} onClick={openDialog}>
+                            {t('quota.recordFirst')}
+                          </Button>
+                        )
+                      }
+                    />
+                  ) : (
+                    <EmptyState title={t('ui.noMatch')} text={t('ui.noMatchHint')} />
+                  )
+                }
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">{t('quota.col.entry')}</th>
+                    <th scope="col">{t('quota.col.date')}</th>
+                    <th scope="col">{t('quota.col.site')}</th>
+                    <th scope="col">{t('quota.col.species')}</th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('quota.col.volume')}
+                    </th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('quota.col.after')}
+                    </th>
+                    <th scope="col">{t('quota.col.status')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((e) => (
+                    <EntryRow key={e.id} entry={e} />
+                  ))}
+                </tbody>
+              </DataTable>
+            </section>
+            <p className={styles.ruleNote}>{t('quota.ruleNote')}</p>
           </>
         )}
       </div>
-
-      {permit && (
-        <div className={styles.stickyBar}>
-          <div>
-            <span className={styles.stickyLabel}>Remaining quota</span>
-            <span className={styles.stickyValue}>{formatM3(remaining, locale)} m³</span>
-          </div>
-          <Button onClick={openDialog} disabled={!canRecord}>
-            Record felling
-          </Button>
-        </div>
-      )}
 
       <RecordFellingDialog
         key={dialogKey}
@@ -370,40 +351,34 @@ export function QuotaTrackingPage() {
         permits={permits}
         defaultPermitId={selectedPermitId}
         onRecorded={(result) => {
-          setChosen(result.permit.id);
-          setSaved(
-            `Felling entry ${result.entry.reference} recorded. ${formatM3(result.entry.remainingAfterM3, locale)} m³ of quota remains.`,
-          );
+          setChosen(result.permit.id, { replace: true });
+          setSaved(t('quota.saved', { entry: result.entry.reference, remaining: m3(result.entry.remainingAfterM3) }));
           refresh();
         }}
         onStale={refresh}
       />
-    </div>
+    </PageBody>
   );
 }
 
-function EntryRow({ entry, locale }: { entry: FellingEntry; locale: string }) {
+function EntryRow({ entry }: { entry: FellingEntry }) {
+  const t = useT();
+  const locale = useLocale();
   const blocked = entry.status === 'BLOCKED';
   return (
-    <tr className={blocked ? styles.rowBlocked : undefined}>
-      <td data-label="Entry">
-        <span className={styles.mono}>{entry.reference}</span>
-      </td>
-      <td data-label="Felling date">{formatDate(entry.fellingDate, locale)}</td>
-      <td data-label="Site">{entry.siteName}</td>
-      <td data-label="Species">
+    <tr className={blocked ? tableStyles.rowCrit : undefined}>
+      <td className={tableStyles.mono}>{entry.reference}</td>
+      <td>{formatDate(entry.fellingDate, locale)}</td>
+      <td>{entry.siteName}</td>
+      <td>
         {entry.species}
-        <span className={styles.sub}>{entry.logCount} logs</span>
+        <span className={tableStyles.sub}>{t('quota.logs', { count: entry.logCount })}</span>
       </td>
-      <td data-label="Volume (m³)" className={styles.num}>
-        {formatM3(entry.volumeM3, locale)}
-      </td>
-      <td data-label="Remaining after" className={styles.num}>
-        {formatM3(entry.remainingAfterM3, locale)}
-      </td>
-      <td data-label="Status">
-        <Badge tone={blocked ? 'crit' : 'ok'}>{blocked ? 'Blocked' : 'Approved'}</Badge>
-        {blocked && entry.blockedReason && <span className={styles.reason}>{entry.blockedReason}</span>}
+      <td className={tableStyles.num}>{formatM3(entry.volumeM3, locale)}</td>
+      <td className={tableStyles.num}>{formatM3(entry.remainingAfterM3, locale)}</td>
+      <td>
+        <Badge tone={blocked ? 'crit' : 'ok'}>{t(`quota.status.${entry.status}`)}</Badge>
+        {blocked && entry.blockedReason && <span className={tableStyles.sub}>{entry.blockedReason}</span>}
       </td>
     </tr>
   );

@@ -1,5 +1,5 @@
 import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
-import { companyToday } from '@/shared/lib/dates';
+import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
 import type {
@@ -63,7 +63,8 @@ export function describeQuotaError(error: unknown): QuotaApiFailure {
 // ---------------------------------------------------------------------------------------------
 // Mock data (only used while NEXT_PUBLIC_USE_MOCK_API=true). Ids match the FR-08 sample permits.
 // ---------------------------------------------------------------------------------------------
-const MOCK_KEY = 'fr06-quota-v1';
+// v2: dates match FR-05 permits, and every used m³ is backed by felling entries.
+const MOCK_KEY = 'fr06-quota-v2';
 
 function seed(): QuotaServerState {
   const year = new Date().getFullYear();
@@ -89,7 +90,7 @@ function seed(): QuotaServerState {
       usedM3: 38,
       status: 'ACTIVE',
       validFrom: `${year}-01-01`,
-      validUntil: `${year}-12-31`,
+      validUntil: addDays(companyToday(), 21),
       version: 1,
     },
     {
@@ -101,7 +102,7 @@ function seed(): QuotaServerState {
       usedM3: 26.8,
       status: 'ACTIVE',
       validFrom: `${year}-01-01`,
-      validUntil: `${year}-12-31`,
+      validUntil: `${year + 1}-03-31`,
       version: 1,
     },
     {
@@ -174,6 +175,9 @@ function seed(): QuotaServerState {
     mk(1, 'FP-2026-001', `${year}-02-10`, 'Teak', 4, 4.4, 4.4, 120),
     mk(8, 'FP-2026-005', `${year}-04-02`, 'Mahogany', 15, 40, 40, 40),
     mk(7, 'FP-2026-003', `${year}-03-29`, 'Hora', 10, 26.8, 26.8, 65),
+    mk(10, 'FP-2026-002', `${year}-05-14`, 'Mahogany', 11, 20, 38, 90),
+    mk(9, 'FP-2026-002', `${year}-04-22`, 'Mahogany', 9, 18, 18, 90),
+    { ...mk(6, 'FP-2025-019', `${year - 1}-09-12`, 'Teak', 14, 22, 22, 55), reference: `FEL-${year - 1}-0006` },
   ];
   return { permits, entries, processed: {} };
 }
