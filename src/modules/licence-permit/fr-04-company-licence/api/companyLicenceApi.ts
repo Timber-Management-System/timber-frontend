@@ -1,13 +1,25 @@
+
 import type {
   CompanyLicence,
   CompanyLicenceFormData,
+  LicenceDocument,
   LicenceStatus,
 } from "../types/companyLicence";
+
+// Document validation settings
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+const ALLOWED_FILE_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+];
 
 // Calculate licence status based on expiry date
 export function getLicenceStatus(
   expiryDate: string
 ): LicenceStatus {
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -80,6 +92,7 @@ let licences: CompanyLicence[] = [
 // Get all company licences
 export async function getCompanyLicences():
   Promise<CompanyLicence[]> {
+
   return licences.map((licence) => ({
     ...licence,
     status: getLicenceStatus(licence.expiryDate),
@@ -90,6 +103,7 @@ export async function getCompanyLicences():
 export async function getCompanyLicenceById(
   id: string
 ): Promise<CompanyLicence | undefined> {
+
   const licence = licences.find(
     (item) => item.id === id
   );
@@ -108,6 +122,7 @@ export async function getCompanyLicenceById(
 export async function createCompanyLicence(
   data: CompanyLicenceFormData
 ): Promise<CompanyLicence> {
+
   const newLicence: CompanyLicence = {
     ...data,
     id: crypto.randomUUID(),
@@ -125,6 +140,7 @@ export async function updateCompanyLicence(
   id: string,
   data: CompanyLicenceFormData
 ): Promise<CompanyLicence> {
+
   const existingLicence = licences.find(
     (licence) => licence.id === id
   );
@@ -144,4 +160,116 @@ export async function updateCompanyLicence(
   );
 
   return updatedLicence;
+}
+
+// ==========================================
+// SUPPORTING DOCUMENT MANAGEMENT
+// ==========================================
+
+// Validate supporting document
+export function validateLicenceDocument(
+  file: File
+): void {
+
+  if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+    throw new Error(
+      "Only PDF, JPG, JPEG and PNG files are allowed."
+    );
+  }
+
+  if (file.size === 0) {
+    throw new Error(
+      "The selected file is empty."
+    );
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    throw new Error(
+      "File size must not exceed 5 MB."
+    );
+  }
+}
+
+// Upload a supporting document
+export async function uploadLicenceDocument(
+  licenceId: string,
+  file: File
+): Promise<CompanyLicence> {
+
+  // Validate selected file
+  validateLicenceDocument(file);
+
+  // Find the company licence
+  const existingLicence = licences.find(
+    (licence) => licence.id === licenceId
+  );
+
+  if (!existingLicence) {
+    throw new Error("Company licence not found");
+  }
+
+  // Create a new document record
+  const newDocument: LicenceDocument = {
+    id: crypto.randomUUID(),
+    fileName: file.name,
+    fileUrl: URL.createObjectURL(file),
+  };
+
+  // Attach document to the existing licence
+  const updatedLicence: CompanyLicence = {
+    ...existingLicence,
+
+    documents: [
+      ...existingLicence.documents,
+      newDocument,
+    ],
+
+    status: getLicenceStatus(
+      existingLicence.expiryDate
+    ),
+  };
+
+  // Update mock licence records
+  licences = licences.map((licence) =>
+    licence.id === licenceId
+      ? updatedLicence
+      : licence
+  );
+
+  return updatedLicence;
+}
+
+// Get all documents belonging to a licence
+export async function getLicenceDocuments(
+  licenceId: string
+): Promise<LicenceDocument[]> {
+
+  const licence = licences.find(
+    (item) => item.id === licenceId
+  );
+
+  if (!licence) {
+    throw new Error("Company licence not found");
+  }
+
+  return [...licence.documents];
+}
+
+// Get a specific supporting document
+export async function getLicenceDocumentById(
+  licenceId: string,
+  documentId: string
+): Promise<LicenceDocument | undefined> {
+
+  const licence = licences.find(
+    (item) => item.id === licenceId
+  );
+
+  if (!licence) {
+    throw new Error("Company licence not found");
+  }
+
+  return licence.documents.find(
+    (document) => document.id === documentId
+  );
 }

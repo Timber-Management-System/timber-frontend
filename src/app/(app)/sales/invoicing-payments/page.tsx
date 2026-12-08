@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { InvoicingPage } from '@/modules/sales/fr-39-invoicing-payments';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Invoices & payments"
-      requirement="FR-39"
-      codeFolder="src/modules/sales/fr-39-invoicing-payments"
-    />
-  );
+  return <InvoicingPage />;
 }

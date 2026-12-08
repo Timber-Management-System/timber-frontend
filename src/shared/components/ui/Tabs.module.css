@@ -1,0 +1,38 @@
+/* Same look as LinkTabs, for buttons instead of links. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--tt-border-default);
+  scrollbar-width: none;
+}
+
+.tab {
+  flex-shrink: 0;
+  margin-bottom: -1px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--tt-text-muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--tt-text-primary);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: -2px;
+}
+
+.active {
+  border-bottom-color: var(--tt-green-500);
+  color: var(--tt-green-700);
+  font-weight: 700;
+}

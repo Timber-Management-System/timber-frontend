@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { DeliveryNotesPage } from '@/modules/transport/fr-21-delivery-notes';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Delivery notes"
-      requirement="FR-21"
-      codeFolder="src/modules/transport/fr-21-delivery-notes"
-    />
-  );
+  return <DeliveryNotesPage />;
 }
