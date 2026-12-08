@@ -6,7 +6,8 @@ const TIME_ZONE = process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Colombo';
 
 /** Intl locale for a UI language: Sinhala / Tamil as used in Sri Lanka. */
 export function intlLocale(locale: string): string {
-  return locale === 'si' ? 'si-LK' : locale === 'ta' ? 'ta-LK' : 'en-LK';
+  // en-GB, not en-LK: browsers without en-LK data fall back to US month/day order (12/31/2026).
+  return locale === 'si' ? 'si-LK' : locale === 'ta' ? 'ta-LK' : 'en-GB';
 }
 
 export function formatTime(iso: string, locale: string): string {
