@@ -1,0 +1,227 @@
+/* FR-39 invoices & payments. Tokens only. */
+.message:not(:empty) {
+  margin-bottom: 14px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rule {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--tt-warn-line);
+  border-radius: var(--radius-control);
+  background: var(--warn-soft);
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--tt-danger-700);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/* Invoice lines and allocation tables inside popups and documents */
+.lines {
+  overflow-x: auto;
+}
+
+.linesTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.linesTable th,
+.linesTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+  text-align: left;
+}
+
+.linesTable thead th {
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.linesTable .num {
+  text-align: right;
+}
+
+.linesTable tfoot th {
+  font-weight: 600;
+  text-align: right;
+}
+
+.totalRow th,
+.totalRow td {
+  color: var(--tt-text-primary);
+  font-weight: 800;
+}
+
+.allocation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+}
+
+.allocation legend {
+  padding: 0 4px;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.amountInput {
+  width: 140px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.amountInput:focus-visible {
+  border-color: var(--tt-green-500);
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 1px;
+}
+
+/* Printable documents (S-08.7 invoice, S-08.23 receipt) */
+.docHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--tt-green-700);
+}
+
+.docCompany {
+  margin: 0;
+  color: var(--tt-green-900);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.docTitle {
+  text-align: right;
+}
+
+.docTitle h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.docTitle p {
+  margin: 4px 0 0;
+}
+
+.docMeta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.docLabel {
+  margin: 0 0 4px;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.docStrong {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-weight: 700;
+}
+
+.docFoot {
+  margin: 20px 0 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.receiptLine {
+  margin: 0 0 16px;
+  color: var(--tt-text-primary);
+  font-size: var(--text-md);
+}
+
+.related {
+  margin-top: 20px;
+}
+
+.h3 {
+  margin: 0 0 10px;
+  color: var(--tt-text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.plainList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 760px) {
+  .formRow,
+  .docMeta {
+    grid-template-columns: 1fr;
+  }
+
+  .docTitle {
+    text-align: left;
+  }
+}

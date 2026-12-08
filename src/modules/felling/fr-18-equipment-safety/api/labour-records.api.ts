@@ -6,7 +6,7 @@
 import { api } from '@/shared/lib/api-client';
 
 import type { LabourRecord, LabourRecordInput } from '../types/labour-record.types';
-import type { Fr18User } from '../types/roles.types';
+import type { Fr18User } from '../types/user.types';
 import { hoursBetween } from '../utils/time';
 
 import { mockDelay as delay, nextMockReference, USE_MOCK } from './config';
@@ -174,12 +174,12 @@ export async function createLabourRecord(input: LabourRecordInput, user: Fr18Use
 }
 
 /** Updates the details; the status is kept. */
-export async function updateLabourRecord(id: string, input: LabourRecordInput): Promise<LabourRecord> {
+export async function updateLabourRecord(id: string, input: LabourRecordInput, user: Fr18User): Promise<LabourRecord> {
   if (USE_MOCK) {
     await delay();
     return mockStore.update(id, (r) => {
       requireStatus(r, ['DRAFT', 'SUBMITTED']);
-      return withDerived({ ...r, ...input });
+      return withDerived({ ...r, ...input, lastEditedBy: user.name });
     });
   }
   return api.put<LabourRecord>(`${ENDPOINT}/${id}`, input);
@@ -201,10 +201,10 @@ export async function approveLabourRecord(id: string, user: Fr18User): Promise<L
   return api.post<LabourRecord>(`${ENDPOINT}/${id}/approve`);
 }
 
-export async function returnLabourRecord(id: string, note: string): Promise<LabourRecord> {
+export async function returnLabourRecord(id: string, note: string, user: Fr18User): Promise<LabourRecord> {
   if (USE_MOCK) {
     await delay();
-    return mockStore.update(id, (r) => mockReturn(r, note));
+    return mockStore.update(id, (r) => mockReturn(r, note, user));
   }
   return api.post<LabourRecord>(`${ENDPOINT}/${id}/return`, { note });
 }

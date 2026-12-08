@@ -19,16 +19,6 @@
   font-family: var(--font-mono);
 }
 
-.notice {
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--warn-line);
-  border-radius: var(--radius-control);
-  background: var(--warn-soft);
-  color: var(--warn-fg);
-  font-size: var(--text-sm);
-}
-
 @media (max-width: 520px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);

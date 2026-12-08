@@ -1,11 +1,11 @@
 # FR-18 tests
 
-The test runner is **not decided yet** (see `docs/decisions/`). The logic is kept in pure functions so it is easy
-to test once a runner is chosen:
+Run `npm test` (Node's built-in runner). `permissions.test.ts` covers the access rules. The rest of the logic is
+also kept in pure functions, so these are the next candidates:
 
 | File                                | What to unit-test                                                           |
 | ----------------------------------- | --------------------------------------------------------------------------- |
-| `permissions/fr18-permissions.ts`   | Role × status → allowed actions; incident transitions per role              |
+| `permissions/fr18-permissions.ts`   | Access × status → allowed actions; incident transitions (tested)            |
 | `schemas/equipment-usage.schema.ts` | Every validation rule                                                       |
 | `schemas/labour-record.schema.ts`   | Every validation rule; absent/leave clears times and overtime               |
 | `schemas/safety-incident.schema.ts` | Every validation rule; status-change note required                          |
@@ -27,10 +27,11 @@ Same popups and approval workflow as Equipment usage (Draft → Submitted → Ap
 
 ## Manual checks: Safety incidents
 
-| Role                                    | Expected                                                                                                                                     |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Field supervisor (A C R U)              | **Report incident**. Edit while _Reported_ / _Under investigation_. **Update status** along the steps below, including **Closed** (needs A). |
-| Admin, Management, Compliance, Yard (R) | Read-only banner; **View → Close** only.                                                                                                     |
+| Sign in as                                      | Expected                                                                                                                                     |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Forestry supervisor, `asela@` (C R U A)         | **Report incident**. Edit while _Reported_ / _Under investigation_. **Update status** along the steps below, including **Closed** (needs A). |
+| Field team, `kasun@` (C R U)                    | As above, but no **Closed** step.                                                                                                            |
+| Admin, Management, Compliance, Yard manager (R) | Read-only banner; **View → Close** only.                                                                                                     |
 
 1. Report incident → Save → _Reported_ (the date and time default to now; a future time today is rejected).
 2. Update status → _Under investigation_ (note required) → _Action required_ (the note becomes the corrective
@@ -46,15 +47,17 @@ Same popups and approval workflow as Equipment usage (Draft → Submitted → Ap
 
 ## Manual checks: Equipment usage
 
-Use the **Preview as role** box (mock mode only) to switch roles.
+To try a role, sign in as one of the demo accounts in `src/shared/lib/mock/users.mock.ts` (password `Timber@123`).
+What each user may do comes from their session's "trees-felling" permissions, not from the role name.
 
-### Permissions (proposal §12, "Trees and felling")
+### Permissions (session permission matrix, "trees-felling")
 
-| Role                                    | Expected                                                                                                                      |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Field supervisor (A C R U)              | "New usage record" visible. Edit on Draft/Submitted. Submit on Draft. Approve / Return on Submitted. Void on Draft/Submitted. |
-| Admin, Management, Compliance, Yard (R) | Read-only banner. No "New" button, no Edit, no action buttons in the detail view.                                             |
-| Transport, Sales, Accountant (–)        | "No access" message; no records shown.                                                                                        |
+| Sign in as                                      | Expected                                                                                                                      |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Forestry supervisor, `asela@` (C R U A)         | "New usage record" visible. Edit on Draft/Submitted. Submit on Draft. Approve / Return on Submitted. Void on Draft/Submitted. |
+| Field team, `kasun@` (C R U)                    | As above, but no Approve / Return.                                                                                            |
+| Admin, Management, Compliance, Yard manager (R) | Read-only banner. No "New" button, no Edit, no action buttons in the detail view.                                             |
+| Transport, Sales, Accountant (–)                | The page is blocked by the route guard ("No access" if opened anyway); no records shown.                                      |
 
 ### Popups (all centred, same header / body / footer layout, dark background overlay)
 
@@ -65,15 +68,24 @@ Use the **Preview as role** box (mock mode only) to switch roles.
 | Edit record      | "Edit" in the table or in View (supervisor, Draft/Submitted) | Cancel · **Update**                           | Form pre-filled. Update keeps the status, closes the popup, and the row shows the new values.    |
 
 - A failed save keeps the popup open and shows an error; nothing typed is lost.
-- Cancel, Escape or a click on the overlay closes without saving (not while saving).
+- Cancel, Escape or the close button closes without saving (not while saving). A click on the overlay does not
+  close the popup, so typed data is not lost (shared Dialog).
 
 ### Workflow
 
-1. New record → **Save** → row shows _Draft_.
-2. Open it → **Submit for approval** → _Submitted_.
+1. New record (the **New usage record** button top right of the page) → **Save** → row shows _Draft_.
+2. Open it → **Submit for approval** → _Submitted_; the row gets the amber "needs action" edge.
 3. **Return for correction** needs a reason → back to _Draft_, with the note shown in the detail and edit form.
 4. Submit again → **Approve** → _Approved_. The record is locked: no Edit and no Void.
-5. Void a Draft/Submitted record → the reason is required; the row shows _Void_ (struck through); the record is never removed (BR-09).
+5. Void a Draft/Submitted record → the reason is required; the row shows _Void_; the record is never removed (BR-09).
+
+### Four-eyes (BR-07)
+
+1. Sign in as the forestry supervisor (`asela@`), add a record and submit it → no **Approve** / **Return**; the popup
+   says someone else must approve it.
+2. As the field team (`kasun@`), add and submit a record; sign in as `asela@` → **Approve** is there.
+3. As `asela@`, edit a submitted record someone else entered → Approve disappears (they changed it last).
+4. Safety incidents: the person who reported an incident cannot **Close** it once it is _Resolved_.
 
 ### Validation
 

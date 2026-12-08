@@ -7,11 +7,12 @@
 import { useState } from 'react';
 
 import { Button, type ButtonVariant } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { TextAreaField } from '@/shared/components/ui/TextAreaField';
 
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 
 import { Dialog } from './Dialog';
-import { describedBy, fieldStyles, FormField } from './FormField';
 
 import styles from './ConfirmDialog.module.css';
 
@@ -45,6 +46,7 @@ function ConfirmBody({
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
+  const t = useFr18T();
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -84,23 +86,15 @@ function ConfirmBody({
     >
       {text && <p className={styles.text}>{text}</p>}
       {reasonLabel && (
-        <FormField htmlFor="fr18-confirm-reason" label={reasonLabel} error={reasonError}>
-          <textarea
-            id="fr18-confirm-reason"
-            className={fieldStyles.control}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            aria-invalid={Boolean(reasonError)}
-            aria-describedby={describedBy('fr18-confirm-reason', { error: Boolean(reasonError) })}
-            autoFocus
-          />
-        </FormField>
+        <TextAreaField
+          label={reasonLabel}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          error={reasonError && t(reasonError.key, reasonError.params)}
+          autoFocus
+        />
       )}
-      {failed && (
-        <p role="alert" className={fieldStyles.error}>
-          {t('common.actionError')}
-        </p>
-      )}
+      {failed && <Callout tone="crit">{t('common.actionError')}</Callout>}
       <div className={styles.actions}>
         <Button variant="secondary" onClick={onClose} disabled={busy}>
           {t('common.cancel')}

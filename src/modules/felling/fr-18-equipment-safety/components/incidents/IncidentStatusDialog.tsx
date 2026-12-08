@@ -3,15 +3,18 @@
 /**
  * "Update status" popup: moves an incident one step along
  *   REPORTED → UNDER_INVESTIGATION → ACTION_REQUIRED / RESOLVED → CLOSED
- * Only the steps the role may take are offered (allowedIncidentTransitions). A note is always required,
+ * Only the steps the user may take are offered (allowedIncidentTransitions). A note is always required,
  * so the status history explains every change. Closing needs approve (A) and is final.
  */
 import { useState } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
 import { Icon } from '@/shared/components/ui/Icon';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextAreaField } from '@/shared/components/ui/TextAreaField';
 
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 import { allowedIncidentTransitions } from '../../permissions/fr18-permissions';
 import { hasErrors, type FieldErrors } from '../../schemas/common';
 import {
@@ -19,23 +22,23 @@ import {
   validateIncidentStatusChange,
   type IncidentStatusFormValues,
 } from '../../schemas/safety-incident.schema';
-import type { Fr18Role } from '../../types/roles.types';
+import type { Fr18User } from '../../types/user.types';
 import type { IncidentStatus, SafetyIncident } from '../../types/safety-incident.types';
 import confirmStyles from '../common/ConfirmDialog.module.css';
 import detailStyles from '../common/detail.module.css';
 import { Dialog } from '../common/Dialog';
-import { describedBy, fieldStyles, FormField } from '../common/FormField';
 
 import { IncidentStatusBadge } from './badges';
 
 interface Props {
   incident: SafetyIncident | null;
-  role: Fr18Role;
+  user: Fr18User;
   onConfirm: (next: IncidentStatus, note: string) => Promise<unknown>;
   onClose: () => void;
 }
 
-export function IncidentStatusDialog({ incident, role, onConfirm, onClose }: Props) {
+export function IncidentStatusDialog({ incident, user, onConfirm, onClose }: Props) {
+  const t = useFr18T();
   return (
     <Dialog
       open={incident !== null}
@@ -43,13 +46,14 @@ export function IncidentStatusDialog({ incident, role, onConfirm, onClose }: Pro
       size="sm"
       title={incident ? t('incidents.statusChange.title', { reference: incident.reference }) : ''}
     >
-      {incident && <StatusForm incident={incident} role={role} onConfirm={onConfirm} onClose={onClose} />}
+      {incident && <StatusForm incident={incident} user={user} onConfirm={onConfirm} onClose={onClose} />}
     </Dialog>
   );
 }
 
-function StatusForm({ incident, role, onConfirm, onClose }: Props & { incident: SafetyIncident }) {
-  const options = allowedIncidentTransitions(role, incident);
+function StatusForm({ incident, user, onConfirm, onClose }: Props & { incident: SafetyIncident }) {
+  const t = useFr18T();
+  const options = allowedIncidentTransitions(user, incident);
   const [values, setValues] = useState<IncidentStatusFormValues>({ nextStatus: options[0] ?? '', note: '' });
   const [errors, setErrors] = useState<FieldErrors<IncidentStatusFormValues>>({});
   const [busy, setBusy] = useState(false);
@@ -87,22 +91,13 @@ function StatusForm({ incident, role, onConfirm, onClose }: Props & { incident: 
         {t('incidents.statusChange.current')}: <IncidentStatusBadge status={incident.status} />
       </p>
 
-      <FormField htmlFor="fr18-inc-next" label={t('incidents.statusChange.next')} error={errors.nextStatus}>
-        <select
-          id="fr18-inc-next"
-          className={fieldStyles.control}
-          value={values.nextStatus}
-          onChange={(event) => setValues({ ...values, nextStatus: event.target.value as IncidentStatus })}
-          aria-invalid={Boolean(errors.nextStatus)}
-          aria-describedby={describedBy('fr18-inc-next', { error: Boolean(errors.nextStatus) })}
-        >
-          {options.map((s) => (
-            <option key={s} value={s}>
-              {t(`incidents.statuses.${s}`)}
-            </option>
-          ))}
-        </select>
-      </FormField>
+      <SelectField
+        label={t('incidents.statusChange.next')}
+        value={values.nextStatus}
+        options={options.map((s) => ({ value: s, label: t(`incidents.statuses.${s}`) }))}
+        onChange={(event) => setValues({ ...values, nextStatus: event.target.value as IncidentStatus })}
+        error={errors.nextStatus && t(errors.nextStatus.key, errors.nextStatus.params)}
+      />
 
       {values.nextStatus === 'CLOSED' && (
         <p className={detailStyles.closed} role="note">
@@ -111,24 +106,16 @@ function StatusForm({ incident, role, onConfirm, onClose }: Props & { incident: 
         </p>
       )}
 
-      <FormField htmlFor="fr18-inc-note" label={noteLabel} error={errors.note}>
-        <textarea
-          id="fr18-inc-note"
-          className={fieldStyles.control}
-          value={values.note}
-          maxLength={INCIDENT_LIMITS.statusNote}
-          onChange={(event) => setValues({ ...values, note: event.target.value })}
-          aria-invalid={Boolean(errors.note)}
-          aria-describedby={describedBy('fr18-inc-note', { error: Boolean(errors.note) })}
-          autoFocus
-        />
-      </FormField>
+      <TextAreaField
+        label={noteLabel}
+        value={values.note}
+        maxLength={INCIDENT_LIMITS.statusNote}
+        onChange={(event) => setValues({ ...values, note: event.target.value })}
+        error={errors.note && t(errors.note.key, errors.note.params)}
+        autoFocus
+      />
 
-      {failed && (
-        <p role="alert" className={fieldStyles.error}>
-          {t('common.actionError')}
-        </p>
-      )}
+      {failed && <Callout tone="crit">{t('common.actionError')}</Callout>}
 
       <div className={confirmStyles.actions}>
         <Button variant="secondary" onClick={onClose} disabled={busy}>

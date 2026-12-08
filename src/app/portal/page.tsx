@@ -1,7 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { PortalHomePage } from '@/modules/sales/fr-42-customer-portal';
 
 export default function Page() {
-  return (
-    <PagePlaceholder title="Customer portal" requirement="FR-42" codeFolder="src/modules/sales/fr-42-customer-portal" />
-  );
+  return <PortalHomePage />;
 }

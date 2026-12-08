@@ -1,8 +1,25 @@
+/* Tokens only (src/styles/tokens/). Never write a hex value here. */
 .page {
   padding: 24px 28px 36px;
 }
 
 .message:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.banner {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-subtle);
+  color: var(--tt-text-secondary);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
   margin-bottom: 16px;
 }
 
@@ -14,11 +31,14 @@
   box-shadow: var(--shadow-card);
 }
 
-.empty {
+.card > p {
   margin: 0;
   padding: 32px 16px;
-  color: var(--tt-text-muted);
   text-align: center;
+}
+
+.muted {
+  color: var(--tt-text-muted);
 }
 
 .tableWrap {
@@ -28,7 +48,7 @@
 
 .table {
   width: 100%;
-  min-width: 600px;
+  min-width: 860px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -55,17 +75,52 @@
 
 .name {
   color: var(--tt-text-primary);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.note {
-  display: block;
+.scientific {
+  font-style: italic;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  width: 90px;
+  text-align: right;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--tt-divider);
   color: var(--tt-text-muted);
-  font-size: var(--text-xs);
+}
+
+.pager {
+  display: flex;
+  gap: 6px;
+}
+
+/* Popup form */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 @media (max-width: 760px) {
   .page {
-    padding: 16px 16px 28px;
+    padding: 18px 14px 28px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
   }
 }

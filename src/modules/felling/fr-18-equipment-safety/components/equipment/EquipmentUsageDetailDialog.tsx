@@ -2,13 +2,13 @@
 
 /**
  * "View record" popup for equipment usage: every field, read-only, plus its history.
- * The footer always has Close; workflow actions appear only for roles allowed by proposal §12.
+ * The footer always has Close; workflow actions appear only for users allowed by their session permissions.
  */
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 import type { EquipmentUsage } from '../../types/equipment-usage.types';
-import type { Fr18Role } from '../../types/roles.types';
+import type { Fr18User } from '../../types/user.types';
 import { formatDate, formatNumber } from '../../utils/time';
-import { DetailItem, DetailList } from '../common/DetailList';
+import { Details } from '../common/DetailList';
 import { Dialog } from '../common/Dialog';
 import { RecordStatusBadge } from '../common/RecordStatusBadge';
 import { WorkflowFooter, WorkflowHistory, WorkflowNotices, type WorkflowAction } from '../common/WorkflowParts';
@@ -17,7 +17,7 @@ import { ConditionBadge } from './badges';
 
 interface Props {
   record: EquipmentUsage | null;
-  role: Fr18Role;
+  user: Fr18User;
   busyAction: WorkflowAction | null;
   /** The last action started from this popup failed. */
   actionFailed?: boolean;
@@ -25,7 +25,8 @@ interface Props {
   onClose: () => void;
 }
 
-export function EquipmentUsageDetailDialog({ record, role, busyAction, actionFailed, onAction, onClose }: Props) {
+export function EquipmentUsageDetailDialog({ record, user, busyAction, actionFailed, onAction, onClose }: Props) {
+  const t = useFr18T();
   const f = (key: string) => t(`equipment.fields.${key}`);
 
   return (
@@ -37,33 +38,33 @@ export function EquipmentUsageDetailDialog({ record, role, busyAction, actionFai
       busy={busyAction !== null}
       footer={
         record && (
-          <WorkflowFooter record={record} role={role} busyAction={busyAction} onAction={onAction} onClose={onClose} />
+          <WorkflowFooter record={record} user={user} busyAction={busyAction} onAction={onAction} onClose={onClose} />
         )
       }
     >
       {record && (
         <>
-          <WorkflowNotices record={record} actionFailed={actionFailed} />
-          <DetailList>
-            <DetailItem label={f('usageDate')} value={formatDate(record.usageDate)} />
-            <DetailItem label={f('workOrderRef')} value={record.workOrderRef} mono />
-            <DetailItem label={f('site')} value={`${record.siteName} (${record.siteRef})`} wide />
-            <DetailItem label={f('equipmentType')} value={t(`equipment.types.${record.equipmentType}`)} />
-            <DetailItem label={f('equipmentCode')} value={record.equipmentCode} mono />
-            <DetailItem label={f('operatorName')} value={record.operatorName} wide />
-            <DetailItem label={f('startTime')} value={record.startTime} mono />
-            <DetailItem label={f('endTime')} value={record.endTime} mono />
-            <DetailItem label={f('hoursUsed')} value={formatNumber(record.hoursUsed)} mono />
-            <DetailItem
-              label={f('fuelLitres')}
-              value={record.fuelLitres === null ? '' : formatNumber(record.fuelLitres, 1)}
-              mono
-            />
-            <DetailItem label={f('condition')}>
-              <ConditionBadge condition={record.condition} />
-            </DetailItem>
-            <DetailItem label={f('notes')} value={record.notes} wide />
-          </DetailList>
+          <WorkflowNotices record={record} user={user} actionFailed={actionFailed} />
+          <Details
+            items={[
+              { label: f('usageDate'), value: formatDate(record.usageDate) },
+              { label: f('workOrderRef'), value: record.workOrderRef, mono: true },
+              { label: f('site'), value: `${record.siteName} (${record.siteRef})` },
+              { label: f('equipmentType'), value: t(`equipment.types.${record.equipmentType}`) },
+              { label: f('equipmentCode'), value: record.equipmentCode, mono: true },
+              { label: f('operatorName'), value: record.operatorName },
+              { label: f('startTime'), value: record.startTime, mono: true },
+              { label: f('endTime'), value: record.endTime, mono: true },
+              { label: f('hoursUsed'), value: formatNumber(record.hoursUsed), mono: true },
+              {
+                label: f('fuelLitres'),
+                value: record.fuelLitres === null ? '' : formatNumber(record.fuelLitres, 1),
+                mono: true,
+              },
+              { label: f('condition'), value: <ConditionBadge condition={record.condition} /> },
+              { label: f('notes'), value: record.notes, long: true },
+            ]}
+          />
           <WorkflowHistory record={record} />
         </>
       )}

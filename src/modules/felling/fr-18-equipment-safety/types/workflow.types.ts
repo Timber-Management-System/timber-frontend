@@ -15,6 +15,8 @@ export interface WorkflowRecord {
   reference: string;
   status: RecordStatus;
   recordedBy: string;
+  /** Who last changed the details (BR-07: they may not approve it either). */
+  lastEditedBy?: string;
   createdAt: string;
   updatedAt: string;
   submittedAt?: string;
