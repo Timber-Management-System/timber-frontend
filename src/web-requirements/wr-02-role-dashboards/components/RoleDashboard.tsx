@@ -22,12 +22,20 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** Morning / afternoon / evening in Sri Lanka time. */
 function partOfDay(): 'morning' | 'afternoon' | 'evening' {
   const hour = Number(
     new Intl.DateTimeFormat('en-GB', { hour: 'numeric', timeZone: 'Asia/Colombo' }).format(new Date()),
   );
   return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+}
+
+function todayDate(): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Asia/Colombo',
+  }).format(new Date());
 }
 
 /**
@@ -110,6 +118,10 @@ export function RoleDashboard() {
         greeting={t(`dashboard.greeting.${partOfDay()}`, { name: firstName })}
         intro={dashboard.intro}
         action={quickActions[0]}
+        secondaryAction={quickActions[1]}
+        todayLabel={todayDate()}
+        dateLabel=""
+        highlights={dashboard.kpis.slice(0, 3)}
         label={label}
       />
 

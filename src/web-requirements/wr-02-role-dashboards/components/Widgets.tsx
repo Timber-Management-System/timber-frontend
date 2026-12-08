@@ -102,16 +102,23 @@ export function KpiTile({ kpi, label }: { kpi: Kpi; label: Label }) {
   );
 }
 
-/** Option B hero: greeting, what this role looks after, and the most-used task as the main button. */
 export function WelcomeBanner({
   greeting,
   intro,
   action,
+  secondaryAction,
+  todayLabel,
+  dateLabel,
+  highlights = [],
   label,
 }: {
   greeting: string;
   intro?: string;
   action?: QuickAction;
+  secondaryAction?: QuickAction;
+  todayLabel: string;
+  dateLabel: string;
+  highlights?: Kpi[];
   label: Label;
 }) {
   return (
@@ -119,16 +126,57 @@ export function WelcomeBanner({
       <div className={styles.heroCopy}>
         <h2 className={styles.heroTitle}>{greeting}</h2>
         {intro && <p className={styles.heroText}>{label(intro)}</p>}
-        {action && (
-          <Link href={action.href} className={buttonClassName({ variant: 'primary' })}>
-            {label(action.label)}
-            <Icon name="arrowUpRight" size={16} />
-          </Link>
+
+        {(action || secondaryAction) && (
+          <div className={styles.heroActions}>
+            {action && (
+              <Link href={action.href} className={buttonClassName({ variant: 'primary' })}>
+                {label(action.label)}
+                <Icon name="arrowUpRight" size={16} />
+              </Link>
+            )}
+            {secondaryAction && (
+              <Link
+                href={secondaryAction.href}
+                className={[buttonClassName({ variant: 'ghost' }), styles.heroGhost].join(' ')}
+              >
+                {label(secondaryAction.label)}
+                <Icon name="chevronRight" size={16} />
+              </Link>
+            )}
+          </div>
         )}
       </div>
-      <span className={styles.heroArt} aria-hidden="true">
-        <Icon name="tree" size={52} strokeWidth={1.4} />
-      </span>
+
+      {highlights.length > 0 && (
+        <div className={styles.heroPanel}>
+          <div className={styles.panelHead}>
+            <span className={styles.panelDate}>{todayLabel}</span>
+          </div>
+
+          <ul className={styles.panelStats}>
+            {highlights.map((k) => {
+              const [value, unit] = splitUnit(k.value);
+              const warn = k.tone === 'warn' || k.tone === 'crit';
+
+              return (
+                <li key={k.label} className={warn ? styles.panelWarn : undefined}>
+                  <span className={styles.panelIcon} aria-hidden="true">
+                    <Icon name={kpiIcon(k.label)} size={20} />
+                  </span>
+
+                  <b>
+                    {value}
+                    {unit && <small>{unit}</small>}
+                  </b>
+
+                  <span className={styles.panelLabel}>{label(k.label)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
