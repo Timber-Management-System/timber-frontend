@@ -61,6 +61,8 @@
 }
 
 .headText {
-  flex: 1 1 auto;
+  /* Grow from a small base so a long subtitle wraps inside the header instead of pushing the
+     text onto its own line under the icon. */
+  flex: 1 1 240px;
   min-width: 0;
 }
