@@ -1,4 +1,54 @@
 {
+  "speciesPage": {
+    "title": "Protected Species",
+    "description": "Manage the species that are flagged as protected or restricted.",
+    "banner": "Protected species cannot be selected for felling or approved. The system blocks them automatically.",
+    "add": "Add Species",
+    "searchLabel": "Search species or scientific name",
+    "allStatuses": "All statuses",
+    "eyebrow": "Sites & Trees",
+    "addTitle": "Add species",
+    "editTitle": "Edit {name}",
+    "formDescription": "Enter the species details and who protects it.",
+    "addSubmit": "Add species",
+    "selectStatus": "Select a status",
+    "selectAuthority": "Select an authority",
+    "addedMsg": "{name} was added to the list.",
+    "updatedMsg": "{name} was updated.",
+    "showing": "Showing {from}–{to} of {total} species",
+    "section": {
+      "details": "Species details",
+      "protection": "Protection"
+    },
+    "field": {
+      "name": "Species name",
+      "scientificName": "Scientific name",
+      "status": "Status",
+      "authority": "Authority / Source"
+    },
+    "col": {
+      "name": "Species",
+      "scientificName": "Scientific name",
+      "status": "Status",
+      "authority": "Authority / Source",
+      "treesFlagged": "Trees flagged",
+      "updatedAt": "Last updated"
+    },
+    "status": {
+      "protected": "Protected",
+      "restricted": "Restricted"
+    },
+    "authority": {
+      "forest": "Forest Dept.",
+      "wildlife": "Wildlife Dept.",
+      "other": "Other"
+    },
+    "error": {
+      "duplicate": "This species is already on the list.",
+      "notFound": "This species was not found."
+    }
+  },
+
   "treeApprovalPage": {
     "title": "Tree Approval",
     "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",
@@ -737,6 +787,179 @@
       }
     }
   },
+  "fellingPermit": {
+    "breadcrumb": "Licence & permit",
+    "title": "Felling permits",
+    "description": "Permits from the Forest Department, their quota and what has been felled against them.",
+    "new": "New permit",
+    "newCrumb": "New",
+    "createTitle": "New felling permit",
+    "editTitle": "Edit {ref}",
+    "viewTitle": "Felling permit {ref}",
+    "searchHint": "Permit no, licence, site, species…",
+    "empty": "No felling permits yet",
+    "emptyHint": "Add the first permit from the Forest Department paper copy with New permit.",
+    "usedOf": "Quota used on {ref}",
+    "usedText": "{used} of {quota}",
+    "remainingText": "{remaining} left for felling.",
+    "ruleNote": "BR-01: no felling can be recorded against a permit unless it is approved, in date and has quota left. BR-09: permits are never deleted; quota changes are logged amendments.",
+    "blockedCallout": "Felling is blocked on this permit. Field teams can't record trees against it until it is renewed, reinstated or its quota is amended.",
+    "tabs": {
+      "felling": "Felling permits",
+      "licences": "Company licences",
+      "transport": "Transport permits",
+      "quota": "Quota tracking"
+    },
+    "kpi": {
+      "active": "Active permits",
+      "expiring": "Expiring in 30 days",
+      "blocked": "Blocked",
+      "blockedHint": "Expired, suspended or quota used up",
+      "pending": "Waiting for approval"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING": "Waiting for approval",
+      "ACTIVE": "Active",
+      "EXPIRING": "Expiring soon",
+      "QUOTA_USED": "Blocked – quota used",
+      "SUSPENDED": "Suspended",
+      "EXPIRED": "Expired",
+      "REJECTED": "Rejected"
+    },
+    "statusHelp": {
+      "DRAFT": "Not sent yet. Finish the details and send it for approval.",
+      "PENDING": "A Compliance Officer must approve it before felling can start.",
+      "ACTIVE": "Felling can be recorded against this permit.",
+      "EXPIRING": "Valid for less than 30 days. Start the renewal now.",
+      "QUOTA_USED": "The whole quota has been felled.",
+      "SUSPENDED": "Stopped by a Compliance Officer. See the decision note.",
+      "EXPIRED": "Past its last valid day.",
+      "REJECTED": "Not approved. See the decision note."
+    },
+    "field": {
+      "permitNo": "Permit number",
+      "licence": "Under licence",
+      "issuedBy": "Issued by",
+      "validFrom": "Valid from",
+      "validUntil": "Valid until",
+      "valid": "Valid",
+      "site": "Site",
+      "lots": "Lot(s)",
+      "species": "Species",
+      "approvedSpecies": "Approved species",
+      "quotaType": "Quota type",
+      "quota": "Quota (m³)",
+      "totalQuota": "Total quota (m³)",
+      "quotaTrees": "Number of trees",
+      "speciesQuota": "Quota per species",
+      "used": "Used",
+      "remaining": "Remaining (m³)",
+      "volumeMethod": "Volume method",
+      "status": "Status",
+      "notes": "Notes"
+    },
+    "hint": {
+      "permitNo": "As printed on the permit, e.g. FP-2026-007.",
+      "licence": "The company licence must be valid for the whole permit period (BR-06).",
+      "quota": "Volume in m³, up to 3 decimals.",
+      "volumeMethod": "Set in master data (BR-13). Every felled log is measured this way.",
+      "notes": "Optional. Conditions written on the permit, for example working hours."
+    },
+    "quotaType": {
+      "VOLUME": "Volume (m³)",
+      "TREES": "Number of trees"
+    },
+    "volumeMethod": {
+      "SMALIAN": "Smalian (from master data)",
+      "HUBER": "Huber (from master data)"
+    },
+    "step": {
+      "details": "Permit details",
+      "site": "Site & species",
+      "quota": "Quota",
+      "review": "Review"
+    },
+    "section": {
+      "details": "Permit details",
+      "site": "Site & approved species",
+      "quota": "Quota",
+      "review": "Review and send",
+      "history": "Quota amendments"
+    },
+    "expiredTag": "expired",
+    "protectedTag": "Protected – can't be felled (BR-02)",
+    "pickSiteFirst": "Choose a site first.",
+    "speciesSum": "Species quotas add up to {sum}.",
+    "reviewHint": "Check the summary on the right. Sending it puts the permit in the Compliance Officer's approval queue.",
+    "documentsHint": "Attach the scanned permit after saving:",
+    "documentsLink": "Permit documents",
+    "rulesTitle": "Before you save",
+    "rulesText": "No felling record can be saved against this permit until it is approved, valid and has quota left (BR-01). The volume method comes from master data (BR-13).",
+    "submit": "Send for approval",
+    "lockedText": "This permit is approved or closed and can't be edited. Use Amend quota on the permit list for quota changes.",
+    "noPermission": "Your role can view permits but not create or change them.",
+    "draftMsg": "{ref} was saved as a draft.",
+    "sentMsg": "{ref} was sent for approval.",
+    "approveTitle": "Approve {ref}?",
+    "approveText": "The quota becomes available for felling straight away.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Say what is wrong so the officer can correct it and send it again.",
+    "approvedMsg": "{ref} is approved and open for felling.",
+    "rejectedMsg": "{ref} was rejected.",
+    "decisionNote": "Decision note",
+    "noAmendments": "No amendments. The quota is as issued.",
+    "amendLine": "Quota {from} → {to}",
+    "amend": {
+      "action": "Amend quota",
+      "title": "Amend permit · {ref}",
+      "current": "Current quota",
+      "newQuota": "New quota (m³)",
+      "change": "Change: {change}",
+      "effectiveFrom": "Effective from",
+      "authorityRef": "Authority reference",
+      "letter": "Amendment letter",
+      "letterHint": "Optional. PDF or photo of the Forest Department letter.",
+      "reasonHint": "Saved in the permit history and the audit log.",
+      "reasonShort": "Explain the change in at least {min} characters.",
+      "rule": "The new quota can't be lower than the volume already felled. The change is logged (BR-09).",
+      "save": "Save amendment",
+      "savedMsg": "Quota of {ref} was amended."
+    },
+    "suspend": {
+      "action": "Suspend",
+      "title": "Suspend {ref}?",
+      "text": "Felling against this permit stops at once until it is reinstated.",
+      "savedMsg": "{ref} is suspended. Felling is blocked."
+    },
+    "reinstate": {
+      "action": "Reinstate",
+      "title": "Reinstate {ref}?",
+      "text": "Felling can be recorded again while the permit is in date and has quota left.",
+      "savedMsg": "{ref} is active again."
+    },
+    "validation": {
+      "permitNoFormat": "Use the format FP-2026-007.",
+      "endBeforeStart": "The end date must be after the start date.",
+      "alreadyExpired": "This date is in the past. An expired permit can't be added.",
+      "pickLot": "Choose at least one lot.",
+      "pickSpecies": "Choose at least one species.",
+      "decimals": "Use up to 3 decimal places.",
+      "speciesQuotaMissing": "Enter a quota for every species.",
+      "speciesQuotaSum": "Species quotas must add up to the total quota."
+    },
+    "errors": {
+      "LICENCE_EXPIRED": "This licence has expired. Renew it before adding permits under it (BR-06).",
+      "LICENCE_ENDS_BEFORE_PERMIT": "The licence ends before this permit does. Shorten the permit or renew the licence (BR-06).",
+      "SPECIES_PROTECTED": "A protected species can't be on a felling permit (BR-02).",
+      "DUPLICATE_PERMIT_NO": "A permit with this number already exists.",
+      "QUOTA_BELOW_USED": "The new quota can't be lower than the {used} already felled.",
+      "REASON_REQUIRED": "Give a reason of at least 10 characters (BR-09).",
+      "NOT_EDITABLE": "This permit can't be changed in its current status.",
+      "ALREADY_DECIDED": "Someone has already decided on this permit. Refresh the list.",
+      "NOT_FOUND": "This permit no longer exists. Refresh the list."
+    }
+  },
   "auth": {
     "footer": "© Quick Solutions (Pvt) Ltd · Help · Privacy",
     "backToSignIn": "Back to sign in",
@@ -812,6 +1035,162 @@
       "stay": "Stay signed in"
     }
   },
+  "invoicing": {
+    "breadcrumb": "Customers & sales",
+    "title": "Invoices & payments",
+    "description": "Raise invoices for ready or dispatched orders, record what customers pay and follow up what is still open.",
+    "create": "Create invoice",
+    "createText": "Choose the order to invoice. Lines and VAT are filled in for you.",
+    "recordPayment": "Record payment",
+    "savePayment": "Save payment",
+    "issueNow": "Issue invoice",
+    "openInvoice": "Open invoice",
+    "openReceipt": "Open receipt",
+    "searchInvoices": "Invoice no, order no or customer",
+    "searchPayments": "Receipt no, cheque / bank ref or invoice no",
+    "notFound": "This invoice or receipt could not be found.",
+    "lines": "Invoice lines",
+    "subtotal": "Subtotal",
+    "vat": "VAT ({rate}%)",
+    "vatHint": "The VAT rate comes from master data (tax rates). The invoice keeps the rate used on the day it is raised.",
+    "balanceDue": "Balance due",
+    "credited": "Credit notes",
+    "termsDays": "{days} days",
+    "orderHint": "Only orders that are ready, dispatched or delivered and not invoiced yet are listed.",
+    "noOrders": "Every ready or dispatched order already has an invoice.",
+    "onAccount": "On account",
+    "allocate": "Apply the payment to invoices",
+    "allocateTo": "Amount applied to {ref}",
+    "noOpenInvoices": "This customer has no open invoices. The payment is kept on account.",
+    "leftOnAccount": "{amount} is not applied and stays on account.",
+    "fullyAllocated": "The whole payment is applied.",
+    "chequeHint": "A cheque only reduces the balance once it clears.",
+    "ruleNote": "BR-09: an issued invoice is never deleted or changed. Mistakes are corrected with a credit note (returns & complaints) or, if nothing was paid, by voiding it with a reason.",
+    "draftMsg": "{ref} was saved as a draft.",
+    "issuedMsg": "{ref} was issued.",
+    "voidedMsg": "{ref} was voided.",
+    "voidedNote": "This invoice was voided: {reason}",
+    "paymentSavedMsg": "Payment {ref} for {amount} was recorded.",
+    "chequeSavedMsg": "Cheque {ref} for {amount} was recorded. It reduces the balance once it clears.",
+    "tabs": {
+      "invoices": "Invoices",
+      "payments": "Payments & receipts"
+    },
+    "filter": {
+      "ALL": "All",
+      "UNPAID": "Unpaid",
+      "OVERDUE": "Overdue",
+      "PAID": "Paid",
+      "DRAFT": "Drafts"
+    },
+    "kpi": {
+      "outstanding": "Outstanding",
+      "outstandingHint": "{count} unpaid invoices",
+      "overdue": "Overdue",
+      "overdueHint": "{count} past the due date",
+      "received": "Received this month",
+      "cheques": "Cheques to clear"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "UNPAID": "Due",
+      "PART_PAID": "Part paid",
+      "PAID": "Paid",
+      "OVERDUE": "Overdue",
+      "VOID": "Void"
+    },
+    "paymentStatus": {
+      "CLEARED": "Cleared",
+      "PENDING_CLEARANCE": "Waiting to clear",
+      "BOUNCED": "Bounced"
+    },
+    "receiptNote": {
+      "PENDING_CLEARANCE": "This cheque has not cleared yet. The invoices stay open until it does.",
+      "BOUNCED": "This cheque bounced. The invoices it was applied to are open again."
+    },
+    "method": {
+      "BANK_TRANSFER": "Bank transfer",
+      "CHEQUE": "Cheque",
+      "CASH": "Cash",
+      "CARD": "Card"
+    },
+    "orderStatus": {
+      "CONFIRMED": "Confirmed",
+      "IN_PRODUCTION": "In production",
+      "READY": "Ready",
+      "DISPATCHED": "Dispatched",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "field": {
+      "invoice": "Invoice",
+      "receipt": "Receipt",
+      "customer": "Customer",
+      "date": "Date",
+      "due": "Due",
+      "order": "Order",
+      "dispatch": "Dispatch",
+      "terms": "Payment terms",
+      "item": "Item",
+      "grade": "Grade",
+      "qty": "Qty",
+      "unitPrice": "Unit price (LKR/m³)",
+      "amount": "Amount",
+      "amountReceived": "Amount received",
+      "total": "Total",
+      "paid": "Paid",
+      "balance": "Balance",
+      "status": "Status",
+      "method": "Method",
+      "reference": "Cheque / bank reference",
+      "allocatedTo": "Applied to",
+      "allocate": "Apply (LKR)"
+    },
+    "issue": {
+      "action": "Issue",
+      "title": "Issue {ref}?",
+      "text": "Once issued the invoice can't be changed. It is dated today and the due date follows the customer's terms."
+    },
+    "void": {
+      "action": "Void invoice",
+      "title": "Void {ref}?",
+      "text": "Only invoices with no payments can be voided. The invoice stays in the records, marked void.",
+      "hint": "At least 10 characters. Saved in the audit log (BR-09).",
+      "error": "Could not void. It may have a payment now, or the reason is too short."
+    },
+    "cheque": {
+      "clear": "Mark as cleared",
+      "bounce": "Mark as bounced",
+      "clearTitle": "Has {ref} cleared?",
+      "clearText": "{amount} will be taken off the invoices it was applied to.",
+      "bounceTitle": "Did {ref} bounce?",
+      "bounceText": "The {amount} will not count; the invoices stay open. Follow up with the customer.",
+      "clearedMsg": "{ref} cleared.",
+      "bouncedMsg": "{ref} marked as bounced."
+    },
+    "doc": {
+      "company": "TimberCo (Pvt) Ltd",
+      "companyLine": "Timber production and sales · VAT registered",
+      "taxInvoice": "Tax invoice",
+      "receipt": "Payment receipt",
+      "invoiceTitle": "Invoice {ref}",
+      "receiptTitle": "Receipt {ref}",
+      "billTo": "Bill to",
+      "terms": "Payment due within {days} days. Please quote the invoice number with your payment.",
+      "receivedFrom": "Received with thanks from {customer} the sum of {amount}.",
+      "recordedBy": "Recorded by {name}"
+    },
+    "errors": {
+      "ORDER_ALREADY_INVOICED": "This order already has an invoice.",
+      "OVER_ALLOCATED": "More is applied to invoices than was received.",
+      "ALLOCATION_EXCEEDS_BALANCE": "An amount is more than that invoice's balance.",
+      "REFERENCE_REQUIRED": "Enter the cheque number or bank reference.",
+      "HAS_PAYMENTS": "This invoice has payments. Correct it with a credit note instead.",
+      "REASON_REQUIRED": "Give a reason of at least 10 characters.",
+      "NOT_EDITABLE": "This invoice can't be changed in its current status.",
+      "NOT_FOUND": "Not found. Refresh the page."
+    }
+  },
   "profile": {
     "title": "My profile",
     "details": "Personal details",
@@ -841,6 +1220,189 @@
     "when": {
       "now": "Now",
       "yesterday": "Yesterday"
+    }
+  },
+  "creditControl": {
+    "breadcrumb": "Customers & sales",
+    "title": "Credit control",
+    "description": "See who owes what, who is close to or over their credit limit, and decide credit overrides.",
+    "searchCustomers": "Customer name or code",
+    "searchOverrides": "Order no, customer or requested by",
+    "openStatement": "Open statement",
+    "notFound": "This customer could not be found.",
+    "cashOnly": "Cash only",
+    "daysOverdue": "{days} days overdue",
+    "termsDays": "{days} days",
+    "exposureOf": "{amount} in use",
+    "usedLabel": "Credit used by {name}",
+    "reasonHint": "At least 10 characters. Saved in the credit history (BR-09).",
+    "ruleNote": "BR-08: a customer over their credit limit or on hold can't get new orders or dispatches. Going over the limit for one order needs an override approved by someone else (BR-07). Limits and holds are never edited silently: every change is logged with a reason.",
+    "tabs": {
+      "customers": "Customers",
+      "ageing": "Ageing",
+      "overrides": "Override requests"
+    },
+    "kpi": {
+      "receivables": "Total receivables",
+      "lateShare": "{percent} is over 60 days late",
+      "overdue": "Overdue",
+      "overdueHint": "{count} customers past their terms",
+      "overLimit": "Over the limit",
+      "onHold": "{count} on credit hold",
+      "pending": "Overrides to decide",
+      "pendingHint": "Waiting for approval"
+    },
+    "standing": {
+      "ALL": "All",
+      "ACTION": "Needs action",
+      "ON_HOLD": "On hold",
+      "OVER_LIMIT": "Over limit",
+      "NEAR_LIMIT": "Near limit",
+      "OVERDUE": "Overdue",
+      "OK": "Good standing"
+    },
+    "approval": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "ageing": {
+      "CURRENT": "Not yet due",
+      "D1_30": "1–30 days",
+      "D31_60": "31–60 days",
+      "D61_90": "61–90 days",
+      "D90_PLUS": "Over 90 days",
+      "empty": "Nothing is owed right now."
+    },
+    "field": {
+      "customer": "Customer",
+      "limit": "Credit limit",
+      "used": "Credit used",
+      "available": "Available",
+      "outstanding": "Unpaid invoices",
+      "uninvoiced": "Orders not invoiced",
+      "overdue": "Overdue",
+      "oldest": "Oldest overdue",
+      "terms": "Payment terms",
+      "standing": "Standing",
+      "order": "Order",
+      "amount": "Order value",
+      "reason": "Reason",
+      "requested": "Requested",
+      "status": "Status",
+      "total": "Total",
+      "date": "Date",
+      "contact": "Contact",
+      "email": "Email"
+    },
+    "override": {
+      "action": "Request credit override",
+      "title": "Credit override",
+      "text": "Ask for approval to go over the credit limit for one order. A manager or the accountant decides; you can't approve your own request.",
+      "current": "Owed now (without this order)",
+      "thisOrder": "This order",
+      "after": "Owed with this order",
+      "notNeeded": "This order stays within the credit limit. No override is needed.",
+      "noOrders": "No open orders without an override",
+      "reason": "Why should this order go ahead?",
+      "reasonHint": "e.g. payment promised, long-standing customer, security cheque received. At least 10 characters.",
+      "send": "Send for approval",
+      "sentMsg": "Override for {ref} sent for approval.",
+      "empty": "No override requests",
+      "emptyHint": "Requests appear here when an order would take a customer over their credit limit.",
+      "none": "No override requests for this customer."
+    },
+    "decide": {
+      "approveTitle": "Approve the override for {ref}?",
+      "rejectTitle": "Reject the override for {ref}?",
+      "text": "{name} – order of {amount}, requested by {by}.",
+      "note": "Note (optional)",
+      "error": "Could not save the decision. It may already be decided, or it is your own request.",
+      "ownRequest": "Your request – someone else decides",
+      "approvedMsg": "Override for {ref} approved. The order can go ahead.",
+      "rejectedMsg": "Override for {ref} rejected."
+    },
+    "hold": {
+      "action": "Put on credit hold",
+      "title": "Put {name} on credit hold?",
+      "text": "New orders and dispatches for this customer will be blocked until the hold is released (BR-08). Existing invoices are not changed.",
+      "doneMsg": "{name} is on credit hold."
+    },
+    "release": {
+      "action": "Release hold",
+      "title": "Release the credit hold for {name}?",
+      "text": "New orders and dispatches will be allowed again, within the credit limit.",
+      "doneMsg": "Credit hold for {name} released."
+    },
+    "remind": {
+      "action": "Send payment reminder",
+      "title": "Send a payment reminder to {name}?",
+      "text": "A reminder with the current statement goes to {email}.",
+      "note": "Message (optional)",
+      "doneMsg": "Reminder sent to {email}."
+    },
+    "limit": {
+      "title": "Change credit limit",
+      "text": "Current limit {current}. Currently in use: {exposure}.",
+      "newLimit": "New credit limit (LKR)",
+      "hint": "0 means cash only: every order needs payment first or an override.",
+      "belowExposure": "The new limit is below what this customer already owes. New orders will need an override until they pay.",
+      "save": "Save limit",
+      "savedMsg": "Credit limit for {name} is now {limit}."
+    },
+    "customer": {
+      "description": "{code} · {type}",
+      "onHold": "On credit hold: {reason}. New orders and dispatches are blocked.",
+      "pendingCheques": "{count} cheque(s) for {amount} are waiting to clear and are not counted as paid yet."
+    },
+    "statement": {
+      "title": "Customer statement",
+      "heading": "Statement of account",
+      "docTitle": "Statement – {name}",
+      "print": "Print statement",
+      "from": "From",
+      "to": "To",
+      "lastYear": "Last 12 months",
+      "badPeriod": "The start date must be on or before the end date.",
+      "to_customer": "Statement for",
+      "opening": "Opening balance",
+      "closing": "Balance due",
+      "totals": "Period totals and balance due",
+      "ref": "Reference",
+      "detail": "Details",
+      "debit": "Charged",
+      "credit": "Paid / credited",
+      "balance": "Balance",
+      "noLines": "No invoices, payments or credit notes in this period.",
+      "foot": "Cheques are shown once they clear. Please quote the invoice numbers with your payment. Questions about this statement: accounts department.",
+      "kind": {
+        "INVOICE": "Invoice",
+        "PAYMENT": "Payment",
+        "CREDIT_NOTE": "Credit note"
+      }
+    },
+    "doc": {
+      "company": "TimberCo (Pvt) Ltd",
+      "companyLine": "Timber production and sales · VAT registered"
+    },
+    "history": {
+      "title": "Credit history",
+      "none": "No credit changes recorded.",
+      "HOLD": "Put on credit hold",
+      "RELEASE": "Credit hold released",
+      "LIMIT": "Credit limit changed from {from} to {to}",
+      "REMINDER": "Payment reminder sent"
+    },
+    "errors": {
+      "REASON_REQUIRED": "Give a reason of at least 10 characters.",
+      "SELF_APPROVAL": "You asked for this override, so someone else must approve it (BR-07).",
+      "NOT_AN_APPROVER": "Your role can't approve credit overrides (BR-07).",
+      "NOT_PENDING": "This request has already been decided. Refresh the page.",
+      "NOT_NEEDED": "This order is within the credit limit, so no override is needed.",
+      "CUSTOMER_ON_HOLD": "The customer is on credit hold. Release the hold before asking for an override.",
+      "ALREADY_REQUESTED": "This order already has an override request.",
+      "INVALID_LIMIT": "Enter a credit limit of 0 or more.",
+      "NOT_FOUND": "Not found. Refresh the page."
     }
   },
   "users": {
@@ -926,6 +1488,278 @@
       "LAST_ADMIN": "This is the last active administrator. Add another administrator first.",
       "PASSWORD_POLICY": "The password does not meet all the rules.",
       "UNKNOWN": "Something went wrong. Please try again."
+    }
+  },
+  "returns": {
+    "breadcrumb": "Customers & sales",
+    "title": "Returns & complaints",
+    "description": "Log what customers report, get returned timber checked at the yard, agree a fix and credit them when it's approved.",
+    "newComplaint": "New complaint",
+    "newReturn": "New return",
+    "search": "Case no, customer, invoice or order",
+    "notFound": "This case or credit note could not be found.",
+    "noAccess": "Your role can view returns and complaints but not raise them.",
+    "createdMsg": "{ref} was created.",
+    "late": "Past target date",
+    "grade": "Grade {grade}",
+    "reasonHint": "At least 10 characters. Saved with the case (BR-09).",
+    "stepsLabel": "Case progress",
+    "ruleNote": "Cases are never deleted (BR-09): a claim that isn't valid is rejected with a reason. Credit notes, replacements and stock write-offs or re-grades need approval from someone other than the person who proposed them (BR-07). An approved credit note lowers the invoice balance straight away.",
+    "tabs": {
+      "cases": "Open cases",
+      "analysis": "Analysis"
+    },
+    "filter": {
+      "ACTIVE": "Still open"
+    },
+    "kpi": {
+      "inspection": "Waiting for inspection",
+      "inspectionHint": "Yard to check returned goods",
+      "resolve": "Ready to resolve",
+      "resolveHint": "Sales to agree a fix",
+      "approval": "Waiting for approval",
+      "approvalHint": "Credit notes and write-offs",
+      "late": "Past target date",
+      "lateHint": "Target is 7 days"
+    },
+    "type": {
+      "RETURN": "Return",
+      "COMPLAINT": "Complaint"
+    },
+    "status": {
+      "OPEN": "Ready to resolve",
+      "INSPECTION": "Waiting for inspection",
+      "AWAITING_APPROVAL": "Waiting for approval",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Claim rejected",
+      "CLOSED": "Closed"
+    },
+    "next": {
+      "INSPECT": "Inspect goods",
+      "RESOLVE": "Agree a fix",
+      "APPROVE": "Approve",
+      "CLOSE": "Close case",
+      "NONE": "—"
+    },
+    "step": {
+      "RAISED": "Raised",
+      "INSPECTED": "Inspected",
+      "RESOLUTION": "Fix agreed",
+      "APPROVED": "Approved",
+      "CLOSED": "Closed"
+    },
+    "category": {
+      "QUALITY": "Quality / defects",
+      "WRONG_SIZE": "Wrong size or grade",
+      "SHORT_DELIVERY": "Short delivery",
+      "DAMAGED": "Damaged in transport",
+      "LATE_DELIVERY": "Late delivery",
+      "BILLING": "Billing / price",
+      "OTHER": "Other"
+    },
+    "channel": {
+      "PHONE": "Phone",
+      "EMAIL": "Email",
+      "VISIT": "Visit",
+      "PORTAL": "Customer portal"
+    },
+    "condition": {
+      "RESTOCK": "Good – back to stock",
+      "REGRADE": "Re-grade",
+      "WRITE_OFF": "Write off"
+    },
+    "conditionHint": {
+      "RESTOCK": "Sound timber that can be sold again as it is.",
+      "REGRADE": "Usable, but as a lower grade or another size.",
+      "WRITE_OFF": "Can't be sold. Needs approval before it leaves stock."
+    },
+    "resolutionType": {
+      "CREDIT_NOTE": "Credit note",
+      "REPLACEMENT": "Replace the goods",
+      "NO_ACTION": "Reply only, no credit"
+    },
+    "resolutionHint": {
+      "CREDIT_NOTE": "Lowers what the customer owes on the invoice.",
+      "REPLACEMENT": "Send new timber; a new dispatch is planned.",
+      "NO_ACTION": "Explain to the customer; nothing is credited."
+    },
+    "approval": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "field": {
+      "case": "Case",
+      "type": "Type",
+      "customer": "Customer",
+      "invoice": "Invoice",
+      "order": "Order",
+      "category": "Reason",
+      "channel": "Received by",
+      "raised": "Raised",
+      "dueBy": "Target date",
+      "status": "Status",
+      "next": "Next step",
+      "assigned": "Handled by",
+      "contact": "Customer contact",
+      "item": "Item",
+      "invoiced": "Invoiced",
+      "returning": "Coming back",
+      "value": "Value",
+      "date": "Date",
+      "whatHappened": "What happened?"
+    },
+    "complaint": {
+      "text": "For quality, delivery or billing issues.",
+      "returnInstead": "Timber coming back? Start a return instead.",
+      "noInvoice": "Not about one invoice",
+      "invoiceHint": "Link the invoice if the complaint is about one delivery.",
+      "descriptionHint": "In the customer's words, with sizes, quantities and dates if they gave them.",
+      "needsInspection": "Ask the yard to inspect the goods before deciding",
+      "save": "Save complaint"
+    },
+    "return": {
+      "description": "Record timber a customer is sending back. The yard checks it before anything is credited.",
+      "step1": "Customer and invoice",
+      "step2": "What is coming back",
+      "step3": "Why",
+      "noInvoices": "No issued invoices for this customer",
+      "pickInvoiceFirst": "Choose the invoice first; its lines appear here.",
+      "qtyFor": "Quantity of {item} coming back",
+      "value": "Value of the goods coming back: {amount} (before VAT).",
+      "descriptionHint": "What is wrong with the timber, and how it is coming back.",
+      "nextStep": "Next: the yard inspects the goods. Then you agree a fix, and a credit note is approved by someone else.",
+      "save": "Create return"
+    },
+    "detail": {
+      "title": "Case details",
+      "items": "Items"
+    },
+    "inspection": {
+      "title": "Inspect returned goods",
+      "result": "Inspection",
+      "accepted": "Accepted back (m³)",
+      "acceptedHint": "{claimed} m³ claimed. Enter what actually arrived and matches the claim.",
+      "condition": "Condition",
+      "notes": "Notes",
+      "notesHint": "What you found, e.g. cracks, moisture, wrong cut.",
+      "save": "Save inspection",
+      "savedMsg": "Inspection saved. Sales can now agree a fix.",
+      "waiting": "Waiting for the yard to inspect the goods.",
+      "by": "Inspected by"
+    },
+    "resolution": {
+      "title": "Fix for the customer",
+      "type": "Fix",
+      "amount": "Credit note amount (LKR, incl. VAT)",
+      "amountHint": "Suggested {suggested} from the inspection. At most {max} can still be credited on {invoice}.",
+      "note": "Explanation",
+      "noteHint": "Shown on the credit note and in the case history.",
+      "needsApproval": "This needs approval from someone else before it takes effect (BR-07).",
+      "noApproval": "Nothing is credited or written off, so no approval is needed.",
+      "sendForApproval": "Send for approval",
+      "resolve": "Resolve case",
+      "sentMsg": "{ref} sent for approval.",
+      "resolvedMsg": "{ref} resolved.",
+      "waiting": "Waiting for Sales to agree a fix.",
+      "wasRejected": "The last proposal was rejected by {by}. See the conversation and propose again.",
+      "approval": "Approval",
+      "proposedBy": "Proposed by",
+      "creditNote": "Credit note"
+    },
+    "approve": {
+      "action": "Approve",
+      "title": "Approve the fix for {ref}?",
+      "denyTitle": "Reject the fix for {ref}?",
+      "creditText": "A credit note of {amount} is issued against {invoice}. The customer's balance goes down straight away.",
+      "stockText": "{type}. Returned goods: {condition}. The stock change is posted once approved.",
+      "note": "Note (optional)",
+      "error": "Could not save. It may already be decided, or it is your own proposal.",
+      "waiting": "Waiting for a manager or the accountant to approve.",
+      "approvedMsg": "Fix for {ref} approved.",
+      "deniedMsg": "Fix for {ref} rejected. It is back with Sales."
+    },
+    "reply": {
+      "action": "Reply to customer",
+      "title": "Reply to customer",
+      "text": "Sent to {email} and shown in the customer portal.",
+      "label": "Message",
+      "send": "Send reply",
+      "sentMsg": "Reply sent."
+    },
+    "note": {
+      "action": "Add internal note",
+      "title": "Internal note",
+      "text": "Only staff see internal notes.",
+      "label": "Note",
+      "send": "Save note",
+      "savedMsg": "Note added."
+    },
+    "rejectClaim": {
+      "action": "Reject claim",
+      "title": "Reject the claim {ref}?",
+      "text": "The case is kept, marked as rejected, and the reason is sent to the customer.",
+      "reason": "Reason for the customer",
+      "doneMsg": "{ref} rejected."
+    },
+    "close": {
+      "action": "Close case",
+      "title": "Close {ref}?",
+      "text": "Close it once the customer has the fix. Closed cases stay in the records.",
+      "doneMsg": "{ref} closed."
+    },
+    "thread": {
+      "title": "Conversation",
+      "empty": "No messages yet.",
+      "external": "To / from customer",
+      "internal": "Internal note"
+    },
+    "analysis": {
+      "period": "Period",
+      "lastDays": "Last {days} days",
+      "total": "Cases raised",
+      "split": "{returns} returns · {complaints} complaints",
+      "active": "Still open",
+      "avgDays": "Average days to resolve",
+      "avgDaysHint": "Finished cases",
+      "credited": "Credited",
+      "byCategory": "By reason",
+      "byCustomer": "By customer",
+      "cases": "Cases",
+      "empty": "No cases in this period",
+      "emptyHint": "Choose a longer period."
+    },
+    "creditNote": {
+      "pageTitle": "Credit note {ref}",
+      "heading": "Credit note",
+      "to": "Credit to",
+      "against": "Against invoice {invoice}",
+      "reason": "Reason",
+      "vat": "VAT ({rate}%)",
+      "total": "Total credit",
+      "invoiceTotal": "Invoice {invoice} total",
+      "approvedBy": "Approved by {name} · requested by {by}",
+      "requestedBy": "Requested by {name}",
+      "not_PENDING": "This credit note is waiting for approval and is not valid yet.",
+      "not_REJECTED": "This credit note was rejected and is not valid."
+    },
+    "doc": {
+      "company": "TimberCo (Pvt) Ltd",
+      "companyLine": "Timber production and sales · VAT registered"
+    },
+    "errors": {
+      "REASON_REQUIRED": "Give a reason of at least 10 characters.",
+      "TEXT_REQUIRED": "Write a few words about what happened.",
+      "NO_ITEMS": "Tick at least one item that is coming back.",
+      "BAD_QUANTITY": "Each quantity must be more than 0 and not more than was invoiced.",
+      "ACCEPTED_TOO_HIGH": "Enter 0 or more, and not more than was claimed.",
+      "AMOUNT_TOO_HIGH": "That is more than can still be credited on this invoice.",
+      "AMOUNT_REQUIRED": "Enter the credit note amount.",
+      "INVOICE_REQUIRED": "Choose the invoice the goods were billed on.",
+      "WRONG_STATUS": "This case has moved on. Refresh the page.",
+      "SELF_APPROVAL": "You proposed this fix, so someone else must approve it (BR-07).",
+      "NOT_AN_APPROVER": "Your role can't approve this (BR-07).",
+      "NOT_FOUND": "Not found. Refresh the page."
     }
   },
   "permitDocs": {
