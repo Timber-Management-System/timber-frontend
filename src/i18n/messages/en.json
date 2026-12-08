@@ -1353,6 +1353,86 @@
       "longitude": "Longitude must be between -180 and 180."
     }
   },
+  "fellingReport": {
+    "breadcrumb": "Reports",
+    "title": "Felling, production & yield",
+    "description": "How much timber was felled, how much the sawmill cut, and how much became sawn timber versus wastage.",
+    "basisNote": "Felled volumes are over-bark; sawmill volumes are under-bark. Volume method: {method}. Yield target {target} %.",
+    "empty": "Nothing recorded in this period",
+    "emptyHint": "Pick a longer period.",
+    "groupBy": "Group by",
+    "runsLogs": "Runs: {runs} · logs: {logs}",
+    "counted": "Counted",
+    "leftOut": "Left out",
+    "ruleNote": "Yield % = output m³ ÷ input m³; wastage % = 100 − yield %, so they always add up to 100 (BR-14). A run only counts when input and output use the same bark basis (BR-15) and the output is not more than the input. Volumes use the one method set in master data (BR-13).",
+    "period": {
+      "label": "Period",
+      "range": "{from} to {to}",
+      "MONTH": "This month",
+      "QUARTER": "Last 3 months",
+      "YEAR": "This year"
+    },
+    "method": {
+      "SMALIAN": "Smalian",
+      "HUBER": "Huber"
+    },
+    "bark": {
+      "UNDER_BARK": "Under-bark",
+      "OVER_BARK": "Over-bark"
+    },
+    "flow": {
+      "label": "From forest to sawn timber",
+      "felled": "Felled",
+      "felledSub": "Trees: {trees} (over-bark)",
+      "sawn": "Logs sawn",
+      "sawnSub": "Logs: {logs} in {runs} runs (under-bark)",
+      "output": "Sawn timber out",
+      "outputSub": "Yield {pct}",
+      "wastage": "Wastage",
+      "wastageSub": "{pct}; by-products {byProduct}"
+    },
+    "kpi": {
+      "yield": "Yield",
+      "yieldHint": "Target {target} % or more",
+      "wastage": "Wastage",
+      "wastageHint": "Yield + wastage = 100 % (BR-14)",
+      "recovered": "Wastage recovered",
+      "recoveredHint": "Sold or reused as firewood, fuel or chips",
+      "excluded": "Runs left out",
+      "excludedHint": "Fix these so the yield is complete"
+    },
+    "excluded": {
+      "title": "Left out of the yield until fixed ({count}):"
+    },
+    "tabs": {
+      "yield": "Production & yield",
+      "felling": "Felling",
+      "runs": "Sawmill runs"
+    },
+    "col": {
+      "species": "Species",
+      "machine": "Machine",
+      "site": "Site",
+      "permitRef": "Permit",
+      "input": "Input",
+      "output": "Output",
+      "yield": "Yield",
+      "wastage": "Wastage",
+      "byProduct": "By-products",
+      "trees": "Trees",
+      "logs": "Logs",
+      "felledM3": "Volume felled",
+      "perTree": "m³ per tree",
+      "run": "Production order",
+      "counted": "In the yield?"
+    },
+    "waste": {
+      "SAWDUST": "Sawdust",
+      "SLABS": "Slabs & edgings",
+      "TRIMMINGS": "Trimmings",
+      "DEFECTS": "Defects"
+    }
+  },
   "treeSurvey": {
     "module": "Site & Trees",
     "title": "Tree survey",
