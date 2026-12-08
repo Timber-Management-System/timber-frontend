@@ -13,7 +13,7 @@ import {
   voidEquipmentUsage,
 } from '../api/equipment-usage.api';
 import type { EquipmentUsageInput } from '../types/equipment-usage.types';
-import type { Fr18User } from '../types/roles.types';
+import type { Fr18User } from '../types/user.types';
 
 import { useRecordList } from './useRecordList';
 
@@ -26,10 +26,10 @@ export function useEquipmentUsage(user: Fr18User) {
       create: (input: EquipmentUsageInput) => saveAndRefresh(createEquipmentUsage(input, { submit: false, user })),
       /** Updates a record (its status is kept), then refreshes the table. */
       update: (id: string, input: EquipmentUsageInput) =>
-        saveAndRefresh(updateEquipmentUsage(id, input, { submit: false })),
+        saveAndRefresh(updateEquipmentUsage(id, input, { submit: false, user })),
       submit: (id: string) => submitEquipmentUsage(id).then(upsert),
       approve: (id: string) => approveEquipmentUsage(id, user).then(upsert),
-      returnForCorrection: (id: string, note: string) => returnEquipmentUsage(id, note).then(upsert),
+      returnForCorrection: (id: string, note: string) => returnEquipmentUsage(id, note, user).then(upsert),
       voidRecord: (id: string, reason: string) => voidEquipmentUsage(id, reason, user).then(upsert),
     }),
     [saveAndRefresh, upsert, user],

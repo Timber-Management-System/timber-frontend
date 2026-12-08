@@ -10,8 +10,13 @@
 import { useState, type ChangeEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { tableStyles } from '@/shared/components/ui/DataTable';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextAreaField } from '@/shared/components/ui/TextAreaField';
+import { TextField } from '@/shared/components/ui/TextField';
 
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 import { hasErrors, type FieldErrors } from '../../schemas/common';
 import {
   emptySafetyIncidentForm,
@@ -31,7 +36,7 @@ import type { WorkOrderOption } from '../../types/workflow.types';
 import { todayIso } from '../../utils/time';
 import { Dialog } from '../common/Dialog';
 import styles from '../common/form-layout.module.css';
-import { describedBy, fieldStyles, FormField } from '../common/FormField';
+import { fieldBinder, workOrderOptions } from '../common/FormField';
 
 import { IncidentStatusBadge } from './badges';
 
@@ -49,6 +54,7 @@ const FORM_ID = 'fr18-incident-form';
 const fid = (name: keyof Values) => `fr18-inc-${name}`;
 
 export function IncidentFormDialog({ open, incident, workOrders, onSave, onClose }: Props) {
+  const t = useFr18T();
   const [values, setValues] = useState<Values>(() =>
     incident ? safetyIncidentToForm(incident) : emptySafetyIncidentForm(),
   );
@@ -91,14 +97,7 @@ export function IncidentFormDialog({ open, incident, workOrders, onSave, onClose
     }
   }
 
-  const control = (name: keyof Values, hint = false) => ({
-    id: fid(name),
-    className: fieldStyles.control,
-    value: values[name],
-    onChange: set(name),
-    'aria-invalid': Boolean(errors[name]),
-    'aria-describedby': describedBy(fid(name), { hint, error: Boolean(errors[name]) }),
-  });
+  const field = fieldBinder({ t, values, errors, set, fid });
 
   return (
     <Dialog
@@ -129,131 +128,78 @@ export function IncidentFormDialog({ open, incident, workOrders, onSave, onClose
       >
         <h3 className={styles.sectionTitle}>{t('incidents.sections.what')}</h3>
 
-        <FormField htmlFor={fid('incidentDate')} label={f('incidentDate')} error={errors.incidentDate}>
-          <input type="date" max={todayIso()} {...control('incidentDate')} />
-        </FormField>
-
-        <FormField htmlFor={fid('incidentTime')} label={f('incidentTime')} error={errors.incidentTime}>
-          <input type="time" {...control('incidentTime')} />
-        </FormField>
-
-        <FormField htmlFor={fid('workOrderRef')} label={f('workOrderRef')} error={errors.workOrderRef}>
-          <select {...control('workOrderRef')} className={`${fieldStyles.control} ${fieldStyles.mono}`}>
-            <option value="">{t('common.selectPlaceholder')}</option>
-            {workOrders.map((w) => (
-              <option key={w.reference} value={w.reference}>
-                {w.reference}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField htmlFor="fr18-inc-site" label={f('site')}>
-          <input
-            id="fr18-inc-site"
-            className={fieldStyles.control}
-            value={site ? `${site.siteName} (${site.siteRef})` : ''}
-            placeholder={t('common.none')}
-            readOnly
-          />
-        </FormField>
-
-        <FormField
-          htmlFor={fid('location')}
-          label={f('location')}
-          hint={f('locationHint')}
-          error={errors.location}
+        <TextField type="date" max={todayIso()} {...field('incidentDate', f('incidentDate'))} />
+        <TextField type="time" {...field('incidentTime', f('incidentTime'))} />
+        <SelectField
+          {...field('workOrderRef', f('workOrderRef'))}
+          placeholder={t('common.selectPlaceholder')}
+          options={workOrderOptions(workOrders)}
+        />
+        <TextField
+          label={f('site')}
+          value={site ? `${site.siteName} (${site.siteRef})` : ''}
+          placeholder={t('common.none')}
+          readOnly
+        />
+        <TextField
           className={styles.full}
-        >
-          <input {...control('location', true)} maxLength={INCIDENT_LIMITS.location} />
-        </FormField>
-
-        <FormField htmlFor={fid('incidentType')} label={f('incidentType')} error={errors.incidentType}>
-          <select {...control('incidentType')}>
-            <option value="">{t('common.selectPlaceholder')}</option>
-            {INCIDENT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`incidents.types.${type}`)}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField htmlFor={fid('severity')} label={f('severity')} error={errors.severity}>
-          <select {...control('severity')}>
-            <option value="">{t('common.selectPlaceholder')}</option>
-            {INCIDENT_SEVERITIES.map((s) => (
-              <option key={s} value={s}>
-                {t(`incidents.severities.${s}`)}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField
-          htmlFor={fid('description')}
-          label={f('description')}
-          hint={f('descriptionHint')}
-          error={errors.description}
+          {...field('location', f('location'), { hint: f('locationHint') })}
+          maxLength={INCIDENT_LIMITS.location}
+        />
+        <SelectField
+          {...field('incidentType', f('incidentType'))}
+          placeholder={t('common.selectPlaceholder')}
+          options={INCIDENT_TYPES.map((type) => ({ value: type, label: t(`incidents.types.${type}`) }))}
+        />
+        <SelectField
+          {...field('severity', f('severity'))}
+          placeholder={t('common.selectPlaceholder')}
+          options={INCIDENT_SEVERITIES.map((v) => ({ value: v, label: t(`incidents.severities.${v}`) }))}
+        />
+        <TextAreaField
           className={styles.full}
-        >
-          <textarea {...control('description', true)} maxLength={INCIDENT_LIMITS.description} rows={4} />
-        </FormField>
+          {...field('description', f('description'), { hint: f('descriptionHint') })}
+          maxLength={INCIDENT_LIMITS.description}
+          rows={4}
+        />
 
         <h3 className={styles.sectionTitle}>{t('incidents.sections.who')}</h3>
 
-        <FormField
-          htmlFor={fid('peopleInvolved')}
-          label={f('peopleInvolved')}
-          optional={!isInjury}
-          hint={f('peopleInvolvedHint')}
-          error={errors.peopleInvolved}
+        <TextField
           className={styles.full}
-        >
-          <input {...control('peopleInvolved', true)} maxLength={INCIDENT_LIMITS.peopleInvolved} />
-        </FormField>
-
-        <FormField htmlFor={fid('injuredCount')} label={f('injuredCount')} error={errors.injuredCount}>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={isInjury ? 1 : 0}
-            max={INCIDENT_LIMITS.injuredCount}
-            step="1"
-            {...control('injuredCount')}
-          />
-        </FormField>
-
-        <FormField
-          htmlFor={fid('equipmentInvolved')}
-          label={f('equipmentInvolved')}
-          optional={!needsEquipment}
-          hint={f('equipmentInvolvedHint')}
-          error={errors.equipmentInvolved}
-        >
-          <input
-            {...control('equipmentInvolved', true)}
-            className={`${fieldStyles.control} ${fieldStyles.mono}`}
-            maxLength={INCIDENT_LIMITS.equipmentInvolved}
-            autoComplete="off"
-          />
-        </FormField>
+          {...field('peopleInvolved', f('peopleInvolved'), { optional: !isInjury, hint: f('peopleInvolvedHint') })}
+          maxLength={INCIDENT_LIMITS.peopleInvolved}
+        />
+        <TextField
+          type="number"
+          inputMode="numeric"
+          min={isInjury ? 1 : 0}
+          max={INCIDENT_LIMITS.injuredCount}
+          step="1"
+          {...field('injuredCount', f('injuredCount'))}
+        />
+        <TextField
+          {...field('equipmentInvolved', f('equipmentInvolved'), {
+            optional: !needsEquipment,
+            hint: f('equipmentInvolvedHint'),
+          })}
+          inputClassName={tableStyles.mono}
+          maxLength={INCIDENT_LIMITS.equipmentInvolved}
+          autoComplete="off"
+        />
 
         <h3 className={styles.sectionTitle}>{t('incidents.sections.response')}</h3>
 
-        <FormField
-          htmlFor={fid('immediateAction')}
-          label={f('immediateAction')}
-          error={errors.immediateAction}
+        <TextAreaField
           className={styles.full}
-        >
-          <textarea {...control('immediateAction')} maxLength={INCIDENT_LIMITS.immediateAction} />
-        </FormField>
+          {...field('immediateAction', f('immediateAction'))}
+          maxLength={INCIDENT_LIMITS.immediateAction}
+        />
 
         {failed && (
-          <p role="alert" className={`${styles.full} ${fieldStyles.error}`}>
-            {t('common.actionError')}
-          </p>
+          <div className={styles.full}>
+            <Callout tone="crit">{t('common.actionError')}</Callout>
+          </div>
         )}
       </form>
     </Dialog>

@@ -2,7 +2,8 @@
  * Mock-only: the approval workflow steps on an in-memory record (equipment usage, labour records).
  * Mirrors what the backend is expected to enforce. Not used when USE_MOCK is off.
  */
-import type { Fr18User } from '../types/roles.types';
+import { canApproveRecord } from '../permissions/fr18-permissions';
+import type { Fr18User } from '../types/user.types';
 import type { RecordStatus, WorkflowRecord } from '../types/workflow.types';
 
 export function requireStatus(record: WorkflowRecord, allowed: RecordStatus[]) {
@@ -16,13 +17,20 @@ export function mockSubmit<T extends WorkflowRecord>(record: T): T {
   return { ...record, status: 'SUBMITTED', submittedAt: new Date().toISOString(), returnNote: undefined };
 }
 
+/** BR-07 four-eyes, as the backend will check it: nobody approves or returns their own entry or change. */
+function requireApprover(record: WorkflowRecord, user: Fr18User) {
+  if (!canApproveRecord(user, record)) throw new Error(`BR-07: ${user.name} cannot approve ${record.reference}`);
+}
+
 export function mockApprove<T extends WorkflowRecord>(record: T, user: Fr18User): T {
   requireStatus(record, ['SUBMITTED']);
+  requireApprover(record, user);
   return { ...record, status: 'APPROVED', approvedBy: user.name, approvedAt: new Date().toISOString() };
 }
 
-export function mockReturn<T extends WorkflowRecord>(record: T, note: string): T {
+export function mockReturn<T extends WorkflowRecord>(record: T, note: string, user: Fr18User): T {
   requireStatus(record, ['SUBMITTED']);
+  requireApprover(record, user);
   return { ...record, status: 'DRAFT', returnNote: note };
 }
 

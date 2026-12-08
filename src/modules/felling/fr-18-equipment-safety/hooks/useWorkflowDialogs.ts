@@ -12,7 +12,7 @@ import { useState } from 'react';
 import type { ConfirmKind } from '../components/common/WorkflowConfirmDialog';
 import type { WorkflowAction } from '../components/common/WorkflowParts';
 import { canCreate, canEditRecord } from '../permissions/fr18-permissions';
-import type { Fr18Role } from '../types/roles.types';
+import type { Fr18Access } from '../types/user.types';
 import type { WorkflowRecord } from '../types/workflow.types';
 
 interface WorkflowActions {
@@ -22,7 +22,11 @@ interface WorkflowActions {
   voidRecord: (id: string, reason: string) => Promise<unknown>;
 }
 
-export function useWorkflowDialogs<T extends WorkflowRecord>(role: Fr18Role, records: T[], actions: WorkflowActions) {
+export function useWorkflowDialogs<T extends WorkflowRecord>(
+  access: Fr18Access,
+  records: T[],
+  actions: WorkflowActions,
+) {
   const [form, setForm] = useState<{ open: boolean; record: T | null; session: number }>({
     open: false,
     record: null,
@@ -36,7 +40,7 @@ export function useWorkflowDialogs<T extends WorkflowRecord>(role: Fr18Role, rec
   const viewing = viewingId ? (records.find((r) => r.id === viewingId) ?? null) : null;
 
   function openForm(record: T | null) {
-    if (record ? !canEditRecord(role, record) : !canCreate(role)) return;
+    if (record ? !canEditRecord(access, record) : !canCreate(access)) return;
     setViewingId(null);
     setForm((f) => ({ open: true, record, session: f.session + 1 }));
   }

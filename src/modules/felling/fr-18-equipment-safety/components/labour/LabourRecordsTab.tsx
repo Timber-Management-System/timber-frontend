@@ -2,27 +2,26 @@
 
 /**
  * FR-18 › Labour records: crew attendance and hours per felling work order, with the same
- * New / View / Edit popups and approval workflow as equipment usage (proposal §12 permissions).
+ * New / View / Edit popups and approval workflow as equipment usage (session permission matrix).
  */
-import { useMemo, useState } from 'react';
+import { useImperativeHandle, useMemo, useState, type Ref } from 'react';
 
-import { Icon } from '@/shared/components/ui/Icon';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 
 import { useLabourRecords } from '../../hooks/useLabourRecords';
 import { useWorkflowDialogs } from '../../hooks/useWorkflowDialogs';
-import { t } from '../../i18n/t';
-import { canCreate } from '../../permissions/fr18-permissions';
+import { useFr18T } from '../../i18n/t';
 import { EMPTY_LABOUR_FILTERS, type LabourRecordFilters as Filters } from '../../types/labour-record.types';
-import type { Fr18User } from '../../types/roles.types';
+import type { Fr18User } from '../../types/user.types';
 import { filterLabourRecords, summariseLabourRecords } from '../../utils/filter-labour-records';
 import { formatNumber } from '../../utils/time';
 import {
-  countActiveFilters,
+  hasActiveFilters,
+  RecordFilterBar,
   RecordListBody,
-  RecordToolbar,
+  type RecordTabHandle,
+  RuleNote,
   siteOptions,
-  SummaryCard,
-  SummaryCards,
   tabStyles as styles,
 } from '../common/RecordListParts';
 import { WorkflowConfirmDialog } from '../common/WorkflowConfirmDialog';
@@ -32,74 +31,76 @@ import { LabourRecordFilters } from './LabourRecordFilters';
 import { LabourRecordFormDialog } from './LabourRecordFormDialog';
 import { LabourRecordsTable } from './LabourRecordsTable';
 
-export function LabourRecordsTab({ user }: { user: Fr18User }) {
+export function LabourRecordsTab({ user, ref }: { user: Fr18User; ref?: Ref<RecordTabHandle> }) {
+  const t = useFr18T();
   const { records, workOrders, loading, error, reload, actions } = useLabourRecords(user);
-  const dialogs = useWorkflowDialogs(user.role, records, actions);
+  const dialogs = useWorkflowDialogs(user.access, records, actions);
 
   const [filters, setFilters] = useState<Filters>(EMPTY_LABOUR_FILTERS);
-  const [showFilters, setShowFilters] = useState(false);
 
   const filtered = useMemo(() => filterLabourRecords(records, filters), [records, filters]);
   const summary = useMemo(() => summariseLabourRecords(filtered), [filtered]);
   const sites = useMemo(() => siteOptions([...workOrders, ...records]), [workOrders, records]);
   const clearFilters = () => setFilters(EMPTY_LABOUR_FILTERS);
 
+  // The page header's "New" button (proposal: one primary action per page).
+  useImperativeHandle(ref, () => ({ openNew: () => dialogs.openForm(null) }));
   return (
     <div className={styles.tab}>
-      <SummaryCards label={t('page.tabs.labour')}>
-        <SummaryCard icon="user" label={t('labour.summary.workers')} value={String(summary.workers)} />
-        <SummaryCard icon="calendar" label={t('labour.summary.hours')} value={formatNumber(summary.hours)} />
-        <SummaryCard icon="chart" label={t('labour.summary.overtime')} value={formatNumber(summary.overtime)} />
-        <SummaryCard icon="clipboard" label={t('labour.summary.pending')} value={String(summary.pending)} tone="warn" />
-      </SummaryCards>
+      <StatTiles
+        label={t('page.tabs.labour')}
+        tiles={[
+          { id: 'workers', label: t('labour.summary.workers'), value: summary.workers },
+          { id: 'hours', label: t('labour.summary.hours'), value: formatNumber(summary.hours) },
+          { id: 'overtime', label: t('labour.summary.overtime'), value: formatNumber(summary.overtime) },
+          {
+            id: 'pending',
+            label: t('labour.summary.pending'),
+            value: summary.pending,
+            tone: summary.pending > 0 ? 'warn' : 'neutral',
+            active: filters.status === 'SUBMITTED',
+            onClick: () => setFilters({ ...filters, status: filters.status === 'SUBMITTED' ? '' : 'SUBMITTED' }),
+          },
+        ]}
+      />
 
-      <div className={styles.card}>
-        <RecordToolbar
-          idPrefix="fr18-lab"
-          searchLabel={t('labour.searchLabel')}
-          searchPlaceholder={t('labour.searchPlaceholder')}
-          search={filters.search}
-          onSearch={(search) => setFilters({ ...filters, search })}
-          filtersOpen={showFilters}
-          onToggleFilters={() => setShowFilters((v) => !v)}
-          activeFilterCount={countActiveFilters({ ...filters })}
-          newLabel={canCreate(user.role) ? t('labour.newRecord') : undefined}
-          onNew={() => dialogs.openForm(null)}
+      <RecordFilterBar
+        searchLabel={t('labour.searchLabel')}
+        searchPlaceholder={t('labour.searchPlaceholder')}
+        search={filters.search}
+        onSearch={(search) => setFilters({ ...filters, search })}
+        shown={filtered.length}
+        total={records.length}
+        active={hasActiveFilters({ ...filters })}
+        onClear={clearFilters}
+      >
+        <LabourRecordFilters filters={filters} sites={sites} onChange={setFilters} />
+      </RecordFilterBar>
+
+      <RecordListBody
+        loading={loading}
+        error={error}
+        onRetry={reload}
+        shown={filtered.length}
+        total={records.length}
+        emptyIcon="user"
+        emptyTitle={t('labour.emptyTitle')}
+        emptyText={t('labour.emptyText')}
+        noMatchTitle={t('labour.noMatchTitle')}
+        noMatchText={t('labour.noMatchText')}
+        onClearFilters={clearFilters}
+      >
+        <LabourRecordsTable
+          records={filtered}
+          access={user.access}
+          onView={dialogs.openView}
+          onEdit={dialogs.openForm}
         />
+      </RecordListBody>
 
-        {showFilters && (
-          <LabourRecordFilters
-            id="fr18-lab-filters"
-            filters={filters}
-            sites={sites}
-            onChange={setFilters}
-            onClear={clearFilters}
-          />
-        )}
+      <RuleNote>{t('labour.wagesNote')}</RuleNote>
 
-        <p className={styles.note}>
-          <Icon name="info" size={16} />
-          {t('labour.wagesNote')}
-        </p>
-
-        <RecordListBody
-          loading={loading}
-          error={error}
-          onRetry={reload}
-          shown={filtered.length}
-          total={records.length}
-          emptyIcon="user"
-          emptyTitle={t('labour.emptyTitle')}
-          emptyText={t('labour.emptyText')}
-          noMatchTitle={t('labour.noMatchTitle')}
-          noMatchText={t('labour.noMatchText')}
-          onClearFilters={clearFilters}
-        >
-          <LabourRecordsTable records={filtered} role={user.role} onView={dialogs.openView} onEdit={dialogs.openForm} />
-        </RecordListBody>
-      </div>
-
-      {/* New / Edit popup. openForm() only opens it for roles allowed to create or update. */}
+      {/* New / Edit popup. openForm() only opens it for users allowed to create or update. */}
       <LabourRecordFormDialog
         key={dialogs.form.session}
         open={dialogs.form.open}
@@ -113,7 +114,7 @@ export function LabourRecordsTab({ user }: { user: Fr18User }) {
 
       <LabourRecordDetailDialog
         record={dialogs.viewing}
-        role={user.role}
+        user={user}
         busyAction={dialogs.busyAction}
         actionFailed={dialogs.actionFailed}
         onAction={dialogs.handleAction}
