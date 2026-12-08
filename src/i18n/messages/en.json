@@ -737,6 +737,179 @@
       }
     }
   },
+  "fellingPermit": {
+    "breadcrumb": "Licence & permit",
+    "title": "Felling permits",
+    "description": "Permits from the Forest Department, their quota and what has been felled against them.",
+    "new": "New permit",
+    "newCrumb": "New",
+    "createTitle": "New felling permit",
+    "editTitle": "Edit {ref}",
+    "viewTitle": "Felling permit {ref}",
+    "searchHint": "Permit no, licence, site, species…",
+    "empty": "No felling permits yet",
+    "emptyHint": "Add the first permit from the Forest Department paper copy with New permit.",
+    "usedOf": "Quota used on {ref}",
+    "usedText": "{used} of {quota}",
+    "remainingText": "{remaining} left for felling.",
+    "ruleNote": "BR-01: no felling can be recorded against a permit unless it is approved, in date and has quota left. BR-09: permits are never deleted; quota changes are logged amendments.",
+    "blockedCallout": "Felling is blocked on this permit. Field teams can't record trees against it until it is renewed, reinstated or its quota is amended.",
+    "tabs": {
+      "felling": "Felling permits",
+      "licences": "Company licences",
+      "transport": "Transport permits",
+      "quota": "Quota tracking"
+    },
+    "kpi": {
+      "active": "Active permits",
+      "expiring": "Expiring in 30 days",
+      "blocked": "Blocked",
+      "blockedHint": "Expired, suspended or quota used up",
+      "pending": "Waiting for approval"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING": "Waiting for approval",
+      "ACTIVE": "Active",
+      "EXPIRING": "Expiring soon",
+      "QUOTA_USED": "Blocked – quota used",
+      "SUSPENDED": "Suspended",
+      "EXPIRED": "Expired",
+      "REJECTED": "Rejected"
+    },
+    "statusHelp": {
+      "DRAFT": "Not sent yet. Finish the details and send it for approval.",
+      "PENDING": "A Compliance Officer must approve it before felling can start.",
+      "ACTIVE": "Felling can be recorded against this permit.",
+      "EXPIRING": "Valid for less than 30 days. Start the renewal now.",
+      "QUOTA_USED": "The whole quota has been felled.",
+      "SUSPENDED": "Stopped by a Compliance Officer. See the decision note.",
+      "EXPIRED": "Past its last valid day.",
+      "REJECTED": "Not approved. See the decision note."
+    },
+    "field": {
+      "permitNo": "Permit number",
+      "licence": "Under licence",
+      "issuedBy": "Issued by",
+      "validFrom": "Valid from",
+      "validUntil": "Valid until",
+      "valid": "Valid",
+      "site": "Site",
+      "lots": "Lot(s)",
+      "species": "Species",
+      "approvedSpecies": "Approved species",
+      "quotaType": "Quota type",
+      "quota": "Quota (m³)",
+      "totalQuota": "Total quota (m³)",
+      "quotaTrees": "Number of trees",
+      "speciesQuota": "Quota per species",
+      "used": "Used",
+      "remaining": "Remaining (m³)",
+      "volumeMethod": "Volume method",
+      "status": "Status",
+      "notes": "Notes"
+    },
+    "hint": {
+      "permitNo": "As printed on the permit, e.g. FP-2026-007.",
+      "licence": "The company licence must be valid for the whole permit period (BR-06).",
+      "quota": "Volume in m³, up to 3 decimals.",
+      "volumeMethod": "Set in master data (BR-13). Every felled log is measured this way.",
+      "notes": "Optional. Conditions written on the permit, for example working hours."
+    },
+    "quotaType": {
+      "VOLUME": "Volume (m³)",
+      "TREES": "Number of trees"
+    },
+    "volumeMethod": {
+      "SMALIAN": "Smalian (from master data)",
+      "HUBER": "Huber (from master data)"
+    },
+    "step": {
+      "details": "Permit details",
+      "site": "Site & species",
+      "quota": "Quota",
+      "review": "Review"
+    },
+    "section": {
+      "details": "Permit details",
+      "site": "Site & approved species",
+      "quota": "Quota",
+      "review": "Review and send",
+      "history": "Quota amendments"
+    },
+    "expiredTag": "expired",
+    "protectedTag": "Protected – can't be felled (BR-02)",
+    "pickSiteFirst": "Choose a site first.",
+    "speciesSum": "Species quotas add up to {sum}.",
+    "reviewHint": "Check the summary on the right. Sending it puts the permit in the Compliance Officer's approval queue.",
+    "documentsHint": "Attach the scanned permit after saving:",
+    "documentsLink": "Permit documents",
+    "rulesTitle": "Before you save",
+    "rulesText": "No felling record can be saved against this permit until it is approved, valid and has quota left (BR-01). The volume method comes from master data (BR-13).",
+    "submit": "Send for approval",
+    "lockedText": "This permit is approved or closed and can't be edited. Use Amend quota on the permit list for quota changes.",
+    "noPermission": "Your role can view permits but not create or change them.",
+    "draftMsg": "{ref} was saved as a draft.",
+    "sentMsg": "{ref} was sent for approval.",
+    "approveTitle": "Approve {ref}?",
+    "approveText": "The quota becomes available for felling straight away.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Say what is wrong so the officer can correct it and send it again.",
+    "approvedMsg": "{ref} is approved and open for felling.",
+    "rejectedMsg": "{ref} was rejected.",
+    "decisionNote": "Decision note",
+    "noAmendments": "No amendments. The quota is as issued.",
+    "amendLine": "Quota {from} → {to}",
+    "amend": {
+      "action": "Amend quota",
+      "title": "Amend permit · {ref}",
+      "current": "Current quota",
+      "newQuota": "New quota (m³)",
+      "change": "Change: {change}",
+      "effectiveFrom": "Effective from",
+      "authorityRef": "Authority reference",
+      "letter": "Amendment letter",
+      "letterHint": "Optional. PDF or photo of the Forest Department letter.",
+      "reasonHint": "Saved in the permit history and the audit log.",
+      "reasonShort": "Explain the change in at least {min} characters.",
+      "rule": "The new quota can't be lower than the volume already felled. The change is logged (BR-09).",
+      "save": "Save amendment",
+      "savedMsg": "Quota of {ref} was amended."
+    },
+    "suspend": {
+      "action": "Suspend",
+      "title": "Suspend {ref}?",
+      "text": "Felling against this permit stops at once until it is reinstated.",
+      "savedMsg": "{ref} is suspended. Felling is blocked."
+    },
+    "reinstate": {
+      "action": "Reinstate",
+      "title": "Reinstate {ref}?",
+      "text": "Felling can be recorded again while the permit is in date and has quota left.",
+      "savedMsg": "{ref} is active again."
+    },
+    "validation": {
+      "permitNoFormat": "Use the format FP-2026-007.",
+      "endBeforeStart": "The end date must be after the start date.",
+      "alreadyExpired": "This date is in the past. An expired permit can't be added.",
+      "pickLot": "Choose at least one lot.",
+      "pickSpecies": "Choose at least one species.",
+      "decimals": "Use up to 3 decimal places.",
+      "speciesQuotaMissing": "Enter a quota for every species.",
+      "speciesQuotaSum": "Species quotas must add up to the total quota."
+    },
+    "errors": {
+      "LICENCE_EXPIRED": "This licence has expired. Renew it before adding permits under it (BR-06).",
+      "LICENCE_ENDS_BEFORE_PERMIT": "The licence ends before this permit does. Shorten the permit or renew the licence (BR-06).",
+      "SPECIES_PROTECTED": "A protected species can't be on a felling permit (BR-02).",
+      "DUPLICATE_PERMIT_NO": "A permit with this number already exists.",
+      "QUOTA_BELOW_USED": "The new quota can't be lower than the {used} already felled.",
+      "REASON_REQUIRED": "Give a reason of at least 10 characters (BR-09).",
+      "NOT_EDITABLE": "This permit can't be changed in its current status.",
+      "ALREADY_DECIDED": "Someone has already decided on this permit. Refresh the list.",
+      "NOT_FOUND": "This permit no longer exists. Refresh the list."
+    }
+  },
   "auth": {
     "footer": "© Quick Solutions (Pvt) Ltd · Help · Privacy",
     "backToSignIn": "Back to sign in",
