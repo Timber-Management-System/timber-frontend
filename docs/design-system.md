@@ -117,6 +117,8 @@ All in `src/shared/components/` and built on the tokens. Text is passed in alrea
 
 Every register and report page uses the same order, so people who move between modules always know
 where to look: **PageHeader → StatTiles → Tabs (if any) → FilterBar → DataTable → popups**.
+How these pages should behave (urgent rows first, status words, roles, wording, mobile) is in
+[`docs/ux-guidelines.md`](ux-guidelines.md).
 
 | Component                                   | Use for                                                       | Example                                                                                                             |
 | ------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
