@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { WagesPage } from '@/modules/finance/fr-47-wages';
 
 export default function Page() {
-  return <PagePlaceholder title="Wage inputs" requirement="FR-47" codeFolder="src/modules/finance/fr-47-wages" />;
+  return <WagesPage />;
 }
