@@ -1175,6 +1175,81 @@
       "status": "Status"
     }
   },
+  "profit": {
+    "breadcrumb": "Finance",
+    "title": "Profitability",
+    "description": "Where we make money and where we don't: revenue, cost and margin by site, product and customer.",
+    "targetNote": "Margin target {target} %. Rows below the target are marked amber, and below {floor} % red.",
+    "empty": "No sales in this period",
+    "emptyHint": "Pick a longer period. Only issued invoices count.",
+    "lines": "Invoice lines: {count}",
+    "total": "Total",
+    "ruleNote": "Revenue is the invoice value before VAT, less approved credit notes. Drafts and void invoices are not counted. Cost is the approved cost per m³ from Costing for the site the timber came from (traced from the invoice back to the log and permit).",
+    "private": {
+      "title": "Margins are confidential",
+      "text": "Only Finance, Management, the Owner and Auditors can see profitability. Ask the Accountant if you need a figure."
+    },
+    "period": {
+      "label": "Period",
+      "range": "{from} to {to}",
+      "MONTH": "This month",
+      "QUARTER": "Last 3 months",
+      "YEAR": "This year"
+    },
+    "kpi": {
+      "revenue": "Revenue (before VAT)",
+      "revenueHint": "{m3} m³ sold",
+      "cost": "Cost of timber sold",
+      "costHint": "Timber, felling, transport, sawmill and overhead",
+      "margin": "Gross margin",
+      "perM3": "{amount} per m³",
+      "pct": "Margin %",
+      "pctHint": "Target {target} %"
+    },
+    "by": {
+      "site": "By site",
+      "product": "By product",
+      "customer": "By customer"
+    },
+    "col": {
+      "site": "Source site",
+      "product": "Product",
+      "customer": "Customer",
+      "m3": "m³ sold",
+      "revenue": "Revenue",
+      "cost": "Cost",
+      "margin": "Margin",
+      "pct": "Margin %"
+    },
+    "tone": {
+      "ok": "On target",
+      "warn": "Below target",
+      "crit": "Well below target"
+    },
+    "below": {
+      "site": "Below the {target} % target ({count}): {names}. Check timber and transport cost in Costing.",
+      "product": "Below the {target} % target ({count}): {names}. Review the price in Pricing.",
+      "customer": "Below the {target} % target ({count}): {names}. Check discounts and credit notes."
+    },
+    "allOk": {
+      "site": "All sites are on or above the {target} % target.",
+      "product": "All products are on or above the {target} % target.",
+      "customer": "All customers are on or above the {target} % target."
+    },
+    "costs": {
+      "title": "Where the cost goes",
+      "text": "Share of the cost of timber sold in this period.",
+      "costingLink": "Open cost per log & m³",
+      "wagesLink": "Open wage inputs"
+    },
+    "part": {
+      "TIMBER": "Timber (royalty & stumpage)",
+      "FELLING": "Felling labour",
+      "TRANSPORT": "Transport",
+      "SAWMILL": "Sawmill & yard",
+      "OVERHEAD": "Overhead"
+    }
+  },
   "notifications": {
     "title": "Notifications",
     "bell": "Notifications, {count} unread",
