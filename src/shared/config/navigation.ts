@@ -19,6 +19,14 @@ export const PORTAL_NAVIGATION: NavGroup[] = [
         requirement: 'FR-42',
       },
       { id: 'portal-invoices', label: 'My invoices', icon: 'wallet', href: '/portal/invoices', requirement: 'FR-42' },
+      {
+        id: 'portal-support',
+        label: 'Complaints & returns',
+        icon: 'help',
+        href: '/portal/support',
+        requirement: 'FR-42',
+      },
+      { id: 'portal-account', label: 'My account', icon: 'user', href: '/portal/account', requirement: 'FR-42' },
     ],
   },
 ];
@@ -258,7 +266,12 @@ export const NAVIGATION: NavGroup[] = [
             href: '/sales/returns-complaints',
             requirement: 'FR-41',
           },
-          { id: 'sales.customer-portal', label: 'Customer portal', href: '/portal', requirement: 'FR-42' },
+          {
+            id: 'sales.customer-portal',
+            label: 'Customer portal',
+            href: '/sales/customer-portal',
+            requirement: 'FR-42',
+          },
           { id: 'sales.export-sales', label: 'Export sales', href: '/sales/export-sales', requirement: 'FR-43' },
         ],
       },
