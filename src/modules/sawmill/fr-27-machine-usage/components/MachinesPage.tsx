@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { useMachineData } from '../hooks/useMachineData';
 import { SessionsTab } from './SessionsTab';
+import { StartSessionDialog } from './StartSessionDialog';
 import styles from './machines.module.css';
 
 type Tab = 'sessions' | 'downtime' | 'machines';
@@ -15,7 +16,7 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 export function MachinesPage() {
-  const { machines, sessions, downtime, loading } = useMachineData();
+  const { machines, sessions, downtime, loading, reload } = useMachineData();
   const [tab, setTab] = useState<Tab>('sessions');
   const [startOpen, setStartOpen] = useState<boolean>(false);
 
@@ -47,7 +48,11 @@ export function MachinesPage() {
       </div>
 
       {startOpen && (
-        <p className={styles.hint}>The start session popup comes in step 8.</p>
+        <StartSessionDialog
+          machines={machines}
+          onClose={() => setStartOpen(false)}
+          onStarted={() => void reload()}
+        />
       )}
 
       {tab === 'sessions' && (
