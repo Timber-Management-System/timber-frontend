@@ -15,6 +15,7 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { Meter } from '@/shared/components/ui/Meter';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { TabPanel, Tabs } from '@/shared/components/ui/Tabs';
 import { useUrlParam } from '@/shared/hooks/useUrlParam';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { downloadCsv } from '@/shared/lib/csv';
@@ -26,6 +27,7 @@ import { useQuotaTracking } from '../hooks/useQuotaTracking';
 import type { FellingEntry } from '../types/quota.types';
 import { formatM3, quotaTone } from '../utils/format';
 
+import { BlockedAttemptsView, blockedReasonText } from './BlockedAttemptsView';
 import styles from './QuotaTracking.module.css';
 import { RecordFellingDialog } from './RecordFellingDialog';
 
@@ -41,6 +43,8 @@ export function QuotaTrackingPage() {
   const locale = useLocale();
   const canCreate = usePermission('trees-felling', 'C');
   const [chosen, setChosen] = useUrlParam('permit');
+  const [viewParam, setView] = useUrlParam('view');
+  const view = viewParam === 'blocked' ? 'blocked' : 'permit';
   const { permits, entries, selectedPermitId, loading, error, refresh } = useQuotaTracking(chosen);
   const permit = permits.find((p) => p.id === selectedPermitId);
 
@@ -140,209 +144,233 @@ export function QuotaTrackingPage() {
         }
       />
 
-      <div className={styles.picker}>
-        <SelectField
-          label={t('quota.permit')}
-          options={permits.map((p) => ({
-            value: p.id,
-            label: `${p.reference} · ${p.siteName}${p.status === 'ACTIVE' ? '' : ` (${t('quota.notActive')})`}`,
-          }))}
-          value={selectedPermitId}
-          onChange={(e) => {
-            setChosen(e.target.value, { replace: true });
-            setSaved('');
-          }}
-          disabled={permits.length === 0}
+      <div className={styles.viewTabs}>
+        <Tabs<'permit' | 'blocked'>
+          idPrefix="quota"
+          label={t('quota.viewsLabel')}
+          value={view}
+          onChange={(v) => setView(v === 'permit' ? null : v, { replace: true })}
+          tabs={[
+            { id: 'permit', label: t('quota.tab.permit') },
+            { id: 'blocked', label: t('quota.tab.blocked') },
+          ]}
         />
       </div>
 
-      <div className={styles.stack}>
-        {error != null && (
-          <Callout tone="crit" title={t('quota.loadFailed')}>
-            {t('quota.loadFailedText')}{' '}
-            <Button variant="ghost" size="sm" onClick={refresh}>
-              {t('status.error.retry')}
-            </Button>
-          </Callout>
-        )}
-        {saved && (
-          <div aria-live="polite">
-            <Callout tone="ok">{saved}</Callout>
-          </div>
-        )}
-
-        {loading ? (
-          <p role="status">{t('common.loading')}</p>
-        ) : !permit ? (
-          <EmptyState icon="file" title={t('quota.noPermits')} text={t('quota.noPermitsHint')} />
-        ) : (
-          <>
-            {expired && (
-              <Callout tone="crit" title={t('quota.expiredTitle')}>
-                {today > permit.validUntil
-                  ? t('quota.expiredOn', { permit: permit.reference, date: formatDate(permit.validUntil, locale) })
-                  : t('quota.inactive', { permit: permit.reference })}
-              </Callout>
-            )}
-            {!expired && exhausted && (
-              <Callout tone="crit" title={t('quota.exhaustedTitle')}>
-                {t('quota.exhaustedText', { permit: permit.reference })}
-              </Callout>
-            )}
-            {!expired && !exhausted && percent >= 90 && (
-              <Callout tone="warn" title={t('quota.almostTitle')}>
-                {t('quota.almostText', {
-                  remaining: m3(remaining),
-                  percent: formatM3(100 - percent, locale),
-                  permit: permit.reference,
-                })}
-              </Callout>
-            )}
-            {!expired && daysLeft <= 30 && (
-              <Callout tone="warn" title={t('quota.expiresSoonTitle', { days: daysLeft })}>
-                {t('quota.expiresSoonText', { permit: permit.reference, date: formatDate(permit.validUntil, locale) })}
-              </Callout>
-            )}
-
-            <StatTiles
-              label={t('ui.summary')}
-              tiles={[
-                {
-                  id: 'permit',
-                  icon: 'file',
-                  label: t('quota.kpi.permit'),
-                  value: <span className={styles.mono}>{permit.reference}</span>,
-                  tone: expired ? 'crit' : daysLeft <= 30 ? 'warn' : 'ok',
-                  hint: (
-                    <>
-                      {permit.siteName} · {permit.species.join(', ')}
-                      <br />
-                      <Badge tone={expired ? 'crit' : daysLeft <= 30 ? 'warn' : 'ok'}>
-                        {expired
-                          ? t('quota.notActive')
-                          : t('quota.validUntil', { date: formatDate(permit.validUntil, locale) })}
-                      </Badge>
-                    </>
-                  ),
-                },
-                {
-                  id: 'allocated',
-                  icon: 'chart',
-                  label: t('quota.kpi.allocated'),
-                  value: m3(allocated),
-                  hint: t('quota.kpi.allocatedHint'),
-                },
-                {
-                  id: 'used',
-                  icon: 'axe',
-                  label: t('quota.kpi.used'),
-                  value: m3(used),
-                  hint: t('quota.kpi.usedHint', { percent: formatM3(percent, locale), count: approvedCount }),
-                },
-                {
-                  id: 'remaining',
-                  icon: 'tree',
-                  label: t('quota.kpi.remaining'),
-                  value: m3(remaining),
-                  tone: tone === 'ok' ? 'ok' : tone === 'warn' ? 'warn' : 'crit',
-                  hint: (
-                    <Meter
-                      value={Math.min(100, percent)}
-                      label={t('ui.percentUsed', { percent: formatM3(percent, locale) })}
-                      warnAt={80}
-                      critAt={100}
-                    />
-                  ),
-                },
-              ]}
+      {view === 'blocked' ? (
+        <TabPanel idPrefix="quota" id="blocked">
+          <BlockedAttemptsView />
+        </TabPanel>
+      ) : (
+        <TabPanel idPrefix="quota" id="permit">
+          <div className={styles.picker}>
+            <SelectField
+              label={t('quota.permit')}
+              options={permits.map((p) => ({
+                value: p.id,
+                label: `${p.reference} · ${p.siteName}${p.status === 'ACTIVE' ? '' : ` (${t('quota.notActive')})`}`,
+              }))}
+              value={selectedPermitId}
+              onChange={(e) => {
+                setChosen(e.target.value, { replace: true });
+                setSaved('');
+              }}
+              disabled={permits.length === 0}
             />
+          </div>
 
-            <section aria-labelledby="entries-title">
-              <h2 id="entries-title" className={styles.sectionTitle}>
-                {t('quota.entriesTitle')}
-              </h2>
-              <p className={styles.sectionText}>{t('quota.entriesText')}</p>
-              <FilterBar
-                search={{
-                  label: t('common.search'),
-                  value: search,
-                  onChange: setSearch,
-                  placeholder: t('quota.searchHint'),
-                }}
-                activeCount={status ? 1 : 0}
-                onClear={status || search ? () => (setStatus(''), setSearch('')) : undefined}
-                summary={t('ui.showing', { count: rows.length, total: permitEntries.length })}
-                actions={
-                  <Button
-                    variant="secondary"
-                    leftIcon={<Icon name="download" />}
-                    onClick={exportCsv}
-                    disabled={!rows.length}
-                  >
-                    {t('ui.exportCsv')}
-                  </Button>
-                }
-              >
-                <SelectField
-                  label={t('quota.col.status')}
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as StatusFilter)}
-                  options={[
-                    { value: '', label: t('quota.allStatuses', { count: permitEntries.length }) },
-                    { value: 'APPROVED', label: `${t('quota.status.APPROVED')} (${approvedCount})` },
-                    { value: 'BLOCKED', label: `${t('quota.status.BLOCKED')} (${blockedCount})` },
+          <div className={styles.stack}>
+            {error != null && (
+              <Callout tone="crit" title={t('quota.loadFailed')}>
+                {t('quota.loadFailedText')}{' '}
+                <Button variant="ghost" size="sm" onClick={refresh}>
+                  {t('status.error.retry')}
+                </Button>
+              </Callout>
+            )}
+            {saved && (
+              <div aria-live="polite">
+                <Callout tone="ok">{saved}</Callout>
+              </div>
+            )}
+
+            {loading ? (
+              <p role="status">{t('common.loading')}</p>
+            ) : !permit ? (
+              <EmptyState icon="file" title={t('quota.noPermits')} text={t('quota.noPermitsHint')} />
+            ) : (
+              <>
+                {expired && (
+                  <Callout tone="crit" title={t('quota.expiredTitle')}>
+                    {today > permit.validUntil
+                      ? t('quota.expiredOn', { permit: permit.reference, date: formatDate(permit.validUntil, locale) })
+                      : t('quota.inactive', { permit: permit.reference })}
+                  </Callout>
+                )}
+                {!expired && exhausted && (
+                  <Callout tone="crit" title={t('quota.exhaustedTitle')}>
+                    {t('quota.exhaustedText', { permit: permit.reference })}
+                  </Callout>
+                )}
+                {!expired && !exhausted && percent >= 90 && (
+                  <Callout tone="warn" title={t('quota.almostTitle')}>
+                    {t('quota.almostText', {
+                      remaining: m3(remaining),
+                      percent: formatM3(100 - percent, locale),
+                      permit: permit.reference,
+                    })}
+                  </Callout>
+                )}
+                {!expired && daysLeft <= 30 && (
+                  <Callout tone="warn" title={t('quota.expiresSoonTitle', { days: daysLeft })}>
+                    {t('quota.expiresSoonText', {
+                      permit: permit.reference,
+                      date: formatDate(permit.validUntil, locale),
+                    })}
+                  </Callout>
+                )}
+
+                <StatTiles
+                  label={t('ui.summary')}
+                  tiles={[
+                    {
+                      id: 'permit',
+                      icon: 'file',
+                      label: t('quota.kpi.permit'),
+                      value: <span className={styles.mono}>{permit.reference}</span>,
+                      tone: expired ? 'crit' : daysLeft <= 30 ? 'warn' : 'ok',
+                      hint: (
+                        <>
+                          {permit.siteName} · {permit.species.join(', ')}
+                          <br />
+                          <Badge tone={expired ? 'crit' : daysLeft <= 30 ? 'warn' : 'ok'}>
+                            {expired
+                              ? t('quota.notActive')
+                              : t('quota.validUntil', { date: formatDate(permit.validUntil, locale) })}
+                          </Badge>
+                        </>
+                      ),
+                    },
+                    {
+                      id: 'allocated',
+                      icon: 'chart',
+                      label: t('quota.kpi.allocated'),
+                      value: m3(allocated),
+                      hint: t('quota.kpi.allocatedHint'),
+                    },
+                    {
+                      id: 'used',
+                      icon: 'axe',
+                      label: t('quota.kpi.used'),
+                      value: m3(used),
+                      hint: t('quota.kpi.usedHint', { percent: formatM3(percent, locale), count: approvedCount }),
+                    },
+                    {
+                      id: 'remaining',
+                      icon: 'tree',
+                      label: t('quota.kpi.remaining'),
+                      value: m3(remaining),
+                      tone: tone === 'ok' ? 'ok' : tone === 'warn' ? 'warn' : 'crit',
+                      hint: (
+                        <Meter
+                          value={Math.min(100, percent)}
+                          label={t('ui.percentUsed', { percent: formatM3(percent, locale) })}
+                          warnAt={80}
+                          critAt={100}
+                        />
+                      ),
+                    },
                   ]}
                 />
-              </FilterBar>
 
-              <DataTable
-                caption={t('quota.entriesTitle')}
-                minWidth={820}
-                empty={
-                  permitEntries.length === 0 ? (
-                    <EmptyState
-                      icon="axe"
-                      title={t('quota.noEntries', { remaining: m3(remaining) })}
-                      text={t('quota.noEntriesHint')}
-                      action={
-                        canRecord && (
-                          <Button leftIcon={<Icon name="plus" />} onClick={openDialog}>
-                            {t('quota.recordFirst')}
-                          </Button>
-                        )
-                      }
+                <section aria-labelledby="entries-title">
+                  <h2 id="entries-title" className={styles.sectionTitle}>
+                    {t('quota.entriesTitle')}
+                  </h2>
+                  <p className={styles.sectionText}>{t('quota.entriesText')}</p>
+                  <FilterBar
+                    search={{
+                      label: t('common.search'),
+                      value: search,
+                      onChange: setSearch,
+                      placeholder: t('quota.searchHint'),
+                    }}
+                    activeCount={status ? 1 : 0}
+                    onClear={status || search ? () => (setStatus(''), setSearch('')) : undefined}
+                    summary={t('ui.showing', { count: rows.length, total: permitEntries.length })}
+                    actions={
+                      <Button
+                        variant="secondary"
+                        leftIcon={<Icon name="download" />}
+                        onClick={exportCsv}
+                        disabled={!rows.length}
+                      >
+                        {t('ui.exportCsv')}
+                      </Button>
+                    }
+                  >
+                    <SelectField
+                      label={t('quota.col.status')}
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value as StatusFilter)}
+                      options={[
+                        { value: '', label: t('quota.allStatuses', { count: permitEntries.length }) },
+                        { value: 'APPROVED', label: `${t('quota.status.APPROVED')} (${approvedCount})` },
+                        { value: 'BLOCKED', label: `${t('quota.status.BLOCKED')} (${blockedCount})` },
+                      ]}
                     />
-                  ) : (
-                    <EmptyState title={t('ui.noMatch')} text={t('ui.noMatchHint')} />
-                  )
-                }
-              >
-                <thead>
-                  <tr>
-                    <th scope="col">{t('quota.col.entry')}</th>
-                    <th scope="col">{t('quota.col.date')}</th>
-                    <th scope="col">{t('quota.col.site')}</th>
-                    <th scope="col">{t('quota.col.species')}</th>
-                    <th scope="col" className={tableStyles.num}>
-                      {t('quota.col.volume')}
-                    </th>
-                    <th scope="col" className={tableStyles.num}>
-                      {t('quota.col.after')}
-                    </th>
-                    <th scope="col">{t('quota.col.status')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((e) => (
-                    <EntryRow key={e.id} entry={e} />
-                  ))}
-                </tbody>
-              </DataTable>
-            </section>
-            <p className={styles.ruleNote}>{t('quota.ruleNote')}</p>
-          </>
-        )}
-      </div>
+                  </FilterBar>
+
+                  <DataTable
+                    caption={t('quota.entriesTitle')}
+                    minWidth={820}
+                    empty={
+                      permitEntries.length === 0 ? (
+                        <EmptyState
+                          icon="axe"
+                          title={t('quota.noEntries', { remaining: m3(remaining) })}
+                          text={t('quota.noEntriesHint')}
+                          action={
+                            canRecord && (
+                              <Button leftIcon={<Icon name="plus" />} onClick={openDialog}>
+                                {t('quota.recordFirst')}
+                              </Button>
+                            )
+                          }
+                        />
+                      ) : (
+                        <EmptyState title={t('ui.noMatch')} text={t('ui.noMatchHint')} />
+                      )
+                    }
+                  >
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('quota.col.entry')}</th>
+                        <th scope="col">{t('quota.col.date')}</th>
+                        <th scope="col">{t('quota.col.site')}</th>
+                        <th scope="col">{t('quota.col.species')}</th>
+                        <th scope="col" className={tableStyles.num}>
+                          {t('quota.col.volume')}
+                        </th>
+                        <th scope="col" className={tableStyles.num}>
+                          {t('quota.col.after')}
+                        </th>
+                        <th scope="col">{t('quota.col.status')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((e) => (
+                        <EntryRow key={e.id} entry={e} />
+                      ))}
+                    </tbody>
+                  </DataTable>
+                </section>
+                <p className={styles.ruleNote}>{t('quota.ruleNote')}</p>
+              </>
+            )}
+          </div>
+        </TabPanel>
+      )}
 
       <RecordFellingDialog
         key={dialogKey}
@@ -378,7 +406,7 @@ function EntryRow({ entry }: { entry: FellingEntry }) {
       <td className={tableStyles.num}>{formatM3(entry.remainingAfterM3, locale)}</td>
       <td>
         <Badge tone={blocked ? 'crit' : 'ok'}>{t(`quota.status.${entry.status}`)}</Badge>
-        {blocked && entry.blockedReason && <span className={tableStyles.sub}>{entry.blockedReason}</span>}
+        {blocked && <span className={tableStyles.sub}>{blockedReasonText(entry, t)}</span>}
       </td>
     </tr>
   );

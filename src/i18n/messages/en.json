@@ -1979,17 +1979,31 @@
       "auditPack": "Export Audit Pack (JSON)",
       "slaFilter": "{n} Overdue (>48h SLA)",
       "slaOverdue": "SLA > 48h",
-      "readinessTitle": "Permit Compliance Readiness",
-      "readinessStats": "{compliant} of {total} permits have verified scans",
+      "readinessTitle": "Permit compliance readiness",
+      "readinessStats": "{compliant} of {total} ready",
       "showMatrix": "Show matrix",
       "hideMatrix": "Hide matrix",
       "docCounts": "{verified} verified · {pending} pending",
       "readiness": {
-        "COMPLIANT": "Compliant",
-        "PENDING": "Pending",
-        "MISSING": "Missing Scan",
-        "EXPIRED": "Expired (BR-06)"
-      }
+        "COMPLIANT": "Ready",
+        "PENDING": "Waiting for verification",
+        "MISSING": "No scan uploaded",
+        "EXPIRED": "Expired"
+      },
+      "readinessText": "Checks every licence and permit for a verified scan of the signed document. A permit is ready for an inspection or audit only when its signed copy has been checked and verified here.",
+      "readinessFilter": "Show permits by readiness",
+      "readinessShow": {
+        "ACTION": "Needs action",
+        "ALL": "All"
+      },
+      "readinessAllGood": "Every licence and permit in this group has a verified scan.",
+      "readinessHint": {
+        "COMPLIANT": "A verified scan is on file.",
+        "PENDING": "A scan is uploaded; a second officer must verify it.",
+        "MISSING": "Upload the signed copy so it can be verified.",
+        "EXPIRED": "Renew it before new documents can be added (BR-06)."
+      },
+      "slaLabel": "Review time"
     }
   },
   "portal": {
@@ -4682,6 +4696,275 @@
       "volumeNumber": "Enter a number, for example 12.5.",
       "volumePositive": "The volume must be more than zero.",
       "volumeDecimals": "Use at most 3 decimal places."
+    },
+    "viewsLabel": "Quota views",
+    "tab": {
+      "permit": "Quota by permit",
+      "blocked": "Blocked attempts"
+    },
+    "blocked": {
+      "title": "Blocked felling attempts",
+      "text": "Felling entries the system refused because the permit did not have enough quota left (BR-01). They are kept as a record and never count towards the quota.",
+      "searchHint": "Entry, permit, site, species or person",
+      "period": "Period",
+      "none": "No blocked attempts",
+      "noneHint": "Nobody has tried to fell more than a permit allows.",
+      "col": {
+        "when": "Date",
+        "left": "Quota left (m³)",
+        "reason": "Why it was blocked",
+        "by": "Recorded by"
+      }
+    }
+  },
+  "expiry": {
+    "title": "Licence & permit expiry alerts",
+    "description": "Every licence and permit that runs out within 30 days, most urgent first. Alerts are raised 30, 14 and 7 days before expiry, and once on expiry.",
+    "refresh": "Refresh",
+    "loadFailed": "Could not load the latest alerts",
+    "loadFailedText": "What you see may be out of date.",
+    "viewsLabel": "Expiry views",
+    "tab": {
+      "board": "Expiring documents",
+      "history": "Alert history"
+    },
+    "search": "Search",
+    "searchHint": "Reference or holder",
+    "allTypes": "All types",
+    "allBands": "Any time left",
+    "allAlerts": "All alerts",
+    "band": {
+      "7": "7 days or less",
+      "14": "8 to 14 days",
+      "30": "15 to 30 days",
+      "EXPIRED": "Expired"
+    },
+    "bandHint": {
+      "7": "Critical: renew this week",
+      "14": "Urgent: start the renewal",
+      "30": "Coming up: plan the renewal",
+      "EXPIRED": "Renew now: work that needs them is blocked"
+    },
+    "kpi": {
+      "toAcknowledge": "Alerts to acknowledge",
+      "monitored": "{n} active documents checked every day"
+    },
+    "kind": {
+      "COMPANY_LICENCE": "Company licence",
+      "FELLING_PERMIT": "Felling permit",
+      "TRANSPORT_PERMIT": "Transport permit"
+    },
+    "threshold": {
+      "7": "7-day warning",
+      "14": "14-day warning",
+      "30": "30-day notice",
+      "EXPIRED": "Expired"
+    },
+    "severity": {
+      "notice": "Notice (30 days)",
+      "urgent": "Urgent (14 days)",
+      "critical": "Critical (7 days)",
+      "expired": "Expired"
+    },
+    "notification": {
+      "SENT": "Sent",
+      "PENDING": "Waiting to send",
+      "FAILED": "Not delivered"
+    },
+    "days": {
+      "leftOne": "1 day left",
+      "leftMany": "{n} days left",
+      "today": "Expires today",
+      "expiredOne": "Expired 1 day ago",
+      "expiredMany": "Expired {n} days ago"
+    },
+    "ack": {
+      "needed": "Needs acknowledgement",
+      "done": "Acknowledged",
+      "none": "No alert yet",
+      "byShort": "Seen by {name}",
+      "by": "{name} on {date}"
+    },
+    "acknowledge": "Acknowledge",
+    "details": "Details",
+    "openRecord": "Open record",
+    "openRecordFor": "Open the record for {ref}",
+    "ackFailedTitle": "Could not save the acknowledgement",
+    "ackFailed": "Nothing was changed. Try again.",
+    "meterLabel": "Time left before {ref} expires",
+    "expiresOn": "Expires {date}",
+    "emptyTitle": "Nothing is expiring in the next 30 days",
+    "emptyText": "Every active licence and permit is valid for more than 30 days.",
+    "noHistoryTitle": "No alerts yet",
+    "noHistoryText": "Alerts appear here once a document comes within 30 days of expiry.",
+    "ruleNote": "Expiry dates come straight from the licence, felling permit and transport permit records, so every page shows the same date. Acknowledging an alert records who has seen it; it does not renew the document.",
+    "col": {
+      "reference": "Reference",
+      "document": "Document",
+      "type": "Type",
+      "holder": "Holder or site",
+      "issued": "Issued",
+      "expires": "Expires",
+      "daysLeft": "Time left",
+      "alert": "Alert",
+      "band": "Time left",
+      "threshold": "Alert",
+      "generated": "Raised",
+      "notification": "Notification",
+      "acknowledged": "Acknowledged",
+      "by": "Acknowledged by"
+    },
+    "dialog": {
+      "eyebrow": "Expiry alert",
+      "expiredText": "This document has expired. Work that depends on it is blocked until it is renewed.",
+      "renewText": "Renew {ref} before {date} so that no work is blocked."
+    }
+  },
+  "transportPermit": {
+    "title": "Transport permits",
+    "description": "Every load of timber travels under an active transport permit and a delivery note (BR-04). Expired or rejected permits cannot be used (BR-06).",
+    "record": "Record transport permit",
+    "searchHint": "Permit, delivery note, vehicle or driver",
+    "deliveryNote": "Delivery note",
+    "dispatch": "Dispatch trip",
+    "dispatchNext": "Dispatch next trip",
+    "adjust": "Record a correction",
+    "adjustText": "An issued permit is never edited or deleted (BR-09). Enter the corrected volume and the reason; both are added to the permit's history.",
+    "adjustVolume": "Corrected volume (m³)",
+    "adjustReasonHint": "Say what was wrong and how you checked it.",
+    "adjustSave": "Save correction",
+    "approveTitle": "Approve {ref}?",
+    "approveText": "The permit becomes active and the load can be dispatched.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Tell the team why, so they can fix it and send it again.",
+    "optional": "Optional",
+    "detailEyebrow": "Transport permit",
+    "blockedTitle": "This permit cannot be used",
+    "blockedText": "This permit is {status}. Dispatch and timber movement under it are blocked (BR-06).",
+    "expiringText": "It expires at the end of {date}. Finish the trip or renew the permit before then.",
+    "hoursLeft": "{n} h left",
+    "driverIs": "Driver: {name}",
+    "logsCount": "{n} QR-tagged logs",
+    "tripsDone": "{n} of {total} trips",
+    "tripsLabel": "Trips dispatched under {ref}",
+    "history": "History",
+    "historyText": "Every change is kept. Nothing is deleted (BR-09).",
+    "emptyTitle": "No transport permits yet",
+    "emptyText": "Record the first transport permit to move timber from a felling site.",
+    "ruleNote": "A transport permit uses quota from its felling permit, so the volume cannot be more than that permit has left (BR-01). The delivery note downloads as a PDF to carry with the load.",
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING": "Waiting for approval",
+      "ACTIVE": "Active",
+      "IN_TRANSIT": "In transit",
+      "EXPIRED": "Expired",
+      "REJECTED": "Rejected"
+    },
+    "scope": {
+      "PER_TRIP": "Per trip",
+      "PER_CONSIGNMENT": "Per consignment"
+    },
+    "kpi": {
+      "active": "Active permits",
+      "activeHint": "{trip} per trip · {batch} per consignment",
+      "pending": "Waiting for approval",
+      "pendingHint": "Approve or reject them",
+      "expiring": "Expiring within 48 hours",
+      "expiringHint": "Finish trips or renew",
+      "volume": "Volume on active permits",
+      "volumeHint": "{n} QR-tagged logs",
+      "blocked": "Expired or rejected",
+      "blockedHint": "Cannot move timber"
+    },
+    "col": {
+      "permit": "Transport permit",
+      "deliveryNote": "Delivery note",
+      "scope": "Scope",
+      "trip": "Trip or consignment",
+      "parent": "Felling permit",
+      "vehicle": "Vehicle and route",
+      "driver": "Driver",
+      "volume": "Volume (m³)",
+      "logs": "QR-tagged logs",
+      "status": "Status",
+      "issued": "Issued",
+      "expires": "Valid until",
+      "validity": "Valid",
+      "document": "Signed document",
+      "decision": "Decision note",
+      "updated": "Last updated"
+    },
+    "msg": {
+      "approved": "{ref} is approved and active.",
+      "rejected": "{ref} was rejected.",
+      "dispatched": "{ref} ({trip}) is on its way.",
+      "dispatchedBatch": "Trip {n} of {total} under {ref} is on its way.",
+      "draftSaved": "Draft {ref} saved.",
+      "created": "{ref} saved ({status}) with delivery note {dn}.",
+      "updated": "{ref} updated.",
+      "adjusted": "Correction saved on {ref}."
+    },
+    "error": {
+      "required": "Fill in this field.",
+      "deliveryNote": "Every load needs a delivery note number (BR-04).",
+      "trips": "A consignment needs at least 2 trips.",
+      "volume": "Enter a volume greater than 0.",
+      "quota": "{permit} has only {n} m³ left (BR-01).",
+      "expiry": "Choose the date the permit is valid until.",
+      "expiryPast": "The date cannot be in the past.",
+      "duplicate": "A transport permit with this number already exists.",
+      "reason": "Write at least {n} characters."
+    },
+    "form": {
+      "step1": "Permit",
+      "step2": "Load",
+      "step3": "Check",
+      "editTitle": "Edit {ref}",
+      "description": "Record a transport permit for one trip, or for a consignment moved in several trips, against an active felling permit.",
+      "scopeTitle": "How the timber moves",
+      "perTripHint": "One vehicle, one trip",
+      "perBatchHint": "One permit for several scheduled trips",
+      "refTitle": "Permit and quota",
+      "quotaLeft": "{left} m³ left of {total} m³",
+      "tripRef": "Trip number",
+      "batchRef": "Consignment number",
+      "trips": "Number of trips",
+      "tripsHint": "How many vehicle trips this permit covers.",
+      "tripsCount": "{n} trips",
+      "logsTitle": "Logs on this load",
+      "logsText": "Pick the QR-tagged logs from the felling permit; the volume is added up for you. Or type the volume.",
+      "logsAvailable": "Logs under {permit} ({n} picked)",
+      "selectAll": "Pick all",
+      "logsAuto": "Picked later from the felling permit",
+      "detailsTitle": "Volume, vehicle and validity",
+      "volumeHint": "{permit} has {n} m³ left.",
+      "driver": "Driver (optional)",
+      "document": "Signed permit document",
+      "documentHint": "PDF, PNG or JPEG",
+      "chooseFile": "Choose file",
+      "replaceFile": "Replace",
+      "removeFile": "Remove {name}",
+      "reviewTitle": "Check and save",
+      "reviewText": "Check the details before you save.",
+      "issueNow": "I have checked the quota: issue the permit as active now",
+      "issue": "Issue permit",
+      "submit": "Send for approval"
+    },
+    "pdf": {
+      "title": "Transport permit and delivery note",
+      "subtitle": "Carry this with the load. Show it at forest checkpoints and at the sawmill.",
+      "company": "TimberTrack",
+      "printed": "Printed",
+      "logs": "Logs on this load",
+      "logId": "Log",
+      "species": "Species",
+      "length": "Length (m)",
+      "diameter": "Diameter (cm)",
+      "total": "Total",
+      "note": "Volumes are Smalian under-bark (BR-15). Every log carries a QR tag that links it to the felling permit (BR-03).",
+      "signCompliance": "Compliance officer",
+      "signDriver": "Driver",
+      "signCheckpoint": "Checkpoint or sawmill stamp"
     }
   }
 }

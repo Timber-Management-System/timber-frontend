@@ -405,3 +405,7 @@
   color: var(--tt-text-muted);
   font-size: var(--text-sm);
 }
+
+.viewTabs {
+  margin-bottom: 16px;
+}
