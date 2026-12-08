@@ -36,3 +36,4 @@ export interface LicenceSummary {
   expiringSoon: number;
   expired: number;
 }
+
