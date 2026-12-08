@@ -1625,6 +1625,194 @@
       "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
     }
   },
+    "backupConfig": {
+    "title": "Backup & configuration",
+    "subtitle": "Protect the system’s data and manage company-wide settings.",
+    "tabs": {
+      "aria": "Backup and configuration sections",
+      "backups": "Backup & restore",
+      "config": "Configuration"
+    },
+    "backups": {
+      "overview": "Backup overview",
+      "cards": {
+        "last": "Last backup",
+        "next": "Next scheduled backup",
+        "scheduleOff": "Schedule is off",
+        "noneYet": "No backups yet",
+        "retention": "Retention",
+        "retentionDays": "{days} days",
+        "oldestKept": "Oldest kept: {date}",
+        "storage": "Storage used",
+        "storageOf": "of {limit}"
+      },
+      "run": "Run backup now",
+      "running": "Backup running…",
+      "started": "Backup started. It will appear in the history below.",
+      "history": {
+        "title": "Backup history",
+        "filter": "Backup type",
+        "allTypes": "All types",
+        "caption": "Backup history",
+        "col": {
+          "id": "Backup ID",
+          "created": "Date and time",
+          "type": "Type",
+          "size": "Size",
+          "status": "Status",
+          "createdBy": "Created by",
+          "actions": "Actions"
+        },
+        "system": "System",
+        "download": "Download",
+        "downloadAria": "Download backup {code}",
+        "restore": "Restore",
+        "restoreAria": "Restore backup {code}",
+        "failedHint": "This backup failed and cannot be used.",
+        "empty": "No backups found",
+        "emptyText": "Backups appear here after the first one runs.",
+        "loadError": "Couldn’t load the backups",
+        "loadErrorText": "Check your connection and try again.",
+        "retry": "Try again"
+      },
+      "pagination": {
+        "label": "Backup history pages",
+        "showing": "Showing {from}–{to} of {total} backups",
+        "page": "Page {page} of {pages}"
+      },
+      "type": {
+        "AUTO": "Automatic",
+        "MANUAL": "Manual",
+        "SAFETY": "Safety backup"
+      },
+      "status": {
+        "RUNNING": "Running",
+        "SUCCESS": "Successful",
+        "FAILED": "Failed"
+      }
+    },
+    "schedule": {
+      "title": "Backup schedule",
+      "enabled": "Automatic daily backup",
+      "enabledHint": "Runs every day at the time below.",
+      "time": "Backup time",
+      "timeHint": "Uses the company time zone.",
+      "retention": "Retention period (days)",
+      "retentionHint": "Older backups are deleted automatically.",
+      "location": "Storage location",
+      "locations": {
+        "LOCAL": "Local server",
+        "CLOUD": "Cloud storage"
+      },
+      "notify": "Email the administrator if a backup fails"
+    },
+    "restore": {
+      "title": "Restore {code}",
+      "warningTitle": "Restoring replaces all current data with this backup.",
+      "warningText": "Changes made after {date} will be lost. A safety backup of the current data is taken first.",
+      "understand": "I understand that all current data will be overwritten.",
+      "password": "Your password",
+      "passwordHint": "Enter the password you use to sign in.",
+      "confirmLabel": "Type {word} to confirm",
+      "helper": "Restore now stays disabled until all three checks are done.",
+      "submit": "Restore now",
+      "submitting": "Restoring…",
+      "done": "Backup {code} was restored.",
+      "doneReload": "The page will now reload to show the restored data."
+    },
+    "config": {
+      "sections": {
+        "aria": "Configuration sections",
+        "general": "General",
+        "security": "Security"
+      },
+      "note": "Every change is recorded in the audit log.",
+      "discard": "Discard changes",
+      "unsaved": "You have unsaved changes.",
+      "general": {
+        "company": "Company information",
+        "regional": "Regional settings",
+        "field": {
+          "companyName": "Company name",
+          "registrationNo": "Registration number",
+          "phone": "Phone",
+          "email": "Email",
+          "address": "Address",
+          "currency": "Currency",
+          "dateFormat": "Date format",
+          "timeZone": "Time zone",
+          "lengthUnit": "Default length unit",
+          "language": "Default language",
+          "fiscalYearStartMonth": "Financial year starts in"
+        },
+        "currency": {
+          "LKR": "Sri Lankan rupee (LKR)",
+          "USD": "US dollar (USD)",
+          "EUR": "Euro (EUR)"
+        },
+        "lengthUnit": {
+          "m": "Metres (m)",
+          "ft": "Feet (ft)"
+        },
+        "language": {
+          "en": "English",
+          "si": "සිංහල",
+          "ta": "தமிழ்"
+        },
+        "month": {
+          "1": "January",
+          "2": "February",
+          "3": "March",
+          "4": "April",
+          "5": "May",
+          "6": "June",
+          "7": "July",
+          "8": "August",
+          "9": "September",
+          "10": "October",
+          "11": "November",
+          "12": "December"
+        }
+      },
+      "security": {
+        "login": "Login & session",
+        "password": "Password policy",
+        "mfa": "Multi-factor authentication (MFA)",
+        "applies": "Security changes apply from each user’s next sign-in.",
+        "field": {
+          "sessionTimeoutMinutes": "Session timeout (minutes)",
+          "maxFailedLogins": "Failed sign-ins before lockout",
+          "lockoutMinutes": "Lockout duration (minutes)",
+          "passwordMinLength": "Minimum password length",
+          "passwordExpiryDays": "Password expiry (days)",
+          "passwordHistoryCount": "Previous passwords that cannot be reused"
+        },
+        "rule": {
+          "requireUppercase": "Require an uppercase letter",
+          "requireNumber": "Require a number",
+          "requireSpecialChar": "Require a special character"
+        },
+        "mfaFor": {
+          "admins": "Require MFA for administrators",
+          "adminsHint": "Administrators can change every setting, so MFA is strongly advised.",
+          "all": "Require MFA for all users"
+        }
+      }
+    },
+    "validation": {
+      "range": "Enter a whole number between {min} and {max}.",
+      "time": "Enter a time, for example 02:00.",
+      "timeZone": "Enter a valid time zone, for example Asia/Colombo."
+    },
+    "errors": {
+      "INVALID_PASSWORD": "The password is incorrect.",
+      "INVALID_CONFIRMATION": "The confirmation word does not match.",
+      "BACKUP_NOT_RESTORABLE": "This backup cannot be restored.",
+      "OPERATION_IN_PROGRESS": "Another backup or restore is already running. Try again when it has finished.",
+      "VALIDATION_FAILED": "Some values are not valid. Check the form and try again.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    }
+  },
   "auditLog": {
     "title": "Audit log",
     "subtitle": "Every change across the system, traceable to a person and a record.",
@@ -1916,6 +2104,248 @@
       "cannotDecide": "Your role can't decide conflicts. Ask a supervisor.",
       "needsOnline": "Connect to the internet to send your decision.",
       "actionError": "Could not reach the server. Try again when you are online."
+    }
+  },
+  "felledTrees": {
+    "title": "Felled Trees",
+    "add": "Add Felled Tree",
+    "edit": "Edit Felled Tree",
+    "eyebrow": "Felling Operations",
+    "description": "Enter and review the felling record details.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "back": "Back",
+    "continue": "Continue",
+    "saveRecord": "Save Record",
+    "saveChanges": "Save Changes",
+    "search": "Search",
+    "reset": "Reset",
+    "dateFrom": "Felling Date From",
+    "dateTo": "Felling Date To",
+    "siteLocation": "Site / Location",
+    "sitePlaceholder": "Enter site or location",
+    "treeId": "Tree ID",
+    "treePlaceholder": "e.g. TREE-001",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "pending": "Pending",
+    "completed": "Completed",
+    "recordId": "Record ID",
+    "recordPlaceholder": "e.g. FR-001",
+    "dateError": "From date cannot be later than To date.",
+    "loading": "Loading records...",
+    "loadError": "Could not load felled tree records.",
+    "number": "#",
+    "fellingDate": "Felling Date",
+    "actualDimensions": "Actual Dimensions",
+    "fellingTeam": "Felling Team",
+    "actions": "Actions",
+    "noRecords": "No felled tree records found.",
+    "totalRecords": "Total records:",
+    "view": "View",
+    "editAction": "Edit",
+    "actionsFor": "Actions for",
+    "recordInformation": "Record Information",
+    "fellingDetails": "Felling Details",
+    "review": "Review",
+    "formProgress": "Form progress",
+    "stepCompleted": "Completed",
+    "required": "This field is required.",
+    "positiveNumber": "Enter a number greater than zero.",
+    "submitError": "Unable to save the record. Please try again.",
+    "permitId": "Permit ID",
+    "fellingStatus": "Felling Status",
+    "actualLength": "Actual Length (m)",
+    "actualDiameter": "Actual Diameter (cm)",
+    "remarksOptional": "Remarks (Optional)",
+    "reviewRecord": "Review Record",
+    "reviewDescription": "Check the details before saving.",
+    "remarks": "Remarks",
+    "detailsTitle": "Felled Tree Details",
+    "manageLogs": "Manage Logs",
+    "editRecord": "Edit Record",
+    "noRemarks": "No remarks provided."
+  },
+  "accountingExport": {
+    "breadcrumbModule": "Finance & Costing",
+    "breadcrumbPage": "Accounting integration",
+    "title": "Accounting integration",
+    "eyebrow": "Finance & Costing · Accounting integration",
+    "testConnection": "Test connection",
+    "runExport": "Run export",
+    "loadError": "Could not load accounting integration settings. Try refreshing the page.",
+    "retryLoad": "Retry",
+    "readOnlyNotice": "You have read-only access to accounting integration. You can inspect export runs and download exported files.",
+    "noActiveMappingsAlert": "At least one active account mapping is required before running an accounting export.",
+    "failedRunAlert": "Latest export run ({ref}) failed. Open run details to inspect the error and retry.",
+    "pendingApprovalAlert": "{count} completed export batch(es) awaiting sign-off.",
+    "viewLatestFailed": "Inspect failure",
+    "loadingLabel": "Loading accounting integration workspace",
+    "pagination": {
+      "showing": "Showing {from}–{to} of {total}",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "connection": {
+      "title": "Connection",
+      "system": "Accounting system",
+      "mode": "Mode",
+      "exportScopes": "Export",
+      "period": "Period",
+      "periodStart": "Period start",
+      "periodEnd": "Period end",
+      "schedule": "Schedule",
+      "apiSyncNotice": "API credentials and OAuth tokens are managed securely on the server. No secret keys are stored in the browser.",
+      "unsavedChanges": "You have unsaved connection changes.",
+      "reset": "Reset",
+      "saveSettings": "Save settings",
+      "savedMsg": "Connection settings saved.",
+      "saveError": "Could not save connection settings. Try again.",
+      "lastSaved": "Last saved by {user} · {time}"
+    },
+    "systems": {
+      "QUICKBOOKS": "QuickBooks",
+      "XERO": "Xero",
+      "CSV_FILE": "CSV file"
+    },
+    "modes": {
+      "FILE_EXPORT": "File export",
+      "API_SYNC": "API sync"
+    },
+    "scopes": {
+      "invoices": "Invoices",
+      "payments": "Payments",
+      "supplierBills": "Supplier bills",
+      "costJournals": "Cost journals"
+    },
+    "schedules": {
+      "MANUAL": "Manual only",
+      "DAILY_2300": "Daily at 23:00",
+      "WEEKLY_SUN_2300": "Weekly (Sunday 23:00)",
+      "MONTHLY_END": "Monthly (month-end 23:00)"
+    },
+    "testResult": {
+      "apiOk": "Connected to {system} API gateway in {ms} ms.",
+      "fileOk": "{system} file export configuration verified ({ms} ms).",
+      "failed": "Connection check failed. Verify selected export scopes and dates."
+    },
+    "mapping": {
+      "title": "Account mapping",
+      "add": "Add mapping",
+      "colSystemItem": "System item",
+      "colAccountCode": "Account code",
+      "colAccountName": "Account name",
+      "colStatus": "Status",
+      "colActions": "Actions",
+      "active": "Active",
+      "inactive": "Inactive",
+      "empty": "No account mappings configured yet.",
+      "moreActions": "More actions for {item}",
+      "editAction": "Edit mapping",
+      "deactivateAction": "Deactivate",
+      "reactivateAction": "Reactivate",
+      "addTitle": "Add account mapping",
+      "editTitle": "Edit account mapping",
+      "formDesc": "Map a TimberTrack ledger category to your accounting chart of accounts.",
+      "sectionDetails": "Ledger mapping",
+      "systemItemPlaceholder": "e.g. Kiln drying cost",
+      "accountCodePlaceholder": "e.g. 5030",
+      "accountCodeHint": "2–20 letters, numbers, or hyphens. Must be unique across all mappings.",
+      "inactiveLockedNotice": "Inactive mappings are locked for audit compliance (BR-09). Reactivate a mapping from its menu to edit it.",
+      "accountNamePlaceholder": "e.g. Cost – Kiln drying",
+      "save": "Save mapping",
+      "cancel": "Cancel",
+      "discardTitle": "Discard unsaved changes?",
+      "keepEditing": "Keep editing",
+      "discard": "Discard",
+      "createdMsg": "Account mapping {code} added.",
+      "updatedMsg": "Account mapping {code} updated.",
+      "deactivateTitle": "Deactivate {item} ({code})?",
+      "deactivateDesc": "Mappings are never deleted (BR-09). Deactivated mappings stay in the audit trail but are excluded from new exports.",
+      "reactivateTitle": "Reactivate {item} ({code})?",
+      "reactivateDesc": "Reactivating includes this account mapping in future accounting exports.",
+      "reasonLabel": "Adjustment reason",
+      "reasonHint": "Required. Recorded in the audit log (BR-09).",
+      "deactivatedMsg": "Mapping {code} deactivated.",
+      "editAria": "Edit account mapping {item}",
+      "paginationAria": "Account mapping pagination",
+      "reactivatedMsg": "Mapping {code} reactivated."
+      
+    },
+    "history": {
+      "title": "Export history",
+      "colRun": "Run",
+      "colRecords": "Records",
+      "colStatus": "Status",
+      "filterAria": "Filter export runs by status",
+      "filterAll": "All",
+      "filterSuccess": "Success",
+      "filterFailed": "Failed",
+      "empty": "No export runs match the selected filter.",
+      "openRunAria": "Inspect export run {ref}",
+      "paginationAria": "Export history pagination",
+      "status": {
+        "SUCCESS": "Success",
+        "FAILED": "Failed"
+      },
+      "approval": {
+        "PENDING": "Pending sign-off",
+        "APPROVED": "Approved"
+      }
+    },
+    "runConfirm": {
+      "title": "Run accounting export now?",
+      "description": "This will save any pending connection changes and generate a new accounting export batch.",
+      "activeMappings": "Active mappings",
+      "overlapTitle": "Overlapping export period detected",
+      "overlapWarning": "Completed export batch(es) {refs} already cover {scopes} in this period. Running again may cause duplicate ledger postings.",
+      "overlapAcknowledge": "I have verified this will not duplicate posted ledger entries.",
+      "confirm": "Run export",
+      "startedMsg": "Export {ref} completed ({count} records).",
+      "downloadAfterLabel": "Download a copy after export (optional)",
+      "downloadCsv": "CSV",
+      "downloadJson": "JSON"
+    },
+    "details": {
+      "title": "Export run {ref}",
+      "sectionSummary": "Batch summary",
+      "sectionApproval": "Sign-off & audit",
+      "reference": "Batch reference",
+      "ranAt": "Run time",
+      "system": "System & mode",
+      "period": "Accounting period",
+      "scopes": "Included ledgers",
+      "records": "Records exported",
+      "triggeredBy": "Triggered by",
+      "status": "Run status",
+      "approvalStatus": "Sign-off status",
+      "approvedBy": "Approved by",
+      "approvalNote": "Approval note",
+      "approvalNotePlaceholder": "Optional reconciliation note for the audit log…",
+      "selfApprovalBlocked": "Maker-checker policy: another authorized approver must sign off an export batch that you triggered.",
+      "errorTitle": "Export error",
+      "download": "Download file",
+      "downloadError": "Could not download the export file. Check your connection or permissions and try again.",
+      "retry": "Retry export",
+      "approve": "Approve & mark posted",
+      "close": "Close",
+      "retriedMsg": "Retry export {ref} completed ({count} records).",
+      "approvedMsg": "Export {ref} approved and marked as posted.",
+      "downloadCsv": "Download CSV",
+      "downloadJson": "Download JSON",
+      "actionError": "Action could not be completed. Try again."
+    },
+    "validation": {
+      "required": "This field is required.",
+      "selectScope": "Select at least one ledger category to export.",
+      "invalidDate": "Enter a valid date.",
+      "periodOrder": "End date cannot be earlier than start date.",
+      "periodTooLong": "Export period cannot exceed 366 days.",
+      "systemItemMax": "System item must be 80 characters or fewer.",
+      "accountCodeFormat": "Use 2–20 letters, digits, or hyphens (e.g. 4010 or EXP-01).",
+      "duplicateCode": "Another mapping already uses this account code.",
+      "unsafeFormulaPrefix": "Cannot start with =, +, -, or @.",
+      "accountNameMax": "Account name must be 100 characters or fewer."
     }
   }
 }

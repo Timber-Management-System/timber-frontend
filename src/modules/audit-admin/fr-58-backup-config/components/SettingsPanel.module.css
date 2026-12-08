@@ -1,0 +1,10 @@
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--tt-text-muted);
+}
