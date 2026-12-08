@@ -4980,5 +4980,112 @@
       "signDriver": "Driver",
       "signCheckpoint": "Checkpoint or sawmill stamp"
     }
+  },
+  "workOrders": {
+    "module": "Felling & Logs",
+    "title": "Felling work orders",
+    "intro": "Plan which team fells which lot and when, and who coordinates the work. Start, complete or cancel each order as the work goes.",
+    "new": "New work order",
+    "searchPlaceholder": "Work order, lot, permit, team, person…",
+    "tilesLabel": "Work orders by status",
+    "empty": "No work orders yet",
+    "late": "start date passed",
+    "leaderIs": "Leader: {name}",
+    "addedByShort": "Added by {name}",
+    "start": "Start work",
+    "complete": "Mark completed",
+    "cancel": "Cancel order",
+    "status": {
+      "PLANNED": "Planned",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "tile": {
+      "PLANNED": "Waiting to start",
+      "IN_PROGRESS": "Teams at work now",
+      "COMPLETED": "Work finished",
+      "CANCELLED": "Stopped, with a reason"
+    },
+    "col": {
+      "workOrder": "Work order",
+      "permit": "Permit",
+      "leader": "Team leader",
+      "addedBy": "Added by",
+      "trees": "Trees",
+      "status": "Status"
+    },
+    "field": {
+      "siteLot": "Site / lot",
+      "scheduledDate": "Start date",
+      "team": "Felling team",
+      "coordinator": "Coordinator",
+      "targetTrees": "Trees to fell",
+      "equipment": "Equipment",
+      "notes": "Notes"
+    },
+    "filter": {
+      "from": "Start date from",
+      "to": "Start date to"
+    },
+    "section": {
+      "where": "Where and when",
+      "who": "Team and coordinator",
+      "equipment": "Equipment and notes",
+      "details": "Work order",
+      "history": "History"
+    },
+    "form": {
+      "newTitle": "New felling work order",
+      "editTitle": "Edit {id}",
+      "description": "Choose the lot, the felling team and the person who coordinates the work.",
+      "save": "Save work order",
+      "permitHint": "Felling permit: {permit}",
+      "teamHint": "Leader {leader} · {members} people",
+      "coordinatorHint": "The supervisor who plans the work and answers for it.",
+      "notesHint": "Access, safety or timing notes for the team",
+      "addedBy": "Added by {name}"
+    },
+    "equipment": {
+      "Chainsaw": "Chainsaw",
+      "Skidder": "Skidder",
+      "Log loader": "Log loader",
+      "Winch": "Winch",
+      "Tractor and trailer": "Tractor and trailer"
+    },
+    "action": {
+      "CREATED": "Added by {name}",
+      "UPDATED": "Changed by {name}",
+      "STARTED": "Work started by {name}",
+      "COMPLETED": "Completed by {name}",
+      "CANCELLED": "Cancelled by {name}"
+    },
+    "confirm": {
+      "start": {
+        "title": "Start {id}?",
+        "text": "The team starts felling at {site}."
+      },
+      "complete": {
+        "title": "Complete {id}?",
+        "text": "Felling at {site} is finished. Record each felled tree in Felled trees."
+      },
+      "cancel": {
+        "title": "Cancel {id}?",
+        "text": "The order for {site} stops and stays on record with your reason."
+      }
+    },
+    "done": {
+      "created": "{id} added.",
+      "updated": "{id} saved.",
+      "start": "{id} started.",
+      "complete": "{id} completed.",
+      "cancel": "{id} cancelled."
+    },
+    "error": {
+      "pastDate": "A new work order cannot start in the past.",
+      "equipment": "Choose at least one piece of equipment.",
+      "target": "Enter a whole number from 1 to 500.",
+      "range": "The end date is before the start date."
+    }
   }
 }

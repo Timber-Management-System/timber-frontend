@@ -1,150 +1,218 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+/**
+ * FR-15 · New / edit work order popup: which lot, when, which felling team, who coordinates it,
+ * and the equipment. The lot's permit (FR-05) and location are copied from FR-10 on save.
+ */
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 
-import { Dialog } from '@/shared/components/ui/Dialog';
-import { FormSection } from '@/shared/components/ui/FormSection';
-import { TextField } from '@/shared/components/ui/TextField';
-import { SelectField } from '@/shared/components/ui/SelectField';
+import { listAllSiteLots, siteLotName, type SiteLot } from '@/modules/site-tree/fr-10-site-lot';
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Dialog } from '@/shared/components/ui/Dialog';
+import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextAreaField } from '@/shared/components/ui/TextAreaField';
+import { TextField } from '@/shared/components/ui/TextField';
+import { useSession } from '@/shared/lib/auth/SessionProvider';
+import { companyToday } from '@/shared/lib/dates';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import type {
-  FellingWorkOrder,
-  FellingWorkOrderCreateInput,
-} from '../types/work-orders.types';
-import { validateWorkOrder } from '../schemas/work-orders.schema';
+import { createWorkOrder, EQUIPMENT, FELLING_TEAMS, listCoordinators, updateWorkOrder } from '../api/work-orders.api';
+import { toFormValues, toInput, validateWorkOrder, type WorkOrderErrors } from '../schemas/work-orders.schema';
+import type { FellingWorkOrder, WorkOrderFormValues } from '../types/work-orders.types';
 
-interface WorkOrderFormDialogProps {
-  item?: FellingWorkOrder;
-  onClose: () => void;
-  onSaved: (data: FellingWorkOrderCreateInput) => Promise<void>;
-}
+import styles from './WorkOrders.module.css';
+
+const FORM_ID = 'work-order-form';
 
 export function WorkOrderFormDialog({
-  item,
+  order,
+  initialSiteLotId,
   onClose,
   onSaved,
-}: WorkOrderFormDialogProps) {
-  const [scheduledDate, setScheduledDate] = useState(item?.scheduledDate ?? '');
-  const [site, setSite] = useState(item?.site ?? '');
-  const [assignedTeam, setAssignedTeam] = useState(item?.assignedTeam ?? '');
-  const [equipment, setEquipment] = useState(item?.equipment.join(', ') ?? '');
-  const [supervisor, setSupervisor] = useState(item?.supervisor ?? '');
-  const [status, setStatus] = useState(item?.status ?? 'Planned');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+}: {
+  /** The order to edit; leave out for a new one. */
+  order?: FellingWorkOrder;
+  /** Pre-selects the lot (e.g. opened from FR-10). */
+  initialSiteLotId?: string;
+  onClose: () => void;
+  onSaved: (order: FellingWorkOrder, created: boolean) => void;
+}) {
+  const t = useT();
+  const { user } = useSession();
+  const me = user?.fullName ?? '';
+  const today = companyToday();
+  const [values, setValues] = useState<WorkOrderFormValues>(() => {
+    const start = toFormValues(order ?? null, today, me);
+    return initialSiteLotId && !order ? { ...start, siteLotId: initialSiteLotId } : start;
+  });
+  const [errors, setErrors] = useState<WorkOrderErrors>({});
+  const [sites, setSites] = useState<SiteLot[]>([]);
+  const [coordinators, setCoordinators] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
+  const [failed, setFailed] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const data: FellingWorkOrderCreateInput = {
-      scheduledDate,
-      site,
-      assignedTeam,
-      equipment: equipment
-        .split(',')
-        .map((value) => value.trim())
-        .filter(Boolean),
-      supervisor,
-      status,
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([listAllSiteLots(), listCoordinators()])
+      .then(([siteList, people]) => {
+        if (cancelled) return;
+        setSites(siteList);
+        setCoordinators(people);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
     };
+  }, []);
 
-    const validationErrors = validateWorkOrder(data);
-    setErrors(validationErrors);
+  // Keep the saved coordinator in the list even if that person has since left the role.
+  const coordinatorOptions = useMemo(() => {
+    const names =
+      values.coordinator && !coordinators.includes(values.coordinator)
+        ? [values.coordinator, ...coordinators]
+        : coordinators;
+    return names.map((n) => ({ value: n, label: n }));
+  }, [coordinators, values.coordinator]);
 
-    if (Object.keys(validationErrors).length > 0) return;
+  const site = sites.find((s) => s.id === values.siteLotId);
+  const team = FELLING_TEAMS.find((x) => x.id === values.teamId);
+  const err = (key: keyof WorkOrderFormValues) => (errors[key] ? t(errors[key]!) : undefined);
+  const set = <K extends keyof WorkOrderFormValues>(key: K, value: WorkOrderFormValues[K]) => {
+    setValues((v) => ({ ...v, [key]: value }));
+    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+  const toggleEquipment = (item: string, on: boolean) =>
+    set('equipment', on ? [...values.equipment, item] : values.equipment.filter((e) => e !== item));
 
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const found = validateWorkOrder(values, today, !order);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    setSaving(true);
+    setFailed(false);
     try {
-      setSaving(true);
-      setSaveError('');
-      await onSaved(data);
+      const input = toInput(values);
+      const saved = order ? await updateWorkOrder(order.id, input, me) : await createWorkOrder(input, me);
+      onSaved(saved, !order);
       onClose();
     } catch {
-      setSaveError('Unable to save work order. Please try again.');
+      setFailed(true);
     } finally {
       setSaving(false);
     }
-  };
+  }
 
   return (
     <Dialog
-    open={true}
-      title={item ? 'Edit Felling Work Order' : 'Add Felling Work Order'}
-      eyebrow="Felling Management"
-      description="Enter the work order details below."
+      open
       onClose={onClose}
       size="lg"
       bodyTone="sections"
+      eyebrow={t('workOrders.module')}
+      title={order ? t('workOrders.form.editTitle', { id: order.workOrderId }) : t('workOrders.form.newTitle')}
+      description={t('workOrders.form.description')}
+      closeLabel={t('common.close')}
+      footerStart={
+        <Button variant="ghost" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+      }
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" form="work-order-form" disabled={saving}>
-            {saving ? 'Saving...' : item ? 'Update Work Order' : 'Save Work Order'}
-          </Button>
-        </>
+        <Button type="submit" form={FORM_ID} disabled={saving}>
+          {saving ? t('common.saving') : order ? t('common.saveChanges') : t('workOrders.form.save')}
+        </Button>
       }
     >
-      <form id="work-order-form" onSubmit={handleSubmit}>
-        <FormSection title="Work Order Information">
-          <TextField
-            label="Scheduled Date"
-            type="date"
-            value={scheduledDate}
-            onChange={(event) => setScheduledDate(event.target.value)}
-            error={errors.scheduledDate}
-          />
-
-          <TextField
-            label="Site"
-            value={site}
-            onChange={(event) => setSite(event.target.value)}
-            error={errors.site}
-          />
-
-          <TextField
-            label="Assigned Team"
-            value={assignedTeam}
-            onChange={(event) => setAssignedTeam(event.target.value)}
-            error={errors.assignedTeam}
-          />
-
-          <TextField
-            label="Equipment"
-            value={equipment}
-            onChange={(event) => setEquipment(event.target.value)}
-            error={errors.equipment}
-            placeholder="Enter equipment separated by commas"
-          />
-
-          <TextField
-            label="Supervisor"
-            value={supervisor}
-            onChange={(event) => setSupervisor(event.target.value)}
-            error={errors.supervisor}
-          />
-
+      <form id={FORM_ID} className={styles.form} onSubmit={onSubmit} noValidate>
+        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        <FormSection number="01" title={t('workOrders.section.where')}>
           <SelectField
-            label="Status"
-            value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as FellingWorkOrder['status'])
-            }
-            options={[
-              { label: 'Planned', value: 'Planned' },
-              { label: 'In Progress', value: 'In Progress' },
-              { label: 'Completed', value: 'Completed' },
-            ]}
+            label={t('workOrders.field.siteLot')}
+            value={values.siteLotId}
+            onChange={(e) => set('siteLotId', e.target.value)}
+            placeholder={t('common.select')}
+            options={sites.map((s) => ({ value: s.id, label: siteLotName(s) }))}
+            error={err('siteLotId')}
+            hint={site ? t('workOrders.form.permitHint', { permit: site.permit || '—' }) : undefined}
+            required
+          />
+          <TextField
+            label={t('workOrders.field.scheduledDate')}
+            type="date"
+            value={values.scheduledDate}
+            min={order ? undefined : today}
+            onChange={(e) => set('scheduledDate', e.target.value)}
+            error={err('scheduledDate')}
+            required
           />
         </FormSection>
-
-        {saveError && (
-          <p role="alert" className="text-sm text-red-600">
-            {saveError}
-          </p>
-        )}
+        <FormSection number="02" title={t('workOrders.section.who')}>
+          <SelectField
+            label={t('workOrders.field.team')}
+            value={values.teamId}
+            onChange={(e) => set('teamId', e.target.value)}
+            placeholder={t('common.select')}
+            options={FELLING_TEAMS.map((x) => ({ value: x.id, label: x.name }))}
+            error={err('teamId')}
+            hint={team ? t('workOrders.form.teamHint', { leader: team.leader, members: team.members }) : undefined}
+            required
+          />
+          <SelectField
+            label={t('workOrders.field.coordinator')}
+            value={values.coordinator}
+            onChange={(e) => set('coordinator', e.target.value)}
+            placeholder={t('common.select')}
+            options={coordinatorOptions}
+            error={err('coordinator')}
+            hint={t('workOrders.form.coordinatorHint')}
+            required
+          />
+          <TextField
+            label={t('workOrders.field.targetTrees')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            value={values.targetTrees}
+            onChange={(e) => set('targetTrees', e.target.value)}
+            error={err('targetTrees')}
+            required
+          />
+        </FormSection>
+        <FormSection number="03" title={t('workOrders.section.equipment')}>
+          <FullWidth>
+            <fieldset className={styles.checks} aria-describedby={errors.equipment ? 'wo-equipment-error' : undefined}>
+              <legend className="sr-only">{t('workOrders.field.equipment')}</legend>
+              {EQUIPMENT.map((item) => (
+                <Checkbox
+                  key={item}
+                  label={t(`workOrders.equipment.${item}`)}
+                  checked={values.equipment.includes(item)}
+                  onChange={(e) => toggleEquipment(item, e.target.checked)}
+                />
+              ))}
+            </fieldset>
+            {errors.equipment && (
+              <p id="wo-equipment-error" className={styles.fieldError} role="alert">
+                {t(errors.equipment)}
+              </p>
+            )}
+          </FullWidth>
+          <FullWidth>
+            <TextAreaField
+              label={t('workOrders.field.notes')}
+              value={values.notes}
+              onChange={(e) => set('notes', e.target.value)}
+              placeholder={t('workOrders.form.notesHint')}
+              rows={3}
+            />
+          </FullWidth>
+        </FormSection>
+        {!order && <p className={styles.addedBy}>{t('workOrders.form.addedBy', { name: me })}</p>}
       </form>
     </Dialog>
   );
