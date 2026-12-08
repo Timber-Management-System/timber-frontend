@@ -2832,7 +2832,11 @@
       "surveyed": "Trees surveyed",
       "volume": "Est. volume",
       "awaiting": "Awaiting approval",
-      "protected": "Protected (blocked)"
+      "protected": "Protected (blocked)",
+      "volumeHint": "{volume} m³ estimated",
+      "awaitingHint": "Waiting in the approval queue",
+      "approvedHint": "Ready to fell",
+      "protectedHint": "Can never be felled (BR-02)"
     },
     "col": {
       "treeId": "Tree ID",
@@ -2841,7 +2845,8 @@
       "volume": "Est. vol (m³)",
       "gps": "GPS",
       "surveyedBy": "Surveyed by",
-      "status": "Status"
+      "status": "Status",
+      "surveyedOn": "Surveyed on"
     },
     "field": {
       "siteLot": "Site / lot",
@@ -2909,6 +2914,20 @@
       "siteHint": "{site}: {count} surveyed trees. Pins are coloured by approval status; select a pin to see the tree.",
       "allHint": "{count} sites with surveyed trees. Select a site to zoom in and see its trees.",
       "allSites": "All sites"
+    },
+    "intro": "Every tree measured on a lot, with its location. Trees wait for approval before they can be felled; protected species are blocked (BR-02).",
+    "searchPlaceholder": "Tree number, lot, species, surveyor…",
+    "empty": "No trees surveyed yet",
+    "printTag": "Download tree tag (PDF)",
+    "printTags": "Tree tags ({count})",
+    "tag": {
+      "species": "{species} · {status}",
+      "size": "Girth {girth} cm · {height} m · ~{volume} m³"
+    },
+    "pdf": {
+      "title": "Tree tags",
+      "subtitle": "{count} tags · {company} · print on A4, cut along the dashed lines and fix each tag to its tree.",
+      "done": "Tree tags PDF downloaded ({count} tags)."
     }
   },
   "traceAudit": {
