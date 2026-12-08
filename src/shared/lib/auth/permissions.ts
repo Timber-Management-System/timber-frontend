@@ -43,14 +43,14 @@ const ALL_READ: PermissionSet = {
 export const DEFAULT_PERMISSIONS: Record<RoleId, PermissionSet> = {
   // --- Proposal section 12 ---
   ADMIN: { ...ALL_READ, 'users-settings': 'CRU' },
-  MANAGEMENT: { ...ALL_READ, 'users-settings': 'R', 'customers-sales': 'RA' },
+  MANAGEMENT: { ...ALL_READ, 'users-settings': 'R', 'customers-sales': 'RA', reports: 'CRU' },
   COMPLIANCE: {
     'licences-permits': 'CRUA',
     'trees-felling': 'R',
     transport: 'R',
     production: 'R',
     inventory: 'R',
-    reports: 'R',
+    reports: 'CRU',
   },
   FORESTRY_SUPERVISOR: {
     'licences-permits': 'R',
@@ -88,10 +88,17 @@ export const DEFAULT_PERMISSIONS: Record<RoleId, PermissionSet> = {
     'customers-sales': 'R',
     'invoices-payments': 'CRUA',
     procurement: 'R',
-    reports: 'R',
+    reports: 'CRU',
   },
   // --- Roles from the dashboard wireframes (not in section 12: confirm with the owner) ---
-  OWNER: { ...ALL_READ, 'users-settings': 'R', 'customers-sales': 'RA', 'invoices-payments': 'RA' },
+  OWNER: {
+    ...ALL_READ,
+    'users-settings': 'R',
+    'customers-sales': 'RA',
+    'invoices-payments': 'RA',
+    // FR-55: may schedule and edit report exports.
+    reports: 'CRU',
+  },
   FIELD_TEAM: { 'licences-permits': 'R', 'trees-felling': 'CRU', transport: 'R' },
   SAWMILL_MANAGER: { 'trees-felling': 'R', transport: 'R', production: 'CRU', inventory: 'R', reports: 'R' },
   PURCHASING: { inventory: 'R', procurement: 'CRU', 'invoices-payments': 'R', reports: 'R' },

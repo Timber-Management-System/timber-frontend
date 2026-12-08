@@ -1,0 +1,139 @@
+.notices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.notices:empty {
+  display: none;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+}
+
+.linkBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tt-text-link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.statusCell {
+  max-width: 240px;
+}
+
+.rule {
+  margin-top: 16px;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.preview {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* S-11.1 hub */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  background: var(--tt-green-50);
+  color: var(--tt-green-700);
+}
+
+.req {
+  color: var(--tt-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.cardTitle {
+  margin: 4px 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+}
+
+.cardLink {
+  color: var(--tt-text-primary);
+  text-decoration: none;
+}
+
+.cardLink:hover,
+.cardLink:focus-visible {
+  text-decoration: underline;
+}
+
+.cardText {
+  flex: 1;
+  margin: 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .grid2,
+  .grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
