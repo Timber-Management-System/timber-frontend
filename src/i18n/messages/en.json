@@ -1341,6 +1341,76 @@
       }
     }
   },
+  "permitReport": {
+    "breadcrumb": "Reports",
+    "title": "Permit utilisation & expiry",
+    "description": "How much of each felling permit's quota is used, what happens at the current felling rate, and which licences and permits expire soon.",
+    "toAlerts": "Expiry alerts",
+    "toQuota": "Quota tracking",
+    "search": "Permit, site or species",
+    "empty": "No permits match",
+    "emptyHint": "Clear the filters to see every permit.",
+    "attention": "Needs action ({count}): {refs}. Plan a new permit or an amendment before felling stops.",
+    "daysLeft": "{days} days left",
+    "expiredAgo": "Expired {days} days ago",
+    "none": "None yet",
+    "blocked": "Blocked attempts: {count}",
+    "meterLabel": "Quota used for {ref}",
+    "ruleNote": "Felling is only allowed on a valid permit with quota left (BR-01); attempts over the quota are blocked and counted here. The forecast uses the average felling rate since the permit became valid. Expiry bands match the expiry alerts: 30, 14 and 7 days.",
+    "tabs": {
+      "usage": "Quota utilisation",
+      "expiry": "Expiry calendar"
+    },
+    "kpi": {
+      "used": "Quota used (active permits)",
+      "usedHint": "{used} of {allocated} across {count} permits",
+      "nearFull": "Permits nearly used up",
+      "nearFullHint": "{pct} % or more of the quota used",
+      "unused": "Quota likely to go unused",
+      "unusedHint": "At the current felling rate, by the expiry dates",
+      "expiring": "Expiring within 30 days",
+      "expiringHint": "Licences and permits; open the calendar"
+    },
+    "col": {
+      "permit": "Permit",
+      "validUntil": "Valid until",
+      "used": "Quota used",
+      "remaining": "Remaining",
+      "outlook": "Outlook",
+      "lastFelling": "Last felling",
+      "document": "Document",
+      "holder": "Holder",
+      "expires": "Expires",
+      "status": "Status"
+    },
+    "outlook": {
+      "RUNS_OUT_FIRST": "Runs out before expiry",
+      "USED_UP": "Quota used up",
+      "UNDERUSED": "Quota will be left",
+      "ON_TRACK": "On track",
+      "CLOSED": "Closed"
+    },
+    "explain": {
+      "RUNS_OUT_FIRST": "At this rate the quota runs out around {date}, {days} days before the permit expires.",
+      "USED_UP": "No quota left. Felling on this permit is blocked.",
+      "UNDERUSED": "About {m3} will be unused when the permit expires.",
+      "ON_TRACK": "Expected to use most of the quota before expiry.",
+      "CLOSED_EXPIRED": "Expired with {m3} unused.",
+      "CLOSED_SUSPENDED": "Suspended with {m3} unused."
+    },
+    "kind": {
+      "COMPANY_LICENCE": "Company licence",
+      "FELLING_PERMIT": "Felling permit",
+      "TRANSPORT_PERMIT": "Transport permit"
+    },
+    "band": {
+      "expired": "Expired",
+      "d7": "7 days or less",
+      "d14": "14 days or less",
+      "d30": "30 days or less",
+      "valid": "Valid"
+    }
+  },
   "siteLot": {
     "module": "Site & Trees",
     "title": "Sites & lots",
@@ -1426,6 +1496,86 @@
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
       "longitude": "Longitude must be between -180 and 180."
+    }
+  },
+  "fellingReport": {
+    "breadcrumb": "Reports",
+    "title": "Felling, production & yield",
+    "description": "How much timber was felled, how much the sawmill cut, and how much became sawn timber versus wastage.",
+    "basisNote": "Felled volumes are over-bark; sawmill volumes are under-bark. Volume method: {method}. Yield target {target} %.",
+    "empty": "Nothing recorded in this period",
+    "emptyHint": "Pick a longer period.",
+    "groupBy": "Group by",
+    "runsLogs": "Runs: {runs} · logs: {logs}",
+    "counted": "Counted",
+    "leftOut": "Left out",
+    "ruleNote": "Yield % = output m³ ÷ input m³; wastage % = 100 − yield %, so they always add up to 100 (BR-14). A run only counts when input and output use the same bark basis (BR-15) and the output is not more than the input. Volumes use the one method set in master data (BR-13).",
+    "period": {
+      "label": "Period",
+      "range": "{from} to {to}",
+      "MONTH": "This month",
+      "QUARTER": "Last 3 months",
+      "YEAR": "This year"
+    },
+    "method": {
+      "SMALIAN": "Smalian",
+      "HUBER": "Huber"
+    },
+    "bark": {
+      "UNDER_BARK": "Under-bark",
+      "OVER_BARK": "Over-bark"
+    },
+    "flow": {
+      "label": "From forest to sawn timber",
+      "felled": "Felled",
+      "felledSub": "Trees: {trees} (over-bark)",
+      "sawn": "Logs sawn",
+      "sawnSub": "Logs: {logs} in {runs} runs (under-bark)",
+      "output": "Sawn timber out",
+      "outputSub": "Yield {pct}",
+      "wastage": "Wastage",
+      "wastageSub": "{pct}; by-products {byProduct}"
+    },
+    "kpi": {
+      "yield": "Yield",
+      "yieldHint": "Target {target} % or more",
+      "wastage": "Wastage",
+      "wastageHint": "Yield + wastage = 100 % (BR-14)",
+      "recovered": "Wastage recovered",
+      "recoveredHint": "Sold or reused as firewood, fuel or chips",
+      "excluded": "Runs left out",
+      "excludedHint": "Fix these so the yield is complete"
+    },
+    "excluded": {
+      "title": "Left out of the yield until fixed ({count}):"
+    },
+    "tabs": {
+      "yield": "Production & yield",
+      "felling": "Felling",
+      "runs": "Sawmill runs"
+    },
+    "col": {
+      "species": "Species",
+      "machine": "Machine",
+      "site": "Site",
+      "permitRef": "Permit",
+      "input": "Input",
+      "output": "Output",
+      "yield": "Yield",
+      "wastage": "Wastage",
+      "byProduct": "By-products",
+      "trees": "Trees",
+      "logs": "Logs",
+      "felledM3": "Volume felled",
+      "perTree": "m³ per tree",
+      "run": "Production order",
+      "counted": "In the yield?"
+    },
+    "waste": {
+      "SAWDUST": "Sawdust",
+      "SLABS": "Slabs & edgings",
+      "TRIMMINGS": "Trimmings",
+      "DEFECTS": "Defects"
     }
   },
   "treeSurvey": {
@@ -1522,6 +1672,115 @@
       "allSites": "All sites"
     }
   },
+  "traceAudit": {
+    "breadcrumb": "Reports",
+    "title": "Traceability & audit",
+    "description": "Trace any timber back to its tree and permit, or forward to the customers who bought it, and check that every permit's volumes add up.",
+    "readOnly": "Read-only report. Every figure comes from a source record; corrections are made there as logged adjustments, never by deleting (BR-09).",
+    "scoped": "This view is limited to permit {permit}.",
+    "showAll": "Show all permits",
+    "brokenAll": "Broken links ({count}): {ids} cannot be traced to a tree and permit (BR-03). Link them in Log tags before the next audit.",
+    "ruleNote": "Every log keeps its own ID linked to its tree and permit (BR-03). A received volume that differs from the loaded volume by more than the tolerance opens an investigation (BR-11). Records tied to a permit cannot be deleted; corrections appear as logged adjustments (BR-09).",
+    "kind": {
+      "PERMIT": "Permit",
+      "TREE": "Tree",
+      "LOG": "Log",
+      "PRODUCTION": "Production order",
+      "BATCH": "Sawn batch",
+      "INVOICE": "Invoice",
+      "CUSTOMER": "Customer"
+    },
+    "trace": {
+      "title": "Trace a record",
+      "label": "Record ID",
+      "hint": "Permit, tree, log, production order, sawn batch, invoice number, or customer name.",
+      "placeholder": "For example LOG-2026-00105",
+      "action": "Trace",
+      "examples": "Try:",
+      "notFound": "No record found for \"{query}\". Check the ID, for example LOG-2026-00105 or FP-2026-001.",
+      "summary": "{id} ({kind}). Records back to the source: {back}. Records forward to customers: {forward}. Select any record to trace from it.",
+      "broken": "Broken link: {ids} cannot be traced to a tree and permit (BR-03).",
+      "chainLabel": "Trace chain for {id}",
+      "traceFrom": "Trace from {id}",
+      "more": "and {count} more"
+    },
+    "recon": {
+      "title": "Permit reconciliation",
+      "text": "Volumes in m³ from quota to sale. Transport difference = received − loaded; over {tolerance} % needs an investigation.",
+      "permit": "Permit",
+      "quota": "Quota",
+      "felled": "Felled",
+      "received": "Received",
+      "inTransit": "In transit: {m3}",
+      "sawn": "Sawn (in)",
+      "output": "Sawn timber",
+      "soldYard": "Sold {sold} · in yard {yard}",
+      "difference": "Transport diff.",
+      "status": "Status",
+      "overQuota": "felled {felled} m³ is more than the {quota} m³ quota (BR-01). Report it to the Forest Department."
+    },
+    "status": {
+      "RECONCILED": "Reconciled",
+      "IN_TRANSIT": "Logs in transit",
+      "INVESTIGATION": "Investigation",
+      "OVER_QUOTA": "Over quota"
+    },
+    "share": {
+      "action": "Share read-only link",
+      "title": "Share a read-only link",
+      "text": "The regulator or auditor signs in with an Auditor account and sees this report for the permits you choose. They cannot change anything.",
+      "recipient": "Recipient",
+      "recipientHint": "Organisation or person, for example Forest Department – Ratnapura range office.",
+      "email": "Recipient email",
+      "scope": "Permits",
+      "allPermits": "All permits",
+      "validFor": "Link valid for",
+      "days": "{days} days",
+      "expiresOn": "Expires on {date}.",
+      "create": "Create link",
+      "createdMsg": "Link created for {recipient}. It stops working after {date}.",
+      "link": "Link",
+      "copy": "Copy link",
+      "copied": "Copied"
+    },
+    "links": {
+      "title": "Shared links",
+      "text": "Links given to regulators and auditors. Revoke a link as soon as it is no longer needed.",
+      "empty": "No links shared yet",
+      "emptyHint": "Use \"Share read-only link\" to give a regulator access.",
+      "expires": "Expires",
+      "createdBy": "Created by",
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke this link?",
+      "revokeText": "{recipient} will no longer be able to open the report with this link.",
+      "revokedMsg": "Link for {recipient} revoked."
+    },
+    "pack": {
+      "action": "Audit pack (PDF)",
+      "title": "Traceability & audit pack",
+      "text": "A printable summary for a regulator or auditor. Use Print / save as PDF.",
+      "scope": "Scope",
+      "generated": "Generated",
+      "by": "Generated by",
+      "tolerance": "Transport tolerance",
+      "s1": "1. Permit mass balance",
+      "s2": "2. Records traced per permit",
+      "s3": "3. Exceptions",
+      "sold": "Sold",
+      "unit": "All volumes in m³.",
+      "none": "No exceptions: every permit is reconciled and every log is traceable.",
+      "preparedBy": "Prepared by (name, signature, date)",
+      "reviewedBy": "Reviewed by (name, signature, date)"
+    },
+    "errors": {
+      "INVALID_RECIPIENT": "Enter the recipient's name and a valid email address.",
+      "INVALID_EXPIRY": "A link can be valid for at most 30 days.",
+      "NOT_FOUND": "This link no longer exists. Refresh the page."
+    }
+  },
   "treeApproval": {
     "title": "Tree approval queue",
     "description": "{count} trees are waiting for a decision.",
@@ -1572,6 +1831,207 @@
       "REASON_REQUIRED": "Enter a reason.",
       "NOT_FOUND": "That species could not be found.",
       "FAILED": "Could not save. Please try again."
+    }
+  },
+  "exports": {
+    "breadcrumb": "Reports",
+    "title": "Scheduled exports",
+    "description": "Reports emailed automatically on a schedule, plus every export that was sent or downloaded.",
+    "readOnly": "You can see schedules and their history. Ask a manager, the accountant or the compliance officer to add or change a schedule.",
+    "failedNotice": "Some deliveries failed. Check the reason and retry.",
+    "openHistory": "Open the delivery log",
+    "andMore": "and {count} more",
+    "never": "Not run yet",
+    "ruleNote": "Schedules are paused, not deleted, so their delivery history is kept (BR-09). Scheduled files are produced and emailed by the server; Export now builds a CSV in your browser from the data you can see.",
+    "tabs": {
+      "schedules": "Schedules",
+      "history": "Delivery log"
+    },
+    "col": {
+      "schedule": "Schedule",
+      "when": "When",
+      "recipients": "Recipients",
+      "next": "Next run",
+      "last": "Last run",
+      "report": "Report",
+      "delivery": "Delivery",
+      "size": "Size",
+      "status": "Status"
+    },
+    "field": {
+      "report": "Report",
+      "name": "Schedule name",
+      "frequency": "How often",
+      "weekday": "Day of the week",
+      "monthDay": "Day of the month",
+      "monthDayHint": "1 to 28, so it runs every month.",
+      "time": "Time",
+      "format": "Format",
+      "coverage": "Covers",
+      "period": "Period",
+      "recipients": "Email to",
+      "recipientsHint": "Email addresses separated by commas, up to {max}."
+    },
+    "frequency": {
+      "DAILY": "Every day",
+      "WEEKLY": "Every week",
+      "MONTHLY": "Every month"
+    },
+    "when": {
+      "DAILY": "Every day at {time}",
+      "WEEKLY": "Every {day} at {time}",
+      "MONTHLY": "On day {day} of every month at {time}"
+    },
+    "weekday": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "format": {
+      "PDF": "PDF",
+      "XLSX": "Excel (.xlsx)",
+      "CSV": "CSV"
+    },
+    "coverage": {
+      "PREVIOUS_DAY": "The previous day",
+      "PREVIOUS_WEEK": "The previous week (Mon–Sun)",
+      "PREVIOUS_MONTH": "The previous month",
+      "SNAPSHOT": "The situation on the day it runs"
+    },
+    "period": {
+      "THIS_MONTH": "This month",
+      "PREVIOUS_MONTH": "Last month",
+      "THIS_YEAR": "This year"
+    },
+    "run": {
+      "DELIVERED": "Delivered",
+      "FAILED": "Failed",
+      "RUNNING": "Running"
+    },
+    "runError": {
+      "MAILBOX_FULL": "A recipient's mailbox was full. Retry, or remove that address.",
+      "RENDER_FAILED": "The report could not be produced. Retry later."
+    },
+    "schedule": {
+      "new": "New schedule",
+      "newTitle": "New scheduled export",
+      "editTitle": "Edit scheduled export",
+      "text": "Choose the report, how often it is sent, and who receives it.",
+      "defaultName": "{report} – weekly",
+      "save": "Save schedule",
+      "preview": "{when}. Next run: {next}.",
+      "edit": "Edit",
+      "runNow": "Run now",
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": "Paused",
+      "empty": "No scheduled exports yet",
+      "emptyHint": "Schedule a report to have it emailed every day, week or month.",
+      "savedMsg": "Schedule \"{name}\" saved.",
+      "ranMsg": "\"{name}\" was run and emailed.",
+      "pausedMsg": "\"{name}\" is paused. Its history is kept.",
+      "resumedMsg": "\"{name}\" is running again."
+    },
+    "history": {
+      "empty": "Nothing exported yet",
+      "emptyHint": "Exports and scheduled deliveries appear here.",
+      "emailed": "Emailed to recipients: {count}",
+      "downloaded": "Downloaded by {name}",
+      "rows": "Rows: {count}",
+      "retry": "Retry"
+    },
+    "now": {
+      "action": "Export now",
+      "title": "Export a report",
+      "text": "Download the report as a spreadsheet file.",
+      "download": "Download CSV",
+      "snapshot": "This report is exported as it stands today ({date}).",
+      "range": "{from} to {to}",
+      "formatNote": "CSV opens in Excel. For a PDF, open the report and use Print / save as PDF.",
+      "doneMsg": "Downloaded {file} (rows: {rows}).",
+      "failed": "The export could not be made. Please try again."
+    },
+    "hub": {
+      "title": "Reports",
+      "description": "Pick the question you want answered. Every report can be opened, exported, or emailed on a schedule.",
+      "open": "Open",
+      "export": "Export",
+      "schedule": "Schedule",
+      "empty": "No reports for your role",
+      "emptyHint": "Ask an administrator if you need access to a report."
+    },
+    "report": {
+      "permit-utilization": {
+        "title": "Permit utilisation & expiry",
+        "answers": "How much quota is left on each permit, will it run out or go unused, and what expires soon?"
+      },
+      "expiry": {
+        "title": "Licence & permit expiry",
+        "answers": "Which licences and permits expire in the next 30, 14 or 7 days?"
+      },
+      "felling-production": {
+        "title": "Felling, production & yield",
+        "answers": "How much was felled and sawn, and how much became sawn timber versus wastage?"
+      },
+      "inventory-ageing": {
+        "title": "Inventory & stock ageing",
+        "answers": "What is in stock, where, and what has been sitting too long?"
+      },
+      "sales-receivables": {
+        "title": "Sales & receivables",
+        "answers": "What did we sell, who owes us money, and how overdue is it?"
+      },
+      "profitability": {
+        "title": "Profitability",
+        "answers": "Where do we make money? Margin by site, product and customer."
+      },
+      "traceability-audit": {
+        "title": "Traceability & audit",
+        "answers": "Can every piece of timber be traced back to its tree and permit, and do the volumes add up?"
+      }
+    },
+    "csv": {
+      "invoices": {
+        "number": "Invoice",
+        "customerCode": "Customer code",
+        "customer": "Customer",
+        "issueDate": "Issue date",
+        "dueDate": "Due date",
+        "total": "Total (LKR)",
+        "paid": "Paid (LKR)",
+        "balance": "Balance (LKR)",
+        "status": "Status"
+      },
+      "permits": {
+        "permit": "Permit",
+        "site": "Site",
+        "species": "Species",
+        "allocated": "Quota (m³)",
+        "used": "Used (m³)",
+        "remaining": "Remaining (m³)",
+        "status": "Status",
+        "validUntil": "Valid until"
+      },
+      "expiry": {
+        "document": "Document",
+        "kind": "Type",
+        "holder": "Holder",
+        "expiresOn": "Expires on",
+        "daysLeft": "Days left"
+      }
+    },
+    "errors": {
+      "NAME_REQUIRED": "Give the schedule a name.",
+      "INVALID_TIME": "Enter a time such as 07:00.",
+      "INVALID_DAY": "Choose a valid day.",
+      "INVALID_EMAIL": "One of the email addresses is not valid.",
+      "RECIPIENT_REQUIRED": "Add at least one email address.",
+      "TOO_MANY_RECIPIENTS": "Send to 10 addresses or fewer; use a group mailbox for more.",
+      "NOT_FOUND": "This schedule no longer exists. Refresh the page."
     }
   },
   "stockTake": {
