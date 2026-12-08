@@ -922,6 +922,278 @@
       "UNKNOWN": "Something went wrong. Please try again."
     }
   },
+  "returns": {
+    "breadcrumb": "Customers & sales",
+    "title": "Returns & complaints",
+    "description": "Log what customers report, get returned timber checked at the yard, agree a fix and credit them when it's approved.",
+    "newComplaint": "New complaint",
+    "newReturn": "New return",
+    "search": "Case no, customer, invoice or order",
+    "notFound": "This case or credit note could not be found.",
+    "noAccess": "Your role can view returns and complaints but not raise them.",
+    "createdMsg": "{ref} was created.",
+    "late": "Past target date",
+    "grade": "Grade {grade}",
+    "reasonHint": "At least 10 characters. Saved with the case (BR-09).",
+    "stepsLabel": "Case progress",
+    "ruleNote": "Cases are never deleted (BR-09): a claim that isn't valid is rejected with a reason. Credit notes, replacements and stock write-offs or re-grades need approval from someone other than the person who proposed them (BR-07). An approved credit note lowers the invoice balance straight away.",
+    "tabs": {
+      "cases": "Open cases",
+      "analysis": "Analysis"
+    },
+    "filter": {
+      "ACTIVE": "Still open"
+    },
+    "kpi": {
+      "inspection": "Waiting for inspection",
+      "inspectionHint": "Yard to check returned goods",
+      "resolve": "Ready to resolve",
+      "resolveHint": "Sales to agree a fix",
+      "approval": "Waiting for approval",
+      "approvalHint": "Credit notes and write-offs",
+      "late": "Past target date",
+      "lateHint": "Target is 7 days"
+    },
+    "type": {
+      "RETURN": "Return",
+      "COMPLAINT": "Complaint"
+    },
+    "status": {
+      "OPEN": "Ready to resolve",
+      "INSPECTION": "Waiting for inspection",
+      "AWAITING_APPROVAL": "Waiting for approval",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Claim rejected",
+      "CLOSED": "Closed"
+    },
+    "next": {
+      "INSPECT": "Inspect goods",
+      "RESOLVE": "Agree a fix",
+      "APPROVE": "Approve",
+      "CLOSE": "Close case",
+      "NONE": "—"
+    },
+    "step": {
+      "RAISED": "Raised",
+      "INSPECTED": "Inspected",
+      "RESOLUTION": "Fix agreed",
+      "APPROVED": "Approved",
+      "CLOSED": "Closed"
+    },
+    "category": {
+      "QUALITY": "Quality / defects",
+      "WRONG_SIZE": "Wrong size or grade",
+      "SHORT_DELIVERY": "Short delivery",
+      "DAMAGED": "Damaged in transport",
+      "LATE_DELIVERY": "Late delivery",
+      "BILLING": "Billing / price",
+      "OTHER": "Other"
+    },
+    "channel": {
+      "PHONE": "Phone",
+      "EMAIL": "Email",
+      "VISIT": "Visit",
+      "PORTAL": "Customer portal"
+    },
+    "condition": {
+      "RESTOCK": "Good – back to stock",
+      "REGRADE": "Re-grade",
+      "WRITE_OFF": "Write off"
+    },
+    "conditionHint": {
+      "RESTOCK": "Sound timber that can be sold again as it is.",
+      "REGRADE": "Usable, but as a lower grade or another size.",
+      "WRITE_OFF": "Can't be sold. Needs approval before it leaves stock."
+    },
+    "resolutionType": {
+      "CREDIT_NOTE": "Credit note",
+      "REPLACEMENT": "Replace the goods",
+      "NO_ACTION": "Reply only, no credit"
+    },
+    "resolutionHint": {
+      "CREDIT_NOTE": "Lowers what the customer owes on the invoice.",
+      "REPLACEMENT": "Send new timber; a new dispatch is planned.",
+      "NO_ACTION": "Explain to the customer; nothing is credited."
+    },
+    "approval": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "field": {
+      "case": "Case",
+      "type": "Type",
+      "customer": "Customer",
+      "invoice": "Invoice",
+      "order": "Order",
+      "category": "Reason",
+      "channel": "Received by",
+      "raised": "Raised",
+      "dueBy": "Target date",
+      "status": "Status",
+      "next": "Next step",
+      "assigned": "Handled by",
+      "contact": "Customer contact",
+      "item": "Item",
+      "invoiced": "Invoiced",
+      "returning": "Coming back",
+      "value": "Value",
+      "date": "Date",
+      "whatHappened": "What happened?"
+    },
+    "complaint": {
+      "text": "For quality, delivery or billing issues.",
+      "returnInstead": "Timber coming back? Start a return instead.",
+      "noInvoice": "Not about one invoice",
+      "invoiceHint": "Link the invoice if the complaint is about one delivery.",
+      "descriptionHint": "In the customer's words, with sizes, quantities and dates if they gave them.",
+      "needsInspection": "Ask the yard to inspect the goods before deciding",
+      "save": "Save complaint"
+    },
+    "return": {
+      "description": "Record timber a customer is sending back. The yard checks it before anything is credited.",
+      "step1": "Customer and invoice",
+      "step2": "What is coming back",
+      "step3": "Why",
+      "noInvoices": "No issued invoices for this customer",
+      "pickInvoiceFirst": "Choose the invoice first; its lines appear here.",
+      "qtyFor": "Quantity of {item} coming back",
+      "value": "Value of the goods coming back: {amount} (before VAT).",
+      "descriptionHint": "What is wrong with the timber, and how it is coming back.",
+      "nextStep": "Next: the yard inspects the goods. Then you agree a fix, and a credit note is approved by someone else.",
+      "save": "Create return"
+    },
+    "detail": {
+      "title": "Case details",
+      "items": "Items"
+    },
+    "inspection": {
+      "title": "Inspect returned goods",
+      "result": "Inspection",
+      "accepted": "Accepted back (m³)",
+      "acceptedHint": "{claimed} m³ claimed. Enter what actually arrived and matches the claim.",
+      "condition": "Condition",
+      "notes": "Notes",
+      "notesHint": "What you found, e.g. cracks, moisture, wrong cut.",
+      "save": "Save inspection",
+      "savedMsg": "Inspection saved. Sales can now agree a fix.",
+      "waiting": "Waiting for the yard to inspect the goods.",
+      "by": "Inspected by"
+    },
+    "resolution": {
+      "title": "Fix for the customer",
+      "type": "Fix",
+      "amount": "Credit note amount (LKR, incl. VAT)",
+      "amountHint": "Suggested {suggested} from the inspection. At most {max} can still be credited on {invoice}.",
+      "note": "Explanation",
+      "noteHint": "Shown on the credit note and in the case history.",
+      "needsApproval": "This needs approval from someone else before it takes effect (BR-07).",
+      "noApproval": "Nothing is credited or written off, so no approval is needed.",
+      "sendForApproval": "Send for approval",
+      "resolve": "Resolve case",
+      "sentMsg": "{ref} sent for approval.",
+      "resolvedMsg": "{ref} resolved.",
+      "waiting": "Waiting for Sales to agree a fix.",
+      "wasRejected": "The last proposal was rejected by {by}. See the conversation and propose again.",
+      "approval": "Approval",
+      "proposedBy": "Proposed by",
+      "creditNote": "Credit note"
+    },
+    "approve": {
+      "action": "Approve",
+      "title": "Approve the fix for {ref}?",
+      "denyTitle": "Reject the fix for {ref}?",
+      "creditText": "A credit note of {amount} is issued against {invoice}. The customer's balance goes down straight away.",
+      "stockText": "{type}. Returned goods: {condition}. The stock change is posted once approved.",
+      "note": "Note (optional)",
+      "error": "Could not save. It may already be decided, or it is your own proposal.",
+      "waiting": "Waiting for a manager or the accountant to approve.",
+      "approvedMsg": "Fix for {ref} approved.",
+      "deniedMsg": "Fix for {ref} rejected. It is back with Sales."
+    },
+    "reply": {
+      "action": "Reply to customer",
+      "title": "Reply to customer",
+      "text": "Sent to {email} and shown in the customer portal.",
+      "label": "Message",
+      "send": "Send reply",
+      "sentMsg": "Reply sent."
+    },
+    "note": {
+      "action": "Add internal note",
+      "title": "Internal note",
+      "text": "Only staff see internal notes.",
+      "label": "Note",
+      "send": "Save note",
+      "savedMsg": "Note added."
+    },
+    "rejectClaim": {
+      "action": "Reject claim",
+      "title": "Reject the claim {ref}?",
+      "text": "The case is kept, marked as rejected, and the reason is sent to the customer.",
+      "reason": "Reason for the customer",
+      "doneMsg": "{ref} rejected."
+    },
+    "close": {
+      "action": "Close case",
+      "title": "Close {ref}?",
+      "text": "Close it once the customer has the fix. Closed cases stay in the records.",
+      "doneMsg": "{ref} closed."
+    },
+    "thread": {
+      "title": "Conversation",
+      "empty": "No messages yet.",
+      "external": "To / from customer",
+      "internal": "Internal note"
+    },
+    "analysis": {
+      "period": "Period",
+      "lastDays": "Last {days} days",
+      "total": "Cases raised",
+      "split": "{returns} returns · {complaints} complaints",
+      "active": "Still open",
+      "avgDays": "Average days to resolve",
+      "avgDaysHint": "Finished cases",
+      "credited": "Credited",
+      "byCategory": "By reason",
+      "byCustomer": "By customer",
+      "cases": "Cases",
+      "empty": "No cases in this period",
+      "emptyHint": "Choose a longer period."
+    },
+    "creditNote": {
+      "pageTitle": "Credit note {ref}",
+      "heading": "Credit note",
+      "to": "Credit to",
+      "against": "Against invoice {invoice}",
+      "reason": "Reason",
+      "vat": "VAT ({rate}%)",
+      "total": "Total credit",
+      "invoiceTotal": "Invoice {invoice} total",
+      "approvedBy": "Approved by {name} · requested by {by}",
+      "requestedBy": "Requested by {name}",
+      "not_PENDING": "This credit note is waiting for approval and is not valid yet.",
+      "not_REJECTED": "This credit note was rejected and is not valid."
+    },
+    "doc": {
+      "company": "TimberCo (Pvt) Ltd",
+      "companyLine": "Timber production and sales · VAT registered"
+    },
+    "errors": {
+      "REASON_REQUIRED": "Give a reason of at least 10 characters.",
+      "TEXT_REQUIRED": "Write a few words about what happened.",
+      "NO_ITEMS": "Tick at least one item that is coming back.",
+      "BAD_QUANTITY": "Each quantity must be more than 0 and not more than was invoiced.",
+      "ACCEPTED_TOO_HIGH": "Enter 0 or more, and not more than was claimed.",
+      "AMOUNT_TOO_HIGH": "That is more than can still be credited on this invoice.",
+      "AMOUNT_REQUIRED": "Enter the credit note amount.",
+      "INVOICE_REQUIRED": "Choose the invoice the goods were billed on.",
+      "WRONG_STATUS": "This case has moved on. Refresh the page.",
+      "SELF_APPROVAL": "You proposed this fix, so someone else must approve it (BR-07).",
+      "NOT_AN_APPROVER": "Your role can't approve this (BR-07).",
+      "NOT_FOUND": "Not found. Refresh the page."
+    }
+  },
   "permitDocs": {
     "eyebrow": "Licence & Permit",
     "breadcrumb": "Licences & Permits",
