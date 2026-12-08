@@ -18,6 +18,7 @@ type Props = {
   machines: Machine[];
   downtime: DowntimeRecord[];
   onSaved: () => void;
+  initialMachineId?: string;
 };
 
 type FormState = {
@@ -53,8 +54,11 @@ function freshForm(machineId: string): FormState {
   };
 }
 
-export function DowntimeTab({ machines, downtime, onSaved }: Props) {
-  const [form, setForm] = useState<FormState>(freshForm(machines[0]?.id ?? ''));
+export function DowntimeTab({ machines, downtime, onSaved, initialMachineId }: Props) {
+  const [form, setForm] = useState<FormState>(
+    freshForm(initialMachineId ?? machines[0]?.id ?? ''),
+  );
+  
   const [notice, setNotice] = useState<string>('');
   const [saveError, setSaveError] = useState<string>('');
   const [busy, setBusy] = useState<boolean>(false);

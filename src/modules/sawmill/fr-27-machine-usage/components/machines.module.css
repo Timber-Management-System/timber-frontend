@@ -106,3 +106,14 @@
   .recentItem { padding: 12px 0; }
   .timer { font-size: 2rem; }
 }
+
+/* ===== Running session card (phone screen) ===== */
+.running { display: flex; flex-direction: column; gap: 10px; border: 2px solid var(--ok-fg); }
+.runningHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--tt-text-primary); }
+.runningMeta { color: var(--tt-text-primary); margin: 0; font-size: 0.9rem; opacity: 0.8; }
+.runningActions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+@media (max-width: 700px) {
+  .runningActions { grid-template-columns: 1fr; }
+  .runningActions button { min-height: 56px; font-size: 1.1rem; }
+}

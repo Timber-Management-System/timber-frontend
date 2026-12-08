@@ -42,3 +42,9 @@ export type SessionInput = {
   operator: string;
   orderId: string;
 };
+
+export type MachineInput = {
+  name: string;
+  type: string;
+  status: MachineStatus;
+};

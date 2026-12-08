@@ -2,9 +2,12 @@ import type {
   DowntimeInput,
   DowntimeRecord,
   Machine,
+  MachineInput,
   MachineSession,
   SessionInput,
 } from '../types';
+
+
 import {
   firstMessage,
   hasErrors,
@@ -130,4 +133,27 @@ export async function logDowntime(
 
 export function resetDemoData(): void {
   write(seed());
+}
+
+export async function addMachine(input: MachineInput): Promise<Machine> {
+  const store = read();
+  const name = input.name.trim();
+  if (!name) throw new Error('Enter the machine name.');
+  if (
+    store.machines.some(
+      (m: Machine) => m.name.toLowerCase() === name.toLowerCase(),
+    )
+  ) {
+    throw new Error('A machine with this name already exists.');
+  }
+
+  const machine: Machine = {
+    id: `M-${String(store.machines.length + 1).padStart(2, '0')}`,
+    name,
+    type: input.type.trim() || 'Other',
+    status: input.status,
+    hoursThisMonth: 0,
+  };
+  write({ ...store, machines: [...store.machines, machine] });
+  return machine;
 }
