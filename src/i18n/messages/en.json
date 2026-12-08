@@ -266,7 +266,9 @@
   },
   "map": {
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "directions": "Get directions",
+    "directionsTo": "Get directions to {name} (opens Google Maps in a new tab)"
   },
   "validation": {
     "required": "This field is required.",
@@ -2721,6 +2723,18 @@
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
       "longitude": "Longitude must be between -180 and 180."
+    },
+    "intro": "Every site and lot the company may fell in, with its felling permit (FR-05) and location. Select a lot for details or directions.",
+    "tilesLabel": "Sites and lots by status",
+    "empty": "No sites or lots registered yet",
+    "tile": {
+      "all": "All lots",
+      "allHint": "{trees} trees surveyed",
+      "hint": {
+        "ACTIVE": "Surveyed and workable",
+        "SURVEY_PENDING": "Trees not surveyed yet",
+        "QUOTA_USED": "Permit quota used up"
+      }
     }
   },
   "fellingReport": {

@@ -2,3 +2,4 @@
 export { FellingPermitFormPage } from './components/FellingPermitFormPage';
 export { FellingPermitsPage } from './components/FellingPermitsPage';
 export type { FellingPermit, PermitStatus } from './types/felling-permit.types';
+export { listFellingPermits } from './api/felling-permit.api';
