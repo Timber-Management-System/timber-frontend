@@ -1,10 +1,29 @@
 /* FR-43 Export Sales - tokens only (src/styles/tokens/). Never write a hex value here. */
 .page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 24px 28px 36px;
+  box-sizing: border-box;
 }
 
 .message:not(:empty) {
   margin-bottom: 16px;
+}
+
+.alertRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.alertText {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
 }
 
 /* Interactive KPI strip */
@@ -19,6 +38,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-width: 0;
   padding: 16px 18px;
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-card);
@@ -57,6 +77,7 @@
   font-weight: 700;
   letter-spacing: 0.4px;
   text-transform: uppercase;
+  word-break: break-word;
 }
 
 .statValue {
@@ -72,6 +93,7 @@
   margin: 4px 0 0;
   color: var(--tt-text-muted);
   font-size: var(--text-xs);
+  word-break: break-word;
 }
 
 /* Search & filter toolbar */
@@ -85,8 +107,8 @@
 
 .searchWrap {
   position: relative;
-  flex: 1;
-  min-width: 220px;
+  flex: 1 1 200px;
+  min-width: 0;
 }
 
 .searchIcon {
@@ -119,6 +141,7 @@
 }
 
 .filterSelect {
+  max-width: 100%;
   padding: 8px 12px;
   cursor: pointer;
 }
@@ -129,9 +152,10 @@
   outline-offset: 2px;
 }
 
-/* Main table card */
+/* Main table card — overflow visible prevents RowMenu clipping on last row */
 .card {
-  overflow: hidden;
+  overflow: visible;
+  min-width: 0;
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-card);
   background: var(--tt-surface-card);
@@ -161,10 +185,10 @@
   color: var(--tt-text-muted);
 }
 
-/* Wide tables scroll sideways on phones instead of breaking the layout (WR-01). */
+/* Desktop keeps overflow visible for RowMenu; tablet (641px-1024px) scrolls horizontally */
 .tableWrap {
   position: relative;
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .table {
@@ -193,6 +217,14 @@
   white-space: nowrap;
 }
 
+.table thead th:first-child {
+  border-top-left-radius: calc(var(--radius-card) - 1px);
+}
+
+.table thead th:last-child {
+  border-top-right-radius: calc(var(--radius-card) - 1px);
+}
+
 .table tbody tr:hover td {
   background: var(--tt-surface-subtle);
 }
@@ -219,6 +251,7 @@
 .subMono {
   font-family: var(--font-mono);
 }
+
 .nowrap {
   white-space: nowrap;
 }
@@ -280,6 +313,7 @@
   flex-direction: column;
   gap: 16px;
 }
+
 .discardBar {
   display: flex;
   align-items: center;
@@ -298,6 +332,7 @@
 .discardActions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -306,6 +341,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 /* 4-stage lifecycle progress bar */
@@ -325,8 +361,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   font-size: var(--text-xs);
   font-weight: 600;
+  word-break: break-word;
 }
 
 .stageDot {
@@ -378,9 +416,9 @@
 }
 
 /* S-08.12 Stacked Shipment & Export documents panels */
-
 .panelCard {
   overflow: hidden;
+  min-width: 0;
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-card);
   background: var(--tt-surface-card);
@@ -433,26 +471,13 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.filePill {
-  display: inline-block;
-  max-width: 190px;
-  padding: 2px 8px;
-  overflow: hidden;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-control);
-  background: var(--tt-surface-subtle);
-  color: var(--tt-text-primary);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
 .fileActions {
   display: inline-flex;
   align-items: center;
   gap: 10px;
 }
+
 .uploadLink,
 .removeLink {
   padding: 0;
@@ -465,6 +490,7 @@
   text-underline-offset: 2px;
   cursor: pointer;
 }
+
 .uploadLink {
   color: var(--tt-text-link);
 }
@@ -486,7 +512,7 @@
   cursor: wait;
 }
 
-/* Shipment details list */
+/* Review step key-value list */
 .details {
   display: grid;
   gap: 10px;
@@ -498,6 +524,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--tt-divider);
   font-size: var(--text-sm);
@@ -510,6 +537,7 @@
 
 .details dt {
   color: var(--tt-text-muted);
+  word-break: break-word;
 }
 
 .details dd {
@@ -517,6 +545,7 @@
   color: var(--tt-text-primary);
   font-weight: 600;
   text-align: right;
+  word-break: break-word;
 }
 
 /* Stacked full-width Shipment summary (2-column key-value grid inside Details dialog) */
@@ -527,6 +556,7 @@
   margin: 0;
   padding: 14px 16px;
 }
+
 .shipmentGrid .shipmentFullRow {
   grid-column: 1 / -1;
   flex-direction: column;
@@ -543,6 +573,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--tt-divider);
   font-size: var(--text-sm);
@@ -550,7 +581,7 @@
 
 .shipmentGrid dt {
   color: var(--tt-text-muted);
-  white-space: nowrap;
+  word-break: break-word;
 }
 
 .shipmentGrid dd {
@@ -558,6 +589,7 @@
   color: var(--tt-text-primary);
   font-weight: 600;
   text-align: right;
+  word-break: break-word;
 }
 
 /* Inline DocumentPreviewDialog */
@@ -565,6 +597,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .previewMeta {
@@ -582,7 +615,10 @@
 .previewMetaItem {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+  word-break: break-word;
 }
 
 .previewMetaLabel {
@@ -608,13 +644,6 @@
   min-height: 420px;
   border: 0;
   background: var(--tt-surface-card);
-}
-
-.previewImage {
-  display: block;
-  max-width: 100%;
-  max-height: 62vh;
-  object-fit: contain;
 }
 
 /* Document checklist verification & inline defect editor */
@@ -656,6 +685,7 @@
 
 .docTagRevision {
   display: inline-block;
+  max-width: 100%;
   padding: 1px 6px;
   border: 1px solid var(--crit-line);
   border-radius: var(--radius-control);
@@ -663,6 +693,7 @@
   color: var(--crit-fg);
   font-size: var(--text-xs);
   font-weight: 600;
+  word-break: break-word;
 }
 
 .docDefectInline {
@@ -670,6 +701,7 @@
   color: var(--crit-fg);
   font-size: var(--text-xs);
   line-height: 1.4;
+  word-break: break-word;
 }
 
 .fileButton {
@@ -713,6 +745,7 @@
   gap: 4px;
   color: var(--tt-text-muted);
   font-size: var(--text-xs);
+  word-break: break-word;
 }
 
 .statusCell {
@@ -797,6 +830,7 @@
   margin: 0;
   color: var(--tt-text-primary);
   font-size: var(--text-sm);
+  word-break: break-word;
 }
 
 .revisionScopeGrid {
@@ -821,6 +855,7 @@
 
 .revisionChip {
   display: inline-block;
+  max-width: 100%;
   padding: 2px 8px;
   border: 1px solid var(--crit-line);
   border-radius: var(--radius-control);
@@ -828,6 +863,7 @@
   color: var(--tt-text-primary);
   font-size: var(--text-xs);
   font-weight: 600;
+  word-break: break-word;
 }
 
 .revisionPendingHint {
@@ -965,11 +1001,12 @@
   font-weight: 600;
 }
 
-/* DispatchReleaseDialog verified BR-12 summary */
+/* DispatchReleaseDialog & MarkDispatchedDialog summary */
 .releaseBody {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .releaseSummaryGrid {
@@ -984,6 +1021,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
+  min-width: 0;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--tt-divider);
   font-size: var(--text-xs);
@@ -991,7 +1029,7 @@
 
 .releaseSummaryGrid dt {
   color: var(--tt-text-muted);
-  white-space: nowrap;
+  word-break: break-word;
 }
 
 .releaseSummaryGrid dd {
@@ -999,6 +1037,7 @@
   color: var(--tt-text-primary);
   font-weight: 600;
   text-align: right;
+  word-break: break-word;
 }
 
 .releaseChecklist {
@@ -1012,7 +1051,8 @@
 .releaseDocRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   padding: 10px 14px;
   border-top: 1px solid var(--tt-divider);
 }
@@ -1049,6 +1089,7 @@
   color: var(--tt-text-primary);
   font-size: var(--text-xs);
   font-weight: 600;
+  word-break: break-word;
 }
 
 .releaseDocScope {
@@ -1065,32 +1106,36 @@
   white-space: nowrap;
 }
 
+/* Office document fallback card — design tokens only */
 .previewFallback {
-  width: 100%;
-  min-height: 220px;
-  padding: 2rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 200px;
+  padding: 24px 16px;
+  border: 1px dashed var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-subtle);
   text-align: center;
-  border: 1px dashed var(--border, #d8d4c8);
-  border-radius: 12px;
-  background: var(--surface-subtle, rgba(20, 54, 48, 0.03));
 }
+
 .previewFallbackIcon {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(20, 54, 48, 0.08);
-  color: #143630;
-  margin-bottom: 0.25rem;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-card);
+  background: var(--tt-green-100);
+  color: var(--tt-green-800);
 }
-.previewFallbackTitle {
+
+.previewFallbackName {
   margin: 0;
   color: var(--tt-text-primary);
   font-family: var(--font-mono);
@@ -1099,34 +1144,20 @@
   word-break: break-all;
 }
 
-.previewFallbackName {
-  margin: 0;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text-primary, #1f2924);
-  word-break: break-all;
-}
-
 .previewFallbackText {
   margin: 0;
   max-width: 36ch;
-  font-size: 0.875rem;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
   line-height: 1.5;
-  color: var(--text-muted, #5c6660);
 }
 
-.previewFallbackActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
+/* Zoomable image viewer */
 .imageViewer {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .imageToolbar {
@@ -1173,15 +1204,18 @@
   transition: transform 160ms ease;
 }
 
+/* Pagination footer (shared by desktop table & mobile card list) */
 .pagination {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   padding: 12px 16px;
   border-top: 1px solid var(--tt-divider);
   background: var(--tt-surface-card);
+  border-bottom-left-radius: calc(var(--radius-card) - 1px);
+  border-bottom-right-radius: calc(var(--radius-card) - 1px);
 }
 
 .paginationInfo,
@@ -1194,6 +1228,7 @@
 .paginationControls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1203,18 +1238,87 @@
   }
 }
 
+@media (min-width: 641px) and (max-width: 1024px) {
+  .tableWrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 @media (max-width: 760px) {
   .page {
-    padding: 18px 14px 28px;
+    padding: 16px 14px 28px;
   }
 
-  .stats,
   .lifecycle {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 640px) {
+  .tableWrap {
+    display: none;
+  }
 
   .shipmentGrid,
-  .revisionFieldGrid .releaseSummaryGrid {
-    grid-template-columns: 1fr;
+  .revisionFieldGrid,
+  .releaseSummaryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .previewStage,
+  .previewFrame,
+  .imageViewport {
+    height: 48vh;
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 12px 10px 24px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchWrap,
+  .filterSelect {
+    flex: none;
+    width: 100%;
+  }
+
+  .discardBar,
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .discardActions,
+  .paginationControls {
+    justify-content: space-between;
+  }
+
+  .shipmentGrid div,
+  .releaseSummaryGrid div,
+  .details div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .shipmentGrid dd,
+  .releaseSummaryGrid dd,
+  .details dd {
+    text-align: left;
+  }
+}
+
+@media (max-width: 420px) {
+  .stats,
+  .lifecycle {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
