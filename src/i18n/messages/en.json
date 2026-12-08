@@ -1608,6 +1608,207 @@
       "FAILED": "Could not save. Please try again."
     }
   },
+  "exports": {
+    "breadcrumb": "Reports",
+    "title": "Scheduled exports",
+    "description": "Reports emailed automatically on a schedule, plus every export that was sent or downloaded.",
+    "readOnly": "You can see schedules and their history. Ask a manager, the accountant or the compliance officer to add or change a schedule.",
+    "failedNotice": "Some deliveries failed. Check the reason and retry.",
+    "openHistory": "Open the delivery log",
+    "andMore": "and {count} more",
+    "never": "Not run yet",
+    "ruleNote": "Schedules are paused, not deleted, so their delivery history is kept (BR-09). Scheduled files are produced and emailed by the server; Export now builds a CSV in your browser from the data you can see.",
+    "tabs": {
+      "schedules": "Schedules",
+      "history": "Delivery log"
+    },
+    "col": {
+      "schedule": "Schedule",
+      "when": "When",
+      "recipients": "Recipients",
+      "next": "Next run",
+      "last": "Last run",
+      "report": "Report",
+      "delivery": "Delivery",
+      "size": "Size",
+      "status": "Status"
+    },
+    "field": {
+      "report": "Report",
+      "name": "Schedule name",
+      "frequency": "How often",
+      "weekday": "Day of the week",
+      "monthDay": "Day of the month",
+      "monthDayHint": "1 to 28, so it runs every month.",
+      "time": "Time",
+      "format": "Format",
+      "coverage": "Covers",
+      "period": "Period",
+      "recipients": "Email to",
+      "recipientsHint": "Email addresses separated by commas, up to {max}."
+    },
+    "frequency": {
+      "DAILY": "Every day",
+      "WEEKLY": "Every week",
+      "MONTHLY": "Every month"
+    },
+    "when": {
+      "DAILY": "Every day at {time}",
+      "WEEKLY": "Every {day} at {time}",
+      "MONTHLY": "On day {day} of every month at {time}"
+    },
+    "weekday": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "format": {
+      "PDF": "PDF",
+      "XLSX": "Excel (.xlsx)",
+      "CSV": "CSV"
+    },
+    "coverage": {
+      "PREVIOUS_DAY": "The previous day",
+      "PREVIOUS_WEEK": "The previous week (Mon–Sun)",
+      "PREVIOUS_MONTH": "The previous month",
+      "SNAPSHOT": "The situation on the day it runs"
+    },
+    "period": {
+      "THIS_MONTH": "This month",
+      "PREVIOUS_MONTH": "Last month",
+      "THIS_YEAR": "This year"
+    },
+    "run": {
+      "DELIVERED": "Delivered",
+      "FAILED": "Failed",
+      "RUNNING": "Running"
+    },
+    "runError": {
+      "MAILBOX_FULL": "A recipient's mailbox was full. Retry, or remove that address.",
+      "RENDER_FAILED": "The report could not be produced. Retry later."
+    },
+    "schedule": {
+      "new": "New schedule",
+      "newTitle": "New scheduled export",
+      "editTitle": "Edit scheduled export",
+      "text": "Choose the report, how often it is sent, and who receives it.",
+      "defaultName": "{report} – weekly",
+      "save": "Save schedule",
+      "preview": "{when}. Next run: {next}.",
+      "edit": "Edit",
+      "runNow": "Run now",
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": "Paused",
+      "empty": "No scheduled exports yet",
+      "emptyHint": "Schedule a report to have it emailed every day, week or month.",
+      "savedMsg": "Schedule \"{name}\" saved.",
+      "ranMsg": "\"{name}\" was run and emailed.",
+      "pausedMsg": "\"{name}\" is paused. Its history is kept.",
+      "resumedMsg": "\"{name}\" is running again."
+    },
+    "history": {
+      "empty": "Nothing exported yet",
+      "emptyHint": "Exports and scheduled deliveries appear here.",
+      "emailed": "Emailed to recipients: {count}",
+      "downloaded": "Downloaded by {name}",
+      "rows": "Rows: {count}",
+      "retry": "Retry"
+    },
+    "now": {
+      "action": "Export now",
+      "title": "Export a report",
+      "text": "Download the report as a spreadsheet file.",
+      "download": "Download CSV",
+      "snapshot": "This report is exported as it stands today ({date}).",
+      "range": "{from} to {to}",
+      "formatNote": "CSV opens in Excel. For a PDF, open the report and use Print / save as PDF.",
+      "doneMsg": "Downloaded {file} (rows: {rows}).",
+      "failed": "The export could not be made. Please try again."
+    },
+    "hub": {
+      "title": "Reports",
+      "description": "Pick the question you want answered. Every report can be opened, exported, or emailed on a schedule.",
+      "open": "Open",
+      "export": "Export",
+      "schedule": "Schedule",
+      "empty": "No reports for your role",
+      "emptyHint": "Ask an administrator if you need access to a report."
+    },
+    "report": {
+      "permit-utilization": {
+        "title": "Permit utilisation & expiry",
+        "answers": "How much quota is left on each permit, will it run out or go unused, and what expires soon?"
+      },
+      "expiry": {
+        "title": "Licence & permit expiry",
+        "answers": "Which licences and permits expire in the next 30, 14 or 7 days?"
+      },
+      "felling-production": {
+        "title": "Felling, production & yield",
+        "answers": "How much was felled and sawn, and how much became sawn timber versus wastage?"
+      },
+      "inventory-ageing": {
+        "title": "Inventory & stock ageing",
+        "answers": "What is in stock, where, and what has been sitting too long?"
+      },
+      "sales-receivables": {
+        "title": "Sales & receivables",
+        "answers": "What did we sell, who owes us money, and how overdue is it?"
+      },
+      "profitability": {
+        "title": "Profitability",
+        "answers": "Where do we make money? Margin by site, product and customer."
+      },
+      "traceability-audit": {
+        "title": "Traceability & audit",
+        "answers": "Can every piece of timber be traced back to its tree and permit, and do the volumes add up?"
+      }
+    },
+    "csv": {
+      "invoices": {
+        "number": "Invoice",
+        "customerCode": "Customer code",
+        "customer": "Customer",
+        "issueDate": "Issue date",
+        "dueDate": "Due date",
+        "total": "Total (LKR)",
+        "paid": "Paid (LKR)",
+        "balance": "Balance (LKR)",
+        "status": "Status"
+      },
+      "permits": {
+        "permit": "Permit",
+        "site": "Site",
+        "species": "Species",
+        "allocated": "Quota (m³)",
+        "used": "Used (m³)",
+        "remaining": "Remaining (m³)",
+        "status": "Status",
+        "validUntil": "Valid until"
+      },
+      "expiry": {
+        "document": "Document",
+        "kind": "Type",
+        "holder": "Holder",
+        "expiresOn": "Expires on",
+        "daysLeft": "Days left"
+      }
+    },
+    "errors": {
+      "NAME_REQUIRED": "Give the schedule a name.",
+      "INVALID_TIME": "Enter a time such as 07:00.",
+      "INVALID_DAY": "Choose a valid day.",
+      "INVALID_EMAIL": "One of the email addresses is not valid.",
+      "RECIPIENT_REQUIRED": "Add at least one email address.",
+      "TOO_MANY_RECIPIENTS": "Send to 10 addresses or fewer; use a group mailbox for more.",
+      "NOT_FOUND": "This schedule no longer exists. Refresh the page."
+    }
+  },
   "stockTake": {
     "title": "Low-Stock Alerts, Stock Take & Reconciliation",
     "description": "Monitor minimum stock thresholds, conduct physical yard counts, and reconcile variances with approval.",
