@@ -4449,5 +4449,134 @@
       "shiftTooLong": "A shift cannot be longer than {max} hours.",
       "injuredCount": "An injury needs at least 1 person injured."
     }
+  },
+  "licences": {
+    "title": "Company licences",
+    "description": "The licences the company trades, saws and transports timber under: when each one expires, its documents, and every renewal or correction.",
+    "readOnly": "You can view licences. Adding, renewing or correcting them is done by the compliance officer.",
+    "searchHint": "Licence number, authority or remark",
+    "allStatuses": "All statuses",
+    "allTypes": "All types",
+    "allAuthorities": "All authorities",
+    "attention": "Needs action ({count})",
+    "actionsFor": "Actions for {number}",
+    "empty": "No licences yet",
+    "emptyHint": "Add the company's first licence with \"Add licence\".",
+    "noDocuments": "No documents uploaded yet. Upload the signed licence so auditors can see it.",
+    "uploadHint": "PDF, JPG or PNG, up to 5 MB.",
+    "uploaded": "{file} uploaded.",
+    "docMeta": "{size} KB · uploaded by {by} on {date}",
+    "changeBy": "{by} · {date}",
+    "changeLine": "{field}: {from} → {to}",
+    "br06Expired": "This licence has expired. Felling permits and transport under it are blocked until it is renewed (BR-06).",
+    "renewSoon": "This licence expires within 30 days. Start the renewal now so work is not blocked (BR-06).",
+    "ruleNote": "BR-06: an expired licence blocks new felling permits and timber transport under it. BR-09: licences are never deleted; corrections and renewals keep the old values with a reason, shown under History.",
+    "kpi": {
+      "total": "All licences",
+      "totalHint": "Every licence on record",
+      "active": "Valid",
+      "activeHint": "More than 30 days left",
+      "soon": "Expiring soon",
+      "soonHint": "Within 30 days: renew now",
+      "expired": "Expired",
+      "expiredHint": "Work under it is blocked"
+    },
+    "col": {
+      "licence": "Licence",
+      "status": "Status",
+      "documents": "Documents"
+    },
+    "field": {
+      "number": "Licence number",
+      "numberHint": "As printed on the licence, e.g. LIC-2026-001",
+      "type": "Licence type",
+      "authority": "Issuing authority",
+      "issued": "Issue date",
+      "expires": "Expiry date",
+      "newIssue": "New issue date",
+      "newExpiry": "New expiry date",
+      "remarks": "Remarks",
+      "reason": "Reason for the correction",
+      "renewReason": "Renewal note",
+      "reasonHint": "At least {min} characters. Saved in the history (BR-09).",
+      "updated": "Last change"
+    },
+    "type": {
+      "TIMBER_DEALER": "Timber dealer licence",
+      "SAWMILL": "Sawmill operation licence",
+      "TRANSPORT": "Timber transport licence",
+      "ENVIRONMENTAL": "Environmental protection licence",
+      "TRADE": "Trade licence"
+    },
+    "status": {
+      "active": "Valid",
+      "expiring-soon": "Expiring soon",
+      "expired": "Expired"
+    },
+    "days": {
+      "left": "Days left: {days}",
+      "today": "Expires today",
+      "ago": "Expired {days} days ago"
+    },
+    "tab": {
+      "details": "Details",
+      "documents": "Documents",
+      "history": "History"
+    },
+    "change": {
+      "CREATED": "Added",
+      "CORRECTED": "Corrected",
+      "RENEWED": "Renewed",
+      "DOCUMENT": "Document uploaded"
+    },
+    "action": {
+      "add": "Add licence",
+      "renew": "Record renewal",
+      "correct": "Correct details",
+      "upload": "Upload document"
+    },
+    "form": {
+      "title": {
+        "new": "Add a company licence",
+        "correct": "Correct {number}",
+        "renew": "Record the renewal of {number}"
+      },
+      "description": {
+        "new": "Enter the licence exactly as the authority issued it.",
+        "correct": "Fix a mistake in this licence. The old values and your reason are kept in its history.",
+        "renew": "Enter the new dates from the renewed licence. The old dates stay in its history."
+      },
+      "submit": {
+        "new": "Add licence",
+        "correct": "Save correction",
+        "renew": "Save renewal"
+      },
+      "renewNow": "The current licence is valid until {date}."
+    },
+    "saved": {
+      "new": "Licence {number} added.",
+      "correct": "Licence {number} corrected. The change is in its history.",
+      "renew": "Renewal of {number} saved."
+    },
+    "error": {
+      "numberRequired": "Enter the licence number.",
+      "numberFormat": "Use letters, numbers, - or / only (3 to 30 characters).",
+      "duplicate": "A licence with this number already exists.",
+      "typeRequired": "Choose the licence type.",
+      "authorityRequired": "Enter the authority that issued the licence.",
+      "issueRequired": "Enter the issue date.",
+      "expiryRequired": "Enter the expiry date.",
+      "dateInvalid": "Enter a real date.",
+      "expiryBeforeIssue": "The expiry date must be after the issue date.",
+      "remarksLong": "Keep remarks under 500 characters.",
+      "reason": "Give a reason of at least {min} characters.",
+      "renewalNotLater": "The new expiry date must be later than the current one.",
+      "noChanges": "Nothing was changed.",
+      "notFound": "This licence no longer exists. Refresh the page.",
+      "fileType": "Upload a PDF, JPG or PNG file.",
+      "fileEmpty": "This file is empty.",
+      "fileSize": "The file is larger than 5 MB.",
+      "saveFailed": "The licence could not be saved. Try again."
+    }
   }
 }
