@@ -13,7 +13,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
-
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
@@ -33,13 +32,13 @@ import type {
 } from '../types/export-sales.types';
 import { DispatchReleaseDialog } from './details/DispatchReleaseDialog';
 import { MarkDispatchedDialog } from './details/MarkDispatchedDialog';
-import { ExportSalesStats, matchesQuickFilter, type QuickFilter } from './list/ExportSalesStats';
-import { ExportSalesTable, downloadExportSalesCsv } from './list/ExportSalesTable';
-import { canEditOrderDetails, getMissingMandatoryDocs, isReadyForDispatchRelease } from './revision';
-import { isCancellable, isDecidable, isDispatchable, orderStatusKey } from './status';
 import { ExportSaleDetailsDialog } from './ExportSaleDetailsDialog';
 import { ExportSaleFormDialog } from './ExportSaleFormDialog';
 import styles from './ExportSalesPage.module.css';
+import { ExportSalesStats, matchesQuickFilter, type QuickFilter } from './list/ExportSalesStats';
+import { ExportSalesTable, downloadExportSalesCsv } from './list/ExportSalesTable';
+import { canEditOrderDetails, isReadyForDispatchRelease } from './revision';
+import { getRoleAlert, isCancellable, isDecidable, isDispatchable, orderStatusKey } from './status';
 
 const AREA: Area = 'customers-sales';
 const TRANSPORT_AREA: Area = 'transport';
@@ -74,7 +73,6 @@ export function ExportSalesPage() {
   const handoffTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [message, setMessage] = useState('');
   const [search, setSearch] = useState('');
-  // `null` defers to role default (DOCS_READY for Transport, ALL for others) until the user changes it.
   const [statusFilterChoice, setStatusFilterChoice] = useState<ExportOrderStatus | 'ALL' | null>(null);
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('ALL');
   const [alertOnly, setAlertOnly] = useState(false);
@@ -105,27 +103,24 @@ export function ExportSalesPage() {
 
   const activeItem = popup && popup.kind !== 'create' ? (items.find((i) => i.id === popup.itemId) ?? null) : null;
   const viewedItem = popup?.kind === 'view' ? activeItem : null;
-  const hasOpenPopup = popup?.kind === 'create' || Boolean(activeItem);
+  const isDialogOpen = popup !== null && (popup.kind === 'create' || Boolean(activeItem));
+
   useEffect(() => {
-    if (!hasOpenPopup) return;
+    if (!isDialogOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [hasOpenPopup]);
+  }, [isDialogOpen]);
 
   async function decide(item: ExportSaleItem, decision: ExportSaleDecision, reason: string) {
     const cleanReason = reason.trim();
-    if (decision === 'REJECTED' && !cleanReason) {
-      throw new Error(t('validation.required'));
-    }
+    if (decision === 'REJECTED' && !cleanReason) throw new Error(t('validation.required'));
     const updated = await decideExportSale(item.id, decision, cleanReason);
     saved(
       updated,
-      t(decision === 'APPROVED' ? 'exportSales.approvedMsg' : 'exportSales.rejectedMsg', {
-        ref: item.reference,
-      }),
+      t(decision === 'APPROVED' ? 'exportSales.approvedMsg' : 'exportSales.rejectedMsg', { ref: item.reference }),
     );
   }
 
@@ -138,7 +133,6 @@ export function ExportSalesPage() {
     const actions: RowMenuItem[] = [
       { label: t('common.view'), icon: 'eye', onSelect: () => open({ kind: 'view', itemId: item.id }) },
     ];
-
     if (canEdit && canEditOrderDetails(item)) {
       actions.push({
         label: item.orderStatus === 'REVISION_REQUIRED' ? t('exportSales.editAllowedFields') : t('common.edit'),
@@ -146,7 +140,6 @@ export function ExportSalesPage() {
         onSelect: () => open({ kind: 'edit', itemId: item.id }),
       });
     }
-
     if (canApprove && isDecidable(item.orderStatus) && isReadyForDispatchRelease(item)) {
       actions.push({
         label: t('exportSales.releaseForDispatch'),
@@ -154,7 +147,6 @@ export function ExportSalesPage() {
         onSelect: () => open({ kind: 'approve', itemId: item.id }),
       });
     }
-
     if (canDispatch && isDispatchable(item.orderStatus)) {
       actions.push({
         label: t('exportSales.markAsDispatched'),
@@ -162,7 +154,6 @@ export function ExportSalesPage() {
         onSelect: () => open({ kind: 'dispatch', itemId: item.id }),
       });
     }
-
     if (canApprove && isCancellable(item.orderStatus)) {
       actions.push({
         label: t('common.reject'),
@@ -171,59 +162,13 @@ export function ExportSalesPage() {
         onSelect: () => open({ kind: 'reject', itemId: item.id }),
       });
     }
-
     return actions;
   }
 
-  const roleAlert = useMemo(() => {
-    const formatRefs = (list: ExportSaleItem[]) => {
-      const shown = list
-        .slice(0, 3)
-        .map((i) => i.reference)
-        .join(', ');
-      return list.length > 3 ? `${shown} (+${list.length - 3})` : shown;
-    };
-
-    if (canEdit && !canApprove) {
-      const pending = items.filter((i) => i.orderStatus === 'REVISION_REQUIRED');
-      if (pending.length > 0) {
-        return {
-          tone: 'crit' as const,
-          status: 'REVISION_REQUIRED' as ExportOrderStatus,
-          items: pending,
-          text: t('exportSales.alertSalesRevision', { refs: formatRefs(pending) }),
-        };
-      }
-    }
-
-    if (canApprove) {
-      const pending = items.filter(
-        (i) => i.orderStatus === 'PENDING_DOCS' && getMissingMandatoryDocs(i.documents).length === 0,
-      );
-      if (pending.length > 0) {
-        return {
-          tone: 'warn' as const,
-          status: 'PENDING_DOCS' as ExportOrderStatus,
-          items: pending,
-          text: t('exportSales.alertManagementPending', { refs: formatRefs(pending) }),
-        };
-      }
-    }
-
-    if (canDispatch) {
-      const ready = items.filter((i) => i.orderStatus === 'DOCS_READY');
-      if (ready.length > 0) {
-        return {
-          tone: 'ok' as const,
-          status: 'DOCS_READY' as ExportOrderStatus,
-          items: ready,
-          text: t('exportSales.alertTransportReady', { refs: formatRefs(ready) }),
-        };
-      }
-    }
-
-    return null;
-  }, [items, canEdit, canApprove, canDispatch, t]);
+  const roleAlert = useMemo(
+    () => getRoleAlert(items, { canEdit, canApprove, canDispatch }, t),
+    [items, canEdit, canApprove, canDispatch, t],
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -276,32 +221,39 @@ export function ExportSalesPage() {
         {message && <Callout tone="ok">{message}</Callout>}
       </div>
       {roleAlert && (
-        <Callout tone={roleAlert.tone}>
-          {roleAlert.text}{' '}
-          {roleAlert.items.length === 1 ? (
-            <Button variant="secondary" size="sm" onClick={() => open({ kind: 'view', itemId: roleAlert.items[0].id })}>
-              {t('common.view')}
-            </Button>
-          ) : (
-            !alertOnly && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setSearch('');
-                  setQuickFilter('ALL');
-                  setStatusFilterChoice('ALL');
-                  setAlertOnly(true);
-                }}
-              >
-                {t('exportSales.alertShowOrders')}
-              </Button>
-            )
-          )}
-        </Callout>
+        <div className={styles.message}>
+          <Callout tone={roleAlert.tone}>
+            <div className={styles.alertRow}>
+              <span className={styles.alertText}>{roleAlert.text}</span>
+              {roleAlert.items.length === 1 ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => open({ kind: 'view', itemId: roleAlert.items[0].id })}
+                >
+                  {t('common.view')}
+                </Button>
+              ) : (
+                !alertOnly && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setSearch('');
+                      setQuickFilter('ALL');
+                      setStatusFilterChoice('ALL');
+                      setAlertOnly(true);
+                    }}
+                  >
+                    {t('exportSales.alertShowOrders')}
+                  </Button>
+                )
+              )}
+            </div>
+          </Callout>
+        </div>
       )}
 
-      {/* Interactive KPI summary strip */}
       <ExportSalesStats
         items={items}
         quickFilter={quickFilter}
@@ -309,7 +261,7 @@ export function ExportSalesPage() {
         onClearFilters={clearFilters}
         onToggleQuickFilter={applyQuickFilter}
       />
-      {/* Search + status filter + CSV toolbar */}
+
       <div className={styles.toolbar}>
         <div className={styles.searchWrap}>
           <span className={styles.searchIcon} aria-hidden="true">
@@ -359,7 +311,6 @@ export function ExportSalesPage() {
         </Button>
       </div>
 
-      {/* Orders table card */}
       <ExportSalesTable
         items={filtered}
         loading={loading}
@@ -370,7 +321,6 @@ export function ExportSalesPage() {
         actionsFor={actionsFor}
       />
 
-      {/* Popups */}
       {(popup?.kind === 'create' || (popup?.kind === 'edit' && activeItem)) && (
         <ExportSaleFormDialog
           item={popup.kind === 'edit' ? (activeItem ?? undefined) : undefined}
@@ -415,7 +365,6 @@ export function ExportSalesPage() {
           onDispatch={canDispatch ? () => open({ kind: 'dispatch', itemId: viewedItem.id }) : undefined}
         />
       )}
-
       {popup?.kind === 'approve' && activeItem && (
         <DispatchReleaseDialog
           item={activeItem}
@@ -430,7 +379,6 @@ export function ExportSalesPage() {
           onConfirm={(input) => markDispatched(activeItem, input)}
         />
       )}
-
       {popup?.kind === 'reject' && activeItem && (
         <ConfirmDialog
           open
