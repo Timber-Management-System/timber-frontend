@@ -1,22 +1,17 @@
 'use client';
 
-import type { ReactNode } from 'react';
-
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DetailList } from '@/shared/components/ui/DetailList';
 import { Dialog } from '@/shared/components/ui/Dialog';
-import { formatDate } from '@/shared/lib/format';
+import { Icon } from '@/shared/components/ui/Icon';
+import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { TransportPermit } from '../types/transport-permit.types';
 
-import {
-  isEditable,
-  PERMIT_SCOPE_LABEL,
-  PERMIT_STATUS_LABEL,
-  PERMIT_STATUS_TONE,
-} from './status';
+import { canDispatch, expiresSoon, isBlocked, isEditable, PERMIT_STATUS_TONE } from './status';
 import styles from './TransportPermitsPage.module.css';
 
 export function TransportPermitDetailDialog({
@@ -42,103 +37,23 @@ export function TransportPermitDetailDialog({
   const locale = useLocale();
   const pending = permit.status === 'PENDING';
   const editable = isEditable(permit.status);
-  const isBlocked = permit.status === 'EXPIRED' || permit.status === 'REJECTED';
-  const isExpiringSoon =
-    !isBlocked &&
-    permit.expiresInHours !== undefined &&
-    permit.expiresInHours > 0 &&
-    permit.expiresInHours <= 48;
-
-  const canDispatch =
-    (permit.status === 'ACTIVE' || permit.status === 'IN_TRANSIT') &&
-    (permit.scope === 'PER_TRIP'
-      ? permit.status === 'ACTIVE'
-      : (permit.completedTripsCount ?? 0) < (permit.scheduledTripsCount ?? 3));
-
-  const rows: [string, ReactNode][] = [
-    [
-      'Reference',
-      <span key="ref" className={styles.mono}>
-        {permit.permitId}
-      </span>,
-    ],
-    [
-      'Delivery Note (BR-04)',
-      <span key="dn" className={styles.mono}>
-        {permit.deliveryNoteRef}
-      </span>,
-    ],
-    [
-      'Permit Scope (FR-08)',
-      permit.scope === 'PER_CONSIGNMENT'
-        ? `Per Consignment (${permit.completedTripsCount ?? 0} / ${permit.scheduledTripsCount ?? 3} Trips Dispatched)`
-        : PERMIT_SCOPE_LABEL[permit.scope],
-    ],
-    [
-      'Parent Felling Permit',
-      <span key="fp" className={styles.mono}>
-        {permit.parentFellingPermit}
-      </span>,
-    ],
-    [
-      'Trip / Consignment',
-      <span key="trip" className={styles.mono}>
-        {permit.tripOrConsignmentRef}
-      </span>,
-    ],
-    ['Vehicle & Route', permit.vehicleAndRoute],
-    [
-      'Volume (Smalian Under-Bark, BR-15)',
-      <span key="vol" className={styles.mono}>
-        {permit.volumeM3.toFixed(1)} m³ ({permit.qrLogCount} QR Logs)
-      </span>,
-    ],
-    [
-      'Traceable QR Logs (BR-03)',
-      <span key="logs" className={styles.mono}>
-        {permit.traceableLogsSummary}
-      </span>,
-    ],
-    [
-      'Validity Period (FR-07)',
-      <span key="exp" className={styles.mono}>
-        {permit.issuedDate} → {permit.expiryDate}
-      </span>,
-    ],
-    [
-      'Status',
-      <Badge key="status" tone={PERMIT_STATUS_TONE[permit.status]}>
-        {PERMIT_STATUS_LABEL[permit.status]}
-      </Badge>,
-    ],
-    ['Last updated', formatDate(permit.updatedAt, locale)],
-  ];
-
-  if (permit.driverName) {
-    rows.push(['Assigned Driver', permit.driverName]);
-  }
-  if (permit.documentName) {
-    rows.push([
-      'Attached Document',
-      <span key="doc" className={styles.mono}>
-        {permit.documentName}
-      </span>,
-    ]);
-  }
-  if (permit.decisionReason) {
-    rows.push(['Decision reason', permit.decisionReason]);
-  }
+  const blocked = isBlocked(permit);
+  const soon = expiresSoon(permit);
+  const trips = permit.scheduledTripsCount ?? 1;
+  const done = permit.completedTripsCount ?? 0;
 
   return (
     <Dialog
       open
       onClose={onClose}
-      title={`Record ${permit.permitId}`}
+      size="lg"
+      eyebrow={t('transportPermit.detailEyebrow')}
+      title={permit.permitId}
       closeLabel={t('common.close')}
       footerStart={
         onPrintDeliveryNote ? (
-          <Button variant="ghost" onClick={onPrintDeliveryNote}>
-            Print Delivery Note
+          <Button variant="ghost" leftIcon={<Icon name="file" />} onClick={onPrintDeliveryNote}>
+            {t('transportPermit.deliveryNote')}
           </Button>
         ) : undefined
       }
@@ -148,18 +63,18 @@ export function TransportPermitDetailDialog({
             {t('common.close')}
           </Button>
           {editable && onEdit && (
-            <Button variant="secondary" onClick={onEdit}>
+            <Button variant="secondary" leftIcon={<Icon name="edit" />} onClick={onEdit}>
               {t('common.edit')}
             </Button>
           )}
           {!editable && onAdjust && (
             <Button variant="secondary" onClick={onAdjust}>
-              Log Adjustment
+              {t('transportPermit.adjust')}
             </Button>
           )}
-          {canDispatch && onDispatchTrip && (
-            <Button variant="primary" onClick={onDispatchTrip}>
-              {permit.scope === 'PER_CONSIGNMENT' ? 'Dispatch Next Batch Trip' : 'Dispatch Trip'}
+          {canDispatch(permit) && onDispatchTrip && (
+            <Button leftIcon={<Icon name="truck" />} onClick={onDispatchTrip}>
+              {t(permit.scope === 'PER_CONSIGNMENT' ? 'transportPermit.dispatchNext' : 'transportPermit.dispatch')}
             </Button>
           )}
           {pending && onReject && (
@@ -167,54 +82,92 @@ export function TransportPermitDetailDialog({
               {t('common.reject')}
             </Button>
           )}
-          {pending && onApprove && (
-            <Button variant="primary" onClick={onApprove}>
-              {t('common.approve')}
-            </Button>
-          )}
+          {pending && onApprove && <Button onClick={onApprove}>{t('common.approve')}</Button>}
         </>
       }
     >
       <div className={styles.viewAlerts}>
-        {isBlocked && (
-          <Callout tone="crit">
-            <strong>BR-06 Auto-Lock Active:</strong> This transport permit is{' '}
-            {PERMIT_STATUS_LABEL[permit.status].toLowerCase()}. Vehicle dispatch and timber movement
-            are blocked.
+        {blocked && (
+          <Callout tone="crit" title={t('transportPermit.blockedTitle')}>
+            {t('transportPermit.blockedText', { status: t(`transportPermit.status.${permit.status}`).toLowerCase() })}
           </Callout>
         )}
-        {isExpiringSoon && (
-          <Callout tone="warn">
-            <strong>FR-07 Expiry Alert:</strong> Permit expires within {permit.expiresInHours} hours
-            ({permit.expiryDate}). Complete transit reconciliation before expiry.
+        {soon && (
+          <Callout tone="warn" title={t('transportPermit.hoursLeft', { n: permit.expiresInHours ?? 0 })}>
+            {t('transportPermit.expiringText', { date: formatDate(permit.expiryDate, locale) })}
           </Callout>
         )}
       </div>
 
-      <dl className={styles.details}>
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <DetailList
+        columns={2}
+        items={[
+          {
+            label: t('transportPermit.col.status'),
+            value: (
+              <Badge tone={PERMIT_STATUS_TONE[permit.status]}>{t(`transportPermit.status.${permit.status}`)}</Badge>
+            ),
+          },
+          {
+            label: t('transportPermit.col.deliveryNote'),
+            value: <span className={styles.mono}>{permit.deliveryNoteRef}</span>,
+          },
+          {
+            label: t('transportPermit.col.scope'),
+            value:
+              permit.scope === 'PER_CONSIGNMENT'
+                ? `${t('transportPermit.scope.PER_CONSIGNMENT')} · ${t('transportPermit.tripsDone', { n: done, total: trips })}`
+                : t('transportPermit.scope.PER_TRIP'),
+          },
+          {
+            label: t('transportPermit.col.trip'),
+            value: <span className={styles.mono}>{permit.tripOrConsignmentRef}</span>,
+          },
+          {
+            label: t('transportPermit.col.parent'),
+            value: <span className={styles.mono}>{permit.parentFellingPermit}</span>,
+          },
+          { label: t('transportPermit.col.vehicle'), value: permit.vehicleAndRoute },
+          { label: t('transportPermit.col.driver'), value: permit.driverName, hidden: !permit.driverName },
+          {
+            label: t('transportPermit.col.volume'),
+            value: `${permit.volumeM3.toFixed(1)} m³ · ${t('transportPermit.logsCount', { n: permit.qrLogCount })}`,
+          },
+          {
+            label: t('transportPermit.col.logs'),
+            value: <span className={styles.mono}>{permit.traceableLogsSummary}</span>,
+          },
+          {
+            label: t('transportPermit.col.validity'),
+            value: `${formatDate(permit.issuedDate, locale)} → ${formatDate(permit.expiryDate, locale)}`,
+          },
+          {
+            label: t('transportPermit.col.document'),
+            value: <span className={styles.mono}>{permit.documentName}</span>,
+            hidden: !permit.documentName,
+          },
+          { label: t('transportPermit.col.decision'), value: permit.decisionReason, hidden: !permit.decisionReason },
+          { label: t('transportPermit.col.updated'), value: formatDateTime(permit.updatedAt, locale) },
+        ]}
+      />
 
       {permit.auditTrail.length > 0 && (
-        <div className={styles.auditBox}>
-          <p className={styles.auditTitle}>
-            <strong>BR-09 Immutable Audit Trail:</strong> Records tied to a permit cannot be
-            deleted; corrections require a logged adjustment.
-          </p>
+        <section className={styles.auditBox} aria-labelledby="tp-history">
+          <h3 id="tp-history" className={styles.auditTitle}>
+            {t('transportPermit.history')}
+          </h3>
+          <p className={styles.sub}>{t('transportPermit.historyText')}</p>
           <ul className={styles.auditList}>
-            {permit.auditTrail.map((entry) => (
+            {[...permit.auditTrail].reverse().map((entry) => (
               <li key={entry.id} className={styles.auditItem}>
-                <span className={styles.mono}>{entry.timestamp}</span> —{' '}
-                <strong>{entry.actor}</strong> {entry.action}
+                <span className={styles.auditWhen}>{formatDateTime(entry.timestamp, locale)}</span>
+                <span>
+                  <strong>{entry.actor}</strong> {entry.action}
+                </span>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
     </Dialog>
   );

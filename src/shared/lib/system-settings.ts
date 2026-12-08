@@ -1,6 +1,6 @@
 /**
  * Company-wide settings an administrator chooses in FR-58 (Settings → General) that change how
- * every page shows things. Today: the date format. Loaded once when the app opens (AppShell) and
+ * every page shows things. Today: the date format, and the company name printed on documents. Loaded once when the app opens (AppShell) and
  * again right after an administrator saves, so everyone sees dates the same way.
  */
 import { USE_MOCK_API, api } from './api-client';
@@ -25,6 +25,12 @@ function cached(): DateFormat {
 }
 
 let dateFormat: DateFormat | null = null;
+let companyName = '';
+
+/** The company name from Settings → General, for printed documents ('' until settings load). */
+export function getCompanyName(): string {
+  return companyName;
+}
 
 /** The date format chosen by the administrator (dd/MM/yyyy until one is chosen). */
 export function getDateFormat(): DateFormat {
@@ -33,7 +39,8 @@ export function getDateFormat(): DateFormat {
 }
 
 /** Use these settings from now on (and remember them for the next visit on this device). */
-export function applySystemSettings(settings: { dateFormat?: string }): void {
+export function applySystemSettings(settings: { dateFormat?: string; companyName?: string }): void {
+  if (typeof settings.companyName === 'string') companyName = settings.companyName.trim();
   if (!isDateFormat(settings.dateFormat)) return;
   dateFormat = settings.dateFormat;
   if (typeof window === 'undefined') return;
@@ -49,8 +56,8 @@ export function applySystemSettings(settings: { dateFormat?: string }): void {
 export async function loadSystemSettings(): Promise<void> {
   try {
     const general = USE_MOCK_API
-      ? readMock<{ dateFormat?: string } | null>('fr58-general', () => null)
-      : await api.get<{ dateFormat?: string }>('/settings/general', { cache: 'no-store' });
+      ? readMock<{ dateFormat?: string; companyName?: string } | null>('fr58-general', () => null)
+      : await api.get<{ dateFormat?: string; companyName?: string }>('/settings/general', { cache: 'no-store' });
     if (general) applySystemSettings(general);
   } catch {
     // Keep the cached / default format: a failed settings call must not block the app.
