@@ -148,7 +148,10 @@ export class PdfDocument {
       const height = lines * (size + 3.5) + pad * 2;
       if (kind !== 'head' && this.y + height > A4.height - MARGIN - FOOTER_SPACE) {
         this.addPage();
-        drawRow(columns.map((c) => c.label.toUpperCase()), 'head');
+        drawRow(
+          columns.map((c) => c.label.toUpperCase()),
+          'head',
+        );
         this.font(size, kind === 'body' ? 400 : 700);
       } else if (kind === 'head') {
         this.ensure(height + 30);
@@ -169,7 +172,10 @@ export class PdfDocument {
       this.rule();
     };
 
-    drawRow(columns.map((c) => c.label.toUpperCase()), 'head');
+    drawRow(
+      columns.map((c) => c.label.toUpperCase()),
+      'head',
+    );
     rows.forEach((row) => drawRow(row, 'body'));
     if (footer) drawRow(footer, 'foot');
     this.y += 12;
@@ -196,6 +202,46 @@ export class PdfDocument {
       this.ctx.fillText(label, x, this.y + 54);
     });
     this.y += height;
+    return this;
+  }
+
+  /**
+   * A sheet of cut-out tags (log tags, tree tags): each has a QR code on the left, a bold code
+   * (e.g. LOG-2026-0101) and a few short lines. Dashed lines show where to cut. Rows continue on
+   * the next page. `qr` is a canvas that already shows the code (e.g. from qrcode.react's QRCodeCanvas).
+   */
+  labels(items: { qr: CanvasImageSource; code: string; lines: string[] }[], columns = 2, height = 150): this {
+    const width = CONTENT_WIDTH / columns;
+    const pad = 12;
+    for (let i = 0; i < items.length; i += columns) {
+      this.ensure(height);
+      items.slice(i, i + columns).forEach((item, c) => {
+        const x = MARGIN + c * width;
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = this.theme.line;
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(x + 0.5, this.y + 0.5, width - 1, height - 1);
+        ctx.restore();
+        const size = Math.min(height - pad * 2, width * 0.42);
+        ctx.imageSmoothingEnabled = false; // keep the QR modules sharp
+        ctx.drawImage(item.qr, x + pad, this.y + pad, size, size);
+        const textX = x + pad * 2 + size;
+        const textWidth = width - size - pad * 3;
+        this.font(13, 800, 'mono');
+        ctx.fillStyle = this.theme.text;
+        let y = this.wrap(item.code, textX, this.y + pad + 14, textWidth, 15) + 6;
+        this.font(9, 500);
+        for (const line of item.lines) {
+          if (y > this.y + height - pad) break;
+          ctx.fillStyle = this.theme.muted;
+          y = this.wrap(line, textX, y + 8, textWidth, 11) + 1;
+        }
+      });
+      this.y += height;
+    }
+    this.y += 10;
     return this;
   }
 
@@ -304,7 +350,14 @@ export class PdfDocument {
   }
 
   /** Draws wrapped text; returns the y below the last line. */
-  private wrap(text: string, x: number, y: number, width: number, lineHeight: number, align: 'left' | 'right' | 'center' = 'left') {
+  private wrap(
+    text: string,
+    x: number,
+    y: number,
+    width: number,
+    lineHeight: number,
+    align: 'left' | 'right' | 'center' = 'left',
+  ) {
     const lines = this.lines(text, width);
     this.ctx.textAlign = align;
     const at = align === 'right' ? x + width : align === 'center' ? x + width / 2 : x;

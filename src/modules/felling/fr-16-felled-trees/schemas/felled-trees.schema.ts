@@ -1,7 +1,8 @@
 /**
  * FR-16 · Felled tree form checks and the volume formula. Returns i18n keys (t(error)).
- * No module imports, so the tests run with `node --test`. The backend checks the same rules.
+ * Only relative imports (BR-13), so the tests run with `node --test`. The backend checks the same rules.
  */
+import { huberVolume } from '../../../../business-rules/br-13-volume-method/index.ts';
 import type { FelledTree, FelledTreeFormValues, FelledTreeInput } from '../types/felled-trees.types';
 
 export type FelledTreeErrors = Partial<Record<keyof FelledTreeFormValues, string>>;
@@ -14,11 +15,10 @@ export const MAX_LOGS = 30;
 /** Standard log length used to suggest how many logs a stem gives. */
 export const LOG_LENGTH_M = 4;
 
-/** Huber's formula: π × (diameter / 2)² × length, in m³, to 3 decimals. */
+/** Stem volume in m³ by Huber (BR-13: mid diameter × length), 0 until both sizes are given. */
 export function stemVolume(lengthM: number, diameterCm: number): number {
   if (!(lengthM > 0) || !(diameterCm > 0)) return 0;
-  const radius = diameterCm / 200;
-  return Math.round(Math.PI * radius * radius * lengthM * 1000) / 1000;
+  return huberVolume(diameterCm, lengthM);
 }
 
 export const suggestedLogs = (lengthM: number) => (lengthM > 0 ? Math.max(1, Math.ceil(lengthM / LOG_LENGTH_M)) : 1);

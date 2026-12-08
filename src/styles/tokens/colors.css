@@ -59,6 +59,8 @@
   --tt-text-muted: #594b3f;
   --tt-text-placeholder: #786858;
   --tt-text-on-primary: #ffffff;
+  /* Pure white behind QR codes and printed tags, so scanners read them on any theme. */
+  --tt-surface-print: #ffffff;
   --tt-text-link: var(--forest-600);  /* #2a6246 */
   --tt-text-on-amber: #1f1608;
 

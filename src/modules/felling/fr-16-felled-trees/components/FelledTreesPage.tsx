@@ -115,8 +115,9 @@ export function FelledTreesPage() {
   const openRecord = openId ? items.find((r) => r.id === openId) : undefined;
   const editRecord = form && form !== 'new' ? items.find((r) => r.id === form) : undefined;
   const me = user?.fullName ?? '';
+  // FR-17: a tree still waiting for its logs opens the "Tag logs" form for it; otherwise its logs.
   const logsHref = (r: FelledTree) =>
-    `/felling/log-tags?treeId=${encodeURIComponent(r.treeId)}&permitId=${encodeURIComponent(r.permitId)}`;
+    `/felling/log-tags?tree=${encodeURIComponent(r.treeId)}${r.status === 'PENDING_LOGS' ? '&tag=new' : ''}`;
 
   function actionsFor(r: FelledTree): RowMenuItem[] {
     const actions: RowMenuItem[] = [{ label: t('common.view'), icon: 'eye', onSelect: () => setOpenId(r.id) }];

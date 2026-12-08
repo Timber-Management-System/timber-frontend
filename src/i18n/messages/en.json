@@ -5159,5 +5159,121 @@
       "logs": "Enter a whole number of logs from 1 to 30.",
       "reason": "Give a reason of at least {min} characters."
     }
+  },
+  "logTags": {
+    "module": "Felling & Logs",
+    "title": "Log IDs & QR tags",
+    "intro": "Each felled tree is cut into logs. Every log gets its own ID on a QR tag that stays with it through transport, the yard and the sawmill (BR-03).",
+    "tagLogs": "Tag logs",
+    "searchPlaceholder": "Log ID, tree, felled record, permit, lot…",
+    "tilesLabel": "Log tags at a glance",
+    "empty": "No logs tagged yet",
+    "emptyHint": "Tag the logs of a felled tree to create their IDs and QR tags.",
+    "nOf": "Log {n} of {of}",
+    "printed": "Printed",
+    "notPrinted": "Not printed",
+    "printedTimes": "Printed {count}× · last {when}",
+    "viewTag": "View tag",
+    "downloadTag": "Download tag (PDF)",
+    "downloadTreeTags": "Download all tags of {tree}",
+    "downloadShown": "Download tags ({count})",
+    "correct": "Correct size",
+    "correctTitle": "Correct the log size",
+    "void": "Void log",
+    "status": {
+      "ACTIVE": "Active",
+      "VOIDED": "Voided"
+    },
+    "tile": {
+      "logs": "Logs tagged",
+      "logsHint": "{volume} m³ in total",
+      "toPrint": "Tags to print",
+      "toPrintHint": "Tagged but not printed yet",
+      "awaiting": "Trees waiting for tags",
+      "awaitingHint": "Felled trees with no log tags yet. Select to tag.",
+      "awaitingRead": "Felled trees with no log tags yet",
+      "voidedHint": "Tagged by mistake, kept on record"
+    },
+    "col": {
+      "log": "Log ID",
+      "tree": "Tree",
+      "species": "Species",
+      "permit": "Permit",
+      "site": "Site / lot",
+      "size": "Length × diameter",
+      "volume": "Volume (m³)",
+      "tag": "QR tag",
+      "status": "Status",
+      "taggedBy": "Tagged by"
+    },
+    "field": {
+      "felledTree": "Felled tree",
+      "count": "Number of logs",
+      "length": "Length (m)",
+      "diameter": "Diameter (cm)",
+      "remarks": "Remarks"
+    },
+    "section": {
+      "tree": "Felled tree",
+      "logs": "Logs",
+      "tag": "QR tag",
+      "details": "Details"
+    },
+    "form": {
+      "title": "Tag logs",
+      "description": "Choose the felled tree, then check the length and diameter of each log. Each log gets a unique ID and a QR tag.",
+      "save": "Save and download {count} tags",
+      "noTrees": "Every felled tree is already tagged",
+      "treeOption": "{record} · {tree} · {species} · {length} m × {diameter} cm",
+      "treeHint": "Felled trees from the Felled trees list that have no log tags yet.",
+      "treeFacts": "{site} · permit {permit} · {team}",
+      "countHint": "The stem is split evenly; change each log if it was cut differently.",
+      "pieceLength": "Log {n} length (m)",
+      "pieceDiameter": "Log {n} diameter (cm)",
+      "total": "Logs add up to {length} m of the {stem} m stem · {volume} m³",
+      "taggedBy": "Tagged by {name}"
+    },
+    "tag": {
+      "tree": "{tree} · {species} · log {n}/{of}",
+      "size": "{length} m × {diameter} cm · {volume} m³",
+      "permit": "Permit {permit} · {record}"
+    },
+    "pdf": {
+      "title": "Log tags",
+      "subtitle": "{count} tags · {company} · print on A4, cut along the dashed lines and fix one tag to each log."
+    },
+    "view": {
+      "description": "{tree} · log {n} of {of}"
+    },
+    "action": {
+      "TAGGED": "Tagged by {name}",
+      "PRINTED": "Tag printed by {name}",
+      "CORRECTED": "Size corrected by {name}",
+      "VOIDED": "Voided by {name}"
+    },
+    "confirmVoid": {
+      "title": "Void {id}?",
+      "text": "Use this only if the log was tagged by mistake. It stays in the list as voided and its ID is never used again."
+    },
+    "done": {
+      "tagged": "{count} logs tagged for {tree}, starting at {first}. The tags PDF is downloading.",
+      "printed": "Tags PDF downloaded ({count} tags).",
+      "corrected": "{id} corrected.",
+      "voided": "{id} voided."
+    },
+    "failure": {
+      "NOT_FOUND": "This record no longer exists. Reload the page.",
+      "VOIDED": "A voided log cannot be changed.",
+      "TREE_VOIDED": "This felled tree record was voided.",
+      "ALREADY_TAGGED": "The logs of this tree are already tagged.",
+      "NOT_TRACEABLE": "A log would lose its link to the tree or permit (BR-03)."
+    },
+    "error": {
+      "noLogs": "Add at least one log.",
+      "tooMany": "A tree can be cut into at most 30 logs.",
+      "length": "Enter a length from 0.5 to 20 m.",
+      "diameter": "Enter a diameter from 1 to 400 cm.",
+      "totalLength": "The logs add up to {total} m, longer than the {stem} m stem."
+    }
   }
 }

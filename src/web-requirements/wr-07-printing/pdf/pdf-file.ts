@@ -66,7 +66,9 @@ export function buildPdf(pages: PdfPageImage[], info: PdfInfo = {}): Uint8Array 
   const pageIds = pages.map((_, i) => 4 + i * 3);
   push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
   object(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
-  object(2, () => push(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`));
+  object(2, () =>
+    push(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`),
+  );
   object(3, () => {
     const fields = [
       info.title ? `/Title ${pdfString(info.title)}` : '',

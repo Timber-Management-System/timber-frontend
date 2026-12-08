@@ -22,7 +22,11 @@ test('builds a PDF with one page per image and a correct cross-reference table',
   // Every xref offset must point at "<id> 0 obj".
   const start = Number(text.match(/startxref\n(\d+)/)?.[1]);
   assert.ok(text.slice(start).startsWith('xref'));
-  const entries = text.slice(start).split('\n').slice(3).filter((l) => / 00000 n $/.test(l));
+  const entries = text
+    .slice(start)
+    .split('\n')
+    .slice(3)
+    .filter((l) => / 00000 n $/.test(l));
   assert.equal(entries.length, 9);
   entries.forEach((entry, i) => {
     const offset = Number(entry.slice(0, 10));
@@ -31,7 +35,9 @@ test('builds a PDF with one page per image and a correct cross-reference table',
 });
 
 test('non-English titles are stored as UTF-16 so Sinhala and Tamil names survive', () => {
-  const text = new TextDecoder('latin1').decode(buildPdf([{ jpeg: fakeJpeg, width: 1, height: 1 }], { title: 'බෙදාහැරීම' }));
+  const text = new TextDecoder('latin1').decode(
+    buildPdf([{ jpeg: fakeJpeg, width: 1, height: 1 }], { title: 'බෙදාහැරීම' }),
+  );
   assert.match(text, /\/Title <FEFF0DB6/);
 });
 

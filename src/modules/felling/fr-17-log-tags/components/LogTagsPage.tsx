@@ -1,396 +1,466 @@
-
 'use client';
 
-import { useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+/**
+ * FR-17 · Log IDs and QR tags. Tag the logs of each felled tree (FR-16), then download the tags as
+ * a print-ready A4 PDF to print and fix on the logs. Each tag's QR holds the log ID (BR-03), which
+ * transport, the yard and the sawmill scan. Correct a size with a reason or void a log; never delete
+ * (BR-09). The open log and the form are in the address (?log=…, ?tag=new&tree=TREE-031) so the
+ * browser Back button closes them and FR-16 can link straight to a tree.
+ */
+import { useEffect, useMemo, useState } from 'react';
 
+import { listFelledTrees } from '@/modules/felling/fr-16-felled-trees';
+import { PageBody } from '@/shared/components/layout/PageBody';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
-import { Dialog } from '@/shared/components/ui/Dialog';
-import { FormSection } from '@/shared/components/ui/FormSection';
-import { TextField } from '@/shared/components/ui/TextField';
-import { SelectField } from '@/shared/components/ui/SelectField';
 import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { useUrlParam } from '@/shared/hooks/useUrlParam';
+import type { Area } from '@/shared/lib/auth/permissions';
+import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
+import { downloadCsv } from '@/shared/lib/csv';
+import { getCompanyName } from '@/shared/lib/system-settings';
+import { formatDateTime } from '@/shared/lib/format';
+import { downloadQrTags } from '@/web-requirements/wr-07-printing';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { useFelledTrees } from '@/modules/felling/fr-16-felled-trees';
-import { useLogRecords } from '../hooks/useLogRecords';
-import { createLogRecord, generateLogQR } from '../api/log-tags.api';
-import type { LogRecord } from '../types/log-tags.types';
-import { QRCodeSVG } from 'qrcode.react';
-import { usePermission } from '@/shared/lib/auth/SessionProvider';
-import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
+import { markTagsPrinted, voidLogTag } from '../api/log-tags.api';
+import { useLogTags } from '../hooks/useLogTags';
+import { REASON_MIN } from '../schemas/log-tags.schema';
+import type { LogTag, LogTagStatus } from '../types/log-tags.types';
 
-import styles from './LogTagsPage.module.css';
+import { LogTagDialog } from './LogTagDialog';
+import styles from './LogTags.module.css';
+import { m3, tagFor } from './status';
+import { TagLogsDialog } from './TagLogsDialog';
+
+const AREA: Area = 'trees-felling';
+type Printed = '' | 'NOT_PRINTED' | 'PRINTED';
 
 export function LogTagsPage() {
   const t = useT();
-  const searchParams = useSearchParams();
-  const canCreate = usePermission('trees-felling', 'C');
+  const locale = useLocale();
+  const { user } = useSession();
+  const canCreate = usePermission(AREA, 'C');
+  const canEdit = usePermission(AREA, 'U');
+  const { items, loading, error, reload } = useLogTags();
 
-  const initialTreeId = searchParams.get('treeId') ?? '';
-  const initialPermitId = searchParams.get('permitId') ?? '';
+  const [treeParam] = useUrlParam('tree');
+  const [legacyTreeParam] = useUrlParam('treeId');
+  const linkedTree = treeParam ?? legacyTreeParam ?? '';
+  const [search, setSearch] = useState(linkedTree);
+  const [printed, setPrinted] = useState<Printed>('');
+  const [status, setStatus] = useState<LogTagStatus | ''>('ACTIVE');
+  const [species, setSpecies] = useState('');
+  const [permit, setPermit] = useState('');
+  const [message, setMessage] = useState('');
+  const [printing, setPrinting] = useState(false);
+  const [voiding, setVoiding] = useState<LogTag | null>(null);
+  const [awaiting, setAwaiting] = useState<number | null>(null);
+  const [openId, setOpenId] = useUrlParam('log');
+  const [form, setForm] = useUrlParam('tag');
 
-  const { items, loading, error, setItems } = useLogRecords();
-  const { items: felledTrees } = useFelledTrees();
+  // Felled trees still waiting for their logs to be tagged (FR-16).
+  useEffect(() => {
+    let cancelled = false;
+    listFelledTrees()
+      .then((list) => {
+        if (!cancelled) setAwaiting(list.filter((r) => r.status === 'PENDING_LOGS').length);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [items]);
 
-  const [treeId, setTreeId] = useState(initialTreeId);
-  const [logId, setLogId] = useState('');
-  const [permitId, setPermitId] = useState(initialPermitId);
-  const [qrStatus, setQrStatus] = useState('');
+  const options = useMemo(() => {
+    const unique = (list: string[]) => [...new Set(list.filter(Boolean))].sort();
+    return { species: unique(items.map((l) => l.species)), permits: unique(items.map((l) => l.permitId)) };
+  }, [items]);
 
-  const [isAddLogOpen, setIsAddLogOpen] = useState(false);
-  const [newLogTreeId, setNewLogTreeId] = useState('');
-  const [newLogLength, setNewLogLength] = useState('');
-  const [newLogDiameter, setNewLogDiameter] = useState('');
-  const [newLogRemarks, setNewLogRemarks] = useState('');
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter(
+      (l) =>
+        (!q ||
+          `${l.logId} ${l.treeId} ${l.felledRef} ${l.species} ${l.permitId} ${l.siteLot} ${l.createdBy}`
+            .toLowerCase()
+            .includes(q)) &&
+        (!status || l.status === status) &&
+        (!species || l.species === species) &&
+        (!permit || l.permitId === permit) &&
+        (!printed || (printed === 'PRINTED' ? l.printCount > 0 : l.printCount === 0)),
+    );
+  }, [items, search, status, species, permit, printed]);
 
-  const [selectedLog, setSelectedLog] = useState<LogRecord | null>(null);
+  const activeCount = [printed, species, permit, status !== 'ACTIVE' ? 'x' : ''].filter(Boolean).length;
+  const filtered = activeCount > 0 || search.trim() !== '';
+  function clearFilters() {
+    setSearch('');
+    setPrinted('');
+    setStatus('ACTIVE');
+    setSpecies('');
+    setPermit('');
+  }
 
-  const treeOptions = useMemo(
-    () =>
-      felledTrees.map((tree) => ({
-        value: tree.treeId,
-        label: tree.treeId,
-      })),
-    [felledTrees]
-  );
+  const active = items.filter((l) => l.status === 'ACTIVE');
+  const toPrint = active.filter((l) => l.printCount === 0);
+  const printable = rows.filter((l) => l.status === 'ACTIVE');
+  const openLog = openId ? items.find((l) => l.id === openId) : undefined;
+  const me = user?.fullName ?? '';
 
-  const selectedTree = felledTrees.find(
-    (tree) => tree.treeId === newLogTreeId
-  );
-
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      return (
-        item.treeId.toLowerCase().includes(treeId.toLowerCase().trim()) &&
-        item.logId.toLowerCase().includes(logId.toLowerCase().trim()) &&
-        item.permitId.toLowerCase().includes(permitId.toLowerCase().trim()) &&
-        (!qrStatus || item.qrStatus === qrStatus)
+  /** Downloads the tags PDF for these logs and counts them as printed. */
+  async function printTags(logs: LogTag[], name: string) {
+    if (logs.length === 0) return;
+    setPrinting(true);
+    try {
+      await downloadQrTags(name, {
+        title: t('logTags.pdf.title'),
+        subtitle: t('logTags.pdf.subtitle', { count: logs.length, company: getCompanyName() || 'TimberTrack' }),
+        footer: getCompanyName() || 'TimberTrack',
+        tags: logs.map((l) => tagFor(l, t)),
+      });
+      await markTagsPrinted(
+        logs.map((l) => l.id),
+        me,
       );
-    });
-  }, [items, treeId, logId, permitId, qrStatus]);
-
-  async function handleAddLog() {
-    if (
-      !newLogTreeId ||
-      !selectedTree ||
-      !newLogLength ||
-      !newLogDiameter ||
-      Number(newLogLength) <= 0 ||
-      Number(newLogDiameter) <= 0
-    ) {
-      return;
-    }
-
-    const newRecord = await createLogRecord({
-      treeId: newLogTreeId,
-      permitId: selectedTree.permitId,
-      length: Number(newLogLength),
-      diameter: Number(newLogDiameter),
-      remarks: newLogRemarks,
-    });
-
-    setItems((currentItems) => [newRecord, ...currentItems]);
-
-    setNewLogTreeId('');
-    setNewLogLength('');
-    setNewLogDiameter('');
-    setNewLogRemarks('');
-    setIsAddLogOpen(false);
-  }
-
-  async function handleViewQR(item: LogRecord) {
-    const updatedRecord = await generateLogQR(item.id);
-
-    if (updatedRecord) {
-      setItems((currentItems) =>
-        currentItems.map((record) =>
-          record.id === updatedRecord.id ? updatedRecord : record
-        )
-      );
-
-      setSelectedLog(updatedRecord);
+      reload();
+      setMessage(t('logTags.done.printed', { count: logs.length }));
+    } catch {
+      setMessage(t('ui.pdfFailed'));
+    } finally {
+      setPrinting(false);
     }
   }
 
-  function handleReset() {
-    setTreeId('');
-    setLogId('');
-    setPermitId('');
-    setQrStatus('');
+  function actionsFor(l: LogTag): RowMenuItem[] {
+    const actions: RowMenuItem[] = [{ label: t('logTags.viewTag'), icon: 'eye', onSelect: () => setOpenId(l.id) }];
+    if (l.status === 'VOIDED') return actions;
+    actions.push({
+      label: t('logTags.downloadTag'),
+      icon: 'download',
+      onSelect: () => void printTags([l], `log-tag-${l.logId}`),
+    });
+    actions.push({
+      label: t('logTags.downloadTreeTags', { tree: l.treeId }),
+      icon: 'tree',
+      onSelect: () =>
+        void printTags(
+          active.filter((x) => x.felledRecordId === l.felledRecordId).sort((a, b) => a.sequence - b.sequence),
+          `log-tags-${l.treeId}`,
+        ),
+    });
+    if (canEdit) {
+      actions.push({ label: t('logTags.void'), icon: 'blocked', danger: true, onSelect: () => setVoiding(l) });
+    }
+    return actions;
   }
 
-  function actionsFor(item: LogRecord): RowMenuItem[] {
-    return [
-      {
-        label: t('logTags.viewQR'),
-        icon: 'eye',
-        onSelect: () => void handleViewQR(item),
-      },
-    ];
+  function exportCsv() {
+    const file = downloadCsv(
+      'log-tags',
+      [
+        t('logTags.col.log'),
+        t('logTags.field.felledTree'),
+        t('logTags.col.tree'),
+        t('logTags.col.species'),
+        t('logTags.col.permit'),
+        t('logTags.col.site'),
+        t('logTags.field.length'),
+        t('logTags.field.diameter'),
+        t('logTags.col.volume'),
+        t('logTags.col.tag'),
+        t('logTags.col.status'),
+        t('logTags.col.taggedBy'),
+      ],
+      rows.map((l) => [
+        l.logId,
+        l.felledRef,
+        l.treeId,
+        l.species,
+        l.permitId,
+        l.siteLot,
+        l.length,
+        l.diameter,
+        l.volumeM3,
+        l.printCount,
+        t(`logTags.status.${l.status}`),
+        l.createdBy,
+      ]),
+    );
+    setMessage(t('ui.downloaded', { file }));
   }
 
   return (
-    <section className={styles.page} aria-labelledby="log-tags-title">
-      <header className={styles.head}>
-        <div>
-          <p className={styles.kicker}>FR-17</p>
-          <h1 id="log-tags-title" className={styles.title}>
-            {t('logTags.title')}
-          </h1>
-          <p className={styles.description}>
-            {t('logTags.description')}
-          </p>
-        </div>
-
-        {canCreate && (
-          <Button
-            leftIcon={<Icon name="plus" />}
-            onClick={() => setIsAddLogOpen(true)}
-          >
-            Add Log
-          </Button>
-        )}
-      </header>
-
-      <div className={styles.filterCard}>
-        <h2 className={styles.sectionTitle}>{t('logTags.search')}</h2>
-
-        <div className={styles.filterGrid}>
-          <label className={styles.filterField}>
-            {t('logTags.treeId')}
-            <input
-              type="text"
-              placeholder={t('logTags.enterTreeId')}
-              value={treeId}
-              onChange={(event) => setTreeId(event.target.value)}
-            />
-          </label>
-
-          <label className={styles.filterField}>
-            {t('logTags.logId')}
-            <input
-              type="text"
-              placeholder={t('logTags.enterLogId')}
-              value={logId}
-              onChange={(event) => setLogId(event.target.value)}
-            />
-          </label>
-
-          <label className={styles.filterField}>
-            {t('logTags.permitId')}
-            <input
-              type="text"
-              placeholder={t('logTags.enterPermitId')}
-              value={permitId}
-              onChange={(event) => setPermitId(event.target.value)}
-            />
-          </label>
-
-          <label className={styles.filterField}>
-            {t('logTags.qrStatus')}
-            <select
-              value={qrStatus}
-              onChange={(event) => setQrStatus(event.target.value)}
-            >
-              <option value="">{t('logTags.allStatuses')}</option>
-              <option value="GENERATED">{t('logTags.generated')}</option>
-              <option value="PENDING">{t('logTags.pending')}</option>
-            </select>
-          </label>
-        </div>
-
-        <div className={styles.filterActions}>
-          <Button variant="secondary" onClick={handleReset}>
-            Reset Filters
-          </Button>
-        </div>
-      </div>
-
-      <div className={styles.card}>
-        <div className={styles.tableHeader}>
-          <h2 className={styles.sectionTitle}>{t('logTags.records')}</h2>
-        </div>
-
-        {loading && (
-          <p className={styles.muted}>{t('logTags.loading')}</p>
-        )}
-
-        {Boolean(error) && (
-          <p className={styles.error} role="alert">
-            {t('logTags.loadError')}
-          </p>
-        )}
-
-        {!loading && !error && (
-          <>
-            <div className={styles.tableWrapper}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">{t('logTags.logId')}</th>
-                    <th scope="col">{t('logTags.treeId')}</th>
-                    <th scope="col">{t('logTags.permitId')}</th>
-                    <th scope="col">{t('logTags.length')}</th>
-                    <th scope="col">{t('logTags.diameter')}</th>
-                    <th scope="col">{t('logTags.qrStatus')}</th>
-                    <th scope="col">{t('logTags.actions')}</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {filteredItems.map((item, index) => (
-                    <tr key={item.id}>
-                      <td>{index + 1}</td>
-                      <td className={styles.ref}>{item.logId}</td>
-                      <td className={styles.ref}>{item.treeId}</td>
-                      <td className={styles.ref}>{item.permitId}</td>
-                      <td>{item.length}</td>
-                      <td>{item.diameter}</td>
-                      <td>
-                        <Badge
-                          tone={item.qrStatus === 'GENERATED' ? 'ok' : 'warn'}
-                        >
-                          {item.qrStatus === 'GENERATED'
-                            ? t('logTags.generated')
-                            : t('logTags.pending')}
-                        </Badge>
-                      </td>
-                      <td>
-                        <RowMenu
-                          label={`${t('logTags.actions')} ${item.logId}`}
-                          items={actionsFor(item)}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-
-                  {filteredItems.length === 0 && (
-                    <tr>
-                      <td colSpan={8} className={styles.empty}>
-                        {t('logTags.noRecords')}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <p className={styles.muted}>
-              {t('logTags.total')} {filteredItems.length}
-            </p>
-          </>
-        )}
-      </div>
-
-      <Dialog
-        open={isAddLogOpen}
-        onClose={() => setIsAddLogOpen(false)}
-        eyebrow="FR-17"
-        title={t('logTags.addTitle')}
-        description={t('logTags.addDescription')}
-        size="lg"
-        bodyTone="sections"
-      >
-        <FormSection
-          number="01"
-          title={t('logTags.information')}
-          description={t('logTags.informationDescription')}
-        >
-          <SelectField
-            label="Tree ID"
-            options={treeOptions}
-            placeholder={t('logTags.selectTree')}
-            value={newLogTreeId}
-            onChange={(event) => setNewLogTreeId(event.target.value)}
-            required
-          />
-
-          <TextField
-            label="Permit ID"
-            value={selectedTree?.permitId ?? ''}
-            readOnly
-            hint={t('logTags.permitHint')}
-          />
-
-          <TextField
-            label="Length (m)"
-            type="number"
-            min="0"
-            step="0.01"
-            value={newLogLength}
-            onChange={(event) => setNewLogLength(event.target.value)}
-            required
-          />
-
-          <TextField
-            label="Diameter (cm)"
-            type="number"
-            min="0"
-            step="0.01"
-            value={newLogDiameter}
-            onChange={(event) => setNewLogDiameter(event.target.value)}
-            required
-          />
-
-          <TextField
-            label={t('logTags.remarks')}
-            value={newLogRemarks}
-            onChange={(event) => setNewLogRemarks(event.target.value)}
-          />
-        </FormSection>
-
-        <div className={styles.formActions}>
-          <Button
-            variant="secondary"
-            onClick={() => setIsAddLogOpen(false)}
-          >
-            Cancel
-          </Button>
-
-          <Button onClick={() => void handleAddLog()}>
-            Save & Generate QR
-          </Button>
-        </div>
-      </Dialog>
-
-      <Dialog
-        open={selectedLog !== null}
-        onClose={() => setSelectedLog(null)}
-        eyebrow="FR-17"
-        title={t('logTags.preview')}
-        description={t('logTags.previewDescription')}
-        size="md"
-      >
-        {selectedLog && (
-          <div className={styles.qrPreview}>
-            <div className={styles.qrCode}>
-              <QRCodeSVG
-                value={JSON.stringify({
-                  logId: selectedLog.logId,
-                  treeId: selectedLog.treeId,
-                  permitId: selectedLog.permitId,
-                })}
-                size={180}
-                level="M"
-                includeMargin
-              />
-            </div>
-
-            <h3>{selectedLog.logId}</h3>
-            <p>Tree ID: {selectedLog.treeId}</p>
-            <p>Permit ID: {selectedLog.permitId}</p>
-            <p>Length: {selectedLog.length} m</p>
-            <p>Diameter: {selectedLog.diameter} cm</p>
-
-            <Button onClick={() => window.print()}>
-              Print QR Tag
+    <PageBody>
+      <PageHeader
+        title={t('logTags.title')}
+        description={t('logTags.intro')}
+        actions={
+          canCreate && (
+            <Button leftIcon={<Icon name="plus" />} onClick={() => setForm('new')}>
+              {t('logTags.tagLogs')}
             </Button>
-          </div>
-        )}
-      </Dialog>
-    </section>
+          )
+        }
+      />
+
+      <div aria-live="polite" className={styles.message}>
+        {message && <Callout tone="ok">{message}</Callout>}
+      </div>
+
+      <StatTiles
+        label={t('logTags.tilesLabel')}
+        tiles={[
+          {
+            id: 'logs',
+            label: t('logTags.tile.logs'),
+            value: active.length,
+            icon: 'box',
+            hint: t('logTags.tile.logsHint', { volume: m3(active.reduce((sum, l) => sum + l.volumeM3, 0)) }),
+            active: printed === '' && status === 'ACTIVE',
+            onClick: () => {
+              setPrinted('');
+              setStatus('ACTIVE');
+            },
+          },
+          {
+            id: 'toPrint',
+            label: t('logTags.tile.toPrint'),
+            value: toPrint.length,
+            icon: 'file',
+            tone: toPrint.length > 0 ? 'warn' : 'ok',
+            hint: t('logTags.tile.toPrintHint'),
+            active: printed === 'NOT_PRINTED',
+            onClick: () => {
+              setStatus('ACTIVE');
+              setPrinted(printed === 'NOT_PRINTED' ? '' : 'NOT_PRINTED');
+            },
+          },
+          {
+            id: 'awaiting',
+            label: t('logTags.tile.awaiting'),
+            value: awaiting ?? '…',
+            icon: 'tree',
+            tone: awaiting ? 'warn' : 'ok',
+            hint: canCreate ? t('logTags.tile.awaitingHint') : t('logTags.tile.awaitingRead'),
+            onClick: canCreate && awaiting ? () => setForm('new') : undefined,
+          },
+          {
+            id: 'voided',
+            label: t('logTags.status.VOIDED'),
+            value: items.length - active.length,
+            icon: 'blocked',
+            hint: t('logTags.tile.voidedHint'),
+            active: status === 'VOIDED',
+            onClick: () => setStatus(status === 'VOIDED' ? 'ACTIVE' : 'VOIDED'),
+          },
+        ]}
+      />
+
+      <FilterBar
+        search={{
+          label: t('common.search'),
+          value: search,
+          onChange: setSearch,
+          placeholder: t('logTags.searchPlaceholder'),
+        }}
+        activeCount={activeCount}
+        onClear={filtered ? clearFilters : undefined}
+        summary={t('ui.showing', { count: rows.length, total: items.length })}
+        actions={
+          <>
+            <Button
+              leftIcon={<Icon name="download" />}
+              onClick={() => void printTags(printable, 'log-tags')}
+              disabled={printable.length === 0 || printing}
+            >
+              {printing ? t('ui.preparingPdf') : t('logTags.downloadShown', { count: printable.length })}
+            </Button>
+            <Button
+              variant="secondary"
+              leftIcon={<Icon name="download" />}
+              onClick={exportCsv}
+              disabled={rows.length === 0}
+            >
+              {t('ui.exportCsv')}
+            </Button>
+          </>
+        }
+      >
+        <SelectField
+          label={t('logTags.col.tag')}
+          value={printed}
+          onChange={(e) => setPrinted(e.target.value as Printed)}
+          placeholder={t('common.all')}
+          options={[
+            { value: 'NOT_PRINTED', label: t('logTags.notPrinted') },
+            { value: 'PRINTED', label: t('logTags.printed') },
+          ]}
+        />
+        <SelectField
+          label={t('logTags.col.species')}
+          value={species}
+          onChange={(e) => setSpecies(e.target.value)}
+          placeholder={t('common.all')}
+          options={options.species.map((s) => ({ value: s, label: s }))}
+        />
+        <SelectField
+          label={t('logTags.col.permit')}
+          value={permit}
+          onChange={(e) => setPermit(e.target.value)}
+          placeholder={t('common.all')}
+          options={options.permits.map((p) => ({ value: p, label: p }))}
+        />
+        <SelectField
+          label={t('logTags.col.status')}
+          value={status}
+          onChange={(e) => setStatus(e.target.value as LogTagStatus | '')}
+          placeholder={t('common.all')}
+          options={(['ACTIVE', 'VOIDED'] as const).map((s) => ({ value: s, label: t(`logTags.status.${s}`) }))}
+        />
+      </FilterBar>
+
+      {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
+
+      {loading ? (
+        <p className={styles.loading}>{t('common.loading')}</p>
+      ) : (
+        <DataTable
+          caption={t('logTags.title')}
+          minWidth={900}
+          empty={
+            <EmptyState
+              icon="box"
+              title={filtered ? t('ui.noMatch') : t('logTags.empty')}
+              text={filtered ? t('ui.noMatchHint') : t('logTags.emptyHint')}
+              action={
+                filtered ? (
+                  <Button variant="secondary" onClick={clearFilters}>
+                    {t('ui.clearFilters')}
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t('logTags.col.log')}</th>
+              <th scope="col">{t('logTags.col.tree')}</th>
+              <th scope="col">{t('logTags.col.site')}</th>
+              <th scope="col" className={tableStyles.num}>
+                {t('logTags.col.size')}
+              </th>
+              <th scope="col">{t('logTags.col.tag')}</th>
+              <th scope="col">{t('logTags.col.status')}</th>
+              <th scope="col" className={tableStyles.actions}>
+                <span className="sr-only">{t('common.actions')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((l) => (
+              <tr key={l.id} className={l.status === 'VOIDED' ? styles.rowVoided : undefined}>
+                <td>
+                  <button type="button" className={tableStyles.ref} onClick={() => setOpenId(l.id)}>
+                    {l.logId}
+                  </button>
+                  <span className={tableStyles.sub}>{t('logTags.nOf', { n: l.sequence, of: l.ofLogs })}</span>
+                </td>
+                <td>
+                  <span className={tableStyles.mono}>{l.treeId}</span>
+                  <span className={tableStyles.sub}>
+                    {l.species} · {l.felledRef}
+                  </span>
+                </td>
+                <td>
+                  {l.siteLot}
+                  <span className={[tableStyles.sub, tableStyles.mono].join(' ')}>{l.permitId}</span>
+                </td>
+                <td className={tableStyles.num}>
+                  {t('felledTrees.sizeValue', { length: l.length, diameter: l.diameter })}
+                  <span className={tableStyles.sub}>{t('felledTrees.volumeValue', { volume: m3(l.volumeM3) })}</span>
+                </td>
+                <td>
+                  <Badge tone={l.printCount > 0 ? 'ok' : 'warn'}>
+                    {l.printCount > 0 ? t('logTags.printed') : t('logTags.notPrinted')}
+                  </Badge>
+                  {l.lastPrintedAt && (
+                    <span className={tableStyles.sub}>{formatDateTime(l.lastPrintedAt, locale)}</span>
+                  )}
+                </td>
+                <td>
+                  <Badge tone={l.status === 'ACTIVE' ? 'ok' : 'neutral'}>{t(`logTags.status.${l.status}`)}</Badge>
+                </td>
+                <td className={tableStyles.actions}>
+                  <RowMenu label={t('common.moreActions', { name: l.logId })} items={actionsFor(l)} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
+
+      {canCreate && form === 'new' && (
+        <TagLogsDialog
+          initialTreeId={linkedTree || undefined}
+          onClose={() => setForm(null)}
+          onSaved={(logs) => {
+            reload();
+            setSearch(logs[0]?.treeId ?? '');
+            setMessage(
+              t('logTags.done.tagged', {
+                count: logs.length,
+                tree: logs[0]?.treeId ?? '',
+                first: logs[0]?.logId ?? '',
+              }),
+            );
+            void printTags(logs, `log-tags-${logs[0]?.treeId ?? 'new'}`);
+          }}
+        />
+      )}
+      {openLog && (
+        <LogTagDialog
+          log={openLog}
+          canEdit={canEdit}
+          onClose={() => setOpenId(null)}
+          onPrint={() => printTags([openLog], `log-tag-${openLog.logId}`)}
+          onSaved={(saved) => {
+            reload();
+            setMessage(t('logTags.done.corrected', { id: saved.logId }));
+          }}
+        />
+      )}
+      <ConfirmDialog
+        open={voiding !== null}
+        onClose={() => setVoiding(null)}
+        onConfirm={async (reason) => {
+          if (!voiding) return;
+          if (reason.trim().length < REASON_MIN) throw new Error('REASON');
+          const saved = await voidLogTag(voiding.id, reason, me);
+          reload();
+          setMessage(t('logTags.done.voided', { id: saved.logId }));
+        }}
+        title={voiding ? t('logTags.confirmVoid.title', { id: voiding.logId }) : ''}
+        description={t('logTags.confirmVoid.text')}
+        confirmLabel={t('logTags.void')}
+        tone="danger"
+        reason={{
+          label: t('felledTrees.field.reason'),
+          required: true,
+          hint: t('felledTrees.form.reasonHint', { min: REASON_MIN }),
+        }}
+        errorText={t('felledTrees.error.reason', { min: REASON_MIN })}
+      />
+    </PageBody>
   );
 }
