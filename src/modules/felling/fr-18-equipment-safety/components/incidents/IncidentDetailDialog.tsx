@@ -2,31 +2,32 @@
 
 /**
  * "View incident" popup: every field read-only, the investigation outcome, and the status timeline.
- * Footer: Close for everyone; Edit and Update status only for roles allowed by proposal §12.
+ * Footer: Close for everyone; Edit and Update status only for users allowed by their session permissions.
  */
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 
-import { t } from '../../i18n/t';
-import { allowedIncidentTransitions, canEditIncident } from '../../permissions/fr18-permissions';
-import type { Fr18Role } from '../../types/roles.types';
+import { useFr18T } from '../../i18n/t';
+import { allowedIncidentTransitions, canEditIncident, isOwnIncidentToClose } from '../../permissions/fr18-permissions';
+import type { Fr18User } from '../../types/user.types';
 import type { SafetyIncident } from '../../types/safety-incident.types';
 import { formatDate, formatDateTime } from '../../utils/time';
 import styles from '../common/detail.module.css';
-import { DetailItem, DetailList, DetailSection } from '../common/DetailList';
+import { Details, DetailSection } from '../common/DetailList';
 import { Dialog } from '../common/Dialog';
 
 import { IncidentStatusBadge, SeverityBadge } from './badges';
 
 interface Props {
   incident: SafetyIncident | null;
-  role: Fr18Role;
+  user: Fr18User;
   onEdit: (incident: SafetyIncident) => void;
   onChangeStatus: (incident: SafetyIncident) => void;
   onClose: () => void;
 }
 
-export function IncidentDetailDialog({ incident, role, onEdit, onChangeStatus, onClose }: Props) {
+export function IncidentDetailDialog({ incident, user, onEdit, onChangeStatus, onClose }: Props) {
+  const t = useFr18T();
   const f = (key: string) => t(`incidents.fields.${key}`);
 
   return (
@@ -48,12 +49,12 @@ export function IncidentDetailDialog({ incident, role, onEdit, onChangeStatus, o
             <Button variant="secondary" onClick={onClose}>
               {t('common.close')}
             </Button>
-            {canEditIncident(role, incident) && (
+            {canEditIncident(user.access, incident) && (
               <Button variant="secondary" onClick={() => onEdit(incident)}>
                 {t('common.edit')}
               </Button>
             )}
-            {allowedIncidentTransitions(role, incident).length > 0 && (
+            {allowedIncidentTransitions(user, incident).length > 0 && (
               <Button leftIcon={<Icon name="shield" />} onClick={() => onChangeStatus(incident)}>
                 {t('incidents.statusChange.button')}
               </Button>
@@ -64,6 +65,11 @@ export function IncidentDetailDialog({ incident, role, onEdit, onChangeStatus, o
     >
       {incident && (
         <>
+          {isOwnIncidentToClose(user, incident) && (
+            <p className={styles.returned} role="note">
+              {t('incidents.selfClose')}
+            </p>
+          )}
           {incident.status === 'CLOSED' && (
             <p className={styles.closed}>
               <Icon name="shield" size={16} />
@@ -72,37 +78,44 @@ export function IncidentDetailDialog({ incident, role, onEdit, onChangeStatus, o
           )}
 
           <DetailSection title={t('incidents.sections.what')}>
-            <DetailList>
-              <DetailItem label={f('incidentDate')} value={formatDate(incident.incidentDate)} />
-              <DetailItem label={f('incidentTime')} value={incident.incidentTime} mono />
-              <DetailItem label={f('workOrderRef')} value={incident.workOrderRef} mono />
-              <DetailItem label={f('site')} value={`${incident.siteName} (${incident.siteRef})`} />
-              <DetailItem label={f('location')} value={incident.location} wide />
-              <DetailItem label={f('incidentType')} value={t(`incidents.types.${incident.incidentType}`)} />
-              <DetailItem label={f('severity')}>
-                <SeverityBadge severity={incident.severity} />
-              </DetailItem>
-              <DetailItem label={f('description')} value={incident.description} wide />
-            </DetailList>
+            <Details
+              items={[
+                { label: f('incidentDate'), value: formatDate(incident.incidentDate) },
+                { label: f('incidentTime'), value: incident.incidentTime, mono: true },
+                { label: f('workOrderRef'), value: incident.workOrderRef, mono: true },
+                { label: f('site'), value: `${incident.siteName} (${incident.siteRef})` },
+                { label: f('location'), value: incident.location },
+                { label: f('incidentType'), value: t(`incidents.types.${incident.incidentType}`) },
+                { label: f('severity'), value: <SeverityBadge severity={incident.severity} /> },
+                { label: f('description'), value: incident.description, long: true },
+              ]}
+            />
           </DetailSection>
 
           <DetailSection title={t('incidents.sections.who')}>
-            <DetailList>
-              <DetailItem label={f('peopleInvolved')} value={incident.peopleInvolved} wide />
-              <DetailItem label={f('injuredCount')} value={String(incident.injuredCount)} mono />
-              <DetailItem label={f('equipmentInvolved')} value={incident.equipmentInvolved} mono />
-            </DetailList>
+            <Details
+              items={[
+                { label: f('injuredCount'), value: String(incident.injuredCount), mono: true },
+                { label: f('equipmentInvolved'), value: incident.equipmentInvolved, mono: true },
+                { label: f('peopleInvolved'), value: incident.peopleInvolved, long: true },
+              ]}
+            />
           </DetailSection>
 
           <DetailSection title={t('incidents.sections.response')}>
-            <DetailList>
-              <DetailItem label={f('immediateAction')} value={incident.immediateAction} wide />
-              {incident.correctiveAction && (
-                <DetailItem label={f('correctiveAction')} value={incident.correctiveAction} wide />
-              )}
-              {incident.resolution && <DetailItem label={f('resolution')} value={incident.resolution} wide />}
-              <DetailItem label={f('reportedBy')} value={incident.reportedBy} wide />
-            </DetailList>
+            <Details
+              items={[
+                { label: f('reportedBy'), value: incident.reportedBy },
+                { label: f('immediateAction'), value: incident.immediateAction, long: true },
+                {
+                  label: f('correctiveAction'),
+                  value: incident.correctiveAction,
+                  long: true,
+                  hidden: !incident.correctiveAction,
+                },
+                { label: f('resolution'), value: incident.resolution, long: true, hidden: !incident.resolution },
+              ]}
+            />
           </DetailSection>
 
           <h3 className={styles.historyTitle}>{t('incidents.history')}</h3>

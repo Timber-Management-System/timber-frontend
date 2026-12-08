@@ -3322,5 +3322,278 @@
       "unsafeFormulaPrefix": "Cannot start with =, +, -, or @.",
       "accountNameMax": "Account name must be 100 characters or fewer."
     }
+  },
+  "equipmentSafety": {
+    "page": {
+      "module": "Felling & logs",
+      "title": "Equipment, labour & safety",
+      "subtitle": "Record equipment use, crew hours and safety incidents for felling work orders.",
+      "tabsLabel": "Record type",
+      "tabs": {
+        "equipment": "Equipment usage",
+        "labour": "Labour records",
+        "incidents": "Safety incidents"
+      },
+      "noAccessTitle": "No access",
+      "noAccessText": "Your role cannot view felling records. Ask an administrator if you need access.",
+      "readOnly": "Read-only: you can view these records but not change them. Ask a forestry supervisor or the field team to add or correct a record."
+    },
+    "common": {
+      "loading": "Loading…",
+      "loadError": "Could not load the records. Please try again.",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "close": "Close",
+      "save": "Save",
+      "update": "Update",
+      "edit": "Edit",
+      "view": "View",
+      "actions": "Actions",
+      "optional": "optional",
+      "clearFilters": "Clear filters",
+      "showing": "Showing {shown} of {total}",
+      "none": "—",
+      "actionError": "The action failed. Please try again.",
+      "all": "All",
+      "selectPlaceholder": "Select…",
+      "dateFrom": "From",
+      "dateTo": "To"
+    },
+    "workflow": {
+      "statuses": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Submitted",
+        "APPROVED": "Approved",
+        "VOID": "Void"
+      },
+      "actions": {
+        "submit": "Submit for approval",
+        "approve": "Approve",
+        "return": "Return for correction",
+        "void": "Void record"
+      },
+      "confirm": {
+        "approveTitle": "Approve {reference}?",
+        "approveText": "Approved records are locked and cannot be edited.",
+        "returnTitle": "Return {reference} for correction?",
+        "returnLabel": "What needs correcting?",
+        "voidTitle": "Void {reference}?",
+        "voidText": "Records are never deleted. A void record stays in the history with its reason.",
+        "voidLabel": "Reason for voiding"
+      },
+      "returnNote": "Returned for correction",
+      "voidReason": "Void reason",
+      "history": "History",
+      "historyCreated": "Created by {name} on {date}",
+      "historySubmitted": "Submitted on {date}",
+      "historyApproved": "Approved by {name} on {date}",
+      "historyVoided": "Voided by {name}",
+      "lockedApproved": "This record is approved and locked.",
+      "selfApproval": "You entered or last changed this record, so someone else must approve it (BR-07)."
+    },
+    "equipment": {
+      "newRecord": "New usage record",
+      "editTitle": "Edit {reference}",
+      "newTitle": "New usage record",
+      "detailTitle": "Usage record {reference}",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Reference, equipment, operator or work order",
+      "emptyTitle": "No equipment usage records yet",
+      "emptyText": "Records you add for felling work orders will appear here.",
+      "noMatchTitle": "No records match these filters",
+      "noMatchText": "Change or clear the filters to see more records.",
+      "summary": {
+        "hours": "Machine hours",
+        "fuel": "Fuel used (L)",
+        "pending": "Awaiting approval",
+        "breakdowns": "Breakdowns"
+      },
+      "fields": {
+        "reference": "Reference",
+        "usageDate": "Date",
+        "workOrderRef": "Work order",
+        "site": "Site",
+        "equipmentType": "Equipment type",
+        "equipmentCode": "Equipment ID",
+        "equipmentCodeHint": "Asset number or plate, e.g. CS-014",
+        "operatorName": "Operator",
+        "startTime": "Start time",
+        "endTime": "End time",
+        "hoursUsed": "Hours",
+        "fuelLitres": "Fuel (litres)",
+        "condition": "Condition after use",
+        "notes": "Notes",
+        "notesHintBreakdown": "Describe the breakdown: what failed and where the machine is now.",
+        "status": "Status"
+      },
+      "types": {
+        "CHAINSAW": "Chainsaw",
+        "SKIDDER": "Skidder",
+        "TRACTOR": "Tractor",
+        "LOADER": "Loader",
+        "CRANE": "Crane",
+        "WINCH": "Winch",
+        "TRUCK": "Truck",
+        "OTHER": "Other"
+      },
+      "conditions": {
+        "GOOD": "Good",
+        "NEEDS_SERVICE": "Needs service",
+        "BREAKDOWN": "Breakdown"
+      }
+    },
+    "labour": {
+      "newRecord": "New labour record",
+      "newTitle": "New labour record",
+      "editTitle": "Edit {reference}",
+      "detailTitle": "Labour record {reference}",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Reference, worker, employee no., work order or task",
+      "emptyTitle": "No labour records yet",
+      "emptyText": "Crew attendance and hours you add for felling work orders will appear here.",
+      "noMatchTitle": "No records match these filters",
+      "noMatchText": "Change or clear the filters to see more records.",
+      "wagesNote": "Approved hours are the input for wages (FR-47). No pay amounts are recorded here.",
+      "summary": {
+        "hours": "Hours worked",
+        "overtime": "Overtime hours",
+        "workers": "Workers on site",
+        "pending": "Awaiting approval"
+      },
+      "fields": {
+        "reference": "Reference",
+        "workDate": "Date",
+        "workOrderRef": "Work order",
+        "site": "Site",
+        "workerName": "Worker name",
+        "workerId": "Employee no.",
+        "workerIdHint": "Leave empty for casual workers without one.",
+        "workerRole": "Role",
+        "attendance": "Attendance",
+        "startTime": "Start time",
+        "endTime": "End time",
+        "hoursWorked": "Hours",
+        "overtimeHours": "Overtime (hours)",
+        "noHoursHint": "No hours are recorded for absence or leave.",
+        "task": "Task",
+        "taskHint": "e.g. Felling compartment B, skidding to landing 1",
+        "notes": "Notes",
+        "status": "Status"
+      },
+      "roles": {
+        "FELLER": "Feller",
+        "CHAINSAW_OPERATOR": "Chainsaw operator",
+        "MACHINE_OPERATOR": "Machine operator",
+        "HELPER": "Helper",
+        "DRIVER": "Driver",
+        "SUPERVISOR": "Supervisor",
+        "OTHER": "Other"
+      },
+      "attendance": {
+        "PRESENT": "Present",
+        "HALF_DAY": "Half day",
+        "ABSENT": "Absent",
+        "LEAVE": "Leave"
+      }
+    },
+    "incidents": {
+      "newRecord": "Report incident",
+      "newTitle": "Report safety incident",
+      "editTitle": "Edit {reference}",
+      "detailTitle": "Safety incident {reference}",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Reference, location, people, equipment or description",
+      "emptyTitle": "No safety incidents reported",
+      "emptyText": "Incidents and near misses reported from felling sites will appear here.",
+      "noMatchTitle": "No incidents match these filters",
+      "noMatchText": "Change or clear the filters to see more incidents.",
+      "neverDeleted": "Incidents are never deleted: they are investigated, resolved and closed.",
+      "summary": {
+        "open": "Open incidents",
+        "seriousOpen": "Open high / critical",
+        "injuries": "People injured",
+        "nearMisses": "Near misses"
+      },
+      "sections": {
+        "what": "What happened",
+        "who": "People and equipment",
+        "response": "Response"
+      },
+      "fields": {
+        "reference": "Reference",
+        "incidentDate": "Date",
+        "incidentTime": "Time",
+        "workOrderRef": "Work order",
+        "site": "Site",
+        "location": "Location on site",
+        "locationHint": "e.g. Landing 2, near the skid trail",
+        "incidentType": "Type",
+        "severity": "Severity",
+        "peopleInvolved": "People involved",
+        "peopleInvolvedHint": "Names, separated by commas",
+        "injuredCount": "People injured",
+        "equipmentInvolved": "Equipment involved",
+        "equipmentInvolvedHint": "Equipment ID(s), e.g. CS-014",
+        "description": "Description",
+        "descriptionHint": "What happened, step by step.",
+        "immediateAction": "Immediate action taken",
+        "correctiveAction": "Corrective action",
+        "resolution": "Resolution",
+        "status": "Status",
+        "reportedBy": "Reported by"
+      },
+      "types": {
+        "INJURY": "Injury",
+        "NEAR_MISS": "Near miss",
+        "EQUIPMENT_DAMAGE": "Equipment damage",
+        "PROPERTY_DAMAGE": "Property damage",
+        "ENVIRONMENTAL": "Environmental",
+        "OTHER": "Other"
+      },
+      "severities": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High",
+        "CRITICAL": "Critical"
+      },
+      "statuses": {
+        "REPORTED": "Reported",
+        "UNDER_INVESTIGATION": "Under investigation",
+        "ACTION_REQUIRED": "Action required",
+        "RESOLVED": "Resolved",
+        "CLOSED": "Closed"
+      },
+      "statusChange": {
+        "button": "Update status",
+        "title": "Update status of {reference}",
+        "current": "Current status",
+        "next": "New status",
+        "noteLabel": {
+          "UNDER_INVESTIGATION": "Investigation notes",
+          "ACTION_REQUIRED": "Corrective action required",
+          "RESOLVED": "How was it resolved?",
+          "CLOSED": "Closing remarks"
+        },
+        "closeHint": "Closing is the final sign-off. A closed incident cannot be changed."
+      },
+      "history": "Status history",
+      "historyEntry": "{status} · {name} · {date}",
+      "lockedClosed": "This incident is closed and locked.",
+      "selfClose": "You reported this incident, so someone else must close it (BR-07)."
+    },
+    "validation": {
+      "required": "This field is required.",
+      "tooLong": "Use {max} characters or fewer.",
+      "futureDate": "The date cannot be in the future.",
+      "futureTime": "The time cannot be in the future.",
+      "endBeforeStart": "End time must be after the start time.",
+      "notANumber": "Enter a number.",
+      "negative": "Cannot be negative.",
+      "tooLarge": "Must be {max} or less.",
+      "breakdownNotes": "Describe the breakdown in the notes.",
+      "dateRange": "\"From\" must be on or before \"To\".",
+      "shiftTooLong": "A shift cannot be longer than {max} hours.",
+      "injuredCount": "An injury needs at least 1 person injured."
+    }
   }
 }

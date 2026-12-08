@@ -1,7 +1,7 @@
 'use client';
 
 /** Confirmation popup for approve / return for correction / void (reason required for the last two). */
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -14,6 +14,7 @@ interface Props {
 }
 
 export function WorkflowConfirmDialog({ confirm, onConfirm, onClose }: Props) {
+  const t = useFr18T();
   const kind = confirm?.kind;
   return (
     <ConfirmDialog

@@ -2,10 +2,11 @@
 
 /** "View" (everyone who can read) and "Edit" (only when allowed) buttons at the end of a table row. */
 import { Button } from '@/shared/components/ui/Button';
+import { tableStyles } from '@/shared/components/ui/DataTable';
 
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 
-import styles from './table.module.css';
+import styles from './tab.module.css';
 
 interface Props {
   reference: string;
@@ -15,8 +16,9 @@ interface Props {
 }
 
 export function RowActions({ reference, canEdit, onView, onEdit }: Props) {
+  const t = useFr18T();
   return (
-    <td className={styles.actions}>
+    <td className={`${tableStyles.actions} ${styles.rowActions}`}>
       <Button variant="secondary" size="sm" onClick={onView} aria-label={`${t('common.view')} ${reference}`}>
         {t('common.view')}
       </Button>
@@ -29,11 +31,11 @@ export function RowActions({ reference, canEdit, onView, onEdit }: Props) {
   );
 }
 
-/** Reference cell: a link-style button that opens the View popup. */
+/** First column: the reference, as a link-style button that opens the View popup. */
 export function ReferenceCell({ reference, onView }: { reference: string; onView: () => void }) {
   return (
-    <th scope="row" className={styles.ref}>
-      <button type="button" className={styles.refButton} onClick={onView}>
+    <th scope="row">
+      <button type="button" className={tableStyles.ref} onClick={onView}>
         {reference}
       </button>
     </th>

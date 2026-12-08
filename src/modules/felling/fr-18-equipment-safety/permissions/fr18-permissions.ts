@@ -1,33 +1,24 @@
 /**
  * FR-18 access rules. Pure functions: no React, no API calls.
  *
- * Source: proposal §12, row "Trees and felling":
- *   Admin R · Mgmt R · Compliance R · Field sup. A C R U · Transport – · Yard R · Sales – · Accountant –
- * Do not widen these (e.g. give Admin C/U) unless the supervisor confirms a change.
+ * What a user may do comes from their session's permission matrix for the "trees-felling" area
+ * (src/shared/lib/auth/permissions.ts, proposal §12). By default Forestry supervisor has CRUA, Field team CRU,
+ * and Admin, Management, Compliance, Yard manager, Sawmill manager and Owner can only read.
+ * The access object is built from the session in hooks/useFr18User.ts.
  * The backend has the final say; these checks only shape the UI.
  */
 import type { IncidentStatus, SafetyIncident } from '../types/safety-incident.types';
-import type { Fr18Permission, Fr18Role } from '../types/roles.types';
+import type { Fr18Access, Fr18Permission, Fr18User } from '../types/user.types';
 import type { RecordStatus } from '../types/workflow.types';
 
-export const FELLING_ACCESS: Record<Fr18Role, readonly Fr18Permission[]> = {
-  ADMIN: ['R'],
-  MANAGEMENT: ['R'],
-  COMPLIANCE: ['R'],
-  FIELD_SUPERVISOR: ['A', 'C', 'R', 'U'],
-  TRANSPORT: [],
-  YARD: ['R'],
-  SALES: [],
-  ACCOUNTANT: [],
-};
-
-export function hasPermission(role: Fr18Role, permission: Fr18Permission): boolean {
-  return FELLING_ACCESS[role].includes(permission);
+export function hasPermission(access: Fr18Access, permission: Fr18Permission): boolean {
+  return access[permission];
 }
 
-export const canView = (role: Fr18Role) => hasPermission(role, 'R');
-export const canCreate = (role: Fr18Role) => hasPermission(role, 'C');
-export const isReadOnly = (role: Fr18Role) => canView(role) && !hasPermission(role, 'C') && !hasPermission(role, 'U');
+export const canView = (access: Fr18Access) => hasPermission(access, 'R');
+export const canCreate = (access: Fr18Access) => hasPermission(access, 'C');
+export const isReadOnly = (access: Fr18Access) =>
+  canView(access) && !hasPermission(access, 'C') && !hasPermission(access, 'U');
 
 // ---------------------------------------------------------------------------------------------
 // Approval workflow (equipment usage, labour records)
@@ -37,24 +28,35 @@ type WithStatus = { status: RecordStatus };
 const isOpen = (record: WithStatus) => record.status === 'DRAFT' || record.status === 'SUBMITTED';
 
 /** Edit is allowed until the record is approved or voided. */
-export function canEditRecord(role: Fr18Role, record: WithStatus): boolean {
-  return hasPermission(role, 'U') && isOpen(record);
+export function canEditRecord(access: Fr18Access, record: WithStatus): boolean {
+  return hasPermission(access, 'U') && isOpen(record);
 }
 
-export function canSubmitRecord(role: Fr18Role, record: WithStatus): boolean {
-  return hasPermission(role, 'U') && record.status === 'DRAFT';
+export function canSubmitRecord(access: Fr18Access, record: WithStatus): boolean {
+  return hasPermission(access, 'U') && record.status === 'DRAFT';
 }
 
-export function canApproveRecord(role: Fr18Role, record: WithStatus): boolean {
-  return hasPermission(role, 'A') && record.status === 'SUBMITTED';
+// BR-07 four-eyes: the person who entered or last changed a record never approves it.
+type WithAuthor = WithStatus & { recordedBy: string; lastEditedBy?: string };
+
+/** Who entered the record, or changed it last. */
+export const changedBy = (record: WithAuthor) => record.lastEditedBy ?? record.recordedBy;
+
+/** An approver looking at their own submitted record: show the BR-07 note instead of Approve / Return. */
+export function isOwnRecordToApprove(user: Fr18User, record: WithAuthor): boolean {
+  return hasPermission(user.access, 'A') && record.status === 'SUBMITTED' && changedBy(record) === user.name;
 }
 
-/** Returning a submitted record for correction is part of the approval step. */
+export function canApproveRecord(user: Fr18User, record: WithAuthor): boolean {
+  return hasPermission(user.access, 'A') && record.status === 'SUBMITTED' && changedBy(record) !== user.name;
+}
+
+/** Returning a submitted record for correction is part of the approval step (same four-eyes rule). */
 export const canReturnRecord = canApproveRecord;
 
 /** BR-09: no delete. A record that is not approved can be voided with a reason. */
-export function canVoidRecord(role: Fr18Role, record: WithStatus): boolean {
-  return hasPermission(role, 'U') && isOpen(record);
+export function canVoidRecord(access: Fr18Access, record: WithStatus): boolean {
+  return hasPermission(access, 'U') && isOpen(record);
 }
 
 // Names used by the equipment usage screens.
@@ -81,14 +83,26 @@ export const INCIDENT_NEXT_STATUS: Record<IncidentStatus, readonly IncidentStatu
 export const canReportIncident = canCreate;
 
 /** Incident details can be corrected until the investigation has reached a conclusion. */
-export function canEditIncident(role: Fr18Role, incident: Pick<SafetyIncident, 'status'>): boolean {
-  return hasPermission(role, 'U') && (incident.status === 'REPORTED' || incident.status === 'UNDER_INVESTIGATION');
+export function canEditIncident(access: Fr18Access, incident: Pick<SafetyIncident, 'status'>): boolean {
+  return hasPermission(access, 'U') && (incident.status === 'REPORTED' || incident.status === 'UNDER_INVESTIGATION');
+}
+
+/** BR-07 four-eyes: the person who reported an incident never signs it off (closes it). */
+export function isOwnIncidentToClose(user: Fr18User, incident: Pick<SafetyIncident, 'status' | 'reportedBy'>): boolean {
+  return hasPermission(user.access, 'A') && incident.status === 'RESOLVED' && incident.reportedBy === user.name;
 }
 
 /**
- * Status changes the role may make. Moving the investigation along is an update (U);
- * closing a resolved incident is the sign-off, so it needs approve (A).
+ * Status changes the user may make. Moving the investigation along is an update (U);
+ * closing a resolved incident is the sign-off, so it needs approve (A) and someone other than the reporter.
  */
-export function allowedIncidentTransitions(role: Fr18Role, incident: Pick<SafetyIncident, 'status'>): IncidentStatus[] {
-  return INCIDENT_NEXT_STATUS[incident.status].filter((next) => hasPermission(role, next === 'CLOSED' ? 'A' : 'U'));
+export function allowedIncidentTransitions(
+  user: Fr18User,
+  incident: Pick<SafetyIncident, 'status' | 'reportedBy'>,
+): IncidentStatus[] {
+  return INCIDENT_NEXT_STATUS[incident.status].filter((next) =>
+    next === 'CLOSED'
+      ? hasPermission(user.access, 'A') && incident.reportedBy !== user.name
+      : hasPermission(user.access, 'U'),
+  );
 }
