@@ -238,57 +238,6 @@
 }
 
 /* Movement Table */
-.tableResponsive {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-  table-layout: fixed;
-  min-width: 680px;
-}
-
-.table th {
-  background: var(--tt-surface-header);
-  color: var(--tt-text-secondary);
-  font-family: var(--font-heading);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-align: left;
-  padding: 0.625rem 0.875rem;
-  border-bottom: 1px solid var(--tt-border-default);
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 0.75rem 0.875rem;
-  border-bottom: 1px solid var(--tt-divider);
-  color: var(--tt-text-primary);
-  white-space: nowrap;
-}
-
-.table th.alignRight,
-.table td.alignRight {
-  text-align: right;
-}
-
-.table tr:nth-child(even) td {
-  background: var(--tt-surface-subtle);
-}
-
-.table tr:last-child td {
-  border-bottom: none;
-}
-
-.movementName {
-  font-weight: 600;
-}
-
-.alignRight {
-  text-align: right;
-}
 
 .notFoundWrapper {
   max-width: 600px;

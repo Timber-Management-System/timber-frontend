@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import type { InventoryFilterParams, StockItem, ViewState } from '../types';
 import styles from './StockTable.module.css';
@@ -67,27 +67,9 @@ export function StockTable({
   const isEmpty = viewState === 'empty' || (!isLoading && items.length === 0);
   const isError = viewState === 'error';
 
-  // Interactive pagination: 12 items per page as specified
-  const PAGE_SIZE = 12;
-  const [currentPage, setCurrentPage] = useState(1);
-
-  // Reset page to 1 when filters or item count changes
-  const filterKey = `${filters?.categoryTab || ''}_${filters?.species || ''}_${filters?.grade || ''}_${filters?.size || ''}_${filters?.location || ''}_${filters?.searchQuery || ''}_${items.length}`;
-  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-  if (filterKey !== prevFilterKey) {
-    setPrevFilterKey(filterKey);
-    setCurrentPage(1);
-  }
-
-  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-  const validCurrentPage = Math.min(currentPage, totalPages);
-  const startIndex = (validCurrentPage - 1) * PAGE_SIZE;
-  const endIndex = Math.min(startIndex + PAGE_SIZE, items.length);
-  const displayedItems = items.slice(startIndex, endIndex);
-
-  // Dynamic totals for the currently displayed / filtered page
-  const pageVolume = displayedItems.reduce((acc, item) => acc + item.quantityM3, 0);
-  const pageReserved = displayedItems
+  // The shared table pages the rows; the totals below cover every listed row.
+  const listedVolume = items.reduce((acc, item) => acc + item.quantityM3, 0);
+  const listedReserved = items
     .filter((i) => i.status === 'Reserved')
     .reduce((acc, item) => acc + item.quantityM3, 0);
 
@@ -473,125 +455,110 @@ export function StockTable({
       {/* TABLE DATA & SKELETON */}
       {!isError && !isEmpty && (
         <>
-          <div className={styles.tableResponsive}>
-            <table className={styles.table}>
-              <colgroup>
-                <col style={{ width: '11%' }} />
-                <col style={{ width: '10%' }} />
-                <col style={{ width: '8%' }} />
-                <col style={{ width: '6%' }} />
-                <col style={{ width: '11%' }} />
-                <col style={{ width: '9%' }} />
-                <col style={{ width: '12%' }} />
-                <col style={{ width: '9%' }} />
-                <col style={{ width: '8%' }} />
-                <col style={{ width: '9%' }} />
-                <col style={{ width: '7%' }} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>Item code</th>
-                  <th>Type</th>
-                  <th>Species</th>
-                  <th>Grade</th>
-                  <th>Size</th>
-                  <th>Location</th>
-                  <th>Reference</th>
-                  <th className={styles.alignRight}>Volume (m³)</th>
-                  <th className={styles.alignRight}>Age (days)</th>
-                  <th>Status</th>
-                  <th className={styles.alignCenter}>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading
-                  ? Array.from({ length: 5 }).map((_, idx) => (
-                      <tr key={`skeleton-row-${idx}`}>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '90px' }} />
-                        </td>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '80px' }} />
-                        </td>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '60px' }} />
-                        </td>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '30px' }} />
-                        </td>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '70px' }} />
-                        </td>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '60px' }} />
-                        </td>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '95px' }} />
-                        </td>
-                        <td className={styles.alignRight}>
-                          <div className={styles.skeletonCell} style={{ width: '45px', marginLeft: 'auto' }} />
-                        </td>
-                        <td className={styles.alignRight}>
-                          <div className={styles.skeletonCell} style={{ width: '35px', marginLeft: 'auto' }} />
-                        </td>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '65px' }} />
-                        </td>
-                        <td className={styles.alignCenter}>
-                          <div className={styles.skeletonCell} style={{ width: '50px', margin: '0 auto' }} />
-                        </td>
-                      </tr>
-                    ))
-                  : displayedItems.map((item) => (
-                      <tr
-                        key={item.id}
-                        onClick={() => onSelectItem?.(item)}
-                        className={styles.row}
-                      >
-                        <td className={styles.itemCode}>{item.itemCode}</td>
-                        <td>{item.type}</td>
-                        <td>{item.species}</td>
-                        <td>{item.grade}</td>
-                        <td>{item.size}</td>
-                        <td>{item.location}</td>
-                        <td className={styles.refCode}>{item.reference}</td>
-                        <td className={`${styles.alignRight} ${styles.tabularNum}`}>
-                          {item.quantityM3.toFixed(3)}
-                        </td>
-                        <td className={`${styles.alignRight} ${styles.tabularNum}`}>
-                          <span
-                            className={
-                              item.ageDays > 90
-                                ? styles.ageCritical
-                                : item.ageDays > 60
-                                ? styles.ageWarning
-                                : styles.ageNormal
-                            }
-                          >
-                            {item.ageDays}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`${styles.statusPill} ${getStatusClass(item.status)}`}>
-                            {item.status}
-                          </span>
-                        </td>
-                        <td className={styles.alignCenter}>
-                          <Link
-                            href={`/reports/inventory-ageing/${item.id}`}
-                            className={styles.viewLink}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            View
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable caption="Stock items" minWidth={1100}>
+            <thead>
+              <tr>
+                <th scope="col">Item code</th>
+                <th scope="col">Type</th>
+                <th scope="col">Species</th>
+                <th scope="col">Grade</th>
+                <th scope="col">Size</th>
+                <th scope="col">Location</th>
+                <th scope="col">Reference</th>
+                <th scope="col" className={tableStyles.num}>Volume (m³)</th>
+                <th scope="col" className={tableStyles.num}>Age (days)</th>
+                <th scope="col">Status</th>
+                <th scope="col" className={tableStyles.actions}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading
+                ? Array.from({ length: 5 }).map((_, idx) => (
+                    <tr key={`skeleton-row-${idx}`}>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '90px' }} />
+                      </td>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '80px' }} />
+                      </td>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '60px' }} />
+                      </td>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '30px' }} />
+                      </td>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '70px' }} />
+                      </td>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '60px' }} />
+                      </td>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '95px' }} />
+                      </td>
+                      <td className={tableStyles.num}>
+                        <div className={styles.skeletonCell} style={{ width: '45px', marginLeft: 'auto' }} />
+                      </td>
+                      <td className={tableStyles.num}>
+                        <div className={styles.skeletonCell} style={{ width: '35px', marginLeft: 'auto' }} />
+                      </td>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '65px' }} />
+                      </td>
+                      <td className={tableStyles.actions}>
+                        <div className={styles.skeletonCell} style={{ width: '50px', margin: '0 auto' }} />
+                      </td>
+                    </tr>
+                  ))
+                : items.map((item) => (
+                    <tr
+                      key={item.id}
+                      onClick={() => onSelectItem?.(item)}
+                      className={styles.row}
+                    >
+                      <td className={tableStyles.mono}>{item.itemCode}</td>
+                      <td>{item.type}</td>
+                      <td>{item.species}</td>
+                      <td>{item.grade}</td>
+                      <td>{item.size}</td>
+                      <td>{item.location}</td>
+                      <td className={tableStyles.mono}>{item.reference}</td>
+                      <td className={tableStyles.num}>
+                        {item.quantityM3.toFixed(3)}
+                      </td>
+                      <td className={tableStyles.num}>
+                        <span
+                          className={
+                            item.ageDays > 90
+                              ? styles.ageCritical
+                              : item.ageDays > 60
+                              ? styles.ageWarning
+                              : styles.ageNormal
+                          }
+                        >
+                          {item.ageDays}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`${styles.statusPill} ${getStatusClass(item.status)}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                      <td className={tableStyles.actions}>
+                        <Link
+                          href={`/reports/inventory-ageing/${item.id}`}
+                          className={styles.viewLink}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+            </tbody>
+          </DataTable>
 
-          {/* 4. Footer summary bar with dynamic page totals & pagination */}
+          {/* 4. Footer summary bar: totals for every listed row */}
           <div className={styles.footerSummaryBar}>
             <div className={styles.footerMetrics}>
               <div className={styles.metricItem}>
@@ -599,52 +566,18 @@ export function StockTable({
                 <span className={styles.metricValue}>{totalItems || items.length}</span>
               </div>
               <div className={styles.metricItem}>
-                <span className={styles.metricLabel}>Page volume</span>
-                <span className={styles.metricValue}>{pageVolume.toFixed(3)} m³</span>
+                <span className={styles.metricLabel}>Listed volume</span>
+                <span className={styles.metricValue}>{listedVolume.toFixed(3)} m³</span>
               </div>
               <div className={styles.metricItem}>
                 <span className={styles.metricLabel}>Reserved volume</span>
                 <span className={styles.metricValue}>
-                  {reservedVolumeM3 ? `${reservedVolumeM3.toFixed(1)} m³` : `${pageReserved.toFixed(3)} m³`}
+                  {reservedVolumeM3 ? `${reservedVolumeM3.toFixed(1)} m³` : `${listedReserved.toFixed(3)} m³`}
                 </span>
               </div>
               <div className={styles.metricItem}>
                 <span className={styles.metricLabel}>Total inventory</span>
                 <span className={styles.metricValue}>{totalVolumeM3.toLocaleString()} m³</span>
-              </div>
-            </div>
-
-            <div className={styles.paginationArea}>
-              <span className={styles.paginationText}>
-                Showing {items.length > 0 ? startIndex + 1 : 0}–{endIndex} of {items.length} items
-              </span>
-              <div className={styles.pagination} aria-label="Table pagination">
-                <button
-                  type="button"
-                  className={styles.pageBtn}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={validCurrentPage <= 1}
-                >
-                  Prev
-                </button>
-                {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    className={`${styles.pageBtn} ${pageNum === validCurrentPage ? styles.pageBtnActive : ''}`}
-                    onClick={() => setCurrentPage(pageNum)}
-                  >
-                    {pageNum}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className={styles.pageBtn}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={validCurrentPage >= totalPages}
-                >
-                  Next
-                </button>
               </div>
             </div>
           </div>

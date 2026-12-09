@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { getStockItemById } from '../api/inventoryReportApi';
 import styles from './StockItemDetailPage.module.css';
@@ -250,45 +251,34 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
           <span className={styles.refTag}>Stock movements · FR-31</span>
         </div>
 
-        <div className={styles.tableResponsive}>
-          <table className={styles.table}>
-            <colgroup>
-              <col style={{ width: '15%' }} />
-              <col style={{ width: '16%' }} />
-              <col style={{ width: '14%' }} />
-              <col style={{ width: '15%' }} />
-              <col style={{ width: '14%' }} />
-              <col style={{ width: '13%' }} />
-              <col style={{ width: '13%' }} />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Movement</th>
-                <th>From</th>
-                <th>To</th>
-                <th className={styles.alignRight}>Volume (m³)</th>
-                <th>By</th>
-                <th>Reference</th>
+        <DataTable caption="Movement timeline" minWidth={760}>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Movement</th>
+              <th scope="col">From</th>
+              <th scope="col">To</th>
+              <th scope="col" className={tableStyles.num}>Volume (m³)</th>
+              <th scope="col">By</th>
+              <th scope="col">Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {movements.map((m, idx) => (
+              <tr key={`${m.reference}-${idx}`}>
+                <td>{m.date}</td>
+                <td className={tableStyles.strong}>{m.movement}</td>
+                <td>{m.from}</td>
+                <td>{m.to}</td>
+                <td className={tableStyles.num}>
+                  {m.volumeM3.toFixed(3)}
+                </td>
+                <td>{m.by}</td>
+                <td className={tableStyles.mono}>{m.reference}</td>
               </tr>
-            </thead>
-            <tbody>
-              {movements.map((m, idx) => (
-                <tr key={`${m.reference}-${idx}`}>
-                  <td>{m.date}</td>
-                  <td className={styles.movementName}>{m.movement}</td>
-                  <td>{m.from}</td>
-                  <td>{m.to}</td>
-                  <td className={`${styles.alignRight} ${styles.monoVal}`}>
-                    {m.volumeM3.toFixed(3)}
-                  </td>
-                  <td>{m.by}</td>
-                  <td className={styles.monoVal}>{m.reference}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </DataTable>
       </div>
     </div>
   );
