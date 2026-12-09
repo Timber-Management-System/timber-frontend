@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
@@ -444,21 +445,20 @@ export function StockTakeAlertsView() {
         </div>
       </div>
 
-      <div className={styles.tableCard}>
+      <div className={styles.tableArea}>
         {loading && <p className={styles.emptyText}>{t('common.loading')}</p>}
         {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
         {!loading && !error && (
-          <div className={styles.tableScroll}>
-            <table className={styles.table}>
+          <DataTable caption={t('stockTake.title')} minWidth={1040}>
               <thead>
                 <tr>
                   <th scope="col">{t('stockTake.col.itemCode')}</th>
                   <th scope="col">{t('stockTake.col.speciesSize')}</th>
                   <th scope="col">{t('stockTake.col.grade')}</th>
                   <th scope="col">{t('stockTake.col.location')}</th>
-                  <th scope="col">{t('stockTake.col.systemVol')}</th>
-                  <th scope="col">{t('stockTake.col.physicalVol')}</th>
-                  <th scope="col">{t('stockTake.col.variance')}</th>
+                  <th scope="col" className={tableStyles.num}>{t('stockTake.col.systemVol')}</th>
+                  <th scope="col" className={tableStyles.num}>{t('stockTake.col.physicalVol')}</th>
+                  <th scope="col" className={tableStyles.num}>{t('stockTake.col.variance')}</th>
                   <th scope="col">{t('stockTake.col.threshold')}</th>
                   <th scope="col">{t('stockTake.col.status')}</th>
                   <th scope="col">{t('stockTake.col.action')}</th>
@@ -467,13 +467,13 @@ export function StockTakeAlertsView() {
               <tbody>
                 {displayedRecords.map((row) => (
                   <tr key={row.id}>
-                    <td className={styles.monoCode}>{row.itemCode}</td>
+                    <td className={tableStyles.mono}>{row.itemCode}</td>
                     <td>{row.speciesAndSize}</td>
                     <td className={styles.nowrap}>{row.grade}</td>
                     <td className={styles.nowrap}>{row.location}</td>
-                    <td className={styles.monoCode}>{row.systemVolumeM3.toFixed(2)}</td>
-                    <td className={styles.monoCode}>{row.physicalVolumeM3.toFixed(2)}</td>
-                    <td className={styles.monoCode}>{row.varianceM3.toFixed(2)}</td>
+                    <td className={tableStyles.num}>{row.systemVolumeM3.toFixed(2)}</td>
+                    <td className={tableStyles.num}>{row.physicalVolumeM3.toFixed(2)}</td>
+                    <td className={tableStyles.num}>{row.varianceM3.toFixed(2)}</td>
                     <td className={styles.nowrap}>Min: {row.minThresholdM3.toFixed(2)}</td>
                     <td className={styles.nowrap}>
                       <Badge tone={STOCK_TAKE_STATUS_TONE[row.status]}>
@@ -530,33 +530,10 @@ export function StockTakeAlertsView() {
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+          </DataTable>
         )}
 
-        <div className={styles.tableFooter}>
-          <span>
-            {t('stockTake.footer.showing', { count: displayedRecords.length, total: 42 })}
-          </span>
-          <div className={styles.pagination}>
-            <span>{t('stockTake.footer.rowsPerPage')}</span>
-            <Button variant="secondary" size="sm" disabled>
-              {t('stockTake.footer.prev')}
-            </Button>
-            <Button variant="secondary" size="sm">
-              1
-            </Button>
-            <Button variant="ghost" size="sm">
-              2
-            </Button>
-            <Button variant="ghost" size="sm">
-              3
-            </Button>
-            <Button variant="secondary" size="sm">
-              {t('stockTake.footer.next')}
-            </Button>
-          </div>
-        </div>
+        <p className={styles.policyNote}>{t('stockTake.policyNote')}</p>
       </div>
 
       <ReconcileDrawer

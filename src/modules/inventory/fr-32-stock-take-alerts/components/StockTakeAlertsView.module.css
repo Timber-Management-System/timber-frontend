@@ -270,12 +270,10 @@
   gap: 0.5rem;
 }
 
-.tableCard {
-  background: var(--tt-surface-card);
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
+.tableArea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   width: 100%;
 }
 
@@ -285,35 +283,6 @@
   text-align: center;
   color: var(--tt-text-muted);
   font-size: var(--text-sm);
-}
-
-.tableScroll {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: var(--text-xs);
-}
-
-.table th {
-  background: var(--tt-surface-header);
-  color: var(--tt-text-secondary);
-  font-weight: 600;
-  font-size: var(--text-xs);
-  padding: 0.65rem 0.55rem;
-  border-bottom: 1px solid var(--tt-border-default);
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 0.65rem 0.55rem;
-  border-bottom: 1px solid var(--tt-divider);
-  color: var(--tt-text-primary);
-  vertical-align: middle;
 }
 
 .nowrap {
@@ -343,23 +312,10 @@
   border-color: var(--ok-fg) !important;
 }
 
-.tableFooter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background: var(--tt-surface-card);
-  font-size: var(--text-xs);
+.policyNote {
+  margin: 0;
   color: var(--tt-text-muted);
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  flex-wrap: wrap;
+  font-size: var(--text-xs);
 }
 
 .dialogForm {
