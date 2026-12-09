@@ -189,3 +189,12 @@
   margin-bottom: 6px;
   padding: 0;
 }
+
+/* TextAreaField: same look as .input, but grows with the text. */
+.textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+  line-height: var(--leading-base);
+  resize: vertical;
+}

@@ -1,0 +1,96 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.toolbar > :first-child {
+  min-width: 240px;
+}
+
+.target {
+  flex: 1 1 280px;
+  margin: 28px 0 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.attention {
+  margin: 16px 0;
+}
+
+.muted {
+  color: var(--tt-text-muted);
+}
+
+.breakdown {
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+}
+
+.h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+}
+
+.parts {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.partLabel {
+  font-weight: 600;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+}
+
+.links a {
+  color: var(--tt-text-link);
+}
+
+.rule {
+  margin-top: 16px;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .toolbar > :first-child {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .target {
+    margin-top: 0;
+  }
+
+  .parts li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .breakdown {
+    padding: 16px;
+  }
+}

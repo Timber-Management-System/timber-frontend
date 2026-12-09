@@ -1,10 +1,11 @@
 'use client';
 
 /**
- * FR-43 Export Sales - S-08.12 export document checklist with:
- * - Clickable file pills opening inline DocumentPreviewDialog
- * - Approver verification checkboxes & inline "Mark defective" note editor (`canVerify`)
- * - Scoped Sales upload/replace/remove controls (`canUpload`, locked for untouched docs during revision)
+- FR-43 Export Sales - S-08.12 export document checklist with:
+- - Clickable file pills opening inline DocumentPreviewDialog
+- - Approver verification checkboxes & inline "Mark defective" note editor (`canVerify`)
+- - Scoped Sales upload/replace/remove controls (`canUpload`, locked for untouched docs during revision)
+- - Stacked mobile checklist cards at <= 640px
  */
 import { Fragment, useState } from 'react';
 
@@ -24,6 +25,7 @@ import type {
 import styles from '../ExportSalesPage.module.css';
 import { canEditDocument, getDocVerificationStatus, isInRevision } from '../revision';
 import { DOC_VERIFICATION_TONE, ITEM_DOC_TONE, docTypeKey, docVerificationKey, itemDocStatusKey } from '../status';
+import { DocumentChecklistMobile } from './DocumentChecklistMobile';
 
 export type BusyDocState = {
   type: ExportDocType;
@@ -74,6 +76,11 @@ export function DocumentChecklistPanel({
     setEditingDefectFor(null);
     setDefectDraft('');
     setDefectError(null);
+  }
+
+  function handleDefectDraftChange(value: string) {
+    setDefectDraft(value);
+    if (defectError) setDefectError(null);
   }
 
   async function saveDefect(docType: ExportDocType) {
@@ -288,10 +295,7 @@ export function DocumentChecklistPanel({
                           <TextField
                             label={t('exportSales.defectNoteField', { doc: t(docTypeKey(doc.type)) })}
                             value={defectDraft}
-                            onChange={(e) => {
-                              setDefectDraft(e.target.value);
-                              if (defectError) setDefectError(null);
-                            }}
+                            onChange={(e) => handleDefectDraftChange(e.target.value)}
                             error={defectError ?? undefined}
                             placeholder={t('exportSales.defectNotePlaceholder')}
                             required
@@ -328,6 +332,27 @@ export function DocumentChecklistPanel({
           </tbody>
         </table>
       </div>
+
+      <DocumentChecklistMobile
+        item={item}
+        canUpload={canUpload}
+        canVerify={canVerify}
+        busyDoc={busyDoc}
+        isActionBusy={isActionBusy}
+        editingDefectFor={editingDefectFor}
+        defectDraft={defectDraft}
+        defectError={defectError}
+        confirmRemoveFor={confirmRemoveFor}
+        onSetConfirmRemoveFor={setConfirmRemoveFor}
+        onDefectDraftChange={handleDefectDraftChange}
+        onOpenDefectEditor={openDefectEditor}
+        onCloseDefectEditor={closeDefectEditor}
+        onSaveDefect={saveDefect}
+        onPreview={onPreview}
+        onTriggerUpload={onTriggerUpload}
+        onRemoveDocument={onRemoveDocument}
+        onVerifyDocument={onVerifyDocument}
+      />
     </section>
   );
 }

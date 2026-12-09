@@ -6,7 +6,8 @@ const TIME_ZONE = process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Colombo';
 
 /** Intl locale for a UI language: Sinhala / Tamil as used in Sri Lanka. */
 export function intlLocale(locale: string): string {
-  return locale === 'si' ? 'si-LK' : locale === 'ta' ? 'ta-LK' : 'en-LK';
+  // en-GB, not en-LK: browsers without en-LK data fall back to US month/day order (12/31/2026).
+  return locale === 'si' ? 'si-LK' : locale === 'ta' ? 'ta-LK' : 'en-GB';
 }
 
 export function formatTime(iso: string, locale: string): string {
@@ -42,4 +43,29 @@ export function formatLastSeen(iso: string, locale: string, words: { today: stri
   if (days <= 0) return `${words.today} ${formatTime(iso, locale)}`;
   if (days === 1) return words.yesterday;
   return new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' }).format(-days, 'day');
+}
+
+/** Plain number in the UI language, e.g. 12,345.5 (`digits` = max decimals, default 2). */
+export function formatNumber(value: number, locale: string, digits = 2): string {
+  return new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: digits }).format(value);
+}
+
+/** Sri Lankan rupees with 2 decimals: "LKR 1,250,000.00" (`compact` gives "LKR 1.3M" for KPI tiles). */
+export function formatLkr(amount: number, locale: string, options: { compact?: boolean } = {}): string {
+  const number = new Intl.NumberFormat(intlLocale(locale), {
+    notation: options.compact ? 'compact' : 'standard',
+    minimumFractionDigits: options.compact ? 0 : 2,
+    maximumFractionDigits: options.compact ? 1 : 2,
+  }).format(amount);
+  return `LKR ${number}`;
+}
+
+/** Cubic metres to the litre: "12.345 m³". */
+export function formatM3(value: number, locale: string): string {
+  return `${formatNumber(value, locale, 3)} m³`;
+}
+
+/** Percentage with one decimal: "82.5%". */
+export function formatPercent(value: number, locale: string): string {
+  return `${formatNumber(value, locale, 1)}%`;
 }

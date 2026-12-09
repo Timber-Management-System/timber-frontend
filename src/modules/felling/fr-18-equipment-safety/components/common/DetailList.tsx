@@ -1,31 +1,55 @@
-/** Read-only label/value grid used by every "View record" popup. */
+/**
+ * Read-only fields in every "View record" popup.
+ * Short values use the shared DetailList (two columns, one on phones). Long free text (description, notes)
+ * follows below as label + paragraph, because a right-aligned value in a row is hard to read when it is long.
+ */
 import type { ReactNode } from 'react';
 
-import { t } from '../../i18n/t';
+import { tableStyles } from '@/shared/components/ui/DataTable';
+import { DetailList } from '@/shared/components/ui/DetailList';
+
+import { useFr18T } from '../../i18n/t';
 
 import styles from './detail.module.css';
 
-export function DetailList({ children }: { children: ReactNode }) {
-  return <dl className={styles.list}>{children}</dl>;
-}
-
-interface DetailItemProps {
+export interface DetailEntry {
   label: string;
-  /** Text value; empty → '—'. Use children instead for badges. */
-  value?: string;
+  /** Empty → '—'. */
+  value?: ReactNode;
+  /** IDs, times and numbers (JetBrains Mono). */
   mono?: boolean;
-  /** Span both columns (long text). */
-  wide?: boolean;
-  children?: ReactNode;
+  /** Free text that can run to several lines. */
+  long?: boolean;
+  hidden?: boolean;
 }
 
-export function DetailItem({ label, value, mono, wide, children }: DetailItemProps) {
+const isEmpty = (value: ReactNode) => value === undefined || value === null || value === '';
+
+export function Details({ items }: { items: DetailEntry[] }) {
+  const t = useFr18T();
+  const shown = items.filter((item) => !item.hidden);
+  const short = shown.filter((item) => !item.long);
+  const long = shown.filter((item) => item.long);
+  const show = (item: DetailEntry) =>
+    isEmpty(item.value) ? (
+      t('common.none')
+    ) : item.mono ? (
+      <span className={tableStyles.mono}>{item.value}</span>
+    ) : (
+      item.value
+    );
+
   return (
-    <div className={`${styles.item} ${wide ? styles.wide : ''}`}>
-      <dt>{label}</dt>
-      <dd className={[mono && styles.mono, wide && styles.longText].filter(Boolean).join(' ') || undefined}>
-        {children ?? (value || t('common.none'))}
-      </dd>
+    <div className={styles.details}>
+      {short.length > 0 && (
+        <DetailList columns={2} items={short.map((item) => ({ label: item.label, value: show(item) }))} />
+      )}
+      {long.map((item) => (
+        <div key={item.label} className={styles.longItem}>
+          <p className={styles.longLabel}>{item.label}</p>
+          <p className={styles.longText}>{show(item)}</p>
+        </div>
+      ))}
     </div>
   );
 }
