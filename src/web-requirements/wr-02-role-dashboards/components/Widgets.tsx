@@ -7,6 +7,7 @@ import { useState, type FormEvent } from 'react';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { iconFor } from '@/shared/components/ui/iconFor';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
 
@@ -362,37 +363,35 @@ export function WidgetCard({
   }
 
   return (
-    <Card title={label(widget.title)} actions={actions ?? undefined} className={span} flush={widget.type === 'table'}>
+    <Card title={label(widget.title)} actions={actions ?? undefined} className={span}>
       {widget.type === 'bars' && <Bars widget={widget} label={label} />}
       {widget.type === 'donut' && <Donut widget={widget} label={label} />}
       {widget.type === 'alerts' && <AlertList items={widget.items} criticalWord={words.critical} />}
       {widget.type === 'actions' && <QuickActions actions={quickActions} label={label} />}
 
       {widget.type === 'table' && (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                {widget.columns.map((c) => (
-                  <th key={c} scope="col">
-                    {label(c)}
-                  </th>
+        <DataTable caption={label(widget.title)} minWidth={480} pageSize={false}>
+          <thead>
+            <tr>
+              {widget.columns.map((c) => (
+                <th key={c} scope="col">
+                  {label(c)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {widget.rows.map((row, ri) => (
+              <tr key={ri} className={row.some(isCritical) ? tableStyles.rowCrit : undefined}>
+                {row.map((cell, ci) => (
+                  <td key={ci}>
+                    <CellView cell={cell} label={label} />
+                  </td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {widget.rows.map((row, ri) => (
-                <tr key={ri} className={row.some(isCritical) ? styles.rowCrit : undefined}>
-                  {row.map((cell, ci) => (
-                    <td key={ci}>
-                      <CellView cell={cell} label={label} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </DataTable>
       )}
 
       {widget.type === 'list' && (
