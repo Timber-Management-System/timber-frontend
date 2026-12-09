@@ -252,35 +252,6 @@
   white-space: nowrap;
 }
 
-.tableScroll {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: var(--text-xs);
-}
-
-.table th {
-  background: var(--tt-surface-header);
-  color: var(--tt-text-secondary);
-  font-weight: 600;
-  font-size: var(--text-xs);
-  padding: 0.65rem 0.65rem;
-  border-bottom: 1px solid var(--tt-border-default);
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 0.65rem 0.65rem;
-  border-bottom: 1px solid var(--tt-divider);
-  color: var(--tt-text-primary);
-  vertical-align: middle;
-}
-
 .modalBody {
   display: flex;
   flex-direction: column;

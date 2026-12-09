@@ -5,6 +5,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
@@ -262,8 +263,7 @@ export function TimberTraceabilityView() {
           </Badge>
         </div>
 
-        <div className={styles.tableScroll}>
-          <table className={styles.table}>
+        <DataTable caption={t('traceability.timeline.heading')} minWidth={900} pageSize={false}>
             <thead>
               <tr>
                 <th scope="col">{t('traceability.timeline.col.stage')}</th>
@@ -284,7 +284,7 @@ export function TimberTraceabilityView() {
                   <td className={styles.nowrap}>{evt.timestamp}</td>
                   <td>{evt.location}</td>
                   <td>{evt.actor}</td>
-                  <td className={styles.monoCode}>{evt.referenceId}</td>
+                  <td className={tableStyles.mono}>{evt.referenceId}</td>
                   <td>{evt.volumeDetails}</td>
                   <td className={styles.nowrap}>
                     <Badge tone={evt.complianceStatus === 'VERIFIED' ? 'ok' : 'warn'}>
@@ -294,8 +294,7 @@ export function TimberTraceabilityView() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+        </DataTable>
       </div>
 
       {/* Standing Tree Photo & GPS Dialog */}
