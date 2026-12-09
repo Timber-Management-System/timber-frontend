@@ -5522,5 +5522,110 @@
       "save": "The output could not be saved. Fix the highlighted lines and try again."
     },
     "rules": "Rules: BR-13 one volume method · BR-14 yield + wastage = 100 %, in m³ · BR-15 one bark basis · BR-09 corrections are logged."
+  },
+  "machines": {
+    "title": "Machines: usage and downtime",
+    "description": "Who ran which machine for which processing order (FR-25), why machines stopped, and the hours they ran. Hours are run time minus downtime.",
+    "tabsLabel": "Machine usage sections",
+    "tab": {
+      "sessions": "Sessions",
+      "downtime": "Downtime",
+      "machines": "Machines"
+    },
+    "startSession": "Start session",
+    "addMachine": "Add machine",
+    "tilesLabel": "Totals for the sessions shown",
+    "tile": {
+      "hours": "Machine hours",
+      "hoursHint": "Run time minus downtime",
+      "downtime": "Downtime",
+      "downtimeHint": "Inside these sessions",
+      "running": "Running now",
+      "runningHint": "Sessions not yet stopped"
+    },
+    "showing": "Showing {count} of {total} sessions",
+    "filter": {
+      "date": "Date"
+    },
+    "col": {
+      "machine": "Machine",
+      "type": "Type",
+      "status": "Status",
+      "hoursMonth": "Hours this month",
+      "operator": "Operator",
+      "order": "Order",
+      "time": "Start – end",
+      "hours": "Hours",
+      "downtime": "Downtime"
+    },
+    "status": {
+      "active": "Active",
+      "under-maintenance": "Under maintenance"
+    },
+    "session": {
+      "running": "Running",
+      "completed": "Completed"
+    },
+    "reason": {
+      "breakdown": "Breakdown",
+      "blade-change": "Blade change",
+      "power-cut": "Power cut",
+      "maintenance": "Maintenance",
+      "other": "Other"
+    },
+    "noMachines": "No machines yet",
+    "noSessions": "No sessions yet",
+    "noSessionsHint": "Start a session when a machine begins work on a processing order.",
+    "masterDataHint": "Machine types come from master data (FR-57).",
+    "runningOn": "Running session on {name}",
+    "runningMeta": "{operator} · {order} · started {time}",
+    "elapsed": "Elapsed time",
+    "stop": "Stop",
+    "reportDowntime": "Report downtime",
+    "today": "Today: {run} run · {down} downtime",
+    "startTitle": "Start a machine session",
+    "startDescription": "The session starts now ({time}). Stop it from the Sessions tab when the work ends.",
+    "orderField": "Processing order (FR-25)",
+    "noOrders": "There are no open processing orders. Create one in FR-25 first.",
+    "optionMaintenance": "{name} (under maintenance)",
+    "optionRunning": "{name} (already running)",
+    "field": {
+      "name": "Machine name",
+      "namePlaceholder": "e.g. Band saw 3",
+      "reason": "Reason",
+      "planned": "Planned downtime",
+      "plannedHint": "Tick when the stop was scheduled, such as routine maintenance.",
+      "start": "Start",
+      "end": "End",
+      "notes": "Notes (optional)"
+    },
+    "logDowntime": "Log downtime",
+    "saveDowntime": "Save downtime",
+    "reset": "Reset",
+    "downtimeSaved": "Downtime saved.",
+    "readOnly": "Your role can view downtime but not log it.",
+    "recentDowntime": "Recent downtime: {name}",
+    "noDowntime": "No downtime recorded for this machine.",
+    "planned": "Planned",
+    "unplanned": "Unplanned",
+    "error": {
+      "checkForm": "Check the highlighted fields.",
+      "machineRequired": "Choose a machine.",
+      "underMaintenance": "This machine is under maintenance.",
+      "alreadyRunning": "This machine already has a running session.",
+      "operatorRequired": "Choose the operator.",
+      "orderRequired": "Choose the processing order.",
+      "reasonRequired": "Choose a reason.",
+      "startRequired": "Enter the start time.",
+      "endRequired": "Enter the end time.",
+      "endBeforeStart": "The end time must be after the start time.",
+      "sessionNotFound": "That session was not found. Reload the page.",
+      "nameRequired": "Enter the machine name.",
+      "duplicate": "A machine with this name already exists.",
+      "start": "Could not start the session. Try again.",
+      "stop": "Could not stop the session. Try again.",
+      "save": "Could not save the downtime. Try again.",
+      "add": "Could not add the machine. Try again."
+    }
   }
 }
