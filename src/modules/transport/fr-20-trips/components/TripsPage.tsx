@@ -7,6 +7,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -17,7 +18,7 @@ import { useLocale } from '@/web-requirements/wr-08-multi-language';
 
 import { useTripManagement } from '../hooks/useTripManagement';
 import { useFr20T } from '../i18n/messages';
-import { computeTripKpis, filterTrips, paginateTrips } from '../schemas/trip.schema';
+import { computeTripKpis, filterTrips } from '../schemas/trip.schema';
 import type { TripListFilters, TripStatus } from '../types/trip.types';
 
 import styles from './TripsPage.module.css';
@@ -42,17 +43,14 @@ export function TripsPage() {
   // The filter boxes (draft) only change the table when "Apply" is pressed (applied).
   const [draft, setDraft] = useState<TripListFilters>(NO_FILTERS);
   const [applied, setApplied] = useState<TripListFilters>(NO_FILTERS);
-  const [page, setPage] = useState(1);
 
   const today = companyToday();
   const kpis = useMemo(() => computeTripKpis(trips, today), [trips, today]);
   const origins = useMemo(() => [...new Set(trips.map((x) => x.originSite))].sort(), [trips]);
   const filtered = useMemo(() => filterTrips(trips, applied, today), [trips, applied, today]);
-  const view = useMemo(() => paginateTrips(filtered, page), [filtered, page]);
 
   function apply() {
     setApplied(draft);
-    setPage(1);
   }
 
   const kpiItems = [
@@ -112,7 +110,10 @@ export function TripsPage() {
           label={t('fr20.filter.origin')}
           value={draft.origin}
           onChange={(e) => setDraft({ ...draft, origin: e.target.value })}
-          options={[{ value: 'ALL', label: t('fr20.filter.allOrigins') }, ...origins.map((o) => ({ value: o, label: o }))]}
+          options={[
+            { value: 'ALL', label: t('fr20.filter.allOrigins') },
+            ...origins.map((o) => ({ value: o, label: o })),
+          ]}
         />
         <SelectField
           label={t('fr20.filter.date')}
@@ -127,102 +128,75 @@ export function TripsPage() {
         <Button onClick={apply}>{t('common.apply')}</Button>
       </div>
 
-      <div className={styles.tableCard}>
-        {loading ? (
-          <p className={styles.message}>{t('common.loading')}</p>
-        ) : view.total === 0 ? (
-          <p className={styles.message}>{t('fr20.filter.empty')}</p>
-        ) : (
-          <>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>{t('fr20.col.trip')}</th>
-                    <th>{t('fr20.col.vehicle')}</th>
-                    <th>{t('fr20.col.driver')}</th>
-                    <th>{t('fr20.col.route')}</th>
-                    <th>{t('fr20.col.permit')}</th>
-                    <th>{t('fr20.col.logs')}</th>
-                    <th>{t('fr20.col.volume')}</th>
-                    <th>{t('fr20.col.departed')}</th>
-                    <th>{t('fr20.col.status')}</th>
-                    <th>{t('fr20.col.actions')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {view.items.map((trip) => {
-                    const loaded = trip.logs.length;
-                    const logsText =
-                      loaded === 0
-                        ? '—'
-                        : trip.receivedCount !== undefined && trip.receivedCount !== loaded
-                          ? `${loaded} / ${trip.receivedCount}`
-                          : String(loaded);
-                    return (
-                      <tr key={trip.id}>
-                        <td className={styles.tripCode}>{trip.tripCode}</td>
-                        <td>{trip.vehicleNo}</td>
-                        <td>{trip.driverName}</td>
-                        <td>
-                          {trip.originSite} → {trip.destinationMill}
-                        </td>
-                        <td className={styles.mono}>{trip.permitRef || '—'}</td>
-                        <td className={styles.num}>{logsText}</td>
-                        <td className={styles.num}>{loaded === 0 ? '—' : `${trip.volumeM3.toFixed(1)} m³`}</td>
-                        <td>
-                          {formatDate(trip.departedAt, locale)}
-                          <div className={styles.subText}>{formatTime(trip.departedAt, locale)}</div>
-                        </td>
-                        <td>
-                          <Badge tone={STATUS_TONE[trip.status]}>{t(`fr20.status.${trip.status}`)}</Badge>
-                        </td>
-                        <td>
-                          {trip.deliveryNoteNo ? (
-                            <Link
-                              href={`/transport/delivery-notes/${trip.deliveryNoteNo}`}
-                              className={buttonClassName({ variant: 'ghost', size: 'sm' })}
-                            >
-                              {t('fr20.actions.deliveryNote')}
-                            </Link>
-                          ) : null}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <div className={styles.footer}>
-              <span>{t('fr20.showing', { from: view.from, to: view.to, total: view.total })}</span>
-              <nav className={styles.pager} aria-label={t('common.pagination')}>
-                <Button size="sm" variant="secondary" disabled={view.page <= 1} onClick={() => setPage(view.page - 1)}>
-                  {t('common.prev')}
-                </Button>
-                {Array.from({ length: view.pageCount }, (_, i) => i + 1).map((p) => (
-                  <Button
-                    key={p}
-                    size="sm"
-                    variant={p === view.page ? 'primary' : 'secondary'}
-                    aria-current={p === view.page ? 'page' : undefined}
-                    onClick={() => setPage(p)}
-                  >
-                    {p}
-                  </Button>
-                ))}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={view.page >= view.pageCount}
-                  onClick={() => setPage(view.page + 1)}
-                >
-                  {t('common.next')}
-                </Button>
-              </nav>
-            </div>
-          </>
-        )}
-      </div>
+      {loading || filtered.length === 0 ? (
+        <div className={styles.tableCard}>
+          <p className={styles.message}>{loading ? t('common.loading') : t('fr20.filter.empty')}</p>
+        </div>
+      ) : (
+        <DataTable caption={t('fr20.title')} minWidth={960}>
+          <thead>
+            <tr>
+              <th scope="col">{t('fr20.col.trip')}</th>
+              <th scope="col">{t('fr20.col.vehicle')}</th>
+              <th scope="col">{t('fr20.col.driver')}</th>
+              <th scope="col">{t('fr20.col.route')}</th>
+              <th scope="col">{t('fr20.col.permit')}</th>
+              <th scope="col" className={tableStyles.num}>
+                {t('fr20.col.logs')}
+              </th>
+              <th scope="col" className={tableStyles.num}>
+                {t('fr20.col.volume')}
+              </th>
+              <th scope="col">{t('fr20.col.departed')}</th>
+              <th scope="col">{t('fr20.col.status')}</th>
+              <th scope="col" className={tableStyles.actions}>
+                {t('fr20.col.actions')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((trip) => {
+              const loaded = trip.logs.length;
+              const logsText =
+                loaded === 0
+                  ? '—'
+                  : trip.receivedCount !== undefined && trip.receivedCount !== loaded
+                    ? `${loaded} / ${trip.receivedCount}`
+                    : String(loaded);
+              return (
+                <tr key={trip.id}>
+                  <td className={`${tableStyles.mono} ${tableStyles.strong}`}>{trip.tripCode}</td>
+                  <td>{trip.vehicleNo}</td>
+                  <td>{trip.driverName}</td>
+                  <td>
+                    {trip.originSite} → {trip.destinationMill}
+                  </td>
+                  <td className={tableStyles.mono}>{trip.permitRef || '—'}</td>
+                  <td className={tableStyles.num}>{logsText}</td>
+                  <td className={tableStyles.num}>{loaded === 0 ? '—' : `${trip.volumeM3.toFixed(1)} m³`}</td>
+                  <td>
+                    {formatDate(trip.departedAt, locale)}
+                    <div className={styles.subText}>{formatTime(trip.departedAt, locale)}</div>
+                  </td>
+                  <td>
+                    <Badge tone={STATUS_TONE[trip.status]}>{t(`fr20.status.${trip.status}`)}</Badge>
+                  </td>
+                  <td className={tableStyles.actions}>
+                    {trip.deliveryNoteNo ? (
+                      <Link
+                        href={`/transport/delivery-notes/${trip.deliveryNoteNo}`}
+                        className={buttonClassName({ variant: 'ghost', size: 'sm' })}
+                      >
+                        {t('fr20.actions.deliveryNote')}
+                      </Link>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
+      )}
     </div>
   );
 }
