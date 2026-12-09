@@ -2,6 +2,16 @@
 
 import React, { useMemo, useState } from "react";
 
+import { Badge } from "@/shared/components/ui/Badge";
+import { Button } from "@/shared/components/ui/Button";
+import { Card } from "@/shared/components/ui/Card";
+import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
+import { EmptyState } from "@/shared/components/ui/EmptyState";
+import { PageBody } from "@/shared/components/layout/PageBody";
+import { PageHeader } from "@/shared/components/layout/PageHeader";
+
+import styles from "./DispatchPage.module.css";
+
 interface DispatchItem {
   id: string;
   species: string;
@@ -565,6 +575,7 @@ export default function DispatchPage() {
   };
 
   return (
+    <PageBody>
     <div
       style={{
         display: "flex",
@@ -573,33 +584,16 @@ export default function DispatchPage() {
         color: "#1f2924",
       }}
     >
-      {/* Top Header */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "12px",
-          flexWrap: "wrap",
-        }}
-      >
-        <h1
-          style={{
-            margin: 0,
-            fontSize: "16px",
-            fontWeight: 700,
-            letterSpacing: "0.03em",
-            textTransform: "uppercase",
-          }}
-        >
-          DELIVERY &amp; DISPATCH
-        </h1>
-        <span style={{ fontSize: "12px", color: "#5c625e" }}>
-          Order: <strong>{selectedOrderNo}</strong> • Total dispatched:{" "}
-          <strong>{totalDispatched} pieces</strong> • Net Total:{" "}
-          <strong style={{ color: "#184e37" }}>{formatLkr(grandTotal)}</strong>
-        </span>
-      </div>
+      <PageHeader
+        title="Delivery & dispatch"
+        description={
+          <>
+            Order: <strong>{selectedOrderNo}</strong> • Total dispatched:{" "}
+            <strong>{totalDispatched} pieces</strong> • Net Total:{" "}
+            <strong>{formatLkr(grandTotal)}</strong>
+          </>
+        }
+      />
 
       {/* Delivery & Dispatch Details Card */}
       <section style={cardStyle}>
@@ -645,9 +639,9 @@ export default function DispatchPage() {
         </div>
 
         <div
+          className={styles.grid3}
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
             gap: "14px 20px",
             marginTop: "16px",
           }}
@@ -806,6 +800,7 @@ export default function DispatchPage() {
 
         {/* Order Summary Hub */}
         <div
+          className={styles.grid4}
           style={{
             marginTop: "16px",
             padding: "14px 16px",
@@ -813,7 +808,6 @@ export default function DispatchPage() {
             backgroundColor: "#ffffff",
             border: "1px solid #e6e1d6",
             display: "grid",
-            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
             gap: "12px 20px",
             fontSize: "12px",
           }}
@@ -889,185 +883,80 @@ export default function DispatchPage() {
       </section>
 
       {/* Previous Delivery & Dispatch Items Table */}
-      <section style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "16px 24px",
-          }}
+      <Card
+        title="Delivery & Dispatch Items"
+        subtitle={`${items.length} records • Total dispatched: ${totalDispatched} pieces`}
+      >
+        <DataTable
+          caption="Delivery and dispatch items"
+          minWidth={900}
+          pageSize={false}
+          empty={<EmptyState icon="truck" title="No items on this dispatch yet." />}
         >
-          <div style={{ fontSize: "15px", fontWeight: 700 }}>
-            Delivery &amp; Dispatch Items
-          </div>
-          <div style={{ fontSize: "12px", color: "#5c625e" }}>
-            Showing {items.length} records • Total dispatched:{" "}
-            <strong>{totalDispatched} pieces</strong>
-          </div>
-        </div>
-
-        <div style={{ overflowX: "auto" }}>
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              fontSize: "13px",
-            }}
-          >
-            <thead>
-              <tr
-                style={{
-                  backgroundColor: "#f4f1ea",
-                  color: "#5c625e",
-                  borderTop: "1px solid #e6e1d6",
-                  borderBottom: "1px solid #e6e1d6",
-                  textAlign: "left",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                }}
-              >
-                <th style={{ padding: "10px 8px 10px 24px" }}>No.</th>
-                <th style={{ padding: "10px 12px" }}>Timber Species</th>
-                <th style={{ padding: "10px 12px" }}>Grade</th>
-                <th style={{ padding: "10px 12px" }}>Size</th>
-                <th style={{ padding: "10px 12px" }}>Unit Price</th>
-                <th style={{ padding: "10px 12px" }}>Discount</th>
-                <th style={{ padding: "10px 12px" }}>Final Price</th>
-                <th style={{ padding: "10px 12px" }}>Dispatch Qty</th>
-                <th
-                  style={{
-                    padding: "10px 24px 10px 12px",
-                    textAlign: "right",
-                  }}
-                >
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item, idx) => {
-                const { netTotal } = calculateItemPricing(item);
-                return (
-                  <tr
-                    key={item.id}
-                    style={{
-                      borderBottom: "1px solid #ece7dc",
-                      color: "#1f2924",
-                    }}
-                  >
-                    <td
+          <thead>
+            <tr>
+              <th scope="col">Timber Species</th>
+              <th scope="col">Grade</th>
+              <th scope="col">Size</th>
+              <th scope="col" className={tableStyles.num}>Unit Price</th>
+              <th scope="col">Discount</th>
+              <th scope="col" className={tableStyles.num}>Final Price</th>
+              <th scope="col">Dispatch Qty</th>
+              <th scope="col" className={tableStyles.actions}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => {
+              const { netTotal } = calculateItemPricing(item);
+              return (
+                <tr key={item.id}>
+                  <td className={tableStyles.strong}>{item.species}</td>
+                  <td>
+                    <Badge>Grade {item.grade}</Badge>
+                  </td>
+                  <td>{item.size}</td>
+                  <td className={tableStyles.num}>{formatLkr(item.unitPrice)}</td>
+                  <td>
+                    {item.discountPercent > 0 ? (
+                      <Badge tone="warn">{item.discountPercent}% off</Badge>
+                    ) : null}
+                  </td>
+                  <td className={`${tableStyles.num} ${tableStyles.strong}`}>
+                    {formatLkr(netTotal)}
+                  </td>
+                  <td>
+                    <input
+                      aria-label={`Dispatch quantity for ${item.species}`}
+                      type="number"
+                      min={0}
+                      max={item.reservedQty}
+                      value={item.dispatchQty}
+                      onChange={(e) =>
+                        handleQtyChange(item.id, Number(e.target.value) || 0)
+                      }
                       style={{
-                        padding: "12px 8px 12px 24px",
-                        color: "#6d736f",
+                        ...controlStyle,
+                        width: "70px",
+                        height: "32px",
+                        padding: "0 8px",
                       }}
+                    />
+                  </td>
+                  <td className={tableStyles.actions}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleRemoveItem(item.id)}
                     >
-                      {idx + 1}
-                    </td>
-                    <td style={{ padding: "12px", fontWeight: 700 }}>
-                      {item.species}
-                    </td>
-                    <td style={{ padding: "12px" }}>
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          padding: "3px 10px",
-                          borderRadius: "9999px",
-                          backgroundColor: "#f3efe6",
-                          color: "#3f4642",
-                          fontSize: "11px",
-                          fontWeight: 700,
-                        }}
-                      >
-                        <span
-                          style={{
-                            width: "6px",
-                            height: "6px",
-                            borderRadius: "9999px",
-                            backgroundColor: "currentColor",
-                          }}
-                        />
-                        Grade {item.grade}
-                      </span>
-                    </td>
-                    <td style={{ padding: "12px", color: "#3f4642" }}>
-                      {item.size}
-                    </td>
-                    <td style={{ padding: "12px", fontWeight: 600 }}>
-                      {formatLkr(item.unitPrice)}
-                    </td>
-                    <td style={{ padding: "12px" }}>
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          padding: "3px 10px",
-                          borderRadius: "9999px",
-                          backgroundColor: "#f7efe6",
-                          color: "#9a5b13",
-                          fontSize: "11px",
-                          fontWeight: 700,
-                        }}
-                      >
-                        <span
-                          style={{
-                            width: "6px",
-                            height: "6px",
-                            borderRadius: "9999px",
-                            backgroundColor: "currentColor",
-                          }}
-                        />
-                        {item.discountPercent}% OFF
-                      </span>
-                    </td>
-                    <td style={{ padding: "12px", fontWeight: 700 }}>
-                      {formatLkr(netTotal)}
-                    </td>
-                    <td style={{ padding: "12px" }}>
-                      <input
-                        aria-label="Dispatch quantity" type="number"
-                        min={0}
-                        max={item.reservedQty}
-                        value={item.dispatchQty}
-                        onChange={(e) =>
-                          handleQtyChange(item.id, Number(e.target.value) || 0)
-                        }
-                        style={{
-                          ...controlStyle,
-                          width: "70px",
-                          height: "32px",
-                          padding: "0 8px",
-                        }}
-                      />
-                    </td>
-                    <td
-                      style={{
-                        padding: "12px 24px 12px 12px",
-                        textAlign: "right",
-                      }}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveItem(item.id)}
-                        style={{
-                          ...btnStyle,
-                          height: "28px",
-                          padding: "0 10px",
-                        }}
-                      >
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                      Remove
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
+      </Card>
 
       {/* Bottom Action Bar */}
       <section
@@ -1668,5 +1557,6 @@ export default function DispatchPage() {
         </div>
       )}
     </div>
+    </PageBody>
   );
 }
