@@ -8,6 +8,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import type { Cell, Kpi, QuickAction, Tone, Widget } from '../types/dashboard.types';
 
@@ -55,50 +56,40 @@ function splitUnit(value: string): [string, string | null] {
   return m ? [m[1], m[2]] : [value, null];
 }
 
-/** Option B stat card: label + icon tile, big value, trend chip and note. */
+/** Maps the dashboard KPI tone to the shared StatCard tone. */
+const KPI_TONE = { ok: 'success', warn: 'warning', crit: 'danger', neutral: 'neutral' } as const;
+
+/** Stat card: icon badge, big value, status chip and note. Clickable when the KPI has an href. */
 export function KpiTile({ kpi, label }: { kpi: Kpi; label: Label }) {
   const [value, unit] = splitUnit(kpi.value);
-  const amber = kpi.tone === 'warn' || kpi.tone === 'crit';
   // "+8% vs last month" → chip "+8%" with a trend arrow, then "vs last month".
   const trend = kpi.hint?.match(/^([+-]\d[\d.,]*%)\s*(.*)$/);
 
-  const body = (
+  const subtitle = !kpi.hint ? undefined : trend ? (
     <>
-      <span className={styles.statTop}>
-        <span className={styles.kpiLabel}>{label(kpi.label)}</span>
-        <span className={[styles.statIcon, amber && styles.statIconAmber].filter(Boolean).join(' ')} aria-hidden="true">
-          <Icon name={kpiIcon(kpi.label)} size={18} />
-        </span>
+      <span className={[styles.chip, styles[kpi.tone ?? 'ok']].join(' ')}>
+        <Icon name="trendUp" size={14} />
+        {trend[1]}
       </span>
-      <span className={styles.kpiValue}>
-        {value}
-        {unit && <small>{unit}</small>}
-      </span>
-      {kpi.hint && (
-        <span className={styles.statFoot}>
-          {trend ? (
-            <>
-              <span className={[styles.chip, styles[kpi.tone ?? 'ok']].join(' ')}>
-                <Icon name="trendUp" size={14} />
-                {trend[1]}
-              </span>
-              {trend[2]}
-            </>
-          ) : kpi.tone && kpi.tone !== 'neutral' ? (
-            <span className={[styles.chip, styles[kpi.tone]].join(' ')}>{kpi.hint}</span>
-          ) : (
-            kpi.hint
-          )}
-        </span>
-      )}
+      {trend[2]}
     </>
-  );
-  return kpi.href ? (
-    <Link href={kpi.href} className={[styles.kpi, styles.kpiLink].join(' ')}>
-      {body}
-    </Link>
+  ) : kpi.tone && kpi.tone !== 'neutral' ? (
+    <span className={[styles.chip, styles[kpi.tone]].join(' ')}>{kpi.hint}</span>
   ) : (
-    <div className={styles.kpi}>{body}</div>
+    kpi.hint
+  );
+
+  return (
+    <StatCard
+      title={label(kpi.label)}
+      value={value}
+      unit={unit ?? undefined}
+      icon={<Icon name={kpiIcon(kpi.label)} size={18} />}
+      subtitle={subtitle}
+      tone={KPI_TONE[kpi.tone ?? 'ok']}
+      href={kpi.href}
+      progress={kpi.progress}
+    />
   );
 }
 
@@ -158,9 +149,12 @@ export function WelcomeBanner({
             {highlights.map((k) => {
               const [value, unit] = splitUnit(k.value);
               const warn = k.tone === 'warn' || k.tone === 'crit';
+              const itemClass = [warn ? styles.panelWarn : '', k.href ? styles.bannerItem : '']
+                .filter(Boolean)
+                .join(' ');
 
               return (
-                <li key={k.label} className={warn ? styles.panelWarn : undefined}>
+                <li key={k.label} className={itemClass || undefined}>
                   <span className={styles.panelIcon} aria-hidden="true">
                     <Icon name={kpiIcon(k.label)} size={20} />
                   </span>
@@ -171,6 +165,14 @@ export function WelcomeBanner({
                   </b>
 
                   <span className={styles.panelLabel}>{label(k.label)}</span>
+
+                  {k.href && (
+                    <Link
+                      href={k.href}
+                      className={styles.bannerLink}
+                      aria-label={`${label(k.label)}: ${k.value}`}
+                    />
+                  )}
                 </li>
               );
             })}
