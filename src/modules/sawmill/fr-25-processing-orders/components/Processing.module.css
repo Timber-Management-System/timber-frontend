@@ -169,43 +169,10 @@
 
 /* ---------- Tables ---------- */
 
-.table {
-  position: relative;
-  overflow-x: auto;
-  margin: 16px 0;
-  min-width: 0;
-}
-
-.root table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 720px;
-}
-
-.root th,
-.root td {
-  padding: 14px;
-  text-align: left;
-  border-bottom: 1px solid var(--tt-divider);
-  font-size: var(--text-sm);
-}
-
-.root th {
-  background: var(--tt-surface-header);
-}
-
 .emptyState {
   text-align: center !important;
   color: var(--tt-text-muted);
   padding: 24px !important;
-}
-
-.unavailableRow {
-  background: var(--warn-bg);
-}
-
-.unavailableRow td {
-  color: var(--warn-fg);
 }
 
 /* ---------- Production Summary ---------- */
@@ -286,24 +253,6 @@
 .dialogContent .search {
   margin-top: 4px;
   margin-bottom: 4px;
-}
-
-.dialogContent .table {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  margin: 8px 0;
-}
-
-.dialogContent table {
-  min-width: 520px;
-}
-
-.dialogContent th,
-.dialogContent td {
-  padding: 12px;
-  vertical-align: middle;
 }
 
 .dialogContent h2 {
@@ -483,11 +432,6 @@
   .summaryItem {
     padding: 12px;
   }
-
-  .dialogContent th,
-  .dialogContent td {
-    padding: 10px;
-  }
 }
 
 /* ---------- Small Mobile ---------- */
@@ -533,13 +477,16 @@
   }
 }
 
-.responsiveTable {
-  max-width: 100%;
-}
-
 .availability {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+}
+/* Available logs: the tick box sits in front of the log ID, so it stays with the record on phones. */
+.selectLog {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
 }
