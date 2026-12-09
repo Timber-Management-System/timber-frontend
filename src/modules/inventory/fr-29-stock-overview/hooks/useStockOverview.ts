@@ -314,6 +314,8 @@ export function useStockOverview() {
     pendingAdjustmentCount: adjustments.length,
     // table
     pageRecords,
+    /** Every record in the active tab that passes the filters; the shared DataTable pages them. */
+    visibleRecords: visible,
     visibleCount: visible.length,
     categoryCounts,
     category,
