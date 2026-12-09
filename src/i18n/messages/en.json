@@ -1,53 +1,4 @@
 {
-  "speciesPage": {
-    "title": "Protected Species",
-    "description": "Manage the species that are flagged as protected or restricted.",
-    "banner": "Protected species cannot be selected for felling or approved. The system blocks them automatically.",
-    "add": "Add Species",
-    "searchLabel": "Search species or scientific name",
-    "allStatuses": "All statuses",
-    "eyebrow": "Sites & Trees",
-    "addTitle": "Add species",
-    "editTitle": "Edit {name}",
-    "formDescription": "Enter the species details and who protects it.",
-    "addSubmit": "Add species",
-    "selectStatus": "Select a status",
-    "selectAuthority": "Select an authority",
-    "addedMsg": "{name} was added to the list.",
-    "updatedMsg": "{name} was updated.",
-    "showing": "Showing {from}–{to} of {total} species",
-    "section": {
-      "details": "Species details",
-      "protection": "Protection"
-    },
-    "field": {
-      "name": "Species name",
-      "scientificName": "Scientific name",
-      "status": "Status",
-      "authority": "Authority / Source"
-    },
-    "col": {
-      "name": "Species",
-      "scientificName": "Scientific name",
-      "status": "Status",
-      "authority": "Authority / Source",
-      "treesFlagged": "Trees flagged",
-      "updatedAt": "Last updated"
-    },
-    "status": {
-      "protected": "Protected",
-      "restricted": "Restricted"
-    },
-    "authority": {
-      "forest": "Forest Dept.",
-      "wildlife": "Wildlife Dept.",
-      "other": "Other"
-    },
-    "error": {
-      "duplicate": "This species is already on the list.",
-      "notFound": "This species was not found."
-    }
-  },
   "common": {
     "actions": "Actions",
     "all": "All",
@@ -5327,6 +5278,82 @@
       "CHECKS": "A check failed, so the tree was not approved. Open it to see which one.",
       "REASON": "Write a reason of at least {min} characters.",
       "SAVE": "The decision could not be saved. Try again."
+    }
+  },
+  "speciesPage": {
+    "title": "Protected species",
+    "description": "The species list the survey and the approval checks use (BR-02). Protected species can never be felled; restricted ones only under a permit that names them.",
+    "banner": "Changes here apply at once: a tree of a protected species cannot be approved or felled, and trees already approved are checked again when they are felled.",
+    "add": "Add species",
+    "searchLabel": "Species, scientific name or reference",
+    "eyebrow": "Site & Trees",
+    "addTitle": "Add species",
+    "editTitle": "Edit {name}",
+    "formDescription": "Who protects the species, and the rule it comes from.",
+    "addSubmit": "Add species",
+    "selectStatus": "Select a status",
+    "selectAuthority": "Select an authority",
+    "addedMsg": "{name} was added to the list.",
+    "updatedMsg": "{name} was updated.",
+    "showing": "Showing {count} of {total} species",
+    "empty": "No species on the list yet",
+    "tilesLabel": "Species by listing",
+    "statusChangeWarn": "{count} surveyed trees are of this species. Their approval checks change as soon as you save.",
+    "tile": {
+      "PROTECTED": "Never felled",
+      "RESTRICTED": "Only with a named permit",
+      "DELISTED": "No longer restricted",
+      "trees": "Trees of listed species",
+      "treesHint": "From the tree survey (FR-11)"
+    },
+    "effect": {
+      "PROTECTED": "Trees of this species can never be approved or felled.",
+      "RESTRICTED": "Trees of this species can be felled only under a permit that names the species.",
+      "DELISTED": "Kept for the record; the species is no longer checked."
+    },
+    "section": {
+      "details": "Species details",
+      "protection": "Protection",
+      "history": "Changes"
+    },
+    "field": {
+      "name": "Species name",
+      "nameHint": "The common name used in the survey, e.g. Ebony.",
+      "scientificName": "Scientific name",
+      "status": "Listing",
+      "authority": "Authority / source",
+      "reference": "Rule reference",
+      "referenceHint": "Gazette, ordinance section or circular number.",
+      "reason": "Reason for the change",
+      "reasonHint": "At least {min} characters. Kept in the species history."
+    },
+    "col": {
+      "name": "Species",
+      "scientificName": "Scientific name",
+      "status": "Listing",
+      "authority": "Authority / source",
+      "treesFlagged": "Surveyed trees",
+      "updatedAt": "Last changed",
+      "updatedBy": "Changed by"
+    },
+    "status": {
+      "PROTECTED": "Protected",
+      "RESTRICTED": "Restricted",
+      "DELISTED": "Delisted"
+    },
+    "authority": {
+      "FOREST": "Forest Dept.",
+      "WILDLIFE": "Wildlife Dept.",
+      "OTHER": "Other"
+    },
+    "action": {
+      "ADDED": "Added by {name}",
+      "UPDATED": "Changed by {name}"
+    },
+    "error": {
+      "duplicate": "This species is already on the list.",
+      "notFound": "This species was not found.",
+      "reason": "Write a reason of at least {min} characters."
     }
   }
 }

@@ -1,235 +1,275 @@
 'use client';
 
-import { useState } from 'react';
+/**
+ * FR-13 · Protected species: the list BR-02 checks in FR-11 (survey) and FR-12 (approval).
+ * Kept by the Compliance Officer and the Forestry Supervisor. Never deleted (BR-09): a species that
+ * is no longer listed is set to "Delisted", and each change keeps who, when and why.
+ * The open species and the form are in the address (?species=…, ?form=new|<id>) for the Back button.
+ */
+import { useMemo, useState } from 'react';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
-import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
+import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
+import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
 import { SelectField } from '@/shared/components/ui/SelectField';
-import { TextField } from '@/shared/components/ui/TextField';
-import type { Area } from '@/shared/lib/auth/permissions';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { useUrlParam } from '@/shared/hooks/useUrlParam';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { downloadCsv } from '@/shared/lib/csv';
 import { formatDate } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { useSpecies } from '../hooks/useSpecies';
-import type {
-  ProtectedSpecies,
-  SpeciesInput,
-  SpeciesStatus,
-} from '../types/species';
+import type { SpeciesAuthority, SpeciesStatus } from '../types/species';
 
+import { SpeciesDetailsDialog } from './SpeciesDetailsDialog';
 import { SpeciesFormDialog } from './SpeciesFormDialog';
-import styles from './SpeciesTable.module.css';
-
-const AREA: Area = 'trees-felling';
-const PAGE_SIZE = 10;
-
-const STATUS_TONE: Record<SpeciesStatus, BadgeTone> = {
-  PROTECTED: 'crit',
-  RESTRICTED: 'warn',
-};
-
-type Popup = { kind: 'create' } | { kind: 'edit'; item: ProtectedSpecies } | null;
+import styles from './Species.module.css';
+import { AUTHORITIES, SPECIES_STATUSES, STATUS_ICON, STATUS_TONE } from './status';
 
 export function SpeciesTable() {
   const t = useT();
   const locale = useLocale();
+  // The legal list belongs to compliance; the forestry supervisor (approver) may keep it too.
+  const canCompliance = usePermission('licences-permits', 'U');
+  const canSupervise = usePermission('trees-felling', 'A');
+  const canEdit = canCompliance || canSupervise;
+  const { species, loading, error, reload } = useSpecies();
+
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<SpeciesStatus | ''>('');
-  const [page, setPage] = useState(1);
-  const { species, loading, add, update } = useSpecies(search, statusFilter);
-  const canCreate = usePermission(AREA, 'C');
-  const canEdit = usePermission(AREA, 'U');
-  const [popup, setPopup] = useState<Popup>(null);
+  const [status, setStatus] = useState<SpeciesStatus | ''>('');
+  const [authority, setAuthority] = useState<SpeciesAuthority | ''>('');
   const [message, setMessage] = useState('');
+  const [openId, setOpenId] = useUrlParam('species');
+  const [form, setForm] = useUrlParam('form');
 
-  const open = (next: Popup) => {
-    setMessage('');
-    setPopup(next);
-  };
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return species.filter(
+      (s) =>
+        (!q || `${s.name} ${s.scientificName} ${s.reference}`.toLowerCase().includes(q)) &&
+        (!status || s.status === status) &&
+        (!authority || s.authority === authority),
+    );
+  }, [species, search, status, authority]);
 
-  function handleSearch(e: { target: { value: string } }) {
-    setSearch(e.target.value);
-    setPage(1);
+  const activeCount = [status, authority].filter(Boolean).length;
+  const filtered = activeCount > 0 || search.trim() !== '';
+  function clearFilters() {
+    setSearch('');
+    setStatus('');
+    setAuthority('');
   }
 
-  function handleStatus(e: { target: { value: string } }) {
-    setStatusFilter(e.target.value as SpeciesStatus | '');
-    setPage(1);
+  const count = (st: SpeciesStatus) => species.filter((s) => s.status === st).length;
+  const flagged = species.filter((s) => s.status !== 'DELISTED').reduce((sum, s) => sum + s.treesFlagged, 0);
+  const openItem = openId ? species.find((s) => String(s.id) === openId) : undefined;
+  const editItem = form && form !== 'new' ? species.find((s) => String(s.id) === form) : undefined;
+
+  function actionsFor(id: number): RowMenuItem[] {
+    const actions: RowMenuItem[] = [{ label: t('common.view'), icon: 'eye', onSelect: () => setOpenId(String(id)) }];
+    if (canEdit) actions.push({ label: t('common.edit'), icon: 'edit', onSelect: () => setForm(String(id)) });
+    return actions;
   }
 
-  async function handleAdd(input: SpeciesInput) {
-    const errorKey = await add(input);
-    if (!errorKey) {
-      setMessage(t('speciesPage.addedMsg', { name: input.name.trim() }));
-    }
-    return errorKey;
+  function exportCsv() {
+    const file = downloadCsv(
+      'protected-species',
+      [
+        t('speciesPage.col.name'),
+        t('speciesPage.col.scientificName'),
+        t('speciesPage.col.status'),
+        t('speciesPage.col.authority'),
+        t('speciesPage.field.reference'),
+        t('speciesPage.col.treesFlagged'),
+        t('speciesPage.col.updatedAt'),
+        t('speciesPage.col.updatedBy'),
+      ],
+      rows.map((s) => [
+        s.name,
+        s.scientificName,
+        t(`speciesPage.status.${s.status}`),
+        t(`speciesPage.authority.${s.authority}`),
+        s.reference,
+        s.treesFlagged,
+        s.updatedAt,
+        s.updatedBy,
+      ]),
+    );
+    setMessage(t('ui.downloaded', { file }));
   }
-
-  async function handleEdit(item: ProtectedSpecies, input: SpeciesInput) {
-    const errorKey = await update(item.id, input);
-    if (!errorKey) {
-      setMessage(t('speciesPage.updatedMsg', { name: input.name.trim() }));
-    }
-    return errorKey;
-  }
-
-  const totalPages = Math.max(1, Math.ceil(species.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const rows = species.slice(start, start + PAGE_SIZE);
-  const from = species.length === 0 ? 0 : start + 1;
-  const to = start + rows.length;
-
-  const statusOptions = [
-    { value: '', label: t('speciesPage.allStatuses') },
-    { value: 'PROTECTED', label: t('speciesPage.status.protected') },
-    { value: 'RESTRICTED', label: t('speciesPage.status.restricted') },
-  ];
 
   return (
-    <div className={styles.page}>
+    <PageBody>
       <PageHeader
-        breadcrumb={[
-          { label: t('dashboard.home'), href: '/dashboard' },
-          { label: t('speciesPage.title') },
-        ]}
         title={t('speciesPage.title')}
         description={t('speciesPage.description')}
         actions={
-          canCreate && (
-            <Button leftIcon={<Icon name="plus" />} onClick={() => open({ kind: 'create' })}>
+          canEdit && (
+            <Button leftIcon={<Icon name="plus" />} onClick={() => setForm('new')}>
               {t('speciesPage.add')}
             </Button>
           )
         }
       />
 
-      <div className={styles.banner}>{t('speciesPage.banner')}</div>
-
       <div aria-live="polite" className={styles.message}>
         {message && <Callout tone="ok">{message}</Callout>}
       </div>
 
-      <div className={styles.filters}>
-        <TextField
-          label={t('speciesPage.searchLabel')}
-          value={search}
-          onChange={handleSearch}
-        />
+      <Callout tone="warn">{t('speciesPage.banner')}</Callout>
+
+      <StatTiles
+        label={t('speciesPage.tilesLabel')}
+        tiles={[
+          ...SPECIES_STATUSES.map((st) => ({
+            id: st,
+            label: t(`speciesPage.status.${st}`),
+            value: count(st),
+            icon: STATUS_ICON[st],
+            tone: st === 'PROTECTED' ? ('crit' as const) : st === 'RESTRICTED' ? ('warn' as const) : undefined,
+            hint: t(`speciesPage.tile.${st}`),
+            active: status === st,
+            onClick: () => setStatus(status === st ? '' : st),
+          })),
+          {
+            id: 'trees',
+            label: t('speciesPage.tile.trees'),
+            value: flagged,
+            icon: 'tree' as const,
+            hint: t('speciesPage.tile.treesHint'),
+          },
+        ]}
+      />
+
+      <FilterBar
+        search={{
+          label: t('common.search'),
+          value: search,
+          onChange: setSearch,
+          placeholder: t('speciesPage.searchLabel'),
+        }}
+        activeCount={activeCount}
+        onClear={filtered ? clearFilters : undefined}
+        summary={t('speciesPage.showing', { count: rows.length, total: species.length })}
+        actions={
+          <Button
+            variant="secondary"
+            leftIcon={<Icon name="download" />}
+            onClick={exportCsv}
+            disabled={rows.length === 0}
+          >
+            {t('ui.exportCsv')}
+          </Button>
+        }
+      >
         <SelectField
           label={t('speciesPage.col.status')}
-          options={statusOptions}
-          value={statusFilter}
-          onChange={handleStatus}
+          value={status}
+          onChange={(e) => setStatus(e.target.value as SpeciesStatus | '')}
+          placeholder={t('common.all')}
+          options={SPECIES_STATUSES.map((st) => ({ value: st, label: t(`speciesPage.status.${st}`) }))}
         />
-      </div>
+        <SelectField
+          label={t('speciesPage.col.authority')}
+          value={authority}
+          onChange={(e) => setAuthority(e.target.value as SpeciesAuthority | '')}
+          placeholder={t('common.all')}
+          options={AUTHORITIES.map((a) => ({ value: a, label: t(`speciesPage.authority.${a}`) }))}
+        />
+      </FilterBar>
 
-      <div className={styles.card}>
-        {loading && <p className={styles.muted}>{t('common.loading')}</p>}
-        {!loading && species.length === 0 && (
-          <p className={styles.muted}>{t('common.noRecords')}</p>
-        )}
-        {!loading && species.length > 0 && (
-          <>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('speciesPage.col.name')}</th>
-                    <th scope="col">{t('speciesPage.col.scientificName')}</th>
-                    <th scope="col">{t('speciesPage.col.status')}</th>
-                    <th scope="col">{t('speciesPage.col.authority')}</th>
-                    <th scope="col" className={styles.num}>
-                      {t('speciesPage.col.treesFlagged')}
-                    </th>
-                    <th scope="col">{t('speciesPage.col.updatedAt')}</th>
-                    <th scope="col">
-                      <span className="sr-only">{t('common.actions')}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((item) => (
-                    <tr key={item.id}>
-                      <td className={styles.name}>{item.name}</td>
-                      <td className={styles.scientific}>{item.scientificName || '—'}</td>
-                      <td>
-                        <Badge tone={STATUS_TONE[item.status]}>
-                          {t(`speciesPage.status.${item.status.toLowerCase()}`)}
-                        </Badge>
-                      </td>
-                      <td>{t(`speciesPage.authority.${item.authority.toLowerCase()}`)}</td>
-                      <td className={styles.num}>{item.treesFlagged}</td>
-                      <td>{formatDate(item.updatedAt, locale)}</td>
-                      <td className={styles.actions}>
-                        {canEdit && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => open({ kind: 'edit', item })}
-                          >
-                            {t('common.edit')}
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+      {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
 
-            <div className={styles.footer}>
-              <span>
-                {t('speciesPage.showing', { from, to, total: species.length })}
-              </span>
-              <div className={styles.pager}>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => setPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                >
-                  {t('common.prev')}
-                </Button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                  <Button
-                    key={n}
-                    size="sm"
-                    variant={n === currentPage ? 'primary' : 'secondary'}
-                    onClick={() => setPage(n)}
-                  >
-                    {n}
+      {loading ? (
+        <p className={styles.loading}>{t('common.loading')}</p>
+      ) : (
+        <DataTable
+          caption={t('speciesPage.title')}
+          minWidth={820}
+          empty={
+            <EmptyState
+              icon="shield"
+              title={filtered ? t('ui.noMatch') : t('speciesPage.empty')}
+              text={filtered ? t('ui.noMatchHint') : undefined}
+              action={
+                filtered ? (
+                  <Button variant="secondary" onClick={clearFilters}>
+                    {t('ui.clearFilters')}
                   </Button>
-                ))}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => setPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                >
-                  {t('common.next')}
-                </Button>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
-      {popup?.kind === 'create' && (
-        <SpeciesFormDialog onSubmit={handleAdd} onClose={() => setPopup(null)} />
+                ) : undefined
+              }
+            />
+          }
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t('speciesPage.col.name')}</th>
+              <th scope="col">{t('speciesPage.col.authority')}</th>
+              <th scope="col" className={tableStyles.num}>
+                {t('speciesPage.col.treesFlagged')}
+              </th>
+              <th scope="col">{t('speciesPage.col.updatedAt')}</th>
+              <th scope="col">{t('speciesPage.col.status')}</th>
+              <th scope="col" className={tableStyles.actions}>
+                <span className="sr-only">{t('common.actions')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <tr key={s.id} className={s.status === 'DELISTED' ? styles.rowDelisted : undefined}>
+                <td>
+                  <button type="button" className={tableStyles.ref} onClick={() => setOpenId(String(s.id))}>
+                    {s.name}
+                  </button>
+                  <span className={[tableStyles.sub, styles.latin].join(' ')}>{s.scientificName || '—'}</span>
+                </td>
+                <td>
+                  {t(`speciesPage.authority.${s.authority}`)}
+                  <span className={tableStyles.sub}>{s.reference || '—'}</span>
+                </td>
+                <td className={tableStyles.num}>{s.treesFlagged}</td>
+                <td>
+                  {formatDate(s.updatedAt, locale)}
+                  <span className={tableStyles.sub}>{s.updatedBy}</span>
+                </td>
+                <td>
+                  <Badge tone={STATUS_TONE[s.status]}>{t(`speciesPage.status.${s.status}`)}</Badge>
+                </td>
+                <td className={tableStyles.actions}>
+                  <RowMenu label={t('common.moreActions', { name: s.name })} items={actionsFor(s.id)} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
       )}
 
-      {popup?.kind === 'edit' && (
+      {!loading && canEdit && (form === 'new' || editItem) && (
         <SpeciesFormDialog
-          item={popup.item}
-          onSubmit={(input) => handleEdit(popup.item, input)}
-          onClose={() => setPopup(null)}
+          item={editItem}
+          onClose={() => setForm(null)}
+          onSaved={(saved, created) => {
+            reload();
+            setMessage(t(created ? 'speciesPage.addedMsg' : 'speciesPage.updatedMsg', { name: saved.name }));
+          }}
         />
       )}
-    </div>
+      {openItem && !form && (
+        <SpeciesDetailsDialog
+          item={openItem}
+          onClose={() => setOpenId(null)}
+          onEdit={canEdit ? () => setForm(String(openItem.id)) : undefined}
+        />
+      )}
+    </PageBody>
   );
 }
