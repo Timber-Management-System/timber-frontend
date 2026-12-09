@@ -20,6 +20,9 @@ const MARGIN = 40;
 const CONTENT_WIDTH = A4.width - MARGIN * 2;
 const FOOTER_SPACE = 34;
 
+/** Small-caps style labels, but units keep their case ("m³" must not become "M³"). */
+const caps = (text: string) => text.toUpperCase().replace(/M([²³])/g, 'm$1');
+
 export interface PdfColumn {
   label: string;
   /** Share of the table width (0–1). Columns without one share what is left. */
@@ -101,7 +104,7 @@ export class PdfDocument {
         const x = MARGIN + c * colWidth;
         this.font(8, 700);
         this.ctx.fillStyle = this.theme.muted;
-        this.ctx.fillText(label.toUpperCase(), x, this.y + 9);
+        this.ctx.fillText(caps(label), x, this.y + 9);
         this.font(10.5, 600);
         this.ctx.fillStyle = this.theme.text;
         this.wrap(value || '—', x, this.y + 23, colWidth - 12, 14);
@@ -149,7 +152,7 @@ export class PdfDocument {
       if (kind !== 'head' && this.y + height > A4.height - MARGIN - FOOTER_SPACE) {
         this.addPage();
         drawRow(
-          columns.map((c) => c.label.toUpperCase()),
+          columns.map((c) => caps(c.label)),
           'head',
         );
         this.font(size, kind === 'body' ? 400 : 700);
@@ -173,7 +176,7 @@ export class PdfDocument {
     };
 
     drawRow(
-      columns.map((c) => c.label.toUpperCase()),
+      columns.map((c) => caps(c.label)),
       'head',
     );
     rows.forEach((row) => drawRow(row, 'body'));
@@ -335,9 +338,34 @@ export class PdfDocument {
         } else {
           line = next;
         }
+        if (this.ctx.measureText(line.trimEnd()).width > width) {
+          const pieces = this.breakWord(line.trimEnd(), width);
+          out.push(...pieces.slice(0, -1));
+          line = pieces[pieces.length - 1];
+        }
       }
       out.push(line.trimEnd());
     }
+    return out;
+  }
+
+  /** Splits a word wider than the column (a long code or amount) so it never runs into the next column. */
+  private breakWord(word: string, width: number): string[] {
+    const graphemes =
+      typeof Intl.Segmenter === 'function'
+        ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word), (s) => s.segment)
+        : Array.from(word);
+    const out: string[] = [];
+    let piece = '';
+    for (const g of graphemes) {
+      if (piece && this.ctx.measureText(piece + g).width > width) {
+        out.push(piece);
+        piece = g;
+      } else {
+        piece += g;
+      }
+    }
+    out.push(piece);
     return out;
   }
 
