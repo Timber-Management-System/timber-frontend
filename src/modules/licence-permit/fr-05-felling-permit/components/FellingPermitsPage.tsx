@@ -312,7 +312,7 @@ function FellingPermitsRegister() {
                   <span className={tableStyles.strong}>{permit.site}</span>
                   <span className={tableStyles.sub}>{permit.lots.join(', ')}</span>
                 </td>
-                <td>{permit.species.join(', ') || '—'}</td>
+                <td>{permit.species.join(', ') || '-'}</td>
                 <td className={tableStyles.num}>{formatNumber(permit.quotaM3, locale, 3)}</td>
                 <td>
                   <Meter
@@ -324,7 +324,7 @@ function FellingPermitsRegister() {
                 <td className={tableStyles.num}>
                   {formatNumber(Math.max(0, remainingQuota(permit.quotaM3, permit.usedM3)), locale, 3)}
                 </td>
-                <td>{permit.validUntil ? formatDate(permit.validUntil, locale) : '—'}</td>
+                <td>{permit.validUntil ? formatDate(permit.validUntil, locale) : '-'}</td>
                 <td>
                   <Badge tone={STATUS_TONE[s]}>{t(`fellingPermit.status.${s}`)}</Badge>
                 </td>

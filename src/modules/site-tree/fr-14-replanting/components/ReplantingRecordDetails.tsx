@@ -64,7 +64,7 @@ export function ReplantingRecordDetails({
             { label: t('replanting.felledOnLot'), value: felledOnLot },
             { label: t('replanting.fields.responsibleTeam'), value: record.teamName },
             { label: t('replanting.fields.supervisor'), value: record.supervisor },
-            { label: t('replanting.fields.notes'), value: record.notes || '—' },
+            { label: t('replanting.fields.notes'), value: record.notes || '-' },
             {
               label: t('replanting.col.addedBy'),
               value: `${record.createdBy} · ${formatDateTime(record.createdAt, locale)}`,
@@ -76,11 +76,11 @@ export function ReplantingRecordDetails({
         <DetailList
           columns={2}
           items={[
-            { label: t('replanting.fields.survivingCount'), value: record.survivingCount ?? '—' },
+            { label: t('replanting.fields.survivingCount'), value: record.survivingCount ?? '-' },
             { label: t('replanting.col.survival'), value: rate === null ? t('replanting.notChecked') : `${rate}%` },
             {
               label: t('replanting.fields.lastCheckDate'),
-              value: record.lastCheckDate ? formatDate(record.lastCheckDate, locale) : '—',
+              value: record.lastCheckDate ? formatDate(record.lastCheckDate, locale) : '-',
             },
           ]}
         />

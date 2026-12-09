@@ -24,7 +24,7 @@ interface Card {
 
 export function BackupSummaryCards({ summary, isLoading }: BackupSummaryCardsProps) {
   const t = useText();
-  const placeholder = isLoading ? <span className={styles.skeleton} /> : '—';
+  const placeholder = isLoading ? <span className={styles.skeleton} /> : '-';
   const usedPercent =
     summary && summary.storageLimitBytes > 0 ? (summary.storageUsedBytes / summary.storageLimitBytes) * 100 : 0;
 

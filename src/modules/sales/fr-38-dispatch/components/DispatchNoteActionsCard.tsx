@@ -33,7 +33,7 @@ function formatSlashDate(isoDate: string): string {
   if (parts.length === 3) {
     return `${parts[2]} / ${parts[1]} / ${parts[0]}`;
   }
-  return isoDate || "—";
+  return isoDate || "-";
 }
 
 export default function DispatchNoteActionsCard({
@@ -90,8 +90,8 @@ export default function DispatchNoteActionsCard({
           <em style={{ fontStyle: "italic", color: "#1f2924" }}>
             {generatedNote ? generatedNote.noteNumber : "assigned on generation"}
           </em>{" "}
-          | Order: <strong>{orderNo || "—"}</strong> | Delivery:{" "}
-          <strong>{deliveryDate || "—"}</strong>
+          | Order: <strong>{orderNo || "-"}</strong> | Delivery:{" "}
+          <strong>{deliveryDate || "-"}</strong>
         </span>
 
         <span>

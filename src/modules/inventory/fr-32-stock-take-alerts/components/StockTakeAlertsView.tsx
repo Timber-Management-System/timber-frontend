@@ -159,7 +159,7 @@ export function StockTakeAlertsView() {
       t(`stockTake.status.${row.status}`),
       row.countedBy,
       row.countedAt,
-      row.decisionReason ?? '—',
+      row.decisionReason ?? '-',
     ]);
 
     const csvContent = [
@@ -377,7 +377,7 @@ export function StockTakeAlertsView() {
                         }}
                       >
                         <span className={styles.comboboxOptionTitle}>
-                          {session.id} — {session.date}
+                          {session.id} - {session.date}
                         </span>
                         <span className={styles.comboboxOptionSub}>
                           {session.area} • {session.status}
@@ -670,7 +670,7 @@ export function StockTakeAlertsView() {
           <form id={poFormId} onSubmit={handleSubmitPo} className={styles.dialogForm}>
             <TextField
               label={t('stockTake.field.itemCode')}
-              value={`${modal.record.itemCode} — ${modal.record.speciesAndSize}`}
+              value={`${modal.record.itemCode} - ${modal.record.speciesAndSize}`}
               readOnly
             />
             <TextField

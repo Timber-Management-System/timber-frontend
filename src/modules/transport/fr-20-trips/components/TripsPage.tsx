@@ -159,7 +159,7 @@ export function TripsPage() {
               const loaded = trip.logs.length;
               const logsText =
                 loaded === 0
-                  ? '—'
+                  ? '-'
                   : trip.receivedCount !== undefined && trip.receivedCount !== loaded
                     ? `${loaded} / ${trip.receivedCount}`
                     : String(loaded);
@@ -171,9 +171,9 @@ export function TripsPage() {
                   <td>
                     {trip.originSite} → {trip.destinationMill}
                   </td>
-                  <td className={tableStyles.mono}>{trip.permitRef || '—'}</td>
+                  <td className={tableStyles.mono}>{trip.permitRef || '-'}</td>
                   <td className={tableStyles.num}>{logsText}</td>
-                  <td className={tableStyles.num}>{loaded === 0 ? '—' : `${trip.volumeM3.toFixed(1)} m³`}</td>
+                  <td className={tableStyles.num}>{loaded === 0 ? '-' : `${trip.volumeM3.toFixed(1)} m³`}</td>
                   <td>
                     {formatDate(trip.departedAt, locale)}
                     <div className={styles.subText}>{formatTime(trip.departedAt, locale)}</div>

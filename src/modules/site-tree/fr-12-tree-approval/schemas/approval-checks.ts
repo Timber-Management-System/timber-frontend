@@ -71,12 +71,12 @@ export function approvalChecks(input: CheckInput): ApprovalCheck[] {
       key: 'validPermit',
       rule: 'BR-06',
       passed: permitOk,
-      values: { permit: input.permitId || '—', date: permit?.validUntil ?? '—' },
+      values: { permit: input.permitId || '-', date: permit?.validUntil ?? '-' },
     },
     {
       key: 'speciesOnPermit',
       passed: permit !== null && speciesMatches(input.species, permit.species),
-      values: { species: baseSpecies(input.species), allowed: permit?.species.join(', ') || '—' },
+      values: { species: baseSpecies(input.species), allowed: permit?.species.join(', ') || '-' },
     },
     {
       key: 'quotaEnough',

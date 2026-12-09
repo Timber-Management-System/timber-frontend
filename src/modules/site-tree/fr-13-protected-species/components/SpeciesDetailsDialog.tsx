@@ -53,7 +53,7 @@ export function SpeciesDetailsDialog({
               value: <Badge tone={STATUS_TONE[item.status]}>{t(`speciesPage.status.${item.status}`)}</Badge>,
             },
             { label: t('speciesPage.col.authority'), value: t(`speciesPage.authority.${item.authority}`) },
-            { label: t('speciesPage.field.reference'), value: item.reference || '—' },
+            { label: t('speciesPage.field.reference'), value: item.reference || '-' },
             { label: t('speciesPage.col.treesFlagged'), value: item.treesFlagged },
             { label: t('speciesPage.col.updatedAt'), value: formatDate(item.updatedAt, locale) },
             { label: t('speciesPage.col.updatedBy'), value: item.updatedBy },

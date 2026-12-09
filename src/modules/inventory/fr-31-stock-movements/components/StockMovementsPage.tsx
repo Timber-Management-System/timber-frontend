@@ -168,7 +168,7 @@ export function StockMovementsPage() {
                     <td>{copy.movementType[m.type]}</td>
                     <td className={tableStyles.mono}>{m.itemCode}</td>
                     <td>
-                      {m.fromLocation ?? '—'} → {m.toLocation ?? '—'}
+                      {m.fromLocation ?? '-'} → {m.toLocation ?? '-'}
                     </td>
                     <td className={tableStyles.num}>
                       {sq > 0 ? '+' : ''}
@@ -178,7 +178,7 @@ export function StockMovementsPage() {
                       {m.reference && <span className={styles.mono}>{m.reference}</span>}
                       {m.reference && m.reason ? ' · ' : ''}
                       {m.reason}
-                      {!m.reference && !m.reason && '—'}
+                      {!m.reference && !m.reason && '-'}
                       {note && <div className={styles.hint}>{note}</div>}
                     </td>
                     <td>{m.user}</td>
@@ -202,7 +202,7 @@ export function StockMovementsPage() {
                           </Button>
                         </div>
                       ) : (
-                        <div className={`${styles.rowActions} ${styles.hint}`}>—</div>
+                        <div className={`${styles.rowActions} ${styles.hint}`}>-</div>
                       )}
                     </td>
                   </tr>

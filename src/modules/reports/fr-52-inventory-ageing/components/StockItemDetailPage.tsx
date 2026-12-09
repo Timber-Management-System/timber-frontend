@@ -45,7 +45,7 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
     {
       date: '08 Nov 2026',
       movement: 'Produced',
-      from: '—',
+      from: '-',
       to: 'Sawmill A',
       volumeM3: item.quantityM3,
       by: 'Mill manager',

@@ -179,7 +179,7 @@ export function ExportSalesTable({
                 {item.customerName}
               </span>
               <span className={styles.subText}>
-                {[item.speciesGrade, item.container].filter(Boolean).join(' · ') || '—'}
+                {[item.speciesGrade, item.container].filter(Boolean).join(' · ') || '-'}
               </span>
             </td>
             <td>
@@ -190,14 +190,14 @@ export function ExportSalesTable({
                     {item.destinationCountry}
                   </>
                 ) : (
-                  '—'
+                  '-'
                 )}
               </span>
-              <span className={`${styles.subMono} ${styles.nowrap}`}>{item.incoterm || '—'}</span>
+              <span className={`${styles.subMono} ${styles.nowrap}`}>{item.incoterm || '-'}</span>
             </td>
-            <td className={tableStyles.num}>{item.volumeM3 !== undefined ? item.volumeM3.toFixed(2) : '—'}</td>
+            <td className={tableStyles.num}>{item.volumeM3 !== undefined ? item.volumeM3.toFixed(2) : '-'}</td>
             <td className={tableStyles.num}>
-              {item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '—'}
+              {item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '-'}
             </td>
             <td>
               <Badge tone={ORDER_STATUS_TONE[item.orderStatus]}>{t(orderStatusKey(item.orderStatus))}</Badge>
@@ -205,7 +205,7 @@ export function ExportSalesTable({
             <td>
               <Badge tone={DOC_STATUS_TONE[item.documentStatus]}>{t(docStatusKey(item.documentStatus))}</Badge>
             </td>
-            <td className={styles.dateCell}>{item.etd ? formatDate(item.etd, locale) : '—'}</td>
+            <td className={styles.dateCell}>{item.etd ? formatDate(item.etd, locale) : '-'}</td>
             <td className={tableStyles.actions}>
               <RowMenu label={t('common.moreActions', { name: item.reference })} items={actionsFor(item)} />
             </td>

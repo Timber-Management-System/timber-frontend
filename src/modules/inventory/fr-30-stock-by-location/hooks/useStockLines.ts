@@ -43,7 +43,7 @@ export function useStockLines() {
           ? `${input.lengthM.toFixed(1)} m`
           : input.type === 'finished'
             ? input.size.trim()
-            : '—',
+            : '-',
       onHandM3: round(input.qtyM3),
       lowStockM3: input.type === 'finished' ? input.lowStockM3 : 0,
     };

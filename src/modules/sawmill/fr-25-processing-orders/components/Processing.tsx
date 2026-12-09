@@ -667,7 +667,7 @@ export function Dashboard() {
                   </td>
 
                   <td>
-                    {order.date || '—'}
+                    {order.date || '-'}
                   </td>
 
                   <td>
@@ -1143,7 +1143,7 @@ function NewOrderDialog({
           )}
 
 
-          {/* Step 1 — Order Details */}
+          {/* Step 1 - Order Details */}
 
           {step === 0 && (
             <FormSection
@@ -1196,7 +1196,7 @@ function NewOrderDialog({
           )}
 
 
-          {/* Step 2 — Select Logs */}
+          {/* Step 2 - Select Logs */}
 
           {step === 1 && (
             <FormSection
@@ -1354,7 +1354,7 @@ function NewOrderDialog({
           )}
 
 
-          {/* Step 3 — Review */}
+          {/* Step 3 - Review */}
 
           {step === 2 && (
             <FormSection
@@ -1830,7 +1830,7 @@ function ProcessingOrderDialog({
           )}
 
 
-          {/* Step 1 — Order Details */}
+          {/* Step 1 - Order Details */}
 
           {step === 0 && (
             <>
@@ -1860,7 +1860,7 @@ function ProcessingOrderDialog({
           )}
 
 
-          {/* Step 2 — Record Output */}
+          {/* Step 2 - Record Output */}
 
           {step === 1 && (
             <>
@@ -2021,7 +2021,7 @@ function ProcessingOrderDialog({
           )}
 
 
-          {/* Step 3 — Review */}
+          {/* Step 3 - Review */}
 
           {step === 2 && (
             <>

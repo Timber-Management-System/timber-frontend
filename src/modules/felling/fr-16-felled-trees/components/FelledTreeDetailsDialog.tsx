@@ -72,7 +72,7 @@ export function FelledTreeDetailsDialog({
             { label: t('felledTrees.col.permit'), value: <span className={styles.mono}>{record.permitId}</span> },
             {
               label: t('felledTrees.field.workOrder'),
-              value: record.workOrderRef ? <span className={styles.mono}>{record.workOrderRef}</span> : '—',
+              value: record.workOrderRef ? <span className={styles.mono}>{record.workOrderRef}</span> : '-',
             },
             { label: t('felledTrees.field.team'), value: record.fellingTeam },
             { label: t('felledTrees.field.coordinator'), value: record.coordinator },
@@ -99,7 +99,7 @@ export function FelledTreeDetailsDialog({
                 t('felledTrees.view.quotaEarlier')
               ),
             },
-            { label: t('felledTrees.field.remarks'), value: record.remarks || '—' },
+            { label: t('felledTrees.field.remarks'), value: record.remarks || '-' },
           ]}
         />
       </FormSection>

@@ -77,7 +77,7 @@ export function StockDetailsDrawer({ details, onClose, onRecordMovement }: Stock
             <Info label="Total volume" value={formatVolume(record.volume)} />
             <Info label="Grade" value={formatGrade(record.grade)} />
             <Info label="Dimensions" value={record.size} />
-            <Info label="Storage location" value={location?.name ?? '—'} />
+            <Info label="Storage location" value={location?.name ?? '-'} />
             <Info label="Current status" value={<StockStatusBadge status={record.status} />} />
           </dl>
         </section>

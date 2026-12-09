@@ -101,9 +101,9 @@ export function TreeDetailsDialog({
               {tree.latitude}, {tree.longitude}
             </span>,
           ],
-          [t('treeSurvey.field.photo'), tree.photo || '—'],
-          [t('treeSurvey.field.notes'), tree.notes || '—'],
-          [t('treeSurvey.col.surveyedBy'), tree.surveyedBy || '—'],
+          [t('treeSurvey.field.photo'), tree.photo || '-'],
+          [t('treeSurvey.field.notes'), tree.notes || '-'],
+          [t('treeSurvey.col.surveyedBy'), tree.surveyedBy || '-'],
           [t('treeSurvey.view.surveyedAt'), new Date(tree.surveyedAt).toLocaleString()],
         ])}
         <div className={styles.detailMap}>

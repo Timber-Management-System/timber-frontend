@@ -107,7 +107,7 @@ export class PdfDocument {
         this.ctx.fillText(caps(label), x, this.y + 9);
         this.font(10.5, 600);
         this.ctx.fillStyle = this.theme.text;
-        this.wrap(value || '—', x, this.y + 23, colWidth - 12, 14);
+        this.wrap(value || '-', x, this.y + 23, colWidth - 12, 14);
       });
       this.y += height + 4;
     }

@@ -16,7 +16,7 @@ interface AuditEntryDrawerProps {
   onClose: () => void;
 }
 
-const show = (value: string | null) => value ?? '—';
+const show = (value: string | null) => value ?? '-';
 
 export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
   const t = useT();
@@ -83,7 +83,7 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
                     {entry.recordType} <span className="tabular-id">{entry.recordId}</span>
                   </>
                 ) : (
-                  '—'
+                  '-'
                 )}
               </dd>
             </dl>

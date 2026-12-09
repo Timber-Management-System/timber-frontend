@@ -55,7 +55,7 @@ export function DetailsDialog({
         onClose={onClose}
         size="md"
         eyebrow={t('fr23.modal.details.vehicleEyebrow')}
-        title={`${v.regNo} — ${t(`fr23.vehicleType.${v.vehicleType}`)}`}
+        title={`${v.regNo} - ${t(`fr23.vehicleType.${v.vehicleType}`)}`}
         closeLabel={t('common.close')}
         footerStart={
           <Button variant="secondary" onClick={onClose}>
@@ -147,7 +147,7 @@ export function DetailsDialog({
           </div>
           <div>
             <dt>{t('fr23.col.assignedDriver')}</dt>
-            <dd>{drv ? drv.fullName : '—'}</dd>
+            <dd>{drv ? drv.fullName : '-'}</dd>
           </div>
           <div>
             <dt>{t('fr23.recentFuel.col.tripRef')}</dt>
@@ -163,7 +163,7 @@ export function DetailsDialog({
           </div>
           <div>
             <dt>{t('fr23.fuel.col.efficiency')}</dt>
-            <dd className={styles.mono}>{r.efficiencyKmPerL > 0 ? `${r.efficiencyKmPerL} km/L` : '—'}</dd>
+            <dd className={styles.mono}>{r.efficiencyKmPerL > 0 ? `${r.efficiencyKmPerL} km/L` : '-'}</dd>
           </div>
           <div>
             <dt>{t('fr23.recentFuel.col.cost')}</dt>
@@ -203,7 +203,7 @@ export function DetailsDialog({
         </div>
         <div>
           <dt>{t('fr23.col.assignedDriver')}</dt>
-          <dd>{drv ? drv.fullName : '—'}</dd>
+          <dd>{drv ? drv.fullName : '-'}</dd>
         </div>
         <div>
           <dt>{t('fr23.maint.col.odometer')}</dt>

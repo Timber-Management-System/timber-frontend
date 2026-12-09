@@ -44,7 +44,7 @@ function toIntlLocale(locale: string): string {
 /** Formats ISO date-time into compact wireframe style, e.g. "12 Nov 23:00". */
 export function formatRunTimestamp(iso: string, locale = 'en'): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat(toIntlLocale(locale), {
     day: '2-digit',
     month: 'short',
@@ -57,12 +57,12 @@ export function formatRunTimestamp(iso: string, locale = 'en'): string {
 /** Formats YYYY-MM-DD as DD/MM/YYYY to match S-10.3. */
 export function formatIsoDate(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
-  if (!match) return isoDate || '—';
+  if (!match) return isoDate || '-';
   return `${match[3]}/${match[2]}/${match[1]}`;
 }
 
 export function formatPeriodRange(periodStart: string, periodEnd: string): string {
-  if (!periodStart && !periodEnd) return '—';
+  if (!periodStart && !periodEnd) return '-';
   return `${formatIsoDate(periodStart)} – ${formatIsoDate(periodEnd)}`;
 }
 

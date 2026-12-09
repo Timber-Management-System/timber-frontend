@@ -81,13 +81,13 @@ function formatSlashDate(isoDate: string): string {
   if (parts.length === 3) {
     return `${parts[2]} / ${parts[1]} / ${parts[0]}`;
   }
-  return isoDate || "—";
+  return isoDate || "-";
 }
 
 function pdfStr(text: string): string {
   return text
     .replace(/×/g, "x")
-    .replace(/—/g, "-")
+    .replace(/\u2014/g, "-")
     .replace(/•/g, "-")
     .replace(/[^\x20-\x7E]/g, "")
     .replace(/\\/g, "\\\\")

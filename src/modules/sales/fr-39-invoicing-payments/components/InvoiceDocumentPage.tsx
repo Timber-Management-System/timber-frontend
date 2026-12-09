@@ -123,8 +123,8 @@ export function InvoiceDocumentPage({ invoiceId }: { invoiceId: string }) {
             items={[
               { label: t('invoicing.field.date'), value: formatDate(invoice.issueDate, locale) },
               { label: t('invoicing.field.due'), value: formatDate(invoice.dueDate, locale) },
-              { label: t('invoicing.field.order'), value: invoice.orderRef ?? '—' },
-              { label: t('invoicing.field.dispatch'), value: invoice.dispatchRef ?? '—' },
+              { label: t('invoicing.field.order'), value: invoice.orderRef ?? '-' },
+              { label: t('invoicing.field.dispatch'), value: invoice.dispatchRef ?? '-' },
               {
                 label: t('invoicing.field.status'),
                 value: <Badge tone={INVOICE_TONE[status]}>{t(`invoicing.status.${status}`)}</Badge>,
@@ -294,7 +294,7 @@ export function ReceiptDocumentPage({ paymentId }: { paymentId: string }) {
           items={[
             { label: t('invoicing.field.date'), value: formatDate(payment.date, locale) },
             { label: t('invoicing.field.method'), value: t(`invoicing.method.${payment.method}`) },
-            { label: t('invoicing.field.reference'), value: payment.reference ?? '—' },
+            { label: t('invoicing.field.reference'), value: payment.reference ?? '-' },
             { label: t('invoicing.field.status'), value: t(`invoicing.paymentStatus.${payment.status}`) },
           ]}
         />

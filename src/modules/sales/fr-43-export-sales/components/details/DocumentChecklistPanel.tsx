@@ -148,7 +148,7 @@ export function DocumentChecklistPanel({
                     )}
                   </td>
 
-                  <td className={tableStyles.mono}>{doc.number ?? '—'}</td>
+                  <td className={tableStyles.mono}>{doc.number ?? '-'}</td>
                   <td>{doc.issuedBy}</td>
 
                   <td>
@@ -239,7 +239,7 @@ export function DocumentChecklistPanel({
                         {t('exportSales.lockedDuringRevision')}
                       </span>
                     ) : (
-                      <span className={styles.muted}>—</span>
+                      <span className={styles.muted}>-</span>
                     )}
                   </td>
 

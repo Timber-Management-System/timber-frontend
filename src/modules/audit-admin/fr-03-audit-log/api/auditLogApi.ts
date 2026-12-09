@@ -95,7 +95,7 @@ async function exportFromMock(filters: AuditFilters): Promise<Blob> {
       entry.recordId,
       entry.summary,
       entry.reason,
-      entry.changes.map((c) => `${c.field}: ${c.oldValue ?? '—'} → ${c.newValue ?? '—'}`).join('; '),
+      entry.changes.map((c) => `${c.field}: ${c.oldValue ?? '-'} → ${c.newValue ?? '-'}`).join('; '),
     ]
       .map(csvCell)
       .join(','),

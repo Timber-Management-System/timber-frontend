@@ -152,7 +152,7 @@
   outline-offset: 2px;
 }
 
-/* Main table card — overflow visible prevents RowMenu clipping on last row */
+/* Main table card - overflow visible prevents RowMenu clipping on last row */
 
 .muted {
   color: var(--tt-text-muted);
@@ -977,7 +977,7 @@
   white-space: nowrap;
 }
 
-/* Office document fallback card — design tokens only */
+/* Office document fallback card - design tokens only */
 .previewFallback {
   display: flex;
   flex-direction: column;

@@ -160,12 +160,12 @@ function CaseDetail({ caseId }: { caseId: string }) {
                     </span>
                   ),
                 },
-                { label: t('returns.field.invoice'), value: invoice?.number ?? '—' },
-                { label: t('returns.field.order'), value: c.orderRef ?? '—' },
-                { label: t('returns.field.assigned'), value: c.assignedTo ?? '—' },
+                { label: t('returns.field.invoice'), value: invoice?.number ?? '-' },
+                { label: t('returns.field.order'), value: c.orderRef ?? '-' },
+                { label: t('returns.field.assigned'), value: c.assignedTo ?? '-' },
                 {
                   label: t('returns.field.contact'),
-                  value: customer ? `${customer.contactName} · ${customer.phone}` : '—',
+                  value: customer ? `${customer.contactName} · ${customer.phone}` : '-',
                 },
               ]}
             />
@@ -321,7 +321,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
                         {creditNote.number} · {lkr(creditNote.amount)}
                       </Link>
                     ) : (
-                      '—'
+                      '-'
                     ),
                   },
                 ]}
@@ -431,7 +431,7 @@ function CaseDetail({ caseId }: { caseId: string }) {
               ? t('returns.approve.creditText', { amount: lkr(c.resolution.amount), invoice: invoice?.number ?? '' })
               : t('returns.approve.stockText', {
                   type: t(`returns.resolutionType.${c.resolution.type}`),
-                  condition: c.inspection ? t(`returns.condition.${c.inspection.condition}`) : '—',
+                  condition: c.inspection ? t(`returns.condition.${c.inspection.condition}`) : '-',
                 })
           }
           confirmLabel={t(popup === 'approve' ? 'returns.approve.action' : 'common.reject')}

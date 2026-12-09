@@ -4,7 +4,7 @@ import { initialTrips, logs } from './mockReceivingData';
 
 
 // ==================================================
-// FR-24 — Log Receiving API
+// FR-24 - Log Receiving API
 // ==================================================
 
 

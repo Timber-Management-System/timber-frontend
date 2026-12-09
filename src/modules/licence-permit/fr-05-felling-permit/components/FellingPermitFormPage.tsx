@@ -414,23 +414,23 @@ export function FellingPermitFormPage({ permitId }: { permitId?: string }) {
                     items={[
                       {
                         label: t('fellingPermit.field.permitNo'),
-                        value: <span className={styles.mono}>{values.permitNo || '—'}</span>,
+                        value: <span className={styles.mono}>{values.permitNo || '-'}</span>,
                       },
-                      { label: t('fellingPermit.field.licence'), value: values.licenceNo || '—' },
+                      { label: t('fellingPermit.field.licence'), value: values.licenceNo || '-' },
                       {
                         label: t('fellingPermit.field.site'),
                         value: values.site
                           ? `${values.site}${values.lots.length ? ` · ${values.lots.join(', ')}` : ''}`
-                          : '—',
+                          : '-',
                       },
-                      { label: t('fellingPermit.field.species'), value: values.species.join(', ') || '—' },
-                      { label: t('fellingPermit.field.quota'), value: values.quotaM3 ? `${values.quotaM3} m³` : '—' },
+                      { label: t('fellingPermit.field.species'), value: values.species.join(', ') || '-' },
+                      { label: t('fellingPermit.field.quota'), value: values.quotaM3 ? `${values.quotaM3} m³` : '-' },
                       {
                         label: t('fellingPermit.field.valid'),
                         value:
                           values.validFrom && values.validUntil
                             ? `${formatDate(values.validFrom, locale)} – ${formatDate(values.validUntil, locale)}`
-                            : '—',
+                            : '-',
                       },
                     ]}
                   />

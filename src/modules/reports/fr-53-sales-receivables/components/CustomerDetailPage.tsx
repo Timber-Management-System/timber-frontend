@@ -232,7 +232,7 @@ export function CustomerDetailPage({ customerId }: { customerId: string }) {
                 <td>{o.summary}</td>
                 <td className={tableStyles.num}>{m3(o.quantityM3)}</td>
                 <td className={tableStyles.num}>{lkr(o.amount)}</td>
-                <td className={tableStyles.mono}>{o.invoiceId ? numberOf(o.invoiceId) : '—'}</td>
+                <td className={tableStyles.mono}>{o.invoiceId ? numberOf(o.invoiceId) : '-'}</td>
                 <td>
                   <Badge tone={o.status === 'CANCELLED' ? 'neutral' : o.status === 'DELIVERED' ? 'ok' : 'warn'}>
                     {t(`salesReport.order.${o.status}`)}

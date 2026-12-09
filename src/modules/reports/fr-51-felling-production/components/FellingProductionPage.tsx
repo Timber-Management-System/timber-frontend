@@ -336,7 +336,7 @@ export function FellingProductionPage() {
                       {m3(c.run.outputM3)}
                       <span className={tableStyles.sub}>{t(`fellingReport.bark.${c.run.outputBasis}`)}</span>
                     </td>
-                    <td>{c.check.ok ? <Badge tone={tone(c.yieldPct)}>{pct(c.yieldPct)}</Badge> : '—'}</td>
+                    <td>{c.check.ok ? <Badge tone={tone(c.yieldPct)}>{pct(c.yieldPct)}</Badge> : '-'}</td>
                     <td className={styles.reasonCell}>
                       {c.check.ok ? (
                         <Badge tone="ok">{t('fellingReport.counted')}</Badge>

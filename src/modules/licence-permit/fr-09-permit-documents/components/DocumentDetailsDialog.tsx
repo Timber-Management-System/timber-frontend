@@ -89,7 +89,7 @@ export function DocumentDetailsDialog({
         </span>
       ),
     ],
-    [t('permitDocs.field.uploaded'), `${formatDate(doc.uploadedAt, locale)} — ${doc.uploadedBy}`],
+    [t('permitDocs.field.uploaded'), `${formatDate(doc.uploadedAt, locale)} - ${doc.uploadedBy}`],
     [
       t('permitDocs.field.retentionStatus'),
       <span key="status" className={styles.inlineBadges}>

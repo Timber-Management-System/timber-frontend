@@ -59,7 +59,7 @@ export function SessionsTab({
   const totalHours = rows.reduce((sum, s) => sum + (sessionHours(s, downtime) ?? 0), 0);
   const totalDowntime = rows.reduce((sum, s) => sum + downtimeHours(s, downtime), 0);
   const active = rows.filter((s) => s.status === 'running').length;
-  const time = (iso: string | null) => (iso ? formatTime(iso, locale) : '—');
+  const time = (iso: string | null) => (iso ? formatTime(iso, locale) : '-');
 
   return (
     <>
@@ -69,14 +69,14 @@ export function SessionsTab({
           {
             id: 'hours',
             label: t('machines.tile.hours'),
-            value: rows.length ? formatHours(totalHours) : '—',
+            value: rows.length ? formatHours(totalHours) : '-',
             icon: 'clock',
             hint: t('machines.tile.hoursHint'),
           },
           {
             id: 'downtime',
             label: t('machines.tile.downtime'),
-            value: rows.length ? formatHours(totalDowntime) : '—',
+            value: rows.length ? formatHours(totalDowntime) : '-',
             icon: 'warning',
             tone: totalDowntime > 0 ? 'warn' : undefined,
             hint: t('machines.tile.downtimeHint'),
@@ -165,7 +165,7 @@ export function SessionsTab({
                 <td>{s.operator}</td>
                 <td className={tableStyles.mono}>{s.orderId}</td>
                 <td>{`${time(s.startAt)} – ${time(s.endAt)}`}</td>
-                <td className={tableStyles.num}>{hours === null ? '—' : formatHours(hours)}</td>
+                <td className={tableStyles.num}>{hours === null ? '-' : formatHours(hours)}</td>
                 <td className={tableStyles.num}>{formatHours(downtimeHours(s, downtime))}</td>
                 <td>
                   <Badge tone={s.status === 'running' ? 'ok' : 'neutral'}>{t(`machines.session.${s.status}`)}</Badge>

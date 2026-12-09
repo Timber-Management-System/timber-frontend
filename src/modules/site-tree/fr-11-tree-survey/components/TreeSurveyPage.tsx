@@ -437,7 +437,7 @@ export function TreeSurveyPage() {
                 <td className={tableStyles.num}>{r.height}</td>
                 <td className={tableStyles.num}>{r.volume.toFixed(2)}</td>
                 <td>
-                  {r.surveyedBy || '—'}
+                  {r.surveyedBy || '-'}
                   <span className={tableStyles.sub}>{formatDate(r.surveyedAt, locale)}</span>
                 </td>
                 <td>

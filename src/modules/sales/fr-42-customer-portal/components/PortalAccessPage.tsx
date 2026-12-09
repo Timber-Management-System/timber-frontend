@@ -174,13 +174,13 @@ export function PortalAccessPage() {
                     </span>
                   </td>
                   <td>
-                    {r.contactEmail || '—'}
+                    {r.contactEmail || '-'}
                     <span className={tableStyles.sub}>{r.contactName}</span>
                   </td>
                   <td>
                     <Badge tone={ACCESS_TONE[r.portalAccess]}>{t(`portal.access.${r.portalAccess}`)}</Badge>
                   </td>
-                  <td>{r.portalInvitedAt ? formatDate(toCompanyDate(r.portalInvitedAt), locale) : '—'}</td>
+                  <td>{r.portalInvitedAt ? formatDate(toCompanyDate(r.portalInvitedAt), locale) : '-'}</td>
                   <td className={tableStyles.actions}>
                     {canManage && <RowMenu label={t('common.moreActions', { name: r.name })} items={actions(r)} />}
                   </td>

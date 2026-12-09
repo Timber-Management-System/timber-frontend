@@ -117,7 +117,7 @@ export function IndividualLogCostDetailsView({ selectedLogId }: IndividualLogCos
             <select id="log-select" value={selectedLog.id} onChange={(event) => handleLogChange(event.target.value)}>
               {logs.map((log) => (
                 <option key={log.id} value={log.id}>
-                  {log.id} — {log.species}
+                  {log.id} - {log.species}
                 </option>
               ))}
             </select>

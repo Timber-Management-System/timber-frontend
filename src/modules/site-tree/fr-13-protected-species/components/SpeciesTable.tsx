@@ -230,11 +230,11 @@ export function SpeciesTable() {
                   <button type="button" className={tableStyles.ref} onClick={() => setOpenId(String(s.id))}>
                     {s.name}
                   </button>
-                  <span className={[tableStyles.sub, styles.latin].join(' ')}>{s.scientificName || '—'}</span>
+                  <span className={[tableStyles.sub, styles.latin].join(' ')}>{s.scientificName || '-'}</span>
                 </td>
                 <td>
                   {t(`speciesPage.authority.${s.authority}`)}
-                  <span className={tableStyles.sub}>{s.reference || '—'}</span>
+                  <span className={tableStyles.sub}>{s.reference || '-'}</span>
                 </td>
                 <td className={tableStyles.num}>{s.treesFlagged}</td>
                 <td>

@@ -379,7 +379,7 @@ export function StorageLocationsPage() {
                 {selectedZone.name} · {selectedZone.subtitle}
               </h2>
               <p className={styles.zoneOverviewDesc}>
-                <strong>{selectedZone.type}</strong> — {selectedZone.description}
+                <strong>{selectedZone.type}</strong> - {selectedZone.description}
               </p>
             </div>
           </div>
@@ -624,7 +624,7 @@ export function StorageLocationsPage() {
                       <td>{item.type}</td>
                       <td className={tableStyles.strong}>{item.species}</td>
                       <td>
-                        {item.grade !== '—' && item.grade !== 'N/A'
+                        {item.grade !== '-' && item.grade !== 'N/A'
                           ? `Gr ${item.grade} · ${item.size}`
                           : item.size}
                       </td>

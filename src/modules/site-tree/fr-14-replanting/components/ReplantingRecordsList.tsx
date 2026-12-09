@@ -203,7 +203,7 @@ export function ReplantingRecordsList() {
           {
             id: 'survival',
             label: t('replanting.tile.survival'),
-            value: survivalAll === null ? '—' : `${survivalAll}%`,
+            value: survivalAll === null ? '-' : `${survivalAll}%`,
             icon: 'check',
             tone: survivalAll !== null && survivalAll < SURVIVAL_WARN ? 'warn' : undefined,
             hint: t('replanting.tile.survivalHint', { count: checked.length }),
@@ -348,7 +348,7 @@ export function ReplantingRecordsList() {
                   <td className={tableStyles.num}>
                     {rate === null ? (
                       <span className={styles.muted}>
-                        {r.status === 'COMPLETED' ? t('replanting.notChecked') : '—'}
+                        {r.status === 'COMPLETED' ? t('replanting.notChecked') : '-'}
                       </span>
                     ) : (
                       <Badge tone={rate < SURVIVAL_WARN ? 'warn' : 'ok'}>{`${rate}%`}</Badge>

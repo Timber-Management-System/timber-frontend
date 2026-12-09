@@ -2,7 +2,7 @@
 
 /**
  * FR-10 · S-03.2 Register / edit site – popup with steps (approved layout from docs/templates/fr-module):
- *   (1) Site details ——— (2) Location ——— (3) Review
+ *   (1) Site details --- (2) Location --- (3) Review
  * "Continue" checks only the current step; the last step saves.
  * Large inputs and buttons so it also works on a phone in the field (WR-01).
  */
@@ -152,16 +152,16 @@ export function SiteLotFormDialog({
   }
 
   const review: [string, string][] = [
-    [t('siteLot.field.siteName'), values.siteName || '—'],
-    [t('siteLot.field.lotNumber'), values.lotNumber || '—'],
-    [t('siteLot.field.district'), values.district || '—'],
-    [t('siteLot.field.gnDivision'), values.gnDivision || '—'],
-    [t('siteLot.field.owner'), values.owner || '—'],
+    [t('siteLot.field.siteName'), values.siteName || '-'],
+    [t('siteLot.field.lotNumber'), values.lotNumber || '-'],
+    [t('siteLot.field.district'), values.district || '-'],
+    [t('siteLot.field.gnDivision'), values.gnDivision || '-'],
+    [t('siteLot.field.owner'), values.owner || '-'],
     [t('siteLot.field.ownershipType'), t(`siteLot.ownership.${values.ownershipType}`)],
-    [t('siteLot.field.area'), values.area || '—'],
-    [t('siteLot.field.linkedPermit'), values.permit || '—'],
-    [t('siteLot.field.accessNotes'), values.accessNotes || '—'],
-    [t('siteLot.col.gps'), values.latitude && values.longitude ? `${values.latitude}, ${values.longitude}` : '—'],
+    [t('siteLot.field.area'), values.area || '-'],
+    [t('siteLot.field.linkedPermit'), values.permit || '-'],
+    [t('siteLot.field.accessNotes'), values.accessNotes || '-'],
+    [t('siteLot.col.gps'), values.latitude && values.longitude ? `${values.latitude}, ${values.longitude}` : '-'],
   ];
 
   return (

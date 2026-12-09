@@ -204,7 +204,7 @@ export function StockByLocationPage() {
                     <td className={tableStyles.mono}>{i.code}</td>
                     <td>{copy.itemType[i.type]}</td>
                     <td>{i.species}</td>
-                    <td>{i.grade ?? '—'}</td>
+                    <td>{i.grade ?? '-'}</td>
                     <td>{i.size}</td>
                     <td>{i.location}</td>
                     <td className={tableStyles.num}>{fmt(i.onHandM3)}</td>

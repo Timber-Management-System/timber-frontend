@@ -376,7 +376,7 @@ export const DASHBOARDS: Record<DashboardId, Dashboard> = {
             'LIC-002',
             badge('Licence expires in 28 days', 'warn'),
             '15 Dec 2026',
-            '—',
+            '-',
             link('Renew', '/licence-permit/company-licence'),
           ],
         ],
@@ -436,7 +436,7 @@ export const DASHBOARDS: Record<DashboardId, Dashboard> = {
         columns: ['Trip', 'From', 'Logs', 'ETA', 'Status'],
         rows: [
           ['TRP-015', 'Site B', '28', '11:30', badge('In transit', 'warn')],
-          ['TRP-016', 'Site A', '—', '15:00', badge('Planned', 'neutral')],
+          ['TRP-016', 'Site A', '-', '15:00', badge('Planned', 'neutral')],
         ],
       },
       {
@@ -816,8 +816,8 @@ export const DASHBOARDS: Record<DashboardId, Dashboard> = {
         viewAllHref: '/sawmill/processing-orders',
         columns: ['Order', 'Input', 'Machine', 'Operator', 'Yield', 'Status'],
         rows: [
-          ['PO-061', '7.40 m³ Teak', 'Band saw 1', 'M. Rathnayake', '—', badge('In progress', 'warn')],
-          ['PO-062', '1.23 m³ Teak', 'Band saw 1', 'M. Rathnayake', '—', badge('Planned', 'neutral')],
+          ['PO-061', '7.40 m³ Teak', 'Band saw 1', 'M. Rathnayake', '-', badge('In progress', 'warn')],
+          ['PO-062', '1.23 m³ Teak', 'Band saw 1', 'M. Rathnayake', '-', badge('Planned', 'neutral')],
           ['PO-060', '5.10 m³ Mahogany', 'Band saw 2', 'J. Silva', '61%', badge('Completed', 'ok')],
         ],
       },
