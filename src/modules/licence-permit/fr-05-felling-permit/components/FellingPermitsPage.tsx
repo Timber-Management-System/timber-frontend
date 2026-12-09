@@ -71,13 +71,14 @@ function FellingPermitsRegister() {
 
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState('');
-  const [query, setQuery] = useState('');
+  const params = useSearchParams();
+  // ?q=FP-2026-005 opens the list already searched for that permit (links from reports, FR-50).
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [quick, setQuick] = useState<QuickFilter>('ALL');
   const [status, setStatus] = useState<PermitDisplayStatus | ''>('');
   const [species, setSpecies] = useState('');
 
   // Coming back from the form page (?saved=FP-2026-007&as=draft): confirm what was saved.
-  const params = useSearchParams();
   const savedRef = params.get('saved');
   const flash =
     message ||

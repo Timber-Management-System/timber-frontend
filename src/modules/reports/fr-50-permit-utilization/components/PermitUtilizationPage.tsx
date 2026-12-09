@@ -48,6 +48,16 @@ const OUTLOOK_TONE: Record<Outlook, BadgeTone> = {
   CLOSED: 'neutral',
 };
 
+/** Where a permit or licence number leads: its own register, searched for it when the page supports ?q=. */
+const fellingPermitHref = (reference: string) => `/licence-permit/felling-permit?q=${encodeURIComponent(reference)}`;
+const DOCUMENT_PAGES = {
+  COMPANY_LICENCE: '/licence-permit/company-licence',
+  TRANSPORT_PERMIT: '/licence-permit/transport-permit',
+} as const;
+function documentHref(kind: string, reference: string): string {
+  return kind in DOCUMENT_PAGES ? DOCUMENT_PAGES[kind as keyof typeof DOCUMENT_PAGES] : fellingPermitHref(reference);
+}
+
 export function PermitUtilizationPage() {
   const t = useT();
   const locale = useLocale();
@@ -257,7 +267,9 @@ export function PermitUtilizationPage() {
                         }
                       >
                         <td>
-                          <span className={tableStyles.ref}>{r.permit.reference}</span>
+                          <Link className={tableStyles.ref} href={fellingPermitHref(r.permit.reference)}>
+                            {r.permit.reference}
+                          </Link>
                           <span className={tableStyles.sub}>
                             {r.permit.siteName} · {r.permit.species.join(', ')}
                           </span>
@@ -316,7 +328,9 @@ export function PermitUtilizationPage() {
                   return (
                     <tr key={d.id} className={b.tone === 'crit' ? tableStyles.rowCrit : undefined}>
                       <td>
-                        <span className={tableStyles.ref}>{d.reference}</span>
+                        <Link className={tableStyles.ref} href={documentHref(d.kind, d.reference)}>
+                          {d.reference}
+                        </Link>
                         <span className={tableStyles.sub}>{t(`permitReport.kind.${d.kind}`)}</span>
                       </td>
                       <td>{d.holder}</td>
