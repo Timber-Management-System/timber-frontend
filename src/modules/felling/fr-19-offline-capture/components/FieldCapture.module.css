@@ -13,14 +13,6 @@
   margin-bottom: 16px;
 }
 
-.mono {
-  font-family: var(--font-mono);
-}
-
-.right {
-  text-align: right;
-}
-
 .cardTitle {
   margin: 0;
   color: var(--tt-text-primary);
@@ -375,22 +367,19 @@
   background: var(--tt-surface-subtle);
 }
 
-.savedItem > span,
-.mobileCell {
+.savedItem > span {
   display: flex;
   flex-direction: column;
   min-width: 0;
   gap: 2px;
 }
 
-.savedItem strong,
-.mobileCell strong {
+.savedItem strong {
   color: var(--tt-text-primary);
   font-size: var(--text-sm);
 }
 
-.savedItem small,
-.mobileCell small {
+.savedItem small {
   color: var(--tt-text-muted);
   font-size: var(--text-xs);
 }
@@ -449,48 +438,6 @@
 .tableCard > p {
   padding: 32px 16px;
   text-align: center;
-}
-
-.tableWrap {
-  position: relative;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.table th,
-.table td {
-  padding: 12px 16px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  vertical-align: middle;
-}
-
-.table thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-.table tbody tr:hover td {
-  background: var(--tt-surface-subtle);
-}
-
-.table input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--tt-green-500);
-}
-
-.checkCol {
-  width: 44px;
 }
 
 .howCard {
@@ -708,8 +655,6 @@
   gap: 10px;
 }
 
-.mobileCell,
-.mobileInline,
 .mobileOnlyBlock,
 .mobileActions,
 .bottomNav {
@@ -752,18 +697,8 @@
   .sectionTabs,
   .kindTabs,
   .desktopOnly,
-  .desktopInline,
-  .desktopOnlyBlock,
-  .mobileHidden {
+  .desktopOnlyBlock {
     display: none;
-  }
-
-  .mobileCell {
-    display: flex;
-  }
-
-  .mobileInline {
-    display: inline;
   }
 
   .mobileOnlyBlock {
@@ -810,15 +745,6 @@
     font-size: var(--text-lg);
   }
 
-  .table th,
-  .table td {
-    padding: 10px 8px;
-  }
-
-  .checkCol {
-    display: none;
-  }
-
   .valueGrid {
     gap: 8px;
   }
@@ -845,4 +771,17 @@
     background: var(--tt-surface-card);
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+
+/* The queue's select box sits in front of the record type (the first cell names the card on phones). */
+.selectCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.selectCell input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--tt-green-700);
 }
