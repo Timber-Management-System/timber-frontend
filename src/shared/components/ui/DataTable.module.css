@@ -71,6 +71,8 @@
 .actions {
   width: 56px;
   text-align: right;
+  /* Two or three row buttons stay side by side; the column grows to fit them. */
+  white-space: nowrap;
 }
 
 .ref {
