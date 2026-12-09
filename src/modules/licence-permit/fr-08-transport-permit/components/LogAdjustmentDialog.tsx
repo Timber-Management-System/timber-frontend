@@ -5,7 +5,9 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
+import { TextAreaField } from '@/shared/components/ui/TextAreaField';
 import { TextField } from '@/shared/components/ui/TextField';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { logTransportPermitAdjustment } from '../api/transport-permit.api';
 import type { TransportPermit } from '../types/transport-permit.types';
@@ -13,16 +15,21 @@ import type { TransportPermit } from '../types/transport-permit.types';
 import styles from './TransportPermitsPage.module.css';
 
 const FORM_ID = 'fr08-log-adjustment-form';
+const MIN_REASON = 10;
 
+/** BR-09: an issued permit is never edited or deleted; a correction is added with its reason. */
 export function LogAdjustmentDialog({
   permit,
+  actorName,
   onClose,
   onSaved,
 }: {
   permit: TransportPermit;
+  actorName: string;
   onClose: () => void;
   onSaved: (updated: TransportPermit) => void;
 }) {
+  const t = useT();
   const [volumeM3, setVolumeM3] = useState(String(permit.volumeM3));
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
@@ -32,25 +39,18 @@ export function LogAdjustmentDialog({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const trimmedReason = reason.trim();
-    const volNum = Number(volumeM3.replace(/m³|m3/gi, '').trim());
-
-    let hasErr = false;
-    if (!trimmedReason) {
-      setReasonError('Adjustment reason is required for the BR-09 audit trail.');
-      hasErr = true;
-    }
-    if (!Number.isFinite(volNum) || volNum <= 0) {
-      setVolumeError('Enter a valid volume greater than 0 m³.');
-      hasErr = true;
-    }
-    if (hasErr) return;
+    const trimmed = reason.trim();
+    const volume = Number(volumeM3.replace(/m³|m3/gi, '').trim());
+    const rErr = trimmed.length < MIN_REASON ? t('transportPermit.error.reason', { n: MIN_REASON }) : '';
+    const vErr = !Number.isFinite(volume) || volume <= 0 ? t('transportPermit.error.volume') : '';
+    setReasonError(rErr);
+    setVolumeError(vErr);
+    if (rErr || vErr) return;
 
     setSaving(true);
     setFailed(false);
     try {
-      const updated = await logTransportPermitAdjustment(permit.id, trimmedReason, volNum);
-      onSaved(updated);
+      onSaved(await logTransportPermitAdjustment(permit.id, trimmed, volume, actorName));
     } catch {
       setFailed(true);
     } finally {
@@ -63,27 +63,26 @@ export function LogAdjustmentDialog({
       open
       onClose={onClose}
       size="sm"
-      eyebrow="BR-09 · IMMUTABLE AUDIT ADJUSTMENT"
-      title={`Log Adjustment · ${permit.permitId}`}
-      description="Records tied to a permit cannot be deleted. Enter the corrected volume and reason to append an immutable adjustment entry."
-      closeLabel="Close"
+      eyebrow={permit.permitId}
+      title={t('transportPermit.adjust')}
+      description={t('transportPermit.adjustText')}
+      closeLabel={t('common.close')}
       dismissible={!saving}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button type="submit" form={FORM_ID} loading={saving}>
-            Record Adjustment
+            {t('transportPermit.adjustSave')}
           </Button>
         </>
       }
     >
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className={styles.form}>
-        {failed && <Callout tone="crit">Could not save the adjustment. Please try again.</Callout>}
-
+        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
         <TextField
-          label="Corrected Volume (m³, Smalian Under-Bark)"
+          label={t('transportPermit.adjustVolume')}
           inputMode="decimal"
           value={volumeM3}
           onChange={(e) => {
@@ -94,16 +93,16 @@ export function LogAdjustmentDialog({
           inputClassName={styles.mono}
           required
         />
-
-        <TextField
-          label="Adjustment Reason (BR-09 Audit Log)"
-          placeholder="e.g. Recalculated Smalian under-bark volume at checkpoint verification"
+        <TextAreaField
+          label={t('common.reason')}
+          hint={t('transportPermit.adjustReasonHint')}
           value={reason}
           onChange={(e) => {
             setReason(e.target.value);
             if (reasonError) setReasonError('');
           }}
           error={reasonError}
+          rows={3}
           required
           autoFocus
         />

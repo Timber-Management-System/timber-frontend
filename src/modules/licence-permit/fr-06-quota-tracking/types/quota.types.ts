@@ -42,8 +42,9 @@ export interface FellingEntry {
   /** Permit quota left right after this entry (unchanged for blocked entries). */
   remainingAfterM3: number;
   status: FellingEntryStatus;
-  /** Why the entry was blocked (blocked entries only). */
+  /** Why the entry was blocked (blocked entries only): the server's text, and its code for t(`quota.failure.${code}`). */
   blockedReason?: string;
+  blockedCode?: QuotaErrorCode;
   recordedBy: string;
   /** ISO date-time. */
   recordedAt: string;

@@ -74,7 +74,7 @@ export function StockTakeAlertsView() {
   const newSessionFormId = useId();
   const [newSessionArea, setNewSessionArea] = useState('Yard A & Finished Shed');
   const [newSessionDate, setNewSessionDate] = useState('27 Nov 2026');
-  const [newSessionAssignee, setNewSessionAssignee] = useState('N. Fernando');
+  const [newSessionAssignee, setNewSessionAssignee] = useState('Dilini Fernando');
 
   // Threshold Modal state
   const thresholdFormId = useId();

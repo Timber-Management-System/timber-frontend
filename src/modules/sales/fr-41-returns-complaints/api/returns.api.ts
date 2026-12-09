@@ -6,10 +6,13 @@
  * (FR-40) and the customer portal (FR-42) straight away.
  *
  * TODO: endpoints are not in docs/api/ yet; the paths below are placeholders to confirm with the backend.
- * TODO: restock / re-grade / write-off of returned stock must post an inventory adjustment (FR-31/32, BR-05).
+ * Stock (FR-31): accepted timber in RESTOCK condition goes back into stock when the inspection is
+ * saved; RE-GRADE goes back as grade C once the write-off / re-grade is approved (BR-07); WRITE-OFF
+ * never re-enters stock. Each receipt is a posted ledger movement, so BR-05 and BR-09 hold.
  */
 import { checkCanApprove } from '@/business-rules/br-07-approvals';
 import { checkAdjustmentReason } from '@/business-rules/br-09-no-delete-adjust-only';
+import { postReturnReceipt } from '@/modules/inventory/fr-31-stock-movements';
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError } from '@/shared/lib/mock-store';
@@ -130,7 +133,7 @@ export interface InspectionInput {
 export async function recordInspection(id: string, input: InspectionInput, by: Actor): Promise<LedgerCase> {
   if (!USE_MOCK_API) return api.post<LedgerCase>(`${ENDPOINT}/${id}/inspection`, input);
   await mockDelay();
-  return updateLedger((ledger) => {
+  const saved = updateLedger((ledger) => {
     const c = findCase(ledger, id);
     requireStatus(c, 'INSPECTION');
     const claimed = c.items.reduce((s, i) => s + i.quantityM3, 0);
@@ -144,6 +147,27 @@ export async function recordInspection(id: string, input: InspectionInput, by: A
     };
     c.status = 'OPEN';
     return c;
+  });
+  return input.condition === 'RESTOCK' ? restock(saved, null, by.name) : saved;
+}
+
+/** Puts the accepted timber of a case back into stock (FR-31) and remembers the movement on the case. */
+function restock(c: LedgerCase, grade: string | null, by: string): LedgerCase {
+  const accepted = c.inspection?.acceptedM3 ?? 0;
+  if (!c.inspection || c.inspection.stockMovementId || !(accepted > 0)) return c;
+  const movement = postReturnReceipt({
+    reference: c.ref,
+    description: c.items[0]?.description ?? c.ref,
+    qtyM3: accepted,
+    grade,
+    by,
+    reason: grade ? `Customer return, re-graded to ${grade}` : 'Customer return, back to stock',
+  });
+  if (!movement) return c;
+  return updateLedger((ledger) => {
+    const stored = findCase(ledger, c.id);
+    if (stored.inspection) stored.inspection.stockMovementId = movement.id;
+    return stored;
   });
 }
 
@@ -213,7 +237,7 @@ export async function decideResolution(
   if (!USE_MOCK_API) return api.post<LedgerCase>(`${ENDPOINT}/${id}/resolution/decision`, { decision, note });
   await mockDelay();
   if (decision === 'REJECTED' && !checkAdjustmentReason(note).ok) fail('REASON_REQUIRED');
-  return updateLedger((ledger) => {
+  const decided = updateLedger((ledger) => {
     const c = findCase(ledger, id);
     requireStatus(c, 'AWAITING_APPROVAL');
     if (!c.resolution) fail('WRONG_STATUS', 409);
@@ -239,6 +263,10 @@ export async function decideResolution(
     }
     return c;
   });
+  // A re-grade goes back into stock as grade C only once it is approved.
+  return decision === 'APPROVED' && decided.inspection?.condition === 'REGRADE'
+    ? restock(decided, 'C', by.name)
+    : decided;
 }
 
 /** S-23.7 Reply to customer (external, shown in the portal) or add an internal note. */

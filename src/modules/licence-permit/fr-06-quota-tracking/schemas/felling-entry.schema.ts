@@ -6,6 +6,7 @@ import {
 import { checkDocumentNotExpired } from '../../../../business-rules/br-06-expired-licence-block/index.ts';
 import type { QuotaPermit } from '../types/quota.types.ts';
 
+/** Error values are i18n keys under quota.error.*. */
 /** Raw form values: everything is a string until it is validated. */
 export interface FellingFormValues {
   permitId: string;
@@ -62,17 +63,15 @@ export function validateFellingForm(
 ): FellingFormErrors {
   const errors: FellingFormErrors = {};
 
-  if (!values.permitId || !permit) errors.permitId = 'Select a felling permit.';
-  else if (permit.status !== 'ACTIVE') errors.permitId = 'This permit is not active. Felling cannot be recorded.';
+  if (!values.permitId || !permit) errors.permitId = 'quota.error.permit';
+  else if (permit.status !== 'ACTIVE') errors.permitId = 'quota.error.permitInactive';
 
-  if (!values.species) errors.species = 'Select the timber species.';
-  else if (permit && !permit.species.includes(values.species))
-    errors.species = 'This species is not on the selected permit.';
+  if (!values.species) errors.species = 'quota.error.species';
+  else if (permit && !permit.species.includes(values.species)) errors.species = 'quota.error.speciesNotOnPermit';
 
-  if (!values.fellingDate) errors.fellingDate = 'Enter the felling date.';
-  else if (values.fellingDate > today) errors.fellingDate = 'The felling date cannot be in the future.';
-  else if (permit && values.fellingDate < permit.validFrom)
-    errors.fellingDate = 'The permit was not valid on this date.';
+  if (!values.fellingDate) errors.fellingDate = 'quota.error.date';
+  else if (values.fellingDate > today) errors.fellingDate = 'quota.error.dateFuture';
+  else if (permit && values.fellingDate < permit.validFrom) errors.fellingDate = 'quota.error.dateOutside';
   else if (permit) {
     const valid = checkDocumentNotExpired({
       documentRef: permit.reference,
@@ -83,14 +82,14 @@ export function validateFellingForm(
   }
 
   const logs = values.logCount.trim();
-  if (!/^\d+$/.test(logs) || Number(logs) < 1) errors.logCount = 'Enter a whole number of logs (1 or more).';
-  else if (Number(logs) > 10_000) errors.logCount = 'That number of logs looks wrong. Check and try again.';
+  if (!/^\d+$/.test(logs) || Number(logs) < 1) errors.logCount = 'quota.error.logs';
+  else if (Number(logs) > 10_000) errors.logCount = 'quota.error.logsHigh';
 
   const volume = parseQuantity(values.volumeM3);
-  if (values.volumeM3.trim() === '') errors.volumeM3 = 'Enter the volume to fell.';
-  else if (!Number.isFinite(volume)) errors.volumeM3 = 'Enter a number, for example 12.5.';
-  else if (volume <= 0) errors.volumeM3 = 'The volume must be greater than zero.';
-  else if (hasTooManyDecimals(volume)) errors.volumeM3 = 'Use at most 3 decimal places.';
+  if (values.volumeM3.trim() === '') errors.volumeM3 = 'quota.error.volume';
+  else if (!Number.isFinite(volume)) errors.volumeM3 = 'quota.error.volumeNumber';
+  else if (volume <= 0) errors.volumeM3 = 'quota.error.volumePositive';
+  else if (hasTooManyDecimals(volume)) errors.volumeM3 = 'quota.error.volumeDecimals';
 
   return errors;
 }

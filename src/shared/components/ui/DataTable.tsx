@@ -1,33 +1,134 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import styles from './DataTable.module.css';
+import { Pagination } from './Pagination';
 
 /**
- * The standard list table (same look on every page). Wide tables scroll sideways on phones (WR-01).
- * Use the exported class names for cells: `tableStyles.num` (right-aligned numbers),
- * `tableStyles.mono` (IDs like FP-2026-001), `tableStyles.ref` (an ID button that opens the record),
- * `tableStyles.actions` (the ••• column), `tableStyles.rowCrit` / `rowWarn` (row needs attention).
+ * THE list table: every register and report uses it, so tables look and behave the same everywhere.
  *
- *   <DataTable caption={t('x.title')}><thead>…</thead><tbody>…</tbody></DataTable>
+ *   <DataTable caption={t('x.title')}>
+ *     <thead>…</thead>
+ *     <tbody>{rows.map((r) => <tr key={r.id}>…</tr>)}</tbody>
+ *   </DataTable>
+ *
+ * What you get without extra code:
+ *   - Pages of 10 rows with a pager ("Showing 11–20 of 57", rows per page). Pass `pageSize={false}`
+ *     for short fixed tables (totals, line items on a document). The page goes back to 1 when the
+ *     number of rows changes (e.g. after a filter).
+ *   - Phones (WR-01): each row becomes a card, every cell labelled with its column heading.
+ *     `mobile="scroll"` keeps the sideways-scrolling table instead (wide numeric grids).
+ *   - `empty`: shown in place of the table when there are no rows (use <EmptyState>).
+ *
+ * Cell classes: `tableStyles.num` (right-aligned numbers), `.mono` (IDs like FP-2026-001), `.ref`
+ * (an ID button that opens the record), `.strong`, `.sub` (second line), `.actions` (the ••• column),
+ * row classes `.rowCrit` / `.rowWarn` (row needs attention).
  */
 export { styles as tableStyles };
+
+type Element = ReactElement<{ children?: ReactNode }>;
 
 export function DataTable({
   caption,
   minWidth = 720,
+  pageSize: initialPageSize = 10,
+  mobile = 'cards',
+  empty,
   children,
 }: {
   /** Read by screen readers only. */
   caption: string;
   minWidth?: number;
+  /** Rows per page; `false` shows every row (documents, totals). */
+  pageSize?: number | false;
+  mobile?: 'cards' | 'scroll';
+  /** Shown instead of the table when the body has no rows. */
+  empty?: ReactNode;
   children: ReactNode;
 }) {
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [pageSize, setPageSize] = useState(initialPageSize || 0);
+  const parts = Children.toArray(children).filter(isValidElement) as Element[];
+  const body = parts.find((part) => part.type === 'tbody');
+  const rows = body ? Children.toArray(body.props.children) : [];
+  const total = rows.length;
+
+  // Back to page 1 whenever the number of rows changes (a filter or search ran).
+  const [paging, setPaging] = useState({ page: 1, total });
+  const pages = pageSize ? Math.max(1, Math.ceil(total / pageSize)) : 1;
+  const page = paging.total === total ? Math.min(paging.page, pages) : 1;
+  const paged = Boolean(pageSize) && total > Math.min(pageSize, 10);
+
+  const visible = pageSize && paged ? rows.slice((page - 1) * pageSize, page * pageSize) : rows;
+  const content = parts.map((part) => (part === body ? cloneElement(part, { key: 'tbody' }, visible) : part));
+
+  useMobileLabels(tableRef, mobile === 'cards');
+
+  if (body && total === 0 && empty) return <>{empty}</>;
+
   return (
-    <div className={styles.wrap}>
-      <table className={styles.table} style={{ minWidth }}>
-        <caption className="sr-only">{caption}</caption>
-        {children}
-      </table>
+    <div className={styles.frame}>
+      <div className={[styles.wrap, mobile === 'cards' ? styles.cards : ''].join(' ')}>
+        <table ref={tableRef} className={styles.table} style={{ '--table-min': `${minWidth}px` } as CSSProperties}>
+          <caption className="sr-only">{caption}</caption>
+          {content}
+        </table>
+      </div>
+      {paged && pageSize > 0 && (
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPage={(next) => setPaging({ page: next, total })}
+          onPageSize={(size) => {
+            setPageSize(size);
+            setPaging({ page: 1, total });
+          }}
+          label={caption}
+        />
+      )}
     </div>
   );
+}
+
+/**
+ * Copies each column heading onto its cells as `data-label`, which the phone card layout shows in
+ * front of the value. Watches the table so rows added later (filters, paging, live updates) get labels too.
+ */
+function useMobileLabels(ref: React.RefObject<HTMLTableElement | null>, enabled: boolean) {
+  useEffect(() => {
+    const table = ref.current;
+    if (!enabled || !table) return;
+    const apply = () => {
+      const headings: string[] = [];
+      table.querySelectorAll('thead tr:last-child th').forEach((th) => {
+        const span = (th as HTMLTableCellElement).colSpan || 1;
+        const text = (th.textContent ?? '').trim();
+        for (let i = 0; i < span; i += 1) headings.push(text);
+      });
+      table.querySelectorAll('tbody tr, tfoot tr').forEach((tr) => {
+        let column = 0;
+        Array.from((tr as HTMLTableRowElement).cells).forEach((cell) => {
+          const label = headings[column] ?? '';
+          if (cell.getAttribute('data-label') !== label) cell.setAttribute('data-label', label);
+          column += cell.colSpan || 1;
+        });
+      });
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(table, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [ref, enabled]);
 }

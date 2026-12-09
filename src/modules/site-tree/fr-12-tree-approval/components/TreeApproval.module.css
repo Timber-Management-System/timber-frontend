@@ -1,0 +1,120 @@
+/* FR-12 · Tree approval. The list uses the shared DataTable / FilterBar; tokens only, never hex. */
+.message:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.loading {
+  margin: 0;
+  padding: 32px 16px;
+  color: var(--tt-text-muted);
+  text-align: center;
+}
+
+.muted {
+  margin: 0;
+  color: var(--tt-text-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Previous · 3 of 41 · Next, under the dialog title. */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.position {
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.checks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid;
+  border-radius: var(--radius-control);
+}
+
+.pass {
+  border-color: var(--ok-line);
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.fail {
+  border-color: var(--crit-line);
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
+.checkIcon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.rule {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  opacity: 0.85;
+}
+
+.hint {
+  margin: 10px 0 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.history {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.history li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.historyWhat {
+  display: grid;
+  gap: 2px;
+  color: var(--tt-text-primary);
+}
+
+.historyNote {
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.historyWhen {
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}

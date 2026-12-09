@@ -1,14 +1,19 @@
-.wrap {
-  position: relative;
-  overflow-x: auto;
+.frame {
+  overflow: hidden;
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-card);
   background: var(--tt-surface-card);
   box-shadow: var(--shadow-card);
 }
 
+.wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
 .table {
   width: 100%;
+  min-width: var(--table-min, 720px);
   border-collapse: collapse;
   text-align: left;
 }
@@ -98,4 +103,113 @@
 
 .rowWarn td:first-child {
   box-shadow: inset 4px 0 0 var(--warn-solid);
+}
+
+/* Phones (WR-01): each row becomes a card; DataTable copies the column heading into data-label. */
+@media (max-width: 640px) {
+  .cards .table {
+    min-width: 0;
+  }
+
+  .cards .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .cards .table,
+  .cards .table tbody,
+  .cards .table tfoot,
+  .cards .table tr,
+  .cards .table td {
+    display: block;
+  }
+
+  .cards .table tr {
+    padding: 12px 14px;
+    border-top: 1px solid var(--tt-divider);
+  }
+
+  .cards .table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .cards .table tbody tr:hover td {
+    background: none;
+  }
+
+  .cards .table td {
+    display: grid;
+    grid-template-columns: minmax(96px, 38%) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 5px 0;
+    border-top: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .cards .table td::before {
+    content: attr(data-label);
+    color: var(--tt-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  /* The first cell is the card's title (name or reference): full width, no label. */
+  .cards .table td:first-child {
+    display: block;
+    padding-bottom: 8px;
+    color: var(--tt-text-primary);
+    font-weight: 600;
+  }
+
+  /* Everything in a cell (value, second line, badge) stays in the value column. */
+  .cards .table td > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .cards .table td:first-child > *,
+  .cards .table td.actions > * {
+    grid-column: auto;
+  }
+
+  .cards .table td:first-child::before,
+  .cards .table td.actions::before,
+  .cards .table td[data-label='']::before,
+  .cards .table td[colspan]::before {
+    content: none;
+  }
+
+  .cards .table td[data-label=''],
+  .cards .table td[colspan] {
+    display: block;
+  }
+
+  /* Row actions sit at the bottom right of the card. */
+  .cards .table td.actions {
+    display: flex;
+    justify-content: flex-end;
+    width: auto;
+    padding-top: 8px;
+  }
+
+  .cards .table .rowCrit td:first-child,
+  .cards .table .rowWarn td:first-child {
+    box-shadow: none;
+  }
+
+  .cards .table tr.rowCrit {
+    box-shadow: inset 4px 0 0 var(--crit-solid);
+  }
+
+  .cards .table tr.rowWarn {
+    box-shadow: inset 4px 0 0 var(--warn-solid);
+  }
 }

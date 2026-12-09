@@ -670,7 +670,7 @@ export function ReconciliationPage() {
         <ConfirmArrivalDialog
           inTransitTrips={inTransitTrips}
           initialTrip={popup.trip}
-          defaultReceiver={user?.fullName ? `${user.fullName}` : 'N. Fernando (Yard Sup)'}
+          defaultReceiver={user?.fullName ? `${user.fullName}` : 'Dilini Fernando (Yard Manager)'}
           onClose={() => setPopup(null)}
           onConfirm={handleConfirmArrival}
         />

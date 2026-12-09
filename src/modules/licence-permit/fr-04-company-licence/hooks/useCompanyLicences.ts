@@ -1,312 +1,122 @@
+'use client';
 
-"use client";
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useSession } from '@/shared/lib/auth/SessionProvider';
 
 import {
-  getCompanyLicences,
+  correctCompanyLicence,
   createCompanyLicence,
-  updateCompanyLicence,
+  getCompanyLicences,
+  licenceErrorKey,
+  renewCompanyLicence,
   uploadLicenceDocument,
-} from "../api/companyLicenceApi";
+} from '../api/companyLicenceApi';
+import type { CompanyLicence, CompanyLicenceFormData, LicenceStatus, LicenceSummary } from '../types/companyLicence';
 
-import type {
-  CompanyLicence,
-  CompanyLicenceFormData,
-  LicenceStatus,
-  LicenceSummary,
-} from "../types/companyLicence";
+export type StatusFilter = '' | LicenceStatus;
 
-type StatusFilter = "all" | LicenceStatus;
+/** Result of a save: `ok`, or the i18n key of the problem. */
+export type SaveResult = { ok: true; licence: CompanyLicence } | { ok: false; errorKey: string };
+
+const URGENCY: Record<LicenceStatus, number> = { expired: 0, 'expiring-soon': 1, active: 2 };
 
 export function useCompanyLicences() {
+  const { user } = useSession();
+  const userName = user?.fullName ?? '';
+  const [licences, setLicences] = useState<CompanyLicence[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<StatusFilter>('');
+  const [type, setType] = useState('');
+  const [authority, setAuthority] = useState('');
 
-  // Licence records state
-  const [licences, setLicences] =
-    useState<CompanyLicence[]>([]);
-
-  const [loading, setLoading] = useState(true);
-
-  const [error, setError] =
-    useState<string | null>(null);
-
-  const [search, setSearch] = useState("");
-
-  const [statusFilter, setStatusFilter] =
-    useState<StatusFilter>("all");
-
-  const [saving, setSaving] = useState(false);
-
-  // Document upload state
-  const [uploading, setUploading] =
-    useState(false);
-
-  // Load company licence records
-  const loadLicences = useCallback(async () => {
-
+  const reload = useCallback(async () => {
+    setLoadFailed(false);
     try {
-
-      setLoading(true);
-      setError(null);
-
-      const data = await getCompanyLicences();
-
-      setLicences(data);
-
+      setLicences(await getCompanyLicences());
     } catch {
-
-      setError("LOAD_LICENCES_FAILED");
-
-    } finally {
-
-      setLoading(false);
-
+      setLoadFailed(true);
     }
-
   }, []);
 
-  // Load records when the component opens
   useEffect(() => {
-
-    let cancelled = false;
-
+    let active = true;
     getCompanyLicences()
-
-      .then((data) => {
-        if (!cancelled) {
-          setLicences(data);
-          setError(null);
-        }
-      })
-
-      .catch(() => {
-        if (!cancelled) {
-          setError("LOAD_LICENCES_FAILED");
-        }
-      })
-
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
-
+      .then((rows) => active && setLicences(rows))
+      .catch(() => active && setLoadFailed(true));
     return () => {
-      cancelled = true;
+      active = false;
     };
-
   }, []);
 
-  // Search and filter licence records
-  const filteredLicences = useMemo(() => {
+  const all = useMemo(() => licences ?? [], [licences]);
 
-    const query = search.trim().toLowerCase();
+  // Most urgent first: expired, then expiring soonest, then the rest by expiry date.
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return all
+      .filter((l) => !status || l.status === status)
+      .filter((l) => !type || l.licenceType === type)
+      .filter((l) => !authority || l.issuingAuthority === authority)
+      .filter(
+        (l) =>
+          !q || [l.licenceNumber, l.issuingAuthority, l.remarks ?? ''].some((text) => text.toLowerCase().includes(q)),
+      )
+      .sort((a, b) => URGENCY[a.status] - URGENCY[b.status] || a.expiryDate.localeCompare(b.expiryDate));
+  }, [all, search, status, type, authority]);
 
-    return licences.filter((licence) => {
+  const summary = useMemo<LicenceSummary>(
+    () => ({
+      total: all.length,
+      active: all.filter((l) => l.status === 'active').length,
+      expiringSoon: all.filter((l) => l.status === 'expiring-soon').length,
+      expired: all.filter((l) => l.status === 'expired').length,
+    }),
+    [all],
+  );
 
-      const matchesSearch =
-        licence.licenceNumber
-          .toLowerCase()
-          .includes(query) ||
+  const authorities = useMemo(() => [...new Set(all.map((l) => l.issuingAuthority))].sort(), [all]);
 
-        licence.licenceType
-          .toLowerCase()
-          .includes(query) ||
-
-        licence.issuingAuthority
-          .toLowerCase()
-          .includes(query);
-
-      const matchesStatus =
-        statusFilter === "all" ||
-        licence.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
-
+  const replace = (licence: CompanyLicence) =>
+    setLicences((rows) => {
+      const list = rows ?? [];
+      return list.some((l) => l.id === licence.id)
+        ? list.map((l) => (l.id === licence.id ? licence : l))
+        : [licence, ...list];
     });
 
-  }, [licences, search, statusFilter]);
-
-  // Calculate summary card values
-  const summary = useMemo<LicenceSummary>(() => {
-
-    return {
-
-      total: licences.length,
-
-      active: licences.filter(
-        (licence) => licence.status === "active"
-      ).length,
-
-      expiringSoon: licences.filter(
-        (licence) =>
-          licence.status === "expiring-soon"
-      ).length,
-
-      expired: licences.filter(
-        (licence) => licence.status === "expired"
-      ).length,
-
-    };
-
-  }, [licences]);
-
-  // Add a new company licence
-  const addLicence = async (
-    data: CompanyLicenceFormData
-  ): Promise<boolean> => {
-
+  const run = async (action: () => Promise<CompanyLicence>): Promise<SaveResult> => {
     try {
-
-      setSaving(true);
-      setError(null);
-
-      const newLicence =
-        await createCompanyLicence(data);
-
-      setLicences((previous) => [
-        ...previous,
-        newLicence,
-      ]);
-
-      return true;
-
-    } catch {
-
-      setError("CREATE_LICENCE_FAILED");
-
-      return false;
-
-    } finally {
-
-      setSaving(false);
-
+      const licence = await action();
+      replace(licence);
+      return { ok: true, licence };
+    } catch (error) {
+      return { ok: false, errorKey: licenceErrorKey(error) };
     }
   };
 
-  // Edit an existing company licence
-  const editLicence = async (
-    id: string,
-    data: CompanyLicenceFormData
-  ): Promise<boolean> => {
-
-    try {
-
-      setSaving(true);
-      setError(null);
-
-      const updatedLicence =
-        await updateCompanyLicence(id, data);
-
-      setLicences((previous) =>
-        previous.map((licence) =>
-          licence.id === id
-            ? updatedLicence
-            : licence
-        )
-      );
-
-      return true;
-
-    } catch {
-
-      setError("UPDATE_LICENCE_FAILED");
-
-      return false;
-
-    } finally {
-
-      setSaving(false);
-
-    }
-  };
-
-  // ========================================
-  // SUPPORTING DOCUMENT MANAGEMENT
-  // ========================================
-
-  // Upload a supporting document
-  const uploadDocument = async (
-    licenceId: string,
-    file: File
-  ): Promise<boolean> => {
-
-    if (uploading) {
-      return false;
-    }
-
-    try {
-
-      setUploading(true);
-      setError(null);
-
-      // Upload document through the mock API
-      const updatedLicence =
-        await uploadLicenceDocument(
-          licenceId,
-          file
-        );
-
-      // Update the selected licence record
-      setLicences((previous) =>
-        previous.map((licence) =>
-          licence.id === licenceId
-            ? updatedLicence
-            : licence
-        )
-      );
-
-      return true;
-
-    } catch {
-
-      setError("UPLOAD_DOCUMENT_FAILED");
-
-      return false;
-
-    } finally {
-
-      setUploading(false);
-
-    }
-  };
-
-  // Reset search and status filters
-  const resetFilters = () => {
-
-    setSearch("");
-    setStatusFilter("all");
-
-  };
-
-  // Return hook values and functions
   return {
-
-    licences,
-    filteredLicences,
+    licences: all,
+    loading: licences === null && !loadFailed,
+    loadFailed,
+    reload,
+    filtered,
     summary,
-
-    loading,
-    saving,
-    uploading,
-    error,
-
-    search,
-    setSearch,
-
-    statusFilter,
-    setStatusFilter,
-
-    loadLicences,
-    addLicence,
-    editLicence,
-    uploadDocument,
-    resetFilters,
-
+    authorities,
+    filters: { search, setSearch, status, setStatus, type, setType, authority, setAuthority },
+    activeFilters: [status, type, authority].filter(Boolean).length,
+    clearFilters: () => {
+      setSearch('');
+      setStatus('');
+      setType('');
+      setAuthority('');
+    },
+    add: (data: CompanyLicenceFormData) => run(() => createCompanyLicence(data, userName)),
+    correct: (id: string, data: CompanyLicenceFormData, reason: string) =>
+      run(() => correctCompanyLicence(id, data, reason, userName)),
+    renew: (id: string, dates: { issueDate: string; expiryDate: string }, reason: string) =>
+      run(() => renewCompanyLicence(id, dates, reason, userName)),
+    upload: (id: string, file: File) => run(() => uploadLicenceDocument(id, file, userName)),
   };
 }

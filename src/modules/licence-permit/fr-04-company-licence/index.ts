@@ -1,1 +1,1 @@
-export { CompanyLicencePage } from "./components/CompanyLicencePage";
+export { CompanyLicencePage } from './components/CompanyLicencePage';
