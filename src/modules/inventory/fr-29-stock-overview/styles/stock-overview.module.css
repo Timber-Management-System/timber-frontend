@@ -95,7 +95,7 @@
 .statCard {
   padding: 16px 18px;
   border: 1px solid var(--tt-border-default);
-  border-left: 4px solid var(--stat-accent, var(--tt-green-500));
+  /* border-left: 4px solid var(--stat-accent, var(--tt-green-500)); */
   border-radius: var(--radius-card);
   background: var(--tt-surface-card);
   box-shadow: var(--shadow-card);
@@ -494,9 +494,9 @@
   cursor: not-allowed;
 }
 .pageButtonActive {
-  border-color: var(--tt-green-500);
-  background: var(--tt-green-100);
-  color: var(--ok-fg);
+  border-color: var(--tt-green-700);
+  background: var(--tt-green-700);
+  color: var(--tt-text-on-primary);
 }
 .pageGap {
   padding: 0 4px;
