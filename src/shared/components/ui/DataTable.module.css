@@ -172,6 +172,12 @@
     overflow-wrap: anywhere;
   }
 
+  /* Badges, codes and pills wrap inside their column instead of running off the card. */
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th) * {
+    max-width: 100%;
+    white-space: normal;
+  }
+
   .cards .table tbody tr:hover > *,
   .cards .table tfoot > tr > * {
     background: none;
