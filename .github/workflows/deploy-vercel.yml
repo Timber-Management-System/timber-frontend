@@ -1,8 +1,8 @@
 # Deploy to Vercel - puts the latest `main` live.
 #
 # When it runs:
-# - Automatically, after the "CI" workflow passes on a push to main (a merged pull request).
-#   If CI fails or is cancelled, nothing is deployed.
+# - Automatically, as the last job of the "CI" workflow on a push to main (a merged pull request).
+#   ci.yml calls this file only after its "Lint & Build" job passed; if that fails, nothing is deployed.
 # - By hand: Actions tab -> "Deploy to Vercel" -> "Run workflow" (branch: main) redeploys main.
 #
 # How it works (two jobs, so the Vercel token never meets the project's own code):
@@ -25,18 +25,14 @@
 name: Deploy to Vercel
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  # Called by ci.yml as its last job ("Deploy to Vercel", needs: build), only for a push to main.
+  # No workflow_run trigger: the repo safety scan forbids it, and it would run with secrets
+  # outside the pull request flow.
+  workflow_call:
+  workflow_dispatch:
+
 permissions:
   contents: read
-
-# One production deploy at a time. A newer merge waits for the running deploy to finish
-# (a deploy is never cancelled half-way); if several are waiting, only the newest one runs.
-concurrency:
-  group: deploy-vercel-production
-  cancel-in-progress: false
 
 env:
   # Pinned Vercel CLI. To upgrade: pick a release that is at least 7 days old
@@ -49,14 +45,12 @@ env:
 jobs:
   build:
     name: Build for Vercel
-    # workflow_run: only a successful CI run for a push to main of this repo.
-    # workflow_dispatch: only when started on main.
-      github.event_name == 'workflow_run'
-      github.event_name == 'workflow_run'
-      && github.event.workflow_run.event == 'push'
-      && github.event.workflow_run.head_branch == 'main'
-      && github.event.workflow_run.head_repository.full_name == github.repository
-        && github.event.workflow_run.head_repository.full_name == github.repository
+    # Only main: a push to main (called from CI after its build passed) or a manual run on main.
+    if: >-
+      github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check the deploy settings
         env:
@@ -71,7 +65,7 @@ jobs:
       - name: Checkout the commit CI tested
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Setup Node.js
@@ -143,6 +137,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # One production deploy at a time. A newer merge waits for the running deploy to finish
+    # (a deploy is never cancelled half-way); if several are waiting, only the newest one runs.
+    concurrency:
+      group: deploy-vercel-production
+      cancel-in-progress: false
     # The VERCEL_TOKEN secret lives only in this environment, and the environment only
     # allows the main branch. Pull request branches can never read it.
     environment:
@@ -180,7 +179,7 @@ jobs:
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+          COMMIT: ${{ github.sha }}
         run: |
           url="$(vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN")"
           echo "url=$url" >> "$GITHUB_OUTPUT"

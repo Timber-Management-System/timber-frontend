@@ -6,9 +6,11 @@
 
 ```text
 PR merged into main
-  └─ CI (lint, type check, build)            .github/workflows/ci.yml
+  └─ CI run on main                          .github/workflows/ci.yml
+       ├─ Lint & Build (lint, type check, build)
        └─ passed? ─ no ─► nothing is deployed
-            └─ yes ─► Deploy to Vercel        .github/workflows/deploy-vercel.yml
+            └─ yes ─► Deploy to Vercel (last job of the same CI run)
+                        calls .github/workflows/deploy-vercel.yml
                         1. Build   (no secrets)       vercel build --prod
                         2. Deploy  (production env)   vercel deploy --prebuilt --prod
                            └─► live at https://<project>.vercel.app
@@ -136,10 +138,10 @@ Only `NEXT_PUBLIC_USE_MOCK_API` is required. The pipeline stops with a clear err
 
 ## Step 6. Merge the pipeline pull request and watch the first deploy
 
-1. Merge the pull request that adds `.github/workflows/deploy-vercel.yml`. GitHub only runs this kind of workflow once it is on `main`.
+1. Merge the pull request that adds `.github/workflows/deploy-vercel.yml`. The deploy job only runs on `main`, so this merge is its first real run.
 2. Open the **Actions** tab:
-   - **CI** runs on `main` first.
-   - When CI is green, **Deploy to Vercel** starts by itself. It runs **Build for Vercel**, then **Deploy to production**.
+   - The **CI** run for that merge runs **Lint & Build** first.
+   - When it is green, the same run continues with **Deploy to Vercel**: first **Build for Vercel**, then **Deploy to production**.
 3. When it is done, the run's **Summary** shows the commit and the deployment link. The link is also in the repo's **Deployments** list, on the right of the repo home page, under `production`.
 4. Open the site and sign in with a demo account. They are listed in the README under "Demo sign-in". The password is `Timber@123` and the MFA code is `123456`.
 
@@ -160,17 +162,17 @@ A full run (CI, then build, then deploy) takes about 6–10 minutes.
 
 ## Troubleshooting
 
-| What you see                                                                                       | Cause and fix                                                                                                                                  |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Deploy to Vercel** shows _Skipped_                                                               | CI failed or was cancelled for that commit, so nothing was deployed on purpose. If two merges came close together, only the newer one deploys. |
-| _Add the repository variable VERCEL_ORG_ID …_ (or `VERCEL_PROJECT_ID`, `NEXT_PUBLIC_USE_MOCK_API`) | Do step 4b or step 5.                                                                                                                          |
-| _Add the VERCEL_TOKEN secret to the production environment_                                        | Do step 4a. Check the environment is named exactly `production`.                                                                               |
-| _The specified token is not valid_ / _Not authorized_                                              | The token expired or was deleted. Renew it (see Everyday use).                                                                                 |
-| _Project not found_                                                                                | `VERCEL_PROJECT_ID` or `VERCEL_ORG_ID` is wrong, or the token belongs to a different account or team than the project.                         |
-| **Deploy to production** waits with _Waiting for review_                                           | Required reviewers are on (step 4a). An admin must click **Review deployments → Approve**.                                                     |
-| _Branch "…" is not allowed to deploy to production_                                                | Correct behaviour: only `main` can deploy. Run the workflow from `main`.                                                                       |
-| The site works but shows no data, or calls `localhost:8080`                                        | `NEXT_PUBLIC_USE_MOCK_API` is not `true`, or `NEXT_PUBLIC_API_URL` is wrong. Fix the variable and redeploy.                                    |
-| The build fails with a Node.js version error                                                       | Vercel's **Node.js Version** (step 2) and `nodeVersion` in the workflow must both be `24.x`.                                                   |
+| What you see                                                                                       | Cause and fix                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Deploy to Vercel** in the CI run shows _Skipped_                                                 | Lint & Build failed for that commit, so nothing was deployed on purpose. On pull requests the deploy job is always skipped. If several merges are waiting, only the newest one deploys. |
+| _Add the repository variable VERCEL_ORG_ID …_ (or `VERCEL_PROJECT_ID`, `NEXT_PUBLIC_USE_MOCK_API`) | Do step 4b or step 5.                                                                                                                                                                   |
+| _Add the VERCEL_TOKEN secret to the production environment_                                        | Do step 4a. Check the environment is named exactly `production`.                                                                                                                        |
+| _The specified token is not valid_ / _Not authorized_                                              | The token expired or was deleted. Renew it (see Everyday use).                                                                                                                          |
+| _Project not found_                                                                                | `VERCEL_PROJECT_ID` or `VERCEL_ORG_ID` is wrong, or the token belongs to a different account or team than the project.                                                                  |
+| **Deploy to production** waits with _Waiting for review_                                           | Required reviewers are on (step 4a). An admin must click **Review deployments → Approve**.                                                                                              |
+| _Branch "…" is not allowed to deploy to production_                                                | Correct behaviour: only `main` can deploy. Run the workflow from `main`.                                                                                                                |
+| The site works but shows no data, or calls `localhost:8080`                                        | `NEXT_PUBLIC_USE_MOCK_API` is not `true`, or `NEXT_PUBLIC_API_URL` is wrong. Fix the variable and redeploy.                                                                             |
+| The build fails with a Node.js version error                                                       | Vercel's **Node.js Version** (step 2) and `nodeVersion` in the workflow must both be `24.x`.                                                                                            |
 
 ## How the pipeline stays safe
 
@@ -212,7 +214,7 @@ The project follows the same rules as `ci.yml`.
 
 **Vercel plan.** The Hobby plan is for personal, non-commercial use. Move the project to a Pro team before it serves the company's real users.
 
-**Moving to Hostinger or another host.** The repository variables from step 5 can be reused, and so can the trigger: run after CI passes on `main`. Other parts need new work:
+**Moving to Hostinger or another host.** The repository variables from step 5 can be reused, and so can the trigger: add a job to `ci.yml` that needs `build` and calls the new workflow, like the Vercel one. Other parts need new work:
 
 - The host must run Node.js, because this app uses server rendering and middleware. Shared PHP hosting is not enough; use a Hostinger VPS or a Node.js hosting plan.
 - Add a new workflow (e.g. `deploy-hostinger.yml`) with its own environment and secrets (such as an SSH key). It would build with `npm ci --ignore-scripts && npm run build`, copy the result to the server and restart the Node process.
