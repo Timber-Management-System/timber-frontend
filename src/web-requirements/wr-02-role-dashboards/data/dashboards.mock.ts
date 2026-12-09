@@ -7,6 +7,7 @@ import type { Dashboard, Tone } from '../types/dashboard.types';
 const badge = (text: string, tone: Tone) => ({ badge: text, tone });
 const link = (text: string, href: string) => ({ link: text, href });
 const MONTHS = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+
 const SPECIES = {
   type: 'donut' as const,
   title: 'Stock by species',
@@ -138,7 +139,7 @@ export const DASHBOARDS: Record<DashboardId, Dashboard> = {
     ],
   },
 
-  // S-17.2 Dashboard – Administrator (user numbers are filled in live by the dashboard API)
+  // S-17.2 Dashboard – Administrator
   admin: {
     screen: 'S-17.2',
     title: 'Administration dashboard',
@@ -163,9 +164,16 @@ export const DASHBOARDS: Record<DashboardId, Dashboard> = {
       { label: 'Active users', value: '42', href: '/user-access/user-management' },
       { label: 'Locked accounts', value: '1', tone: 'warn', href: '/user-access/user-management' },
       { label: 'Failed logins (24 h)', value: '7' },
-      { label: 'Last backup', value: '02:00 · OK', tone: 'ok', href: '/audit-admin/backup-config' },
-      { label: 'Devices pending sync', value: '3' },
-      { label: 'Uptime (30 days)', value: '99.7%', tone: 'ok' },
+      { label: 'Last backup', value: '02:00', tone: 'ok', href: '/audit-admin/backup-config', hint: 'Backup completed successfully' },
+      { label: 'Devices pending sync', value: '3', tone: 'warn', progress: 40, hint: '3 of 5 devices synced'},
+      { label: 'Uptime (30 days)', value: '99.7%', tone: 'ok', hint: 'Last 30 days'},
+      {
+        label: 'MFA setup pending',
+        value: '1',
+        hint: 'Needs MFA configuration',
+        tone: 'warn',
+        href: '/user-access/user-management',
+      },
     ],
     widgets: [
       {

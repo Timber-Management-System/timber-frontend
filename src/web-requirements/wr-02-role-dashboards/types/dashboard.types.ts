@@ -16,6 +16,8 @@ export interface Kpi {
   tone?: Tone;
   /** Page that explains this number. */
   href?: string;
+  unit?: string;
+  progress?: number;
 }
 
 /** A table cell: plain text, a status badge, or a link/button. */
