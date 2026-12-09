@@ -3598,10 +3598,10 @@
       "offlineTitle": "Offline – working without connection",
       "onlineTitle": "Online – entries are sent automatically",
       "syncingTitle": "Sending entries to the server…",
-      "syncingText": "{done} of {total} sent",
+      "syncingText": "Sent: {done} / {total}",
       "finishedTitle": "Back online – sync finished",
-      "finishedText": "{time} · {synced} synced · {review} need review",
-      "saved": "{count} entries saved on this device",
+      "finishedText": "{time} · Synced: {synced} · Needs review: {review}",
+      "saved": "Saved on this device: {count}",
       "lastSynced": "Last synced {time}",
       "neverSynced": "Not synced from this device yet",
       "offline": "Offline",
@@ -3728,6 +3728,8 @@
       "selectAll": "Select all entries that can be discarded",
       "select": "Select {ref}",
       "empty": "Nothing is waiting to sync.",
+      "emptyHint": "Every entry on this device has reached the server. New entries wait here until they sync.",
+      "emptyAction": "Capture an entry",
       "howTitle": "How sync works",
       "how1": "Entries stay on this device and are sent to the server when the connection returns.",
       "how2": "The same record entered twice is flagged for review, never overwritten.",
@@ -3741,7 +3743,7 @@
       "pick": "Choose the entries to discard. Only entries the server has not received can be discarded.",
       "confirm": "Discard",
       "none": "Nothing can be discarded: every entry has reached the server or is waiting for a decision.",
-      "doneMsg": "{count} entries discarded."
+      "doneMsg": "Entries discarded: {count}."
     },
     "review": {
       "title": "Sync result & conflicts",
@@ -3754,6 +3756,7 @@
       "needsReview": "Needs review",
       "savedForLater": "Saved for later",
       "nothing": "Nothing needs review.",
+      "nothingHint": "Duplicates and quota holds show up here after a sync. Until then there is nothing to decide.",
       "conflictTitle": {
         "FELLING_LOG": "Duplicate log {ref}",
         "LOG_TAG": "Duplicate tag {ref}",
@@ -5374,340 +5377,5 @@
       "reason": "Write a reason of at least {min} characters.",
       "range": "The 'from' date is after the 'to' date."
     }
-  },
-  "productionOutput": {
-    "title": "Production output",
-    "titleFor": "Record output: {id}",
-    "description": "What the processing order produced from its logs. Yield and wastage are worked out for you (BR-14).",
-    "order": "Processing order",
-    "orderOption": "{id} · {date} · {logs} logs",
-    "noOrders": "No processing orders with logs yet. Start one in Processing orders (FR-25).",
-    "status": {
-      "draft": "Draft",
-      "saved": "Saved"
-    },
-    "input": {
-      "title": "Input logs (from FR-24 / FR-25, read-only)",
-      "logs": "Log IDs",
-      "species": "Species",
-      "volume": "Input volume",
-      "method": "Volume method",
-      "bark": "Bark basis",
-      "operator": "Operator · line",
-      "machine": "Machine (FR-27)"
-    },
-    "method": {
-      "smalian": "Smalian",
-      "huber": "Huber"
-    },
-    "bark": {
-      "under-bark": "Under bark",
-      "over-bark": "Over bark"
-    },
-    "lines": {
-      "title": "Sawn output",
-      "add": "Add line",
-      "empty": "No output lines yet.",
-      "emptyHint": "Add the first sawn output line for this order.",
-      "species": "Species",
-      "grade": "Grade",
-      "size": "Size (T × W × L)",
-      "pieces": "Pieces",
-      "volume": "Volume m³",
-      "sizePlaceholder": "25 × 150 × 2400 mm",
-      "speciesN": "Species, line {n}",
-      "gradeN": "Grade, line {n}",
-      "sizeN": "Size, line {n}",
-      "piecesN": "Pieces, line {n}",
-      "volumeN": "Volume in m³, line {n}",
-      "remove": "Remove line {n}"
-    },
-    "wastage": {
-      "title": "Wastage",
-      "sawdust": "Sawdust / kerf",
-      "slabsEdgings": "Slabs and edgings",
-      "trimmings": "Trimmings and offcuts",
-      "defects": "Defects (rot, voids)",
-      "volumeOf": "{name} in m³",
-      "byProduct": "By-product (sold or kept)"
-    },
-    "summary": {
-      "title": "Summary (calculated)",
-      "input": "Input",
-      "output": "Output",
-      "yield": "Yield",
-      "wastage": "Wastage",
-      "waiting": "The checks appear once output and wastage are entered.",
-      "ok": "Yield + wastage = 100 %. Wastage lines add up to input − output ({wastage} m³)."
-    },
-    "save": "Save output",
-    "saveDraft": "Save draft",
-    "reopen": "Re-open for correction",
-    "history": "History",
-    "action": {
-      "SAVED": "Saved by {name}",
-      "REOPENED": "Re-opened by {name}"
-    },
-    "reason": "Reason",
-    "reasonHint": "At least {min} characters. Kept in the history.",
-    "confirmReopen": {
-      "title": "Re-open {id}?",
-      "text": "The output becomes a draft again so it can be corrected. Your reason is kept in its history."
-    },
-    "done": {
-      "draft": "Draft saved.",
-      "saved": "Output saved. Stock updated for {count} timber products.",
-      "reopened": "{id} is open for correction."
-    },
-    "error": {
-      "outputExceeds": "Output ({output} m³) is more than the input logs ({input} m³). Reduce the output before saving (BR-14).",
-      "notBalanced": "Wastage ({wastage} m³) must equal input − output ({expected} m³), so that output + wastage = input ({input} m³).",
-      "save": "The output could not be saved. Fix the highlighted lines and try again."
-    },
-    "rules": "Rules: BR-13 one volume method · BR-14 yield + wastage = 100 %, in m³ · BR-15 one bark basis · BR-09 corrections are logged."
-  },
-  "machines": {
-    "title": "Machines: usage and downtime",
-    "description": "Who ran which machine for which processing order (FR-25), why machines stopped, and the hours they ran. Hours are run time minus downtime.",
-    "tabsLabel": "Machine usage sections",
-    "tab": {
-      "sessions": "Sessions",
-      "downtime": "Downtime",
-      "machines": "Machines"
-    },
-    "startSession": "Start session",
-    "addMachine": "Add machine",
-    "tilesLabel": "Totals for the sessions shown",
-    "tile": {
-      "hours": "Machine hours",
-      "hoursHint": "Run time minus downtime",
-      "downtime": "Downtime",
-      "downtimeHint": "Inside these sessions",
-      "running": "Running now",
-      "runningHint": "Sessions not yet stopped"
-    },
-    "showing": "Showing {count} of {total} sessions",
-    "filter": {
-      "date": "Date"
-    },
-    "col": {
-      "machine": "Machine",
-      "type": "Type",
-      "status": "Status",
-      "hoursMonth": "Hours this month",
-      "operator": "Operator",
-      "order": "Order",
-      "time": "Start – end",
-      "hours": "Hours",
-      "downtime": "Downtime"
-    },
-    "status": {
-      "active": "Active",
-      "under-maintenance": "Under maintenance"
-    },
-    "session": {
-      "running": "Running",
-      "completed": "Completed"
-    },
-    "reason": {
-      "breakdown": "Breakdown",
-      "blade-change": "Blade change",
-      "power-cut": "Power cut",
-      "maintenance": "Maintenance",
-      "other": "Other"
-    },
-    "noMachines": "No machines yet",
-    "noSessions": "No sessions yet",
-    "noSessionsHint": "Start a session when a machine begins work on a processing order.",
-    "masterDataHint": "Machine types come from master data (FR-57).",
-    "runningOn": "Running session on {name}",
-    "runningMeta": "{operator} · {order} · started {time}",
-    "elapsed": "Elapsed time",
-    "stop": "Stop",
-    "reportDowntime": "Report downtime",
-    "today": "Today: {run} run · {down} downtime",
-    "startTitle": "Start a machine session",
-    "startDescription": "The session starts now ({time}). Stop it from the Sessions tab when the work ends.",
-    "orderField": "Processing order (FR-25)",
-    "noOrders": "There are no open processing orders. Create one in FR-25 first.",
-    "optionMaintenance": "{name} (under maintenance)",
-    "optionRunning": "{name} (already running)",
-    "field": {
-      "name": "Machine name",
-      "namePlaceholder": "e.g. Band saw 3",
-      "reason": "Reason",
-      "planned": "Planned downtime",
-      "plannedHint": "Tick when the stop was scheduled, such as routine maintenance.",
-      "start": "Start",
-      "end": "End",
-      "notes": "Notes (optional)"
-    },
-    "logDowntime": "Log downtime",
-    "saveDowntime": "Save downtime",
-    "reset": "Reset",
-    "downtimeSaved": "Downtime saved.",
-    "readOnly": "Your role can view downtime but not log it.",
-    "recentDowntime": "Recent downtime: {name}",
-    "noDowntime": "No downtime recorded for this machine.",
-    "planned": "Planned",
-    "unplanned": "Unplanned",
-    "error": {
-      "checkForm": "Check the highlighted fields.",
-      "machineRequired": "Choose a machine.",
-      "underMaintenance": "This machine is under maintenance.",
-      "alreadyRunning": "This machine already has a running session.",
-      "operatorRequired": "Choose the operator.",
-      "orderRequired": "Choose the processing order.",
-      "reasonRequired": "Choose a reason.",
-      "startRequired": "Enter the start time.",
-      "endRequired": "Enter the end time.",
-      "endBeforeStart": "The end time must be after the start time.",
-      "sessionNotFound": "That session was not found. Reload the page.",
-      "nameRequired": "Enter the machine name.",
-      "duplicate": "A machine with this name already exists.",
-      "start": "Could not start the session. Try again.",
-      "stop": "Could not stop the session. Try again.",
-      "save": "Could not save the downtime. Try again.",
-      "add": "Could not add the machine. Try again."
-    }
-  },
-  "salesReport": {
-    "breadcrumb": "Reports",
-    "title": "Sales & receivables",
-    "description": "What we sold, what customers still owe and how late they are. Built from the same invoices and payments as Invoicing (FR-39) and Credit control (FR-40).",
-    "basis": "Sales are invoices issued in the period, excluding VAT. Outstanding, overdue and ageing are as of today ({today}).",
-    "csv": "Download CSV",
-    "retry": "Try again",
-    "private": {
-      "title": "Sales and receivables are restricted",
-      "text": "Only roles that can see invoices and payments can open this report. Ask an administrator if you need it."
-    },
-    "kpi": {
-      "sales": "Sales (excl. VAT)",
-      "salesHint": "Invoices: {count} · {m3}",
-      "collected": "Collected",
-      "collectedHint": "Cleared payments received in the period",
-      "outstanding": "Outstanding",
-      "outstandingHint": "Open invoices: {count} · as of today",
-      "overdue": "Overdue",
-      "overdueHint": "Invoices past due: {count}"
-    },
-    "trend": {
-      "title": "Sales by month",
-      "month": "Month",
-      "note": "Invoiced value excluding VAT. Hover a bar for the exact amount."
-    },
-    "top": {
-      "title": "Top customers"
-    },
-    "noSales": "No sales in this period",
-    "noSalesHint": "Choose a longer period, or check that invoices have been issued in Invoicing (FR-39).",
-    "by": {
-      "title": "Sales breakdown",
-      "product": "By product",
-      "species": "By species",
-      "customer": "By customer"
-    },
-    "total": "Total",
-    "totalShown": "Total of the invoices shown",
-    "ageing": {
-      "title": "Receivables ageing",
-      "note": "Open balances by days past the due date. Outstanding today: {amount}. Select a box to list its invoices."
-    },
-    "bucket": {
-      "CURRENT": "Not yet due",
-      "D1_30": "1–30 days",
-      "D31_60": "31–60 days",
-      "D61_90": "61–90 days",
-      "D90_PLUS": "Over 90 days"
-    },
-    "invoiceCount": "Invoices: {count}",
-    "invoices": {
-      "title": "Invoices and balances",
-      "showing": "Showing {count} of {total} invoices",
-      "empty": "No invoices yet"
-    },
-    "filter": {
-      "search": "Search",
-      "searchPlaceholder": "Invoice, customer or order",
-      "status": "Show",
-      "age": "Days overdue",
-      "ALL": "All invoices",
-      "OPEN": "Not fully paid",
-      "OVERDUE": "Overdue",
-      "PAID": "Paid"
-    },
-    "status": {
-      "DRAFT": "Draft",
-      "UNPAID": "Unpaid",
-      "PART_PAID": "Part paid",
-      "PAID": "Paid",
-      "OVERDUE": "Overdue",
-      "VOID": "Void"
-    },
-    "credited": "Credited {amount}",
-    "col": {
-      "invoice": "Invoice",
-      "order": "Order",
-      "customer": "Customer",
-      "customerCode": "Customer code",
-      "species": "Species",
-      "product": "Product",
-      "quantity": "Quantity",
-      "issued": "Issued",
-      "due": "Due",
-      "net": "Net (excl. VAT)",
-      "total": "Total (incl. VAT)",
-      "paid": "Paid",
-      "creditedCol": "Credited",
-      "balance": "Balance",
-      "daysOverdue": "Days overdue",
-      "status": "Status",
-      "sales": "Sales (excl. VAT)",
-      "share": "Share",
-      "invoices": "Invoices",
-      "pricePerM3": "Average price per m³",
-      "date": "Date",
-      "receipt": "Receipt",
-      "method": "Method",
-      "forInvoices": "For invoices",
-      "amount": "Amount",
-      "recordedBy": "Recorded by"
-    },
-    "customer": {
-      "meta": "{code} · Contact: {contact} · Payment terms: {days} days",
-      "back": "Back to the report",
-      "statement": "Statement and credit (FR-40)",
-      "available": "Credit available",
-      "limitHint": "Credit limit {limit}, less what is owed and ordered",
-      "overdueHint": "Overdue: {amount}",
-      "onHold": "This customer is on credit hold: {reason}",
-      "orders": "Orders",
-      "noOrders": "No orders yet",
-      "payments": "Payments",
-      "noPayments": "No payments yet",
-      "notFound": "Customer not found",
-      "notFoundHint": "There is no customer with the code {code}."
-    },
-    "order": {
-      "CONFIRMED": "Confirmed",
-      "IN_PRODUCTION": "In production",
-      "READY": "Ready",
-      "DISPATCHED": "Dispatched",
-      "DELIVERED": "Delivered",
-      "CANCELLED": "Cancelled"
-    },
-    "method": {
-      "CASH": "Cash",
-      "BANK_TRANSFER": "Bank transfer",
-      "CHEQUE": "Cheque",
-      "CARD": "Card"
-    },
-    "payment": {
-      "CLEARED": "Cleared",
-      "PENDING_CLEARANCE": "Awaiting clearance",
-      "BOUNCED": "Bounced"
-    },
-    "daysLate": "{days} days overdue"
   }
 }
