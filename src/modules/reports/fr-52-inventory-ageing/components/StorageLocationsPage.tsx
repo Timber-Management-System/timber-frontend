@@ -624,7 +624,7 @@ export function StorageLocationsPage() {
                       <td>{item.type}</td>
                       <td className={tableStyles.strong}>{item.species}</td>
                       <td>
-                        {item.grade !== '-' && item.grade !== 'N/A'
+                        {item.grade !== '—' && item.grade !== 'N/A'
                           ? `Gr ${item.grade} · ${item.size}`
                           : item.size}
                       </td>

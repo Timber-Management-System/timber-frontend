@@ -86,7 +86,7 @@ export function AuditLogTable({ items, isLoading, hasError, onRetry, onView }: A
                   <td>
                     <ActionBadge action={entry.action} />
                   </td>
-                  <td className={tableStyles.mono}>{entry.recordId ?? '-'}</td>
+                  <td className={tableStyles.mono}>{entry.recordId ?? '—'}</td>
                   <td className={styles.summary}>{entry.summary}</td>
                   <td className={tableStyles.actions}>
                     <Button

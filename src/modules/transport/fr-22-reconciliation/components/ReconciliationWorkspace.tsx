@@ -414,7 +414,7 @@ export function ReconciliationWorkspace({
                     {log.logId}
                   </th>
                   <td>{log.species}</td>
-                  <td className={styles.mono}>{log.scannedAt ? formatTime(log.scannedAt, locale) : '-'}</td>
+                  <td className={styles.mono}>{log.scannedAt ? formatTime(log.scannedAt, locale) : '—'}</td>
                   <td>
                     <button
                       type="button"

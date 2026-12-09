@@ -1022,7 +1022,7 @@ export function FleetPage() {
                       <td>
                         <div className={styles.cellStack}>
                           <strong className={styles.mono}>{veh?.regNo ?? row.vehicleId}</strong>
-                          <span className={styles.subText}>{drv?.fullName ?? '-'}</span>
+                          <span className={styles.subText}>{drv?.fullName ?? '—'}</span>
                         </div>
                       </td>
                       <td>
@@ -1221,14 +1221,14 @@ export function FleetPage() {
                       <td>
                         <div className={styles.cellStack}>
                           <strong className={styles.mono}>{veh?.regNo ?? f.vehicleId}</strong>
-                          <span className={styles.subText}>{drv?.fullName ?? '-'}</span>
+                          <span className={styles.subText}>{drv?.fullName ?? '—'}</span>
                         </div>
                       </td>
                       <td className={styles.mono}>{f.tripRef ?? 'YARD'}</td>
                       <td className={tableStyles.num}>{f.odometerKm.toLocaleString()} km</td>
                       <td className={tableStyles.num}>{f.liters} L</td>
                       <td className={tableStyles.num}>{formatLkr(f.unitPriceLkr)}</td>
-                      <td className={tableStyles.num}>{f.efficiencyKmPerL > 0 ? `${f.efficiencyKmPerL} km/L` : '-'}</td>
+                      <td className={tableStyles.num}>{f.efficiencyKmPerL > 0 ? `${f.efficiencyKmPerL} km/L` : '—'}</td>
                       <td className={tableStyles.num}>{formatLkr(f.totalCostLkr)}</td>
                       <td>{f.stationNotes}</td>
                       <td className={tableStyles.actions}>

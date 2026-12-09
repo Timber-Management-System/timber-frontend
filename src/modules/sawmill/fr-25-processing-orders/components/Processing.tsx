@@ -667,7 +667,7 @@ export function Dashboard() {
                   </td>
 
                   <td>
-                    {order.date || '-'}
+                    {order.date || '—'}
                   </td>
 
                   <td>

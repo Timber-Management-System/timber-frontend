@@ -200,7 +200,7 @@ export function ValuationMethodView({
                         </strong>
                       </td>
 
-                      <td className={tableStyles.num}>-</td>
+                      <td className={tableStyles.num}>—</td>
 
                       <td className={tableStyles.num}>
                         <strong>
@@ -379,7 +379,7 @@ export function ValuationMethodView({
                         </strong>
                       </td>
 
-                      <td className={tableStyles.num}>-</td>
+                      <td className={tableStyles.num}>—</td>
 
                       <td className={tableStyles.num}>
                         <strong>

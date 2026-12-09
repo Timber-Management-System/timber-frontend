@@ -118,10 +118,10 @@ export function InspectionTable({
                   <span className={styles.timberType}>{record.timber.timberType || '-'}</span>
                 </td>
                 <td className={tableStyles.num}>
-                  {record.timber.quantity > 0 ? formatQuantity(record.timber.quantity) : '-'}
+                  {record.timber.quantity > 0 ? formatQuantity(record.timber.quantity) : '—'}
                 </td>
                 <td className={tableStyles.num}>
-                  {record.timber.volume > 0 ? formatVolume(record.timber.volume) : '-'}
+                  {record.timber.volume > 0 ? formatVolume(record.timber.volume) : '—'}
                 </td>
                 <td>
                   <GradeBadge grade={record.grade} />
