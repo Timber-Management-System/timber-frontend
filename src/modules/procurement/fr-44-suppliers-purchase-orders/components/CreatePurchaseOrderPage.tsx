@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -209,15 +210,14 @@ export function CreatePurchaseOrderPage() {
             </Badge>
           </div>
 
-          <div className={styles.itemsTableWrap}>
-            <table className={styles.itemsTable}>
+          <DataTable caption="Order items" minWidth={640} pageSize={false}>
               <thead>
                 <tr>
-                  <th>Product / Timber</th>
-                  <th>Quantity</th>
-                  <th>Unit Price (Rs.)</th>
-                  <th>Amount (Rs.)</th>
-                  <th>Action</th>
+                  <th scope="col">Product / Timber</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Unit Price (Rs.)</th>
+                  <th scope="col">Amount (Rs.)</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -267,7 +267,7 @@ export function CreatePurchaseOrderPage() {
                           required
                         />
                       </td>
-                      <td className={styles.amountCell}>
+                      <td className={tableStyles.num}>
                         {formatCurrency(amount)}
                       </td>
                       <td>
@@ -286,8 +286,7 @@ export function CreatePurchaseOrderPage() {
                   );
                 })}
               </tbody>
-            </table>
-          </div>
+            </DataTable>
 
           <div className={styles.addItemRow}>
             <Button

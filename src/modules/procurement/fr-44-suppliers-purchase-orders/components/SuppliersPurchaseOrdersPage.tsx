@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -215,17 +216,16 @@ export function SuppliersPurchaseOrdersPage() {
           <span className={styles.recordCount}>{filteredOrders.length} records</span>
         </div>
 
-        <div className={styles.tableScroll}>
-          <table className={styles.table}>
+        <DataTable caption="Purchase orders" minWidth={760}>
             <thead>
               <tr>
-                <th>{copy.poNumber}</th>
-                <th>{copy.supplier}</th>
-                <th>{copy.orderDate}</th>
-                <th>{copy.expectedDate}</th>
-                <th className={styles.amountColumn}>{copy.totalAmount}</th>
-                <th>{copy.status}</th>
-                <th>{copy.action}</th>
+                <th scope="col">{copy.poNumber}</th>
+                <th scope="col">{copy.supplier}</th>
+                <th scope="col">{copy.orderDate}</th>
+                <th scope="col">{copy.expectedDate}</th>
+                <th scope="col" className={tableStyles.num}>{copy.totalAmount}</th>
+                <th scope="col">{copy.status}</th>
+                <th scope="col">{copy.action}</th>
               </tr>
             </thead>
             <tbody>
@@ -244,7 +244,7 @@ export function SuppliersPurchaseOrdersPage() {
                   </td>
                   <td>{formatDate(order.orderDate)}</td>
                   <td>{formatDate(order.expectedDate)}</td>
-                  <td className={styles.amountColumn}>{formatCurrency(order.amount)}</td>
+                  <td className={tableStyles.num}>{formatCurrency(order.amount)}</td>
                   <td>
                     <Badge tone={statusTone[order.status]}>{order.status}</Badge>
                   </td>
@@ -270,8 +270,7 @@ export function SuppliersPurchaseOrdersPage() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
 
         <div className={styles.pagination}>
           <span>

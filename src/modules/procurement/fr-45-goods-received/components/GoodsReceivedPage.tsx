@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -186,24 +187,23 @@ export function GoodsReceivedPage() {
         title="Goods Received Notes"
         subtitle={`${filtered.length} goods received records`}
       >
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
+        <DataTable caption="Goods received notes" minWidth={760}>
             <thead>
               <tr>
-                <th>GRN Number</th>
-                <th>PO Number</th>
-                <th>Supplier</th>
-                <th>Received Date</th>
-                <th>Quantity</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th scope="col">GRN Number</th>
+                <th scope="col">PO Number</th>
+                <th scope="col">Supplier</th>
+                <th scope="col">Received Date</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
 
             <tbody>
               {visibleGRNs.map((grn) => (
                 <tr key={grn.id}>
-                  <td className={styles.idCell}>{grn.id}</td>
+                  <td className={tableStyles.mono}>{grn.id}</td>
                   <td>{grn.poNumber}</td>
                   <td>
                     <span className={styles.supplierName}>{grn.supplier}</span>
@@ -240,8 +240,7 @@ export function GoodsReceivedPage() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
 
         <div className={styles.pagination}>
           <span>
