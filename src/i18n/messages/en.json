@@ -2897,58 +2897,6 @@
       "NOT_FOUND": "This link no longer exists. Refresh the page."
     }
   },
-  "treeApproval": {
-    "title": "Tree approval queue",
-    "description": "{count} trees are waiting for a decision.",
-    "col": {
-      "tree": "Tree",
-      "species": "Species",
-      "lot": "Lot",
-      "volume": "Volume (m³)",
-      "permit": "Permit",
-      "status": "Status"
-    },
-    "reasonLabel": "Reason",
-    "approved": "{tree} was approved for felling.",
-    "rejected": "{tree} was rejected.",
-    "rejectTitle": "Reject {tree}",
-    "rejectDescription": "Tell the surveyor why this tree cannot be felled. The reason is kept in the audit log.",
-    "errors": {
-      "NOT_FOUND": "That tree could not be found.",
-      "PROTECTED_SPECIES": "{tree} cannot be approved: its species is protected (BR-02).",
-      "QUOTA_EXCEEDED": "{tree} cannot be approved: it would exceed the permit quota (BR-01).",
-      "REASON_REQUIRED": "Enter a reason.",
-      "FAILED": "Could not complete the action. Please try again."
-    }
-  },
-  "protectedSpecies": {
-    "eyebrow": "Trees and felling",
-    "title": "Protected species",
-    "description": "Species that cannot be approved for felling (BR-02). Species are never deleted: deactivate them with a reason.",
-    "add": "Add species",
-    "addTitle": "Add protected species",
-    "added": "{name} was added to the protected list.",
-    "name": "Species name",
-    "reason": "Why it is protected",
-    "reasonHint": "For example: endangered, restricted by forest law.",
-    "status": "Status",
-    "protected": "Protected",
-    "inactive": "Not protected",
-    "deactivate": "Deactivate",
-    "reactivate": "Reactivate",
-    "deactivateTitle": "Deactivate {name}",
-    "deactivateDescription": "Trees of this species can be approved for felling again. The reason is kept in the audit log.",
-    "deactivated": "{name} is no longer protected.",
-    "reactivated": "{name} is protected again.",
-    "deactivatedBecause": "Deactivated: {reason}",
-    "errors": {
-      "NAME_REQUIRED": "Enter the species name.",
-      "DUPLICATE": "This species is already on the list.",
-      "REASON_REQUIRED": "Enter a reason.",
-      "NOT_FOUND": "That species could not be found.",
-      "FAILED": "Could not save. Please try again."
-    }
-  },
   "exports": {
     "breadcrumb": "Reports",
     "title": "Scheduled exports",
