@@ -1,0 +1,197 @@
+# Deploy to Vercel - puts the latest `main` live.
+#
+# When it runs:
+# - Automatically, after the "CI" workflow passes on a push to main (a merged pull request).
+#   If CI fails or is cancelled, nothing is deployed.
+# - By hand: Actions tab -> "Deploy to Vercel" -> "Run workflow" (branch: main) redeploys main.
+#
+# How it works (two jobs, so the Vercel token never meets the project's own code):
+# 1. Build  - no secrets. Checks out the exact commit CI tested, installs with install scripts
+#             off, writes the Vercel build settings and the NEXT_PUBLIC_* values from the
+#             repository variables, runs `vercel build --prod`, and hands the built site to job 2.
+# 2. Deploy - runs in the "production" environment (main only), where the VERCEL_TOKEN secret is.
+#             It never checks out or runs project code: it only runs the pinned Vercel CLI
+#             (`vercel pull`, then `vercel deploy --prebuilt --prod`).
+#
+# Setup, rollback and troubleshooting: docs/deployment/vercel.md
+#
+# Security notes (same rules as ci.yml):
+# - Actions are pinned to a full commit SHA. The Vercel CLI is pinned to an exact version
+#   and installed without install scripts.
+# - The GitHub token is read-only. Never switch this workflow to pull_request_target.
+# - This repo is public: anyone signed in to GitHub can download workflow artifacts. Only the
+#   built site (which is public once deployed) is passed between the jobs, never a .env file
+#   or a token. For the same reason only NEXT_PUBLIC_* variables are used at build time.
+name: Deploy to Vercel
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One production deploy at a time. A newer merge waits for the running deploy to finish
+# (a deploy is never cancelled half-way); if several are waiting, only the newest one runs.
+concurrency:
+  group: deploy-vercel-production
+  cancel-in-progress: false
+
+env:
+  # Pinned Vercel CLI. To upgrade: pick a release that is at least 7 days old
+  # (`npm view vercel time`), change it here and test with "Run workflow".
+  VERCEL_CLI_VERSION: 68.2.0
+  VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+  VERCEL_TELEMETRY_DISABLED: 1
+
+jobs:
+  build:
+    name: Build for Vercel
+    # workflow_run: only a successful CI run for a push to main of this repo.
+    # workflow_dispatch: only when started on main.
+    if: >-
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.event == 'push'
+        && github.event.workflow_run.head_branch == 'main'
+        && github.event.workflow_run.head_repository.full_name == github.repository)
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the deploy settings
+        env:
+          USE_MOCK: ${{ vars.NEXT_PUBLIC_USE_MOCK_API }}
+        run: |
+          missing=0
+          if [ -z "$VERCEL_ORG_ID" ]; then echo "::error title=Missing variable::Add the repository variable VERCEL_ORG_ID (see docs/deployment/vercel.md, step 4)."; missing=1; fi
+          if [ -z "$VERCEL_PROJECT_ID" ]; then echo "::error title=Missing variable::Add the repository variable VERCEL_PROJECT_ID (see docs/deployment/vercel.md, step 4)."; missing=1; fi
+          if [ -z "$USE_MOCK" ]; then echo "::error title=Missing variable::Add the repository variable NEXT_PUBLIC_USE_MOCK_API (true until the backend is live; see docs/deployment/vercel.md, step 5)."; missing=1; fi
+          exit $missing
+
+      - name: Checkout the commit CI tested
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install (no install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Install the Vercel CLI (pinned, no install scripts)
+        run: npm install --global --ignore-scripts --no-audit --no-fund "vercel@${VERCEL_CLI_VERSION}"
+
+      # The same settings `vercel pull` would download. Keep them in step with
+      # Vercel -> Project -> Settings -> Build and Deployment (Framework: Next.js, Node.js 24.x).
+      - name: Write the Vercel build settings
+        run: |
+          mkdir -p .vercel
+          node -e '
+            const settings = {
+              framework: "nextjs",
+              nodeVersion: "24.x",
+              installCommand: null,
+              buildCommand: null,
+              devCommand: null,
+              outputDirectory: null,
+              rootDirectory: null,
+            };
+            const project = { projectId: process.env.VERCEL_PROJECT_ID, orgId: process.env.VERCEL_ORG_ID, settings };
+            require("fs").writeFileSync(".vercel/project.json", JSON.stringify(project, null, 2) + "\n");
+          '
+
+      # Every repository variable whose name starts with NEXT_PUBLIC_ goes into
+      # .env.production.local, which `next build` reads. These values end up in the browser,
+      # so they must never be secrets.
+      - name: Write the NEXT_PUBLIC_ settings
+        env:
+          VARS_JSON: ${{ toJSON(vars) }}
+        run: |
+          node -e '
+            const vars = JSON.parse(process.env.VARS_JSON || "{}");
+            const names = Object.keys(vars).filter((n) => n.startsWith("NEXT_PUBLIC_")).sort();
+            // One line per value, in double quotes, with "$" escaped so the .env loader does not expand it.
+            const bad = names.filter((n) => /[\r\n]/.test(String(vars[n])));
+            if (bad.length) { console.error("::error::These variables contain a line break: " + bad.join(", ")); process.exit(1); }
+            const lines = names.map((n) => n + "=\"" + String(vars[n]).replace(/\$/g, () => "\\$") + "\"");
+            require("fs").writeFileSync(".env.production.local", lines.join("\n") + "\n");
+            console.log("Build settings used: " + names.join(", "));
+          '
+
+      - name: Build (vercel build --prod)
+        run: vercel build --prod --yes
+
+      # tar keeps the symlinks inside .vercel/output. Only the built site is packed.
+      - name: Pack the built site
+        run: tar -czf "$RUNNER_TEMP/vercel-output.tgz" .vercel/output
+
+      - name: Upload the built site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vercel-output
+          path: ${{ runner.temp }}/vercel-output.tgz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  deploy:
+    name: Deploy to production
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The VERCEL_TOKEN secret lives only in this environment, and the environment only
+    # allows the main branch. Pull request branches can never read it.
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install the Vercel CLI (pinned, no install scripts)
+        run: npm install --global --ignore-scripts --no-audit --no-fund "vercel@${VERCEL_CLI_VERSION}"
+
+      - name: Download the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vercel-output
+          path: ${{ runner.temp }}
+
+      - name: Get the Vercel project settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error title=Missing secret::Add the VERCEL_TOKEN secret to the production environment (see docs/deployment/vercel.md, step 3)."
+            exit 1
+          fi
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Unpack the built site
+        run: tar -xzf "$RUNNER_TEMP/vercel-output.tgz"
+
+      - name: Deploy (vercel deploy --prebuilt --prod)
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          url="$(vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deployed to production"
+            echo ""
+            echo "- Commit: \`$COMMIT\`"
+            echo "- Deployment: $url"
+          } >> "$GITHUB_STEP_SUMMARY"
