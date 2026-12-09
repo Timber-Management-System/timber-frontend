@@ -954,7 +954,7 @@ export const DASHBOARDS: Record<DashboardId, Dashboard> = {
         icon: 'search',
       },
       {
-        label: 'Permit utilisation',
+        label: 'Permit utilization',
         hint: 'Quota used and expiry per permit',
         href: '/reports/permit-utilization',
         icon: 'file',

@@ -66,7 +66,7 @@ function seed(): State {
   const schedules: Schedule[] = [
     {
       id: 'sch-001',
-      name: 'Weekly permit utilisation',
+      name: 'Weekly permit utilization',
       reportId: 'permit-utilization',
       format: 'PDF',
       frequency: 'WEEKLY',

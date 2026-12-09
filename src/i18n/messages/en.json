@@ -2428,7 +2428,7 @@
   },
   "permitReport": {
     "breadcrumb": "Reports",
-    "title": "Permit utilisation & expiry",
+    "title": "Permit utilization & expiry",
     "description": "How much of each felling permit's quota is used, what happens at the current felling rate, and which licences and permits expire soon.",
     "toAlerts": "Expiry alerts",
     "toQuota": "Quota tracking",
@@ -2443,7 +2443,7 @@
     "meterLabel": "Quota used for {ref}",
     "ruleNote": "Felling is only allowed on a valid permit with quota left (BR-01); attempts over the quota are blocked and counted here. The forecast uses the average felling rate since the permit became valid. Expiry bands match the expiry alerts: 30, 14 and 7 days.",
     "tabs": {
-      "usage": "Quota utilisation",
+      "usage": "Quota utilization",
       "expiry": "Expiry calendar"
     },
     "kpi": {
@@ -3030,7 +3030,7 @@
     },
     "report": {
       "permit-utilization": {
-        "title": "Permit utilisation & expiry",
+        "title": "Permit utilization & expiry",
         "answers": "How much quota is left on each permit, will it run out or go unused, and what expires soon?"
       },
       "expiry": {
