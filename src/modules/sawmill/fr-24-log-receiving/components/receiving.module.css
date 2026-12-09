@@ -176,53 +176,6 @@
    Tables
 ======================================== */
 
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table-wrap table {
-  width: 100%;
-  min-width: 680px;
-  border-collapse: collapse;
-}
-
-.table-wrap th,
-.table-wrap td {
-  padding: 16px;
-  text-align: left;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--tt-divider);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-.table-wrap th {
-  background: var(--tt-surface-header);
-  color: var(--tt-text-primary);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-}
-
-.table-wrap tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.table-wrap tbody tr:hover {
-  background: var(--tt-surface-header);
-}
-
-.strong {
-  font-family: var(--font-mono);
-  font-weight: 600;
-}
-
-.scannedTable {
-  min-width: 760px;
-}
-
 .emptyState {
   padding: 24px !important;
   color: var(--tt-text-muted);

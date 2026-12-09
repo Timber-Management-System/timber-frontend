@@ -4,6 +4,8 @@ import { Dialog } from '@/shared/components/ui/Dialog';
 import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 
 import {
   getReceiptNo,
@@ -23,6 +25,7 @@ export default function ReceiptModal({
   trip,
   onClose,
 }: ReceiptModalProps) {
+  const tOr = useTranslateOr();
   const totalVolume = trip.received.reduce(
     (sum, id) => sum + (logs[id]?.volume ?? 0),
     0
@@ -102,17 +105,16 @@ export default function ReceiptModal({
             </Badge>
           </div>
 
-          <div className={styles['table-wrap']}>
-            <table className={styles.scannedTable}>
+          <DataTable caption={tOr('nav.sawmill.log-receiving.label', 'Log receipts')} minWidth={760} pageSize={false}>
               <thead>
                 <tr>
-                  <th>Log ID</th>
-                  <th>Tree ID</th>
-                  <th>Species</th>
-                  <th>Dia. (cm)</th>
-                  <th>Length (m)</th>
-                  <th>Volume (m³)</th>
-                  <th>Status</th>
+                  <th scope="col">Log ID</th>
+                  <th scope="col">Tree ID</th>
+                  <th scope="col">Species</th>
+                  <th scope="col" className={tableStyles.num}>Dia. (cm)</th>
+                  <th scope="col" className={tableStyles.num}>Length (m)</th>
+                  <th scope="col" className={tableStyles.num}>Volume (m³)</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
 
@@ -122,16 +124,16 @@ export default function ReceiptModal({
 
                   return (
                     <tr key={id}>
-                      <td className={styles.strong}>
+                      <td className={tableStyles.mono}>
                         {id}
                       </td>
 
                       <td>{log?.treeId ?? 'N/A'}</td>
                       <td>{log?.species ?? 'N/A'}</td>
-                      <td>{log?.diameter ?? 'N/A'}</td>
-                      <td>{log?.length ?? 'N/A'}</td>
+                      <td className={tableStyles.num}>{log?.diameter ?? 'N/A'}</td>
+                      <td className={tableStyles.num}>{log?.length ?? 'N/A'}</td>
 
-                      <td>
+                      <td className={tableStyles.num}>
                         {log
                           ? log.volume.toFixed(3)
                           : 'N/A'}
@@ -157,8 +159,7 @@ export default function ReceiptModal({
                   </tr>
                 )}
               </tbody>
-            </table>
-          </div>
+          </DataTable>
         </section>
 
         <Callout tone="ok">
