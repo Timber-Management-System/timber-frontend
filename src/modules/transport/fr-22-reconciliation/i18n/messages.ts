@@ -65,7 +65,7 @@ const EN: Dictionary = {
   'fr22.table.action': 'Action',
   'fr22.table.logsMatched': '{loaded} / {received} Matched',
   'fr22.table.logsMissing': '{loaded} / {received} ({missing} Missing)',
-  'fr22.table.logsInTransit': '{loaded} / —',
+  'fr22.table.logsInTransit': '{loaded} / -',
 
   'fr22.status.IN_TRANSIT': 'In Transit',
   'fr22.status.ARRIVED_PENDING': 'Arrived · Pending Check',
@@ -83,14 +83,14 @@ const EN: Dictionary = {
   'fr22.cp.pending': 'Pending',
 
   'fr22.trail.eyebrow': 'Selected Trip Audit Trail',
-  'fr22.trail.title': 'Trip Details & Chain of Custody — {tripCode} ({vehicle})',
+  'fr22.trail.title': 'Trip Details & Chain of Custody - {tripCode} ({vehicle})',
   'fr22.trail.permit': 'Transit Permit: {permit}',
   'fr22.trail.officer': 'Officer',
   'fr22.trail.gps': 'GPS / Gate',
   'fr22.trail.note': 'Note',
   'fr22.trail.openReconciliation': 'Open Log Reconciliation',
 
-  'fr22.recon.title': 'Loaded vs Received Reconciliation — {tripCode}',
+  'fr22.recon.title': 'Loaded vs Received Reconciliation - {tripCode}',
   'fr22.recon.tripId': 'Trip ID',
   'fr22.recon.vehicle': 'Vehicle',
   'fr22.recon.driver': 'Driver',
@@ -112,7 +112,7 @@ const EN: Dictionary = {
   'fr22.recon.card.withinTolerance': 'WITHIN TOLERANCE',
   'fr22.recon.card.missingText': 'Logs Missing ({vol} m³)',
   'fr22.recon.card.matchedText': 'Logs Matched (0.00 m³)',
-  'fr22.recon.card.exceedsTolerance': 'Exceeds BR-11 tolerance — Investigation required',
+  'fr22.recon.card.exceedsTolerance': 'Exceeds BR-11 tolerance - Investigation required',
   'fr22.recon.card.passesTolerance': 'Matches within BR-11 tolerance ({maxMissing} missing allowed)',
 
   'fr22.recon.manifestTitle': 'Loaded Logs Manifest',
@@ -138,10 +138,10 @@ const EN: Dictionary = {
   'fr22.recon.status.matchedBtn': 'Matched',
 
   'fr22.br11.title': 'BR-11 Transport Tolerance & Sign-Off',
-  'fr22.br11.failTitle': 'Flagged for Investigation — BR-11 Tolerance Exceeded',
+  'fr22.br11.failTitle': 'Flagged for Investigation - BR-11 Tolerance Exceeded',
   'fr22.br11.failDetail':
     '{missing} missing log(s) ({ids}) representing {vol} m³ variance ({pct}%). An investigation category and detailed note are required before submitting.',
-  'fr22.br11.passTitle': 'BR-11 Check Passed — Within Allowed Tolerance',
+  'fr22.br11.passTitle': 'BR-11 Check Passed - Within Allowed Tolerance',
   'fr22.br11.passDetail':
     'All {loaded} loaded logs ({vol} m³) are accounted for at the sawmill gate. You may complete reconciliation.',
   'fr22.br11.notArrivedNotice':
@@ -160,7 +160,7 @@ const EN: Dictionary = {
   'fr22.br11.alreadySubmitted': 'Reconciled on {date} by {user}',
 
   'fr22.dialog.cp.eyebrow': 'Transit Checkpoint',
-  'fr22.dialog.cp.title': 'Log Checkpoint Pass — {tripCode}',
+  'fr22.dialog.cp.title': 'Log Checkpoint Pass - {tripCode}',
   'fr22.dialog.cp.desc': 'Record gate verification and advance the trip along its permitted route.',
   'fr22.dialog.cp.checkpointName': 'Active Checkpoint',
   'fr22.dialog.cp.officer': 'Checkpoint Officer Name',
@@ -187,7 +187,7 @@ const EN: Dictionary = {
   'fr22.dialog.arr.noInTransit': 'No in-transit trips are currently awaiting arrival confirmation.',
 
   'fr22.dialog.receipt.eyebrow': 'Reconciliation Record',
-  'fr22.dialog.receipt.title': 'Trip Reconciliation Summary — {tripCode}',
+  'fr22.dialog.receipt.title': 'Trip Reconciliation Summary - {tripCode}',
   'fr22.dialog.receipt.submittedBy': 'Submitted By',
   'fr22.dialog.receipt.submittedAt': 'Submitted At',
   'fr22.dialog.receipt.loaded': 'Loaded Manifest',

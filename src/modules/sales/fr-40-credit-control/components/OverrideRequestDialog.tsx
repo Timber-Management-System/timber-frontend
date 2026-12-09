@@ -144,7 +144,7 @@ export function OverrideRequestDialog({
                 label: t('creditControl.field.oldest'),
                 value: position.oldestOverdueDays
                   ? t('creditControl.daysOverdue', { days: position.oldestOverdueDays })
-                  : '—',
+                  : '-',
               },
             ]}
           />

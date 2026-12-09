@@ -108,7 +108,7 @@ export function BackupHistory({
                         <td>
                           <TypeBadge type={backup.type} />
                         </td>
-                        <td className={styles.nowrap}>{backup.sizeBytes === null ? '—' : formatBytes(backup.sizeBytes)}</td>
+                        <td className={styles.nowrap}>{backup.sizeBytes === null ? '-' : formatBytes(backup.sizeBytes)}</td>
                         <td>
                           <StatusBadge status={backup.status} />
                         </td>

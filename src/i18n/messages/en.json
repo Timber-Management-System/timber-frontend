@@ -140,7 +140,8 @@
     "preparingPdf": "Preparing PDF…",
     "pdfFailed": "The PDF could not be created. Try again, or use Print instead.",
     "exportCsv": "Export CSV",
-    "close": "Close"
+    "close": "Close",
+    "whatIsThis": "What is this?"
   },
   "map": {
     "zoomIn": "Zoom in",
@@ -301,8 +302,8 @@
     "reviewHint": "Check the shipment and valuation details before saving. Use Back to change anything.",
     "br12ReviewNotice": "BR-12 Export Compliance: Export permit (Forest Department), Commercial invoice, Packing list, and Phytosanitary certificate (NPQS) must be uploaded and verified before releasing for dispatch.",
     "revisionReviewNotice": "Saving updates only the fields unlocked by the revision request. Return to the order details to resubmit for re-verification.",
-    "br12MissingSpecific": "Dispatch blocked — missing: {docs} (BR-12).",
-    "br12DefectiveSpecific": "Dispatch blocked — defective document(s): {docs}. Send back for targeted revision or resolve before releasing.",
+    "br12MissingSpecific": "Dispatch blocked - missing: {docs} (BR-12).",
+    "br12DefectiveSpecific": "Dispatch blocked - defective document(s): {docs}. Send back for targeted revision or resolve before releasing.",
     "br12VerifyPrompt": "Verify uploaded BR-12 documents before releasing for dispatch: {docs}.",
     "br12AwaitingVerification": "All mandatory pre-dispatch documents are uploaded and awaiting Management verification.",
     "br12ReadyForManagement": "BR-12 verification passed: all required pre-dispatch documents are verified and ready to release for dispatch.",
@@ -374,17 +375,17 @@
     "doneUploading": "Done",
     "saveRevisionChanges": "Save revision changes",
     "lockedDuringRevision": "Locked during revision",
-    "lockedFieldHint": "Locked — not included in the revision checklist.",
+    "lockedFieldHint": "Locked - not included in the revision checklist.",
     "revisionRequiredTag": "Revision required",
     "revisionBannerTitle": "Targeted revision requested",
-    "revisionFormBannerTitle": "Revision mode — only highlighted fields are editable",
+    "revisionFormBannerTitle": "Revision mode - only highlighted fields are editable",
     "revisionBannerDocs": "Documents to fix / re-upload:",
     "revisionBannerFields": "Permitted order & shipment fields:",
     "revisionPendingDocsHint": "Pending re-upload before resubmission: {docs}.",
-    "resubmitDocsPending": "Cannot resubmit yet — re-upload or replace flagged document(s): {docs}.",
+    "resubmitDocsPending": "Cannot resubmit yet - re-upload or replace flagged document(s): {docs}.",
     "revisionRequestedMsg": "{ref} was sent back to Sales for targeted revision.",
     "revisionResubmittedMsg": "{ref} was resubmitted for document re-verification.",
-    "resubmittedBannerTitle": "Resubmitted by Sales — ready for re-verification:",
+    "resubmittedBannerTitle": "Resubmitted by Sales - ready for re-verification:",
     "resubmittedBannerDocs": "Re-uploaded documents:",
     "resubmittedBannerFields": "Updated order fields:",
     "resubmittedBannerNote": "Original request:",
@@ -469,7 +470,7 @@
     "updatedMsg": "{ref} was saved.",
     "draftMsg": "{ref} was saved as a draft.",
     "docUploadedMsg": "Export document updated on {ref}.",
-    "approvedMsg": "{ref} cleared — ready for dispatch.",
+    "approvedMsg": "{ref} cleared - ready for dispatch.",
     "rejectedMsg": "{ref} was cancelled.",
     "dispatchedMsg": "{ref} was marked as dispatched.",
     "markAsDispatched": "Mark as dispatched",
@@ -656,7 +657,7 @@
         "calc": "Properties used in calculations",
         "legal": "Legal status",
         "usedIn": "Used in",
-        "note": "NOTE — A species in use cannot be deleted, only deactivated (BR-09). Deactivated species stay in reports."
+        "note": "NOTE - A species in use cannot be deleted, only deactivated (BR-09). Deactivated species stay in reports."
       },
       "field": {
         "code": "Code",
@@ -1454,7 +1455,7 @@
       "RESOLVE": "Agree a fix",
       "APPROVE": "Approve",
       "CLOSE": "Close case",
-      "NONE": "—"
+      "NONE": "-"
     },
     "step": {
       "RAISED": "Raised",
@@ -1731,7 +1732,7 @@
       "pending": "Pending Verification",
       "awaitingSignOff": "Awaiting Compliance Sign-off",
       "pendingHint": "FR-07 & BR-09 audit review queue",
-      "pendingSlaHint": "{n} pending > 48h SLA — review required",
+      "pendingSlaHint": "{n} pending > 48h SLA - review required",
       "reports": "Compliance Reports Generated",
       "regulatorReady": "Regulator & Audit Ready",
       "reportsHint": "100% linked to tree, log & permit IDs",
@@ -2442,7 +2443,7 @@
   },
   "permitReport": {
     "breadcrumb": "Reports",
-    "title": "Permit utilisation & expiry",
+    "title": "Permit utilization & expiry",
     "description": "How much of each felling permit's quota is used, what happens at the current felling rate, and which licences and permits expire soon.",
     "toAlerts": "Expiry alerts",
     "toQuota": "Quota tracking",
@@ -2457,7 +2458,7 @@
     "meterLabel": "Quota used for {ref}",
     "ruleNote": "Felling is only allowed on a valid permit with quota left (BR-01); attempts over the quota are blocked and counted here. The forecast uses the average felling rate since the permit became valid. Expiry bands match the expiry alerts: 30, 14 and 7 days.",
     "tabs": {
-      "usage": "Quota utilisation",
+      "usage": "Quota utilization",
       "expiry": "Expiry calendar"
     },
     "kpi": {
@@ -2832,7 +2833,9 @@
       "broken": "Broken link: {ids} cannot be traced to a tree and permit (BR-03).",
       "chainLabel": "Trace chain for {id}",
       "traceFrom": "Trace from {id}",
-      "more": "and {count} more"
+      "more": "See {count} more",
+      "less": "Show less",
+      "help": "Type the ID of any record (permit, tree, log, production order, sawn batch, invoice or customer) to see its whole chain: the permit and tree it came from, and the invoices and customers it went to. Select any record in the chain to trace from there. Use it to answer audits and to find where a broken link starts (BR-03)."
     },
     "recon": {
       "title": "Permit reconciliation",
@@ -2920,7 +2923,7 @@
     "openHistory": "Open the delivery log",
     "andMore": "and {count} more",
     "never": "Not run yet",
-    "ruleNote": "Schedules are paused, not deleted, so their delivery history is kept (BR-09). Scheduled files are produced and emailed by the server; Export now builds a CSV in your browser from the data you can see.",
+    "ruleNote": "Schedules are paused, not deleted, so their delivery history is kept (BR-09). Scheduled files are produced and emailed by the server; Export now builds a PDF or CSV in your browser from the data you can see.",
     "tabs": {
       "schedules": "Schedules",
       "history": "Delivery log"
@@ -3025,11 +3028,12 @@
     "now": {
       "action": "Export now",
       "title": "Export a report",
-      "text": "Download the report as a spreadsheet file.",
+      "text": "Download the report as an A4 PDF ready to print, or as a CSV spreadsheet.",
       "download": "Download CSV",
+      "downloadPdf": "Download PDF",
       "snapshot": "This report is exported as it stands today ({date}).",
       "range": "{from} to {to}",
-      "formatNote": "CSV opens in Excel. For a PDF, open the report and use Print / save as PDF.",
+      "formatNote": "The PDF is an A4 page with print margins: print it at 100 % (actual size). CSV opens in Excel.",
       "doneMsg": "Downloaded {file} (rows: {rows}).",
       "failed": "The export could not be made. Please try again."
     },
@@ -3044,7 +3048,7 @@
     },
     "report": {
       "permit-utilization": {
-        "title": "Permit utilisation & expiry",
+        "title": "Permit utilization & expiry",
         "answers": "How much quota is left on each permit, will it run out or go unused, and what expires soon?"
       },
       "expiry": {
@@ -3110,6 +3114,14 @@
       "RECIPIENT_REQUIRED": "Add at least one email address.",
       "TOO_MANY_RECIPIENTS": "Send to 10 addresses or fewer; use a group mailbox for more.",
       "NOT_FOUND": "This schedule no longer exists. Refresh the page."
+    },
+    "pdf": {
+      "period": "Period",
+      "asOf": "As of",
+      "exportedBy": "Exported by",
+      "exportedOn": "Exported on",
+      "rows": "Rows",
+      "empty": "There are no records for this period."
     }
   },
   "stockTake": {
@@ -3172,6 +3184,12 @@
       "reconcile": "Reconcile",
       "createPo": "Create PO",
       "view": "View"
+    },
+    "footer": {
+      "showing": "Showing 1–{count} of {total} inventory items | Inventory Policy: Stock levels cannot go negative",
+      "rowsPerPage": "Rows per page: 10",
+      "prev": "Prev",
+      "next": "Next"
     },
     "dialog": {
       "eyebrow": "Inventory Control",
@@ -4011,7 +4029,7 @@
       "optional": "optional",
       "clearFilters": "Clear filters",
       "showing": "Showing {shown} of {total}",
-      "none": "—",
+      "none": "-",
       "actionError": "The action failed. Please try again.",
       "all": "All",
       "selectPlaceholder": "Select…",

@@ -104,14 +104,14 @@ export function InspectionDetailsDrawer({ record, onClose }: { record: Inspectio
           <Section title="General information">
             <dl className={styles.detailGrid}>
               <Detail label="Stock type">{record.stockType}</Detail>
-              <Detail label="Species">{timber.species || '—'}</Detail>
-              <Detail label="Quantity">{timber.quantity > 0 ? formatQuantity(timber.quantity, 'pieces') : '—'}</Detail>
-              <Detail label="Total volume">{timber.volume > 0 ? formatVolumeFixed(timber.volume) : '—'}</Detail>
+              <Detail label="Species">{timber.species || '-'}</Detail>
+              <Detail label="Quantity">{timber.quantity > 0 ? formatQuantity(timber.quantity, 'pieces') : '-'}</Detail>
+              <Detail label="Total volume">{timber.volume > 0 ? formatVolumeFixed(timber.volume) : '-'}</Detail>
               <Detail label="Grade">
                 <GradeBadge grade={record.grade} />
               </Detail>
-              <Detail label="Dimensions">{timber.dimensions || '—'}</Detail>
-              <Detail label="Storage location">{timber.storageLocation || '—'}</Detail>
+              <Detail label="Dimensions">{timber.dimensions || '-'}</Detail>
+              <Detail label="Storage location">{timber.storageLocation || '-'}</Detail>
               <Detail label="Current status">
                 <StatusBadge status={record.status} />
               </Detail>
@@ -123,10 +123,10 @@ export function InspectionDetailsDrawer({ record, onClose }: { record: Inspectio
               <Detail label="Inspector">{getInspectorLabel(information.inspector)}</Detail>
               <Detail label="Inspection date">{formatDate(information.inspectionDate)}</Detail>
               <Detail label="Production batch">
-                <span className={styles.mono}>{information.productionBatchId || '—'}</span>
+                <span className={styles.mono}>{information.productionBatchId || '-'}</span>
               </Detail>
               <Detail label="Timber / batch ID">
-                <span className={styles.mono}>{timber.timberBatchId || '—'}</span>
+                <span className={styles.mono}>{timber.timberBatchId || '-'}</span>
               </Detail>
               <Detail label="Defect">
                 {hasDefect
@@ -136,7 +136,7 @@ export function InspectionDetailsDrawer({ record, onClose }: { record: Inspectio
               <Detail label="Affected">
                 {hasDefect
                   ? `${formatQuantity(defects.affectedQuantity)} · ${formatVolume(defects.affectedVolume)}`
-                  : '—'}
+                  : '-'}
               </Detail>
             </dl>
             {(defects.defectDescription || defects.remarks) && (

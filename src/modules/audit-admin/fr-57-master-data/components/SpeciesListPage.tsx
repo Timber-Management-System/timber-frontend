@@ -186,7 +186,7 @@ export function SpeciesListPage() {
                   {s.scientificName && <span className={styles.sci}>{s.scientificName}</span>}
                 </td>
                 <td>{t(tradeGroupKey(s.tradeGroup))}</td>
-                <td>{s.protectedSpecies ? <Badge tone="warn">{t('masterData.species.protected')}</Badge> : '—'}</td>
+                <td>{s.protectedSpecies ? <Badge tone="warn">{t('masterData.species.protected')}</Badge> : '-'}</td>
                 <td>
                   <Badge tone={s.active ? 'ok' : 'neutral'}>
                     {t(s.active ? 'masterData.species.active' : 'masterData.species.inactive')}

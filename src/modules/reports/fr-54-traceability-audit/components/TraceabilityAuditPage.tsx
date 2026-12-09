@@ -23,6 +23,7 @@ import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { HelpTip } from '@/shared/components/ui/HelpTip';
 import { Icon } from '@/shared/components/ui/Icon';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -172,7 +173,7 @@ function TraceabilityAudit() {
         <>
           <section className={styles.panel} aria-labelledby="trace-heading">
             <h2 id="trace-heading" className={styles.h2}>
-              {t('traceAudit.trace.title')}
+              {t('traceAudit.trace.title')} <HelpTip label={t('ui.whatIsThis')}>{t('traceAudit.trace.help')}</HelpTip>
             </h2>
             <form className={styles.traceForm} onSubmit={onSubmit} role="search">
               <TextField

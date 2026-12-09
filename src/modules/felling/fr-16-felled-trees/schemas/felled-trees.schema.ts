@@ -99,5 +99,5 @@ export function describeChanges(
   ];
   return pairs
     .filter(([, a, b]) => String(a ?? '') !== String(b ?? ''))
-    .map(([key, a, b]) => ({ key, from: String(a ?? '') || '—', to: String(b ?? '') || '—' }));
+    .map(([key, a, b]) => ({ key, from: String(a ?? '') || '-', to: String(b ?? '') || '-' }));
 }

@@ -71,7 +71,7 @@ export function DeliveryNotesPage() {
                 <td>
                   {n.originSite} → {n.destinationMill}
                 </td>
-                <td className={tableStyles.mono}>{n.permitRef || '—'}</td>
+                <td className={tableStyles.mono}>{n.permitRef || '-'}</td>
                 <td className={tableStyles.num}>{n.totalLogs}</td>
                 <td className={tableStyles.num}>{n.totalVolumeM3.toFixed(3)}</td>
                 <td className={tableStyles.actions}>

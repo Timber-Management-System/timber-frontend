@@ -79,7 +79,7 @@ export function EntryDetailsDialog({ entry, onClose }: { entry: OfflineEntry; on
   }
   rows.push(
     [t('offlineCapture.field.saved'), formatDateTime(entry.savedAt, locale)],
-    [t('offlineCapture.field.savedBy'), entry.savedBy || '—'],
+    [t('offlineCapture.field.savedBy'), entry.savedBy || '-'],
     [t('offlineCapture.field.attempts'), String(entry.attempts)],
   );
   if (entry.lastErrorCode)

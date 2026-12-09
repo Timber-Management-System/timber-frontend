@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import { Icon, type IconName } from './Icon';
 import styles from './RowMenu.module.css';
@@ -24,19 +24,43 @@ export interface RowMenuItem {
  * nothing is shown.
  */
 export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] }) {
-  const [open, setOpen] = useState(false);
+  // Where the open menu sits on screen. It is placed against the window, not the table, so a
+  // table's scroll area can never cut it off; near the bottom of the window it opens upwards.
+  const [place, setPlace] = useState<CSSProperties | null>(null);
+  const open = place !== null;
   const menuId = useId();
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
+  const close = () => setPlace(null);
+  const toggle = () => {
+    if (open || !button.current) return close();
+    const rect = button.current.getBoundingClientRect();
+    const needed = items.length * 40 + 16;
+    const right = window.innerWidth - rect.right;
+    setPlace(
+      window.innerHeight - rect.bottom < needed && rect.top > needed
+        ? { right, bottom: window.innerHeight - rect.top + 4 }
+        : { right, top: rect.bottom + 4 },
+    );
+  };
+
   useEffect(() => {
     if (!open) return;
-    wrap.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+    wrap.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus({ preventScroll: true });
     const onDown = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+      if (!wrap.current?.contains(e.target as Node)) setPlace(null);
     };
+    // A fixed menu would drift away from its row, so it closes when the page scrolls or resizes.
+    const onMove = () => setPlace(null);
     document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
+    window.addEventListener('scroll', onMove, true);
+    window.addEventListener('resize', onMove);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('scroll', onMove, true);
+      window.removeEventListener('resize', onMove);
+    };
   }, [open]);
 
   if (items.length === 0) return null;
@@ -45,7 +69,7 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
     const entries = [...(wrap.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
     const index = entries.indexOf(document.activeElement as HTMLButtonElement);
     if (e.key === 'Escape') {
-      setOpen(false);
+      close();
       button.current?.focus();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -54,7 +78,7 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
       e.preventDefault();
       entries[(index - 1 + entries.length) % entries.length]?.focus();
     } else if (e.key === 'Tab') {
-      setOpen(false);
+      close();
     }
   };
 
@@ -68,12 +92,12 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
       >
         <Icon name="more" size={18} />
       </button>
       {open && (
-        <div id={menuId} role="menu" className={styles.menu}>
+        <div id={menuId} role="menu" className={styles.menu} style={place ?? undefined}>
           {items.map((item) => (
             <button
               key={item.label}
@@ -81,7 +105,7 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
               role="menuitem"
               className={[styles.item, item.danger && styles.danger].filter(Boolean).join(' ')}
               onClick={() => {
-                setOpen(false);
+                close();
                 item.onSelect();
               }}
             >

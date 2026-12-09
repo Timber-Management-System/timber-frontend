@@ -17,7 +17,7 @@ export function ItemDetail({ item, onClose }: { item: StockItem; onClose: () => 
   const facts: [string, string][] = [
     [t.cols.type, copy.itemType[item.type]],
     [t.cols.species, item.species],
-    [t.cols.grade, item.grade ?? '—'],
+    [t.cols.grade, item.grade ?? '-'],
     [t.cols.size, item.size],
     [t.cols.location, item.location],
     [copy.detail.onHand, `${fmt(item.onHandM3)} m³`],

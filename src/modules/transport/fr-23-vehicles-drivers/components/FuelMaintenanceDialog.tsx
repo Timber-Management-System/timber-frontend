@@ -286,13 +286,13 @@ export function FuelMaintenanceDialog({
               <div>
                 <span>{t('fr23.modal.cost.unitPrice')}</span>{' '}
                 <strong className={styles.mono}>
-                  {liveCalc.unitPriceLkr > 0 ? `${formatLkr(liveCalc.unitPriceLkr)} / L` : '—'}
+                  {liveCalc.unitPriceLkr > 0 ? `${formatLkr(liveCalc.unitPriceLkr)} / L` : '-'}
                 </strong>
               </div>
               <div>
                 <span>{t('fr23.modal.cost.efficiency')}</span>{' '}
                 <strong className={styles.mono}>
-                  {liveCalc.efficiencyKmPerL > 0 ? `${liveCalc.efficiencyKmPerL} km / L` : '—'}
+                  {liveCalc.efficiencyKmPerL > 0 ? `${liveCalc.efficiencyKmPerL} km / L` : '-'}
                 </strong>
               </div>
             </div>

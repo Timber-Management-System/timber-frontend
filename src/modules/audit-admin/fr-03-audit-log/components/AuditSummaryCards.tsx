@@ -24,7 +24,7 @@ export function AuditSummaryCards({ summary, isLoading }: AuditSummaryCardsProps
   const locale = useLocale();
   const renderValue = (value: number | undefined) => {
     if (value !== undefined) return formatNumber(value, locale);
-    return isLoading ? <span className={styles.skeleton} /> : '—';
+    return isLoading ? <span className={styles.skeleton} /> : '-';
   };
 
   return (

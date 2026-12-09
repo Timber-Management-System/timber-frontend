@@ -1,6 +1,6 @@
-
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Icon } from '@/shared/components/ui/Icon';
 
@@ -53,8 +53,7 @@ const costRecords = [
   },
 ];
 
-const formatCurrency = (amount: number) =>
-  `Rs. ${amount.toLocaleString('en-US')}`;
+const formatCurrency = (amount: number) => `Rs. ${amount.toLocaleString('en-US')}`;
 
 export function CostDetailsView() {
   const totalLabour = costRecords.reduce((sum, item) => sum + item.labour, 0);
@@ -72,84 +71,77 @@ export function CostDetailsView() {
       <section className={styles.summaryGrid}>
         <Card className={styles.summaryCard}>
           <span className={styles.summaryLabel}>Total Cost</span>
-          <strong className={styles.summaryValue}>
-            {formatCurrency(totalCost)}
-          </strong>
+          <strong className={styles.summaryValue}>{formatCurrency(totalCost)}</strong>
           <span className={styles.summaryNote}>All recorded expenses</span>
         </Card>
 
         <Card className={styles.summaryCard}>
           <span className={styles.summaryLabel}>Labour Cost</span>
-          <strong className={styles.summaryValue}>
-            {formatCurrency(totalLabour)}
-          </strong>
+          <strong className={styles.summaryValue}>{formatCurrency(totalLabour)}</strong>
           <span className={styles.summaryNote}>Worker wages</span>
         </Card>
 
         <Card className={styles.summaryCard}>
           <span className={styles.summaryLabel}>Transport Cost</span>
-          <strong className={styles.summaryValue}>
-            {formatCurrency(totalTransport)}
-          </strong>
+          <strong className={styles.summaryValue}>{formatCurrency(totalTransport)}</strong>
           <span className={styles.summaryNote}>Transportation expenses</span>
         </Card>
 
         <Card className={styles.summaryCard}>
           <span className={styles.summaryLabel}>Processing Cost</span>
-          <strong className={styles.summaryValue}>
-            {formatCurrency(totalProcessing)}
-          </strong>
+          <strong className={styles.summaryValue}>{formatCurrency(totalProcessing)}</strong>
           <span className={styles.summaryNote}>Sawmill expenses</span>
         </Card>
       </section>
 
-      <Card
-        title="Individual Cost Records"
-        subtitle="Cost details recorded for each production log"
-      >
-        <div className={styles.tableWrapper}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Log ID</th>
-                <th>Species</th>
-                <th>Location</th>
-                <th>Volume</th>
-                <th>Labour</th>
-                <th>Transport</th>
-                <th>Processing</th>
-                <th>Total Cost</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+      <Card title="Individual Cost Records" subtitle="Cost details recorded for each production log">
+        <DataTable caption="Individual Cost Records" minWidth={960}>
+          <thead>
+            <tr>
+              <th scope="col">Log ID</th>
+              <th scope="col">Species</th>
+              <th scope="col">Location</th>
+              <th scope="col" className={tableStyles.num}>
+                Volume
+              </th>
+              <th scope="col" className={tableStyles.num}>
+                Labour
+              </th>
+              <th scope="col" className={tableStyles.num}>
+                Transport
+              </th>
+              <th scope="col" className={tableStyles.num}>
+                Processing
+              </th>
+              <th scope="col" className={tableStyles.num}>
+                Total Cost
+              </th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
 
-            <tbody>
-              {costRecords.map((item) => {
-                const rowTotal = item.labour + item.transport + item.processing;
+          <tbody>
+            {costRecords.map((item) => {
+              const rowTotal = item.labour + item.transport + item.processing;
 
-                return (
-                  <tr key={item.id}>
-                    <td className={styles.logId}>{item.id}</td>
-                    <td>{item.species}</td>
-                    <td>{item.location}</td>
-                    <td>{item.volume}</td>
-                    <td>{formatCurrency(item.labour)}</td>
-                    <td>{formatCurrency(item.transport)}</td>
-                    <td>{formatCurrency(item.processing)}</td>
-                    <td className={styles.totalCost}>
-                      {formatCurrency(rowTotal)}
-                    </td>
-                    <td>
-                      <Badge tone={item.status === 'Completed' ? 'ok' : 'warn'}>
-                        {item.status}
-                      </Badge>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+              return (
+                <tr key={item.id}>
+                  <td className={tableStyles.mono}>{item.id}</td>
+                  <td>{item.species}</td>
+                  <td>{item.location}</td>
+                  <td className={tableStyles.num}>{item.volume}</td>
+                  <td className={tableStyles.num}>{formatCurrency(item.labour)}</td>
+                  <td className={tableStyles.num}>{formatCurrency(item.transport)}</td>
+                  <td className={tableStyles.num}>{formatCurrency(item.processing)}</td>
+                  <td className={`${tableStyles.num} ${tableStyles.strong}`}>{formatCurrency(rowTotal)}</td>
+                  <td>
+                    <Badge tone={item.status === 'Completed' ? 'ok' : 'warn'}>{item.status}</Badge>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
       </Card>
 
       <Card title="Cost Record Information" subtitle="Additional record details">
@@ -174,9 +166,7 @@ export function CostDetailsView() {
             <Icon name="check" size={19} />
             <div>
               <span>Completed Records</span>
-              <strong>
-                {costRecords.filter((item) => item.status === 'Completed').length}
-              </strong>
+              <strong>{costRecords.filter((item) => item.status === 'Completed').length}</strong>
             </div>
           </div>
         </div>
@@ -185,8 +175,8 @@ export function CostDetailsView() {
       <div className={styles.footerNote}>
         <Icon name="info" size={17} />
         <span>
-          These are sample records for the current interface. Actual cost
-          information will be retrieved from the backend API.
+          These are sample records for the current interface. Actual cost information will be retrieved from the backend
+          API.
         </span>
       </div>
     </div>

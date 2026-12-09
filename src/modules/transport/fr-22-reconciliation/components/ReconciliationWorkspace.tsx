@@ -156,7 +156,7 @@ export function ReconciliationWorkspace({
         l.species,
         `${l.volumeM3.toFixed(2)} m3`,
         l.received ? t('fr22.recon.tag.verified') : t('fr22.recon.tag.missing'),
-        l.scannedAt ? `${formatDate(l.scannedAt, locale)} ${formatTime(l.scannedAt, locale)}` : '—',
+        l.scannedAt ? `${formatDate(l.scannedAt, locale)} ${formatTime(l.scannedAt, locale)}` : '-',
       ]),
     );
   }
@@ -414,7 +414,7 @@ export function ReconciliationWorkspace({
                     {log.logId}
                   </th>
                   <td>{log.species}</td>
-                  <td className={styles.mono}>{log.scannedAt ? formatTime(log.scannedAt, locale) : '—'}</td>
+                  <td className={styles.mono}>{log.scannedAt ? formatTime(log.scannedAt, locale) : '-'}</td>
                   <td>
                     <button
                       type="button"

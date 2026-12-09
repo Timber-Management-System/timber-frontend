@@ -71,13 +71,14 @@ function FellingPermitsRegister() {
 
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState('');
-  const [query, setQuery] = useState('');
+  const params = useSearchParams();
+  // ?q=FP-2026-005 opens the list already searched for that permit (links from reports, FR-50).
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [quick, setQuick] = useState<QuickFilter>('ALL');
   const [status, setStatus] = useState<PermitDisplayStatus | ''>('');
   const [species, setSpecies] = useState('');
 
   // Coming back from the form page (?saved=FP-2026-007&as=draft): confirm what was saved.
-  const params = useSearchParams();
   const savedRef = params.get('saved');
   const flash =
     message ||
@@ -311,7 +312,7 @@ function FellingPermitsRegister() {
                   <span className={tableStyles.strong}>{permit.site}</span>
                   <span className={tableStyles.sub}>{permit.lots.join(', ')}</span>
                 </td>
-                <td>{permit.species.join(', ') || '—'}</td>
+                <td>{permit.species.join(', ') || '-'}</td>
                 <td className={tableStyles.num}>{formatNumber(permit.quotaM3, locale, 3)}</td>
                 <td>
                   <Meter
@@ -323,7 +324,7 @@ function FellingPermitsRegister() {
                 <td className={tableStyles.num}>
                   {formatNumber(Math.max(0, remainingQuota(permit.quotaM3, permit.usedM3)), locale, 3)}
                 </td>
-                <td>{permit.validUntil ? formatDate(permit.validUntil, locale) : '—'}</td>
+                <td>{permit.validUntil ? formatDate(permit.validUntil, locale) : '-'}</td>
                 <td>
                   <Badge tone={STATUS_TONE[s]}>{t(`fellingPermit.status.${s}`)}</Badge>
                 </td>

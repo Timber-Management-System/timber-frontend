@@ -24,11 +24,10 @@
   outline: 2px solid var(--tt-green-400);
 }
 
+/* Placed against the window by RowMenu (top or bottom, and right), so table scroll areas cannot clip it. */
 .menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 20;
+  position: fixed;
+  z-index: 40;
   display: flex;
   flex-direction: column;
   min-width: 200px;

@@ -457,7 +457,7 @@ export function ReceivingFormDialog({
           className={`${styles.main} ${styles.dialogContent}`}
         >
 
-          {/* Step 1 — Receipt Details */}
+          {/* Step 1 - Receipt Details */}
 
           {step === 0 && (
             <FormSection
@@ -478,7 +478,7 @@ export function ReceivingFormDialog({
           )}
 
 
-          {/* Step 2 — Verify Logs */}
+          {/* Step 2 - Verify Logs */}
 
           {step === 1 && (
             <>
@@ -662,7 +662,7 @@ export function ReceivingFormDialog({
           )}
 
 
-          {/* Step 3 — Review Receipt */}
+          {/* Step 3 - Review Receipt */}
 
           {step === 2 && (
             <>

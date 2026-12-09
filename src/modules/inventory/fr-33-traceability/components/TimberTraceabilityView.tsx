@@ -5,7 +5,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
-import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { tableStyles } from '@/shared/components/ui/DataTable';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';

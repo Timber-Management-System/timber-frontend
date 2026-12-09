@@ -166,7 +166,7 @@ function SpeciesDetailForm({ species, onChange }: { species: Species; onChange: 
           {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
           {!species.active && (
             <Callout tone="warn">
-              {t('masterData.species.detail.inactive', { reason: species.deactivationReason ?? '—' })}
+              {t('masterData.species.detail.inactive', { reason: species.deactivationReason ?? '-' })}
             </Callout>
           )}
         </div>

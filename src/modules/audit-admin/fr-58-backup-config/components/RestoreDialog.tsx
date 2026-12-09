@@ -183,7 +183,7 @@ function RestoreForm({
                 <dt>{t(`${H}size`)}</dt>
                 <dd>
                   {backup.sizeBytes === null
-                    ? '—'
+                    ? '-'
                     : formatBytes(backup.sizeBytes)}
                 </dd>
               </div>

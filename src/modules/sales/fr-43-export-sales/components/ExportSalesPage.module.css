@@ -160,82 +160,13 @@
   outline-offset: 2px;
 }
 
-/* Main table card — overflow visible prevents RowMenu clipping on last row */
-.card {
-  overflow: visible;
-  min-width: 0;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  background: var(--tt-surface-card);
-  box-shadow: var(--shadow-card);
-}
-
-.card > p {
-  margin: 0;
-  padding: 32px 16px;
-  text-align: center;
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 32px 16px;
-  text-align: center;
-}
-
-.emptyState p {
-  margin: 0;
-}
+/* Main table card - overflow visible prevents RowMenu clipping on last row */
 
 .muted {
   color: var(--tt-text-muted);
 }
 
 /* Desktop keeps overflow visible for RowMenu; tablet (641px-1024px) scrolls horizontally */
-.tableWrap {
-  position: relative;
-  overflow: visible;
-}
-
-.table {
-  width: 100%;
-  min-width: 760px;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: var(--text-sm);
-}
-
-.table th,
-.table td {
-  padding: 11px 12px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  vertical-align: middle;
-}
-
-.table thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.table thead th:first-child {
-  border-top-left-radius: calc(var(--radius-card) - 1px);
-}
-
-.table thead th:last-child {
-  border-top-right-radius: calc(var(--radius-card) - 1px);
-}
-
-.table tbody tr:hover td {
-  background: var(--tt-surface-subtle);
-}
 
 .customerClamp {
   display: -webkit-box;
@@ -275,41 +206,7 @@
   white-space: nowrap;
 }
 
-.num {
-  font-family: var(--font-mono);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.actions {
-  width: 48px;
-  text-align: right;
-}
-
 /* The reference opens the S-08.12 review popup: looks like a code, behaves like a link. */
-.ref {
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--tt-text-link);
-  font-family: var(--font-mono);
-  font-size: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.ref:hover {
-  text-decoration-thickness: 2px;
-}
-
-.ref:focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--tt-green-400);
-  outline-offset: 2px;
-}
 
 .mono {
   font-family: var(--font-mono);
@@ -440,32 +337,6 @@
   font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: 700;
-}
-
-.docTable {
-  width: 100%;
-  min-width: 460px;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: var(--text-xs);
-}
-
-.docTable th,
-.docTable td {
-  padding: 10px 12px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  vertical-align: middle;
-}
-
-.docTable thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .docName {
@@ -1114,7 +985,7 @@
   white-space: nowrap;
 }
 
-/* Office document fallback card — design tokens only */
+/* Office document fallback card - design tokens only */
 .previewFallback {
   display: flex;
   flex-direction: column;
@@ -1213,43 +1084,10 @@
 }
 
 /* Pagination footer (shared by desktop table & mobile card list) */
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 12px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--tt-divider);
-  background: var(--tt-surface-card);
-  border-bottom-left-radius: calc(var(--radius-card) - 1px);
-  border-bottom-right-radius: calc(var(--radius-card) - 1px);
-}
-
-.paginationInfo,
-.paginationPage {
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.paginationControls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
 @media (max-width: 1024px) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 641px) and (max-width: 1024px) {
-  .tableWrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
   }
 }
 
@@ -1264,10 +1102,6 @@
 }
 
 @media (max-width: 640px) {
-  .tableWrap {
-    display: none;
-  }
-
   .shipmentGrid,
   .revisionFieldGrid,
   .releaseSummaryGrid {
@@ -1311,14 +1145,12 @@
     width: 100%;
   }
 
-  .discardBar,
-  .pagination {
+  .discardBar {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .discardActions,
-  .paginationControls {
+  .discardActions {
     justify-content: space-between;
   }
 

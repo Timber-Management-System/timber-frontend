@@ -196,7 +196,7 @@ export function ExportRunDetailsDialog({
               <div className={styles.detailItem}>
                 <dt>{t('accountingExport.details.records')}</dt>
                 <dd className={styles.tabularNum}>
-                  {run.recordCount === null ? '—' : run.recordCount.toLocaleString()}
+                  {run.recordCount === null ? '-' : run.recordCount.toLocaleString()}
                 </dd>
               </div>
               <div className={styles.detailItem}>

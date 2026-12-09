@@ -28,7 +28,7 @@
   min-height: 165px;
   padding: 22px;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--tt-border-default);
   border-radius: 14px;
   transition:
     transform 0.25s ease,
@@ -42,13 +42,8 @@
   left: 0;
   width: 4px;
   height: 100%;
-  background: var(--text-primary);
+  background: var(--tt-text-primary);
   opacity: 0.7;
-}
-
-.summaryCard:hover {
-  transform: translateY(-4px);
-  border-color: var(--text-secondary);
 }
 
 .summaryTop {
@@ -66,12 +61,12 @@
   width: 40px;
   height: 40px;
   border-radius: 11px;
-  background: var(--surface-muted);
-  color: var(--text-primary);
+  background: var(--tt-surface-muted);
+  color: var(--tt-text-primary);
 }
 
 .summaryLabel {
-  color: var(--text-secondary);
+  color: var(--tt-text-secondary);
   font-size: 12px;
   font-weight: 650;
   line-height: 1.5;
@@ -79,7 +74,7 @@
 }
 
 .summaryValue {
-  color: var(--text-primary);
+  color: var(--tt-text-primary);
   font-size: clamp(21px, 2vw, 27px);
   font-weight: 800;
   letter-spacing: -0.7px;
@@ -89,7 +84,7 @@
 
 .summaryNote {
   margin-top: auto;
-  color: var(--text-muted);
+  color: var(--tt-text-muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -111,16 +106,12 @@
   column-gap: 20px;
   row-gap: 16px;
   padding: 22px 8px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--tt-border-default);
   transition: background 0.2s ease;
 }
 
 .distributionItem:last-child {
   border-bottom: none;
-}
-
-.distributionItem:hover {
-  background: var(--surface-subtle);
 }
 
 .categoryInfo {
@@ -138,8 +129,8 @@
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  background: var(--surface-muted);
-  color: var(--text-primary);
+  background: var(--tt-surface-muted);
+  color: var(--tt-text-primary);
 }
 
 .categoryText {
@@ -150,13 +141,13 @@
 }
 
 .categoryText strong {
-  color: var(--text-primary);
+  color: var(--tt-text-primary);
   font-size: 14px;
   font-weight: 700;
 }
 
 .categoryText span {
-  color: var(--text-muted);
+  color: var(--tt-text-muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -170,7 +161,7 @@
 }
 
 .categoryAmount {
-  color: var(--text-primary);
+  color: var(--tt-text-primary);
   font-size: 14px;
   font-weight: 750;
   white-space: nowrap;
@@ -192,7 +183,7 @@
   height: 9px;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--surface-muted);
+  background: var(--tt-surface-muted);
 }
 
 .progressFill {
@@ -203,7 +194,7 @@
 }
 
 .progressLabel {
-  color: var(--text-muted);
+  color: var(--tt-text-muted);
   font-size: 11px;
   font-weight: 550;
 }
@@ -219,7 +210,7 @@
   gap: 16px;
   margin-top: 12px;
   padding: 19px 8px 5px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--tt-border-default);
 }
 
 .totalLabel {
@@ -229,18 +220,18 @@
 }
 
 .totalLabel span {
-  color: var(--text-primary);
+  color: var(--tt-text-primary);
   font-size: 14px;
   font-weight: 700;
 }
 
 .totalLabel small {
-  color: var(--text-muted);
+  color: var(--tt-text-muted);
   font-size: 11px;
 }
 
 .totalRow strong {
-  color: var(--text-primary);
+  color: var(--tt-text-primary);
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.4px;
@@ -256,9 +247,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--tt-border-default);
   border-radius: 10px;
-  color: var(--text-secondary);
+  color: var(--tt-text-secondary);
   font-size: 12px;
   line-height: 1.7;
 }

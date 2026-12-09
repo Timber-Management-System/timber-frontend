@@ -95,7 +95,7 @@ export function DocumentPreview({
             <div>
               <span>{t('permitDocs.field.uploaded')}</span>
               <strong>
-                {formatDate(doc.uploadedAt, locale)} — {doc.uploadedBy}
+                {formatDate(doc.uploadedAt, locale)} - {doc.uploadedBy}
               </strong>
             </div>
             <div>

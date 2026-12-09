@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -66,29 +65,19 @@ const formatCurrency = (amount: number) =>
     maximumFractionDigits: 2,
   })}`;
 
-export function IndividualLogCostDetailsView({
-  selectedLogId,
-}: IndividualLogCostDetailsViewProps) {
-  const [internalSelectedLogId, setInternalSelectedLogId] =
-    useState(
-      () =>
-        logs.some((log) => log.id === selectedLogId)
-          ? selectedLogId!
-          : logs[0].id
-    );
+export function IndividualLogCostDetailsView({ selectedLogId }: IndividualLogCostDetailsViewProps) {
+  const [internalSelectedLogId, setInternalSelectedLogId] = useState(() =>
+    logs.some((log) => log.id === selectedLogId) ? selectedLogId! : logs[0].id,
+  );
 
   // Always use internal state so the dropdown can change the selected log.
-  const selectedLog =
-    logs.find((log) => log.id === internalSelectedLogId) ?? logs[0];
+  const selectedLog = logs.find((log) => log.id === internalSelectedLogId) ?? logs[0];
 
   const handleLogChange = (logId: string) => {
     setInternalSelectedLogId(logId);
   };
 
-  const totalCost =
-    selectedLog.labour +
-    selectedLog.transport +
-    selectedLog.processing;
+  const totalCost = selectedLog.labour + selectedLog.transport + selectedLog.processing;
 
   const costPerCubicMetre = totalCost / selectedLog.volume;
 
@@ -120,24 +109,15 @@ export function IndividualLogCostDetailsView({
         description="Inspect the complete production cost breakdown of an individual timber log."
       />
 
-      <Card
-        title="Select Timber Log"
-        subtitle="Choose a timber log to view its individual cost information"
-      >
+      <Card title="Select Timber Log" subtitle="Choose a timber log to view its individual cost information">
         <div className={styles.logSelector}>
           <div className={styles.selectorField}>
             <label htmlFor="log-select">Timber Log ID</label>
 
-            <select
-              id="log-select"
-              value={selectedLog.id}
-              onChange={(event) =>
-                handleLogChange(event.target.value)
-              }
-            >
+            <select id="log-select" value={selectedLog.id} onChange={(event) => handleLogChange(event.target.value)}>
               {logs.map((log) => (
                 <option key={log.id} value={log.id}>
-                  {log.id} — {log.species}
+                  {log.id} - {log.species}
                 </option>
               ))}
             </select>
@@ -146,15 +126,7 @@ export function IndividualLogCostDetailsView({
           <div className={styles.selectorStatus}>
             <span>Selected log status</span>
 
-            <Badge
-              tone={
-                selectedLog.status === 'Completed'
-                  ? 'ok'
-                  : 'warn'
-              }
-            >
-              {selectedLog.status}
-            </Badge>
+            <Badge tone={selectedLog.status === 'Completed' ? 'ok' : 'warn'}>{selectedLog.status}</Badge>
           </div>
         </div>
       </Card>
@@ -162,45 +134,28 @@ export function IndividualLogCostDetailsView({
       <section className={styles.summaryGrid}>
         <Card className={styles.summaryCard}>
           <span className={styles.summaryLabel}>Total Log Cost</span>
-          <strong className={styles.summaryValue}>
-            {formatCurrency(totalCost)}
-          </strong>
-          <span className={styles.summaryNote}>
-            Complete production cost
-          </span>
+          <strong className={styles.summaryValue}>{formatCurrency(totalCost)}</strong>
+          <span className={styles.summaryNote}>Complete production cost</span>
         </Card>
 
         <Card className={styles.summaryCard}>
           <span className={styles.summaryLabel}>Log Volume</span>
-          <strong className={styles.summaryValue}>
-            {selectedLog.volume.toFixed(1)} m³
-          </strong>
-          <span className={styles.summaryNote}>
-            Recorded timber volume
-          </span>
+          <strong className={styles.summaryValue}>{selectedLog.volume.toFixed(1)} m³</strong>
+          <span className={styles.summaryNote}>Recorded timber volume</span>
         </Card>
 
         <Card className={styles.summaryCard}>
           <span className={styles.summaryLabel}>Cost per m³</span>
-          <strong className={styles.summaryValue}>
-            {formatCurrency(costPerCubicMetre)}
-          </strong>
-          <span className={styles.summaryNote}>
-            Average cost by volume
-          </span>
+          <strong className={styles.summaryValue}>{formatCurrency(costPerCubicMetre)}</strong>
+          <span className={styles.summaryNote}>Average cost by volume</span>
         </Card>
       </section>
 
-      <Card
-        title="Log Information"
-        subtitle="Basic information about the selected timber log"
-      >
+      <Card title="Log Information" subtitle="Basic information about the selected timber log">
         <div className={styles.logInfoGrid}>
           <div className={styles.infoItem}>
             <span>Log ID</span>
-            <strong className={styles.logId}>
-              {selectedLog.id}
-            </strong>
+            <strong className={styles.logId}>{selectedLog.id}</strong>
           </div>
 
           <div className={styles.infoItem}>
@@ -225,10 +180,7 @@ export function IndividualLogCostDetailsView({
         </div>
       </Card>
 
-      <Card
-        title="Individual Cost Breakdown"
-        subtitle="Cost components assigned to the selected timber log"
-      >
+      <Card title="Individual Cost Breakdown" subtitle="Cost components assigned to the selected timber log">
         <div className={styles.costList}>
           {costItems.map((item) => (
             <div className={styles.costRow} key={item.label}>
@@ -243,9 +195,7 @@ export function IndividualLogCostDetailsView({
                 </div>
               </div>
 
-              <strong className={styles.costAmount}>
-                {formatCurrency(item.amount)}
-              </strong>
+              <strong className={styles.costAmount}>{formatCurrency(item.amount)}</strong>
             </div>
           ))}
         </div>
@@ -259,8 +209,8 @@ export function IndividualLogCostDetailsView({
       <div className={styles.footerNote}>
         <Icon name="info" size={17} />
         <span>
-          These are sample figures for the current interface. Actual
-          individual log cost details will be connected through the backend API.
+          These are sample figures for the current interface. Actual individual log cost details will be connected
+          through the backend API.
         </span>
       </div>
     </div>

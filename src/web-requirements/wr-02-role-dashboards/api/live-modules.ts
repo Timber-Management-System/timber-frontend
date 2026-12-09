@@ -196,7 +196,7 @@ export async function applyLiveModules(dashboard: Dashboard): Promise<Dashboard>
           doc.reference,
           badge(days === 0 ? 'Expires today' : `Expires in ${days} days`, days <= 7 ? 'crit' : 'warn'),
           date(doc.expiresOn),
-          '—',
+          '-',
           { link: 'Open', href: EXPIRY_HREF },
         ]),
         ...active

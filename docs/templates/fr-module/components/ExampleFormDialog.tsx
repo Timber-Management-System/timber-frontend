@@ -4,7 +4,7 @@
  * TEMPLATE – create / edit popup with steps (matches the approved "New Quality Inspection" popup):
  *
  *   EYEBROW (module)            title + description                                  [x]
- *   ( 1 Information ) ——— ( 2 Details ) ——— ( 3 Review )        <- Stepper, doesn't scroll
+ *   ( 1 Information ) --- ( 2 Details ) --- ( 3 Review )        <- Stepper, doesn't scroll
  *   ┌ 01 Section ─────────────┐                                  <- FormSection cards, body scrolls
  *   │ field        field      │
  *   └─────────────────────────┘
@@ -253,11 +253,11 @@ export function ExampleFormDialog({
           >
             <dl className={styles.details}>
               {[
-                [t('example.field.date'), values.date ? formatDate(values.date, locale) : '—'],
-                [t('example.field.name'), values.name || '—'],
-                [t('example.field.site'), values.site || '—'],
-                [t('example.field.quantity'), values.quantity || '—'],
-                [t('example.field.note'), values.note || '—'],
+                [t('example.field.date'), values.date ? formatDate(values.date, locale) : '-'],
+                [t('example.field.name'), values.name || '-'],
+                [t('example.field.site'), values.site || '-'],
+                [t('example.field.quantity'), values.quantity || '-'],
+                [t('example.field.note'), values.note || '-'],
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>

@@ -137,7 +137,7 @@ export function WorkOrderFormDialog({
             placeholder={t('common.select')}
             options={sites.map((s) => ({ value: s.id, label: siteLotName(s) }))}
             error={err('siteLotId')}
-            hint={site ? t('workOrders.form.permitHint', { permit: site.permit || '—' }) : undefined}
+            hint={site ? t('workOrders.form.permitHint', { permit: site.permit || '-' }) : undefined}
             required
           />
           <TextField

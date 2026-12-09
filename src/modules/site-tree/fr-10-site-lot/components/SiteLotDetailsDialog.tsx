@@ -33,12 +33,12 @@ export function SiteLotDetailsDialog({
 
   const details: [string, ReactNode][] = [
     [t('siteLot.field.district'), site.district],
-    [t('siteLot.field.gnDivision'), site.gnDivision || '—'],
+    [t('siteLot.field.gnDivision'), site.gnDivision || '-'],
     [t('siteLot.field.owner'), site.owner],
     [t('siteLot.field.ownershipType'), t(`siteLot.ownership.${site.ownershipType}`)],
     [t('siteLot.field.area'), site.area],
-    [t('siteLot.col.permits'), site.permit || '—'],
-    [t('siteLot.field.accessNotes'), site.accessNotes || '—'],
+    [t('siteLot.col.permits'), site.permit || '-'],
+    [t('siteLot.field.accessNotes'), site.accessNotes || '-'],
     [
       t('siteLot.col.status'),
       <Badge key="status" tone={STATUS_TONE[site.status]}>

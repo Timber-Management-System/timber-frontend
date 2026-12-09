@@ -85,7 +85,7 @@ export function DocumentPreviewDialog({
         <div className={styles.previewMeta}>
           <span className={styles.previewMetaItem}>
             <span className={styles.previewMetaLabel}>{t('exportSales.docCol.number')}:</span>
-            <span className={styles.mono}>{doc.number ?? '—'}</span>
+            <span className={styles.mono}>{doc.number ?? '-'}</span>
           </span>
           <span className={styles.previewMetaItem}>
             <span className={styles.previewMetaLabel}>{t('exportSales.docCol.issuedBy')}:</span>
@@ -93,7 +93,7 @@ export function DocumentPreviewDialog({
           </span>
           <span className={styles.previewMetaItem}>
             <span className={styles.previewMetaLabel}>{t('exportSales.docCol.file')}:</span>
-            <span className={styles.mono}>{doc.fileName ?? '—'}</span>
+            <span className={styles.mono}>{doc.fileName ?? '-'}</span>
           </span>
           <span className={styles.previewMetaItem}>
             <Badge tone={ITEM_DOC_TONE[doc.status]}>{t(itemDocStatusKey(doc.status))}</Badge>

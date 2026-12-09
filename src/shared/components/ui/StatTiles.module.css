@@ -101,6 +101,7 @@ button.tile:focus-visible {
   font-size: var(--text-xl);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .hint {
@@ -112,5 +113,15 @@ button.tile:focus-visible {
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  /* Amounts such as "LKR 196,400.00" stay inside a half-width tile. */
+  .tile {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .value {
+    font-size: var(--text-lg);
   }
 }
