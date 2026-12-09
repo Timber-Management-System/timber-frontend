@@ -1,26 +1,25 @@
 'use client';
 
 /**
-- FR-43 Export Sales - standard list page with S-08.12 popups.
+ * FR-43 Export Sales - standard list page with S-08.12 popups.
  *
--   New export order -> ExportSaleFormDialog (3-step progressive disclosure)
--   Reference / ••• > View -> ExportSaleDetailsDialog (S-08.12 documents & verification review)
--   ••• > Edit -> ExportSaleFormDialog (draft, pending docs, or allowed fields in revision)
--   ••• > Release for dispatch -> DispatchReleaseDialog (verified BR-12 summary)
--   ••• > Mark as dispatched -> MarkDispatchedDialog (Transport authority)
--   ••• > Reject -> ConfirmDialog (BR-09 cancellation with required reason)
+ *   New export order -> ExportSaleFormDialog (3-step progressive disclosure)
+ *   Reference / ••• > View -> ExportSaleDetailsDialog (S-08.12 documents & verification review)
+ *   ••• > Edit -> ExportSaleFormDialog (draft, pending docs, or allowed fields in revision)
+ *   ••• > Release for dispatch -> DispatchReleaseDialog (verified BR-12 summary)
+ *   ••• > Mark as dispatched -> MarkDispatchedDialog (Transport authority)
+ *   ••• > Reject -> ConfirmDialog (BR-09 cancellation with required reason)
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
-import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { Icon } from '@/shared/components/ui/Icon';
 import type { RowMenuItem } from '@/shared/components/ui/RowMenu';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
-import { useT } from '@/web-requirements/wr-08-multi-language';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { decideExportSale, dispatchExportSale } from '../api/export-sales.api';
 import { useExportSales } from '../hooks/useExportSales';
@@ -30,11 +29,9 @@ import type {
   ExportSaleDispatchInput,
   ExportSaleItem,
 } from '../types/export-sales.types';
-import { DispatchReleaseDialog } from './details/DispatchReleaseDialog';
-import { MarkDispatchedDialog } from './details/MarkDispatchedDialog';
-import { ExportSaleDetailsDialog } from './ExportSaleDetailsDialog';
-import { ExportSaleFormDialog } from './ExportSaleFormDialog';
+import { ExportSalesDialogs, type ExportSalesPopup } from './ExportSalesDialogs';
 import styles from './ExportSalesPage.module.css';
+import { exportExportSalesPdf } from './list/export-sales-pdf';
 import { ExportSalesStats, matchesQuickFilter, type QuickFilter } from './list/ExportSalesStats';
 import { ExportSalesTable, downloadExportSalesCsv } from './list/ExportSalesTable';
 import { canEditOrderDetails, isReadyForDispatchRelease } from './revision';
@@ -52,24 +49,16 @@ const ALL_STATUSES: ExportOrderStatus[] = [
   'CANCELLED',
 ];
 
-type Popup =
-  | { kind: 'create' }
-  | { kind: 'view'; itemId: string }
-  | { kind: 'edit'; itemId: string }
-  | { kind: 'approve'; itemId: string }
-  | { kind: 'reject'; itemId: string }
-  | { kind: 'dispatch'; itemId: string }
-  | null;
-
 export function ExportSalesPage() {
   const t = useT();
+  const locale = useLocale();
   const { items, loading, error, replace } = useExportSales();
   const canCreate = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
   const canApprove = usePermission(AREA, 'A');
   const canDispatch = usePermission(TRANSPORT_AREA, 'U');
 
-  const [popup, setPopup] = useState<Popup>(null);
+  const [popup, setPopup] = useState<ExportSalesPopup>(null);
   const handoffTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [message, setMessage] = useState('');
   const [search, setSearch] = useState('');
@@ -90,7 +79,7 @@ export function ExportSalesPage() {
     clearHandoffTimer();
     setPopup(null);
   };
-  const open = (next: Popup) => {
+  const open = (next: ExportSalesPopup) => {
     clearHandoffTimer();
     setMessage('');
     setPopup(next);
@@ -127,6 +116,33 @@ export function ExportSalesPage() {
   async function markDispatched(item: ExportSaleItem, input: ExportSaleDispatchInput) {
     const updated = await dispatchExportSale(item.id, input);
     saved(updated, t('exportSales.dispatchedMsg', { ref: item.reference }));
+  }
+
+  function handleFormSaved(
+    item: ExportSaleItem,
+    { created, draft, submittedDraft }: { created: boolean; draft: boolean; submittedDraft: boolean },
+  ) {
+    saved(
+      item,
+      t(
+        draft
+          ? 'exportSales.draftMsg'
+          : submittedDraft
+            ? 'exportSales.submittedMsg'
+            : created
+              ? 'exportSales.createdMsg'
+              : 'exportSales.updatedMsg',
+        { ref: item.reference },
+      ),
+    );
+    setPopup(null);
+    if ((created && !draft) || item.orderStatus === 'REVISION_REQUIRED') {
+      clearHandoffTimer();
+      handoffTimerRef.current = setTimeout(() => {
+        handoffTimerRef.current = null;
+        setPopup({ kind: 'view', itemId: item.id });
+      }, 150);
+    }
   }
 
   function actionsFor(item: ExportSaleItem): RowMenuItem[] {
@@ -309,6 +325,15 @@ export function ExportSalesPage() {
         >
           {t('exportSales.exportCsv')}
         </Button>
+
+        <Button
+          variant="secondary"
+          leftIcon={<Icon name="file" />}
+          onClick={() => exportExportSalesPdf(filtered, t, locale, hasActiveFilters)}
+          disabled={filtered.length === 0}
+        >
+          {t('exportSales.exportPdf')}
+        </Button>
       </div>
 
       <ExportSalesTable
@@ -321,76 +346,20 @@ export function ExportSalesPage() {
         actionsFor={actionsFor}
       />
 
-      {(popup?.kind === 'create' || (popup?.kind === 'edit' && activeItem)) && (
-        <ExportSaleFormDialog
-          item={popup.kind === 'edit' ? (activeItem ?? undefined) : undefined}
-          onClose={close}
-          onSaved={(item, { created, draft, submittedDraft }) => {
-            saved(
-              item,
-              t(
-                draft
-                  ? 'exportSales.draftMsg'
-                  : submittedDraft
-                    ? 'exportSales.submittedMsg'
-                    : created
-                      ? 'exportSales.createdMsg'
-                      : 'exportSales.updatedMsg',
-                { ref: item.reference },
-              ),
-            );
-            setPopup(null);
-            if ((created && !draft) || item.orderStatus === 'REVISION_REQUIRED') {
-              clearHandoffTimer();
-              handoffTimerRef.current = setTimeout(() => {
-                handoffTimerRef.current = null;
-                setPopup({ kind: 'view', itemId: item.id });
-              }, 150);
-            }
-          }}
-        />
-      )}
-      {viewedItem && (
-        <ExportSaleDetailsDialog
-          item={viewedItem}
-          onClose={close}
-          onUpdated={
-            canEdit || canApprove
-              ? (updated, msg) => saved(updated, msg ?? t('exportSales.docUploadedMsg', { ref: updated.reference }))
-              : undefined
-          }
-          onEdit={canEdit ? () => open({ kind: 'edit', itemId: viewedItem.id }) : undefined}
-          onApprove={canApprove ? () => open({ kind: 'approve', itemId: viewedItem.id }) : undefined}
-          onReject={canApprove ? () => open({ kind: 'reject', itemId: viewedItem.id }) : undefined}
-          onDispatch={canDispatch ? () => open({ kind: 'dispatch', itemId: viewedItem.id }) : undefined}
-        />
-      )}
-      {popup?.kind === 'approve' && activeItem && (
-        <DispatchReleaseDialog
-          item={activeItem}
-          onClose={close}
-          onConfirm={(reason) => decide(activeItem, 'APPROVED', reason)}
-        />
-      )}
-      {popup?.kind === 'dispatch' && activeItem && (
-        <MarkDispatchedDialog
-          item={activeItem}
-          onClose={close}
-          onConfirm={(input) => markDispatched(activeItem, input)}
-        />
-      )}
-      {popup?.kind === 'reject' && activeItem && (
-        <ConfirmDialog
-          open
-          onClose={close}
-          title={t('exportSales.rejectTitle', { ref: activeItem.reference })}
-          description={t('exportSales.rejectText')}
-          confirmLabel={t('common.reject')}
-          tone="danger"
-          reason={{ label: t('common.reason'), required: true }}
-          onConfirm={(reason) => decide(activeItem, 'REJECTED', reason)}
-        />
-      )}
+      <ExportSalesDialogs
+        popup={popup}
+        activeItem={activeItem}
+        viewedItem={viewedItem}
+        canEdit={canEdit}
+        canApprove={canApprove}
+        canDispatch={canDispatch}
+        onClose={close}
+        onOpen={open}
+        onSaved={saved}
+        onFormSaved={handleFormSaved}
+        onDecide={decide}
+        onMarkDispatched={markDispatched}
+      />
     </div>
   );
 }
