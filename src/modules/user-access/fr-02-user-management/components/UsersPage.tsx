@@ -7,6 +7,8 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Icon } from '@/shared/components/ui/Icon';
 import { RowMenu } from '@/shared/components/ui/RowMenu';
 import { SelectField } from '@/shared/components/ui/SelectField';
@@ -158,88 +160,83 @@ export function UsersPage() {
 
       {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
 
-      <div className={styles.tableCard}>
-        <div className={styles.tableWrap}>
-          <table className={styles.table} aria-busy={loading}>
-            <caption className="sr-only">{t('users.title')}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t('users.col.name')}</th>
-                <th scope="col">{t('users.col.email')}</th>
-                <th scope="col">{t('users.col.role')}</th>
-                <th scope="col">{t('users.col.siteTeam')}</th>
-                <th scope="col">{t('users.col.lastLogin')}</th>
-                <th scope="col">{t('users.col.mfa')}</th>
-                <th scope="col">{t('users.col.status')}</th>
-                <th scope="col">
-                  <span className="sr-only">{t('common.actions')}</span>
+      <div className={styles.listBlock} aria-busy={loading}>
+        <DataTable
+          caption={t('users.title')}
+          minWidth={980}
+          pageSize={false}
+          empty={<EmptyState icon="users" title={loading ? t('common.loading') : t('users.empty')} />}
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t('users.col.name')}</th>
+              <th scope="col">{t('users.col.email')}</th>
+              <th scope="col">{t('users.col.role')}</th>
+              <th scope="col">{t('users.col.siteTeam')}</th>
+              <th scope="col">{t('users.col.lastLogin')}</th>
+              <th scope="col">{t('users.col.mfa')}</th>
+              <th scope="col">{t('users.col.status')}</th>
+              <th scope="col" className={tableStyles.actions}>
+                {t('common.actions')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.items.map((u) => (
+              <tr key={u.id}>
+                <th scope="row" className={tableStyles.strong}>
+                  {u.fullName}
                 </th>
+                <td className={tableStyles.full}>{u.email}</td>
+                <td>{roleLabel(u.role)}</td>
+                <td>{u.siteTeam}</td>
+                <td>
+                  {u.lastLoginAt
+                    ? formatLastSeen(u.lastLoginAt, locale, {
+                        today: t('time.today'),
+                        yesterday: t('time.yesterday'),
+                      })
+                    : t('users.neverSignedIn')}
+                </td>
+                <td>{u.mfaEnabled ? t('common.on') : '–'}</td>
+                <td>
+                  <Badge tone={STATUS_TONE[u.status]}>{t(`users.status.${u.status}`)}</Badge>
+                </td>
+                <td className={tableStyles.actions}>
+                  {canEdit && (
+                    <RowMenu
+                      label={t('users.menuFor', { name: u.fullName })}
+                      items={[
+                        {
+                          label: t('common.edit'),
+                          icon: 'edit',
+                          onSelect: () => setDialog({ kind: 'form', user: u }),
+                        },
+                        {
+                          label: t('users.reset.action'),
+                          icon: 'key',
+                          onSelect: () => setDialog({ kind: 'reset', user: u }),
+                        },
+                        u.status === 'DEACTIVATED'
+                          ? {
+                              label: t('users.status.reactivate'),
+                              icon: 'refresh',
+                              onSelect: () => setDialog({ kind: 'status', user: u }),
+                            }
+                          : {
+                              label: t('users.status.deactivate'),
+                              icon: 'blocked',
+                              danger: true,
+                              onSelect: () => setDialog({ kind: 'status', user: u }),
+                            },
+                      ]}
+                    />
+                  )}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {!loading && data.items.length === 0 && (
-                <tr>
-                  <td colSpan={8} className={styles.empty}>
-                    {t('users.empty')}
-                  </td>
-                </tr>
-              )}
-              {data.items.map((u) => (
-                <tr key={u.id}>
-                  <th scope="row" className={styles.name}>
-                    {u.fullName}
-                  </th>
-                  <td>{u.email}</td>
-                  <td>{roleLabel(u.role)}</td>
-                  <td>{u.siteTeam}</td>
-                  <td>
-                    {u.lastLoginAt
-                      ? formatLastSeen(u.lastLoginAt, locale, {
-                          today: t('time.today'),
-                          yesterday: t('time.yesterday'),
-                        })
-                      : t('users.neverSignedIn')}
-                  </td>
-                  <td>{u.mfaEnabled ? t('common.on') : '–'}</td>
-                  <td>
-                    <Badge tone={STATUS_TONE[u.status]}>{t(`users.status.${u.status}`)}</Badge>
-                  </td>
-                  <td className={styles.actionsCell}>
-                    {canEdit && (
-                      <RowMenu
-                        label={t('users.menuFor', { name: u.fullName })}
-                        items={[
-                          {
-                            label: t('common.edit'),
-                            icon: 'edit',
-                            onSelect: () => setDialog({ kind: 'form', user: u }),
-                          },
-                          {
-                            label: t('users.reset.action'),
-                            icon: 'key',
-                            onSelect: () => setDialog({ kind: 'reset', user: u }),
-                          },
-                          u.status === 'DEACTIVATED'
-                            ? {
-                                label: t('users.status.reactivate'),
-                                icon: 'refresh',
-                                onSelect: () => setDialog({ kind: 'status', user: u }),
-                              }
-                            : {
-                                label: t('users.status.deactivate'),
-                                icon: 'blocked',
-                                danger: true,
-                                onSelect: () => setDialog({ kind: 'status', user: u }),
-                              },
-                        ]}
-                      />
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </DataTable>
 
         <div className={styles.pager}>
           <span>{t('users.showing', { from, to, total: data.total })}</span>
