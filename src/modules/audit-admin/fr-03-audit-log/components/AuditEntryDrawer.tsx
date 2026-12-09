@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
+import { DataTable } from '@/shared/components/ui/DataTable';
 import { useLocale, useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 import { buildAuditParams } from '../schemas/auditLogParams';
 import type { AuditEntry } from '../types/auditLog';
@@ -93,7 +94,7 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
               {entry.changes.length === 0 ? (
                 <p className={styles.muted}>{t('auditLog.drawer.noChanges')}</p>
               ) : (
-                <table className={styles.changes}>
+                <DataTable caption={t('auditLog.drawer.changes')} minWidth={360} pageSize={false}>
                   <thead>
                     <tr>
                       <th scope="col">{t('auditLog.drawer.field')}</th>
@@ -111,7 +112,7 @@ export function AuditEntryDrawer({ entry, onClose }: AuditEntryDrawerProps) {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataTable>
               )}
             </section>
 

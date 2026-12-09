@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { useLocale, useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 import type { AuditEntry } from '../types/auditLog';
 import { ActionBadge } from './ActionBadge';
@@ -51,61 +52,56 @@ export function AuditLogTable({ items, isLoading, hasError, onRetry, onView }: A
   const isRefreshing = isLoading && items !== null;
 
   return (
-    <div className={`${styles.card} ${isRefreshing ? styles.refreshing : ''}`} aria-busy={isLoading}>
-      <div className={styles.scroll}>
-        <table className={styles.table}>
-          <caption className={styles.srOnly}>{t('auditLog.table.caption')}</caption>
-          <thead>
-            <tr>
-              {HEADERS.map((header) => (
-                <th key={header} scope="col">
-                  {t(`auditLog.table.col.${header}`)}
-                </th>
-              ))}
-              <th scope="col">
-                <span className={styles.srOnly}>{t('auditLog.table.details')}</span>
+    <div className={isRefreshing ? styles.refreshing : undefined} aria-busy={isLoading}>
+      <DataTable caption={t('auditLog.table.caption')} minWidth={1000} pageSize={false}>
+        <thead>
+          <tr>
+            {HEADERS.map((header) => (
+              <th key={header} scope="col">
+                {t(`auditLog.table.col.${header}`)}
               </th>
-            </tr>
-          </thead>
-          <tbody>
-            {items === null
-              ? Array.from({ length: SKELETON_ROWS }, (_, row) => (
-                  <tr key={row}>
-                    {Array.from({ length: HEADERS.length + 1 }, (_, cell) => (
-                      <td key={cell}>
-                        <div className={styles.skeleton} />
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              : items.map((entry) => (
-                  <tr key={entry.id}>
-                    <td className={styles.nowrap}>{formatDateTime(entry.createdAt, locale)}</td>
-                    <td className={styles.nowrap}>{entry.userName}</td>
-                    <td className={`${styles.nowrap} ${styles.muted}`}>{entry.userRole}</td>
-                    <td>{tOr(`auditLog.modules.${entry.module}`, entry.module)}</td>
-                    <td>
-                      <ActionBadge action={entry.action} />
+            ))}
+            <th scope="col" className={tableStyles.actions}>
+              {t('auditLog.table.details')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {items === null
+            ? Array.from({ length: SKELETON_ROWS }, (_, row) => (
+                <tr key={row}>
+                  {Array.from({ length: HEADERS.length + 1 }, (_, cell) => (
+                    <td key={cell}>
+                      <div className={styles.skeleton} />
                     </td>
-                    <td className={styles.nowrap}>
-                      {entry.recordId ? <span className="tabular-id">{entry.recordId}</span> : '—'}
-                    </td>
-                    <td className={styles.summary}>{entry.summary}</td>
-                    <td>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => onView(entry)}
-                        aria-label={t('auditLog.table.viewAria', { id: entry.id })}
-                      >
-                        {t('common.view')}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-          </tbody>
-        </table>
-      </div>
+                  ))}
+                </tr>
+              ))
+            : items.map((entry) => (
+                <tr key={entry.id}>
+                  <td className={styles.nowrap}>{formatDateTime(entry.createdAt, locale)}</td>
+                  <td className={styles.nowrap}>{entry.userName}</td>
+                  <td className={`${styles.nowrap} ${styles.muted}`}>{entry.userRole}</td>
+                  <td>{tOr(`auditLog.modules.${entry.module}`, entry.module)}</td>
+                  <td>
+                    <ActionBadge action={entry.action} />
+                  </td>
+                  <td className={tableStyles.mono}>{entry.recordId ?? '—'}</td>
+                  <td className={styles.summary}>{entry.summary}</td>
+                  <td className={tableStyles.actions}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => onView(entry)}
+                      aria-label={t('auditLog.table.viewAria', { id: entry.id })}
+                    >
+                      {t('common.view')}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+        </tbody>
+      </DataTable>
     </div>
   );
 }

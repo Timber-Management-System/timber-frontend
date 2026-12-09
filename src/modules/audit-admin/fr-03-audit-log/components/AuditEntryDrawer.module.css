@@ -99,25 +99,6 @@
   font-size: var(--text-md);
 }
 
-.changes {
-  width: 100%;
-  border: 1px solid var(--tt-border-default);
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-  text-align: left;
-}
-
-.changes th,
-.changes td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--tt-border-default);
-}
-
-.changes th {
-  background: var(--warn-bg);
-  font-size: var(--text-xs);
-}
-
 .newValue {
   font-weight: 600;
 }
