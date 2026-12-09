@@ -5,6 +5,8 @@ import Link from "next/link";
 
 import { Badge } from "@/shared/components/ui/Badge";
 import { Button, buttonClassName } from "@/shared/components/ui/Button";
+import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
+import { EmptyState } from "@/shared/components/ui/EmptyState";
 import { SelectField, type SelectOption } from "@/shared/components/ui/SelectField";
 import { TextField } from "@/shared/components/ui/TextField";
 
@@ -127,7 +129,6 @@ const MOCK_CUSTOMERS: CustomerRecord[] = [
   },
 ];
 
-const VISIBLE_ROW_LIMIT = 6;
 
 function buildCustomerDetailsHref(
   basePath: string,
@@ -230,7 +231,6 @@ export function CustomerListView({
     });
   }, [normalizedCustomers, searchQuery, selectedType, selectedStatus]);
 
-  const visibleCount = Math.min(filteredCustomers.length, VISIBLE_ROW_LIMIT);
 
   const formatCredit = (amount: number) => {
     if (!amount || Number(amount) <= 0) return "-";
@@ -341,72 +341,53 @@ export function CustomerListView({
         />
       </div>
 
-      <div className="table-card">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Customer ID</th>
-              <th>Customer Name</th>
-              <th>Type</th>
-              <th>Phone</th>
-              <th>Credit Limit</th>
-              <th>Status</th>
-              <th>Action</th>
+      <DataTable
+        caption="Customer List"
+        minWidth={820}
+        empty={
+          <EmptyState
+            icon="users"
+            title={loading ? "Loading customers..." : "No customers found."}
+          />
+        }
+      >
+        <thead>
+          <tr>
+            <th scope="col">Customer ID</th>
+            <th scope="col">Customer Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Phone</th>
+            <th scope="col" className={tableStyles.num}>Credit Limit</th>
+            <th scope="col">Status</th>
+            <th scope="col" className={tableStyles.actions}>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredCustomers.map((customer) => (
+            <tr key={customer._rawId}>
+              <td className={tableStyles.mono}>{customer._code}</td>
+              <td className={tableStyles.strong}>{customer._name}</td>
+              <td>{customer._type}</td>
+              <td>{customer._phone}</td>
+              <td className={tableStyles.num}>{formatCredit(customer._creditLimit)}</td>
+              <td>
+                <Badge tone={customer._status === "Active" ? "ok" : "crit"}>
+                  {customer._status}
+                </Badge>
+              </td>
+              <td className={tableStyles.actions}>
+                <Link
+                  href={buildCustomerDetailsHref(basePath, customer._rawId)}
+                  aria-label={`View ${customer._name} details`}
+                  className={buttonClassName({ variant: "ghost", size: "sm" })}
+                >
+                  View
+                </Link>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={7} className="empty-cell">
-                  Loading customers...
-                </td>
-              </tr>
-            ) : filteredCustomers.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="empty-cell">
-                  No customers found.
-                </td>
-              </tr>
-            ) : (
-              filteredCustomers.map((customer) => {
-                const detailHref = buildCustomerDetailsHref(
-                  basePath,
-                  customer._rawId
-                );
-
-                return (
-                  <tr key={customer._rawId}>
-                    <td className="code-cell">{customer._code}</td>
-                    <td className="name-cell">{customer._name}</td>
-                    <td>{customer._type}</td>
-                    <td>{customer._phone}</td>
-                    <td>{formatCredit(customer._creditLimit)}</td>
-                    <td>
-                      <Badge tone={customer._status === "Active" ? "ok" : "crit"}>
-                        {customer._status}
-                      </Badge>
-                    </td>
-                    <td>
-                      <Link
-                        href={detailHref}
-                        aria-label={`View ${customer._name} details`}
-                        className="row-link"
-                      >
-                        View
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-
-        <div className="table-footer">
-          Showing {visibleCount === 0 ? 0 : 1}-{visibleCount} of{" "}
-          {filteredCustomers.length} customers
-        </div>
-      </div>
+          ))}
+        </tbody>
+      </DataTable>
     </section>
   );
 }
