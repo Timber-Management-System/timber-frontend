@@ -172,6 +172,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* A cell with nothing in it (no action for this row) leaves no orphan label behind. */
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th):empty {
+    display: none;
+  }
+
   /* Badges, codes and pills wrap inside their column instead of running off the card. */
   .cards .table :is(tbody, tfoot) > tr > :is(td, th) * {
     max-width: 100%;
