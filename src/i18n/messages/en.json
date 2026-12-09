@@ -2253,33 +2253,6 @@
       "deductions": "Deductions"
     }
   },
-  "replanting": {
-    "form": {
-      "eyebrow": "Replanting Records",
-      "addTitle": "Add Replanting Record",
-      "editTitle": "Edit Replanting Record",
-      "description": "Enter the replanting record information.",
-      "sectionTitle": "Planting Information",
-      "sectionDescription": "Provide the details of the planting activity.",
-      "saveError": "Could not save the replanting record. Please try again."
-    },
-    "details": {
-      "title": "Replanting Record Details",
-      "description": "View the details of this replanting record.",
-      "sectionTitle": "Planting Information"
-    },
-    "fields": {
-      "recordId": "Record ID",
-      "plantingDate": "Planting Date",
-      "site": "Site",
-      "species": "Tree Species",
-      "treeCount": "Number of Trees",
-      "treeCountPlaceholder": "Enter number of trees",
-      "responsibleTeam": "Responsible Team",
-      "responsibleTeamPlaceholder": "Enter responsible team",
-      "status": "Status"
-    }
-  },
   "profit": {
     "breadcrumb": "Finance",
     "title": "Profitability",
@@ -5354,6 +5327,102 @@
       "duplicate": "This species is already on the list.",
       "notFound": "This species was not found.",
       "reason": "Write a reason of at least {min} characters."
+    }
+  },
+  "replanting": {
+    "module": "Replanting",
+    "title": "Replanting",
+    "description": "Planting jobs on each lot after felling: what was planted, by which team, and how many seedlings survive.",
+    "add": "Add replanting job",
+    "cancel": "Cancel job",
+    "recordSurvival": "Update / survival check",
+    "tilesLabel": "Replanting summary",
+    "tile": {
+      "planted": "Seedlings planted",
+      "plantedHint": "Trees felled so far: {felled}",
+      "survival": "Survival",
+      "survivalHint": "From {count} checked jobs",
+      "PLANNED": "Coming up",
+      "IN_PROGRESS": "Being planted now"
+    },
+    "searchPlaceholder": "Record, lot, species, team or supervisor",
+    "showing": "Showing {count} of {total} jobs · {trees} seedlings",
+    "empty": "No replanting jobs yet",
+    "emptyHint": "Add a job when a lot is ready for planting.",
+    "felledHere": "{count} felled on lot",
+    "felledOnLot": "Trees felled on this lot (FR-16)",
+    "supervisorIs": "Supervisor: {name}",
+    "notChecked": "Not checked",
+    "status": {
+      "PLANNED": "Planned",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "section": {
+      "planting": "Planting",
+      "survival": "Survival check",
+      "reason": "Reason for the change",
+      "history": "History"
+    },
+    "fields": {
+      "recordId": "Record",
+      "plantingDate": "Planting date",
+      "site": "Site / lot",
+      "species": "Species",
+      "treeCount": "Seedlings",
+      "survivingCount": "Seedlings alive",
+      "lastCheckDate": "Checked on",
+      "responsibleTeam": "Team",
+      "supervisor": "Supervisor",
+      "notes": "Notes",
+      "status": "Status",
+      "reason": "Reason"
+    },
+    "col": {
+      "survival": "Survival",
+      "addedBy": "Added by"
+    },
+    "filter": {
+      "from": "Planted from",
+      "to": "Planted to"
+    },
+    "form": {
+      "addTitle": "Add replanting job",
+      "editTitle": "Update {id}",
+      "description": "Planned jobs can be moved; finished jobs get a survival check.",
+      "lotHint": "{felled} trees felled on this lot; {planted} seedlings already planted or planned.",
+      "dateHint": "The planned date, or the day it was done.",
+      "teamHint": "Team leader: {leader}",
+      "survivalHint": "Count the living seedlings once the job is completed.",
+      "reasonHint": "At least {min} characters. Kept in the record's history.",
+      "addedBy": "Added by {name}",
+      "saveError": "The job could not be saved. Try again."
+    },
+    "action": {
+      "CREATED": "Added by {name}",
+      "UPDATED": "Updated by {name}",
+      "CANCELLED": "Cancelled by {name}"
+    },
+    "confirmCancel": {
+      "title": "Cancel {id}?",
+      "text": "The job stays on the list as cancelled, with your reason."
+    },
+    "done": {
+      "created": "{id} was added.",
+      "updated": "{id} was updated.",
+      "cancelled": "{id} was cancelled."
+    },
+    "error": {
+      "treeCount": "Enter a whole number from 1 to {max}.",
+      "futureDone": "A job in progress or completed cannot be in the future.",
+      "pastPlanned": "A planned job cannot start in the past.",
+      "survivalOnlyCompleted": "Record survival once the job is completed.",
+      "surviving": "Cannot be more than the seedlings planted.",
+      "futureCheck": "The check date cannot be in the future.",
+      "checkBeforePlanting": "The check cannot be before planting.",
+      "reason": "Write a reason of at least {min} characters.",
+      "range": "The 'from' date is after the 'to' date."
     }
   }
 }
