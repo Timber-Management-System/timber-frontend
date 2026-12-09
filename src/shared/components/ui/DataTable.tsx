@@ -109,7 +109,7 @@ export function DataTable({
 
 /**
  * Copies each column heading onto its cells as `data-label`, which the phone card layout shows in
- * front of the value. Watches the table so rows added later (filters, paging, live updates) get labels too.
+ * front of the value, and marks one-amount totals rows (`data-sum`). Watches the table so rows added later (filters, paging, live updates) get labels too.
  */
 function useMobileLabels(ref: React.RefObject<HTMLTableElement | null>, enabled: boolean) {
   useEffect(() => {
@@ -123,8 +123,12 @@ function useMobileLabels(ref: React.RefObject<HTMLTableElement | null>, enabled:
         for (let i = 0; i < span; i += 1) headings.push(text);
       });
       table.querySelectorAll('tbody tr, tfoot tr').forEach((tr) => {
+        const cells = (tr as HTMLTableRowElement).cells;
+        // A totals line ("Subtotal" across the columns, then one amount) reads as one line on phones.
+        const sum = cells.length === 2 && cells[0].colSpan > 1;
+        if (sum !== tr.hasAttribute('data-sum')) tr.toggleAttribute('data-sum', sum);
         let column = 0;
-        Array.from((tr as HTMLTableRowElement).cells).forEach((cell) => {
+        Array.from(cells).forEach((cell) => {
           const label = headings[column] ?? '';
           if (cell.getAttribute('data-label') !== label) cell.setAttribute('data-label', label);
           column += cell.colSpan || 1;

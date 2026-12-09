@@ -235,6 +235,28 @@
     gap: 4px;
   }
 
+  /* A totals line (label across the columns, one amount) under the cards: "Subtotal  LKR 500,000.00". */
+  .cards .table tr[data-sum] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: -4px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .cards .table tr[data-sum] > :last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .cards .table tr[data-sum] > :last-child::before {
+    content: none;
+  }
+
   .cards .table .rowCrit > :first-child,
   .cards .table .rowWarn > :first-child {
     box-shadow: none;
