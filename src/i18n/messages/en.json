@@ -5627,5 +5627,144 @@
       "save": "Could not save the downtime. Try again.",
       "add": "Could not add the machine. Try again."
     }
+  },
+  "salesReport": {
+    "breadcrumb": "Reports",
+    "title": "Sales & receivables",
+    "description": "What we sold, what customers still owe and how late they are. Built from the same invoices and payments as Invoicing (FR-39) and Credit control (FR-40).",
+    "basis": "Sales are invoices issued in the period, excluding VAT. Outstanding, overdue and ageing are as of today ({today}).",
+    "csv": "Download CSV",
+    "retry": "Try again",
+    "private": {
+      "title": "Sales and receivables are restricted",
+      "text": "Only roles that can see invoices and payments can open this report. Ask an administrator if you need it."
+    },
+    "kpi": {
+      "sales": "Sales (excl. VAT)",
+      "salesHint": "Invoices: {count} · {m3}",
+      "collected": "Collected",
+      "collectedHint": "Cleared payments received in the period",
+      "outstanding": "Outstanding",
+      "outstandingHint": "Open invoices: {count} · as of today",
+      "overdue": "Overdue",
+      "overdueHint": "Invoices past due: {count}"
+    },
+    "trend": {
+      "title": "Sales by month",
+      "month": "Month",
+      "note": "Invoiced value excluding VAT. Hover a bar for the exact amount."
+    },
+    "top": {
+      "title": "Top customers"
+    },
+    "noSales": "No sales in this period",
+    "noSalesHint": "Choose a longer period, or check that invoices have been issued in Invoicing (FR-39).",
+    "by": {
+      "title": "Sales breakdown",
+      "product": "By product",
+      "species": "By species",
+      "customer": "By customer"
+    },
+    "total": "Total",
+    "totalShown": "Total of the invoices shown",
+    "ageing": {
+      "title": "Receivables ageing",
+      "note": "Open balances by days past the due date. Outstanding today: {amount}. Select a box to list its invoices."
+    },
+    "bucket": {
+      "CURRENT": "Not yet due",
+      "D1_30": "1–30 days",
+      "D31_60": "31–60 days",
+      "D61_90": "61–90 days",
+      "D90_PLUS": "Over 90 days"
+    },
+    "invoiceCount": "Invoices: {count}",
+    "invoices": {
+      "title": "Invoices and balances",
+      "showing": "Showing {count} of {total} invoices",
+      "empty": "No invoices yet"
+    },
+    "filter": {
+      "search": "Search",
+      "searchPlaceholder": "Invoice, customer or order",
+      "status": "Show",
+      "age": "Days overdue",
+      "ALL": "All invoices",
+      "OPEN": "Not fully paid",
+      "OVERDUE": "Overdue",
+      "PAID": "Paid"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "UNPAID": "Unpaid",
+      "PART_PAID": "Part paid",
+      "PAID": "Paid",
+      "OVERDUE": "Overdue",
+      "VOID": "Void"
+    },
+    "credited": "Credited {amount}",
+    "col": {
+      "invoice": "Invoice",
+      "order": "Order",
+      "customer": "Customer",
+      "customerCode": "Customer code",
+      "species": "Species",
+      "product": "Product",
+      "quantity": "Quantity",
+      "issued": "Issued",
+      "due": "Due",
+      "net": "Net (excl. VAT)",
+      "total": "Total (incl. VAT)",
+      "paid": "Paid",
+      "creditedCol": "Credited",
+      "balance": "Balance",
+      "daysOverdue": "Days overdue",
+      "status": "Status",
+      "sales": "Sales (excl. VAT)",
+      "share": "Share",
+      "invoices": "Invoices",
+      "pricePerM3": "Average price per m³",
+      "date": "Date",
+      "receipt": "Receipt",
+      "method": "Method",
+      "forInvoices": "For invoices",
+      "amount": "Amount",
+      "recordedBy": "Recorded by"
+    },
+    "customer": {
+      "meta": "{code} · Contact: {contact} · Payment terms: {days} days",
+      "back": "Back to the report",
+      "statement": "Statement and credit (FR-40)",
+      "available": "Credit available",
+      "limitHint": "Credit limit {limit}, less what is owed and ordered",
+      "overdueHint": "Overdue: {amount}",
+      "onHold": "This customer is on credit hold: {reason}",
+      "orders": "Orders",
+      "noOrders": "No orders yet",
+      "payments": "Payments",
+      "noPayments": "No payments yet",
+      "notFound": "Customer not found",
+      "notFoundHint": "There is no customer with the code {code}."
+    },
+    "order": {
+      "CONFIRMED": "Confirmed",
+      "IN_PRODUCTION": "In production",
+      "READY": "Ready",
+      "DISPATCHED": "Dispatched",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "method": {
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank transfer",
+      "CHEQUE": "Cheque",
+      "CARD": "Card"
+    },
+    "payment": {
+      "CLEARED": "Cleared",
+      "PENDING_CLEARANCE": "Awaiting clearance",
+      "BOUNCED": "Bounced"
+    },
+    "daysLate": "{days} days overdue"
   }
 }
