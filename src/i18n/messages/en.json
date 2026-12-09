@@ -140,7 +140,8 @@
     "preparingPdf": "Preparing PDF…",
     "pdfFailed": "The PDF could not be created. Try again, or use Print instead.",
     "exportCsv": "Export CSV",
-    "close": "Close"
+    "close": "Close",
+    "whatIsThis": "What is this?"
   },
   "map": {
     "zoomIn": "Zoom in",
@@ -2818,7 +2819,9 @@
       "broken": "Broken link: {ids} cannot be traced to a tree and permit (BR-03).",
       "chainLabel": "Trace chain for {id}",
       "traceFrom": "Trace from {id}",
-      "more": "and {count} more"
+      "more": "See {count} more",
+      "less": "Show less",
+      "help": "Type the ID of any record (permit, tree, log, production order, sawn batch, invoice or customer) to see its whole chain: the permit and tree it came from, and the invoices and customers it went to. Select any record in the chain to trace from there. Use it to answer audits and to find where a broken link starts (BR-03)."
     },
     "recon": {
       "title": "Permit reconciliation",
