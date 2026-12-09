@@ -6,10 +6,11 @@
  * The bell (src/shared/lib/notifications.api.ts re-exports this file) and the notification centre
  * page stay in step through the NOTIFICATIONS_CHANGED browser event.
  */
+import type { RoleKey } from '@/shared/lib/auth/roles';
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
-import { defaultPreferences, validateQuietHours } from '../schemas/notification.schema';
+import { defaultPreferences, notifiesRole, validateQuietHours } from '../schemas/notification.schema';
 import type { AppNotification, NotificationPreferences } from '../types/notification.types';
 
 export const NOTIFICATIONS_CHANGED = 'tt:notifications-changed';
@@ -160,10 +161,16 @@ function changed() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
 }
 
-export async function listNotifications(): Promise<AppNotification[]> {
+/**
+ * `role` is the signed-in user's role. The real backend picks the role from the session; the mock
+ * uses it to show only the notifications meant for that role.
+ */
+export async function listNotifications(role?: RoleKey): Promise<AppNotification[]> {
   if (!USE_MOCK_API) return api.get<AppNotification[]>('/notifications');
   await mockDelay(150);
-  return visible(stored()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return visible(stored())
+    .filter((n) => notifiesRole(n.event, role))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function markNotificationsRead(ids: string[] | 'all'): Promise<void> {
@@ -195,15 +202,17 @@ export async function clearNotifications(): Promise<void> {
  * Counts shown as badges on the sidebar menu, keyed by menu id (src/shared/config/navigation.ts),
  * e.g. { 'site.tree-approval': 9 }. Each module's owner can add its own count.
  */
-export async function getMenuCounts(): Promise<Record<string, number>> {
+export async function getMenuCounts(role?: RoleKey): Promise<Record<string, number>> {
   if (!USE_MOCK_API) return api.get<Record<string, number>>('/notifications/menu-counts');
   await mockDelay(150);
-  return {
-    'licence.expiry-alerts': 3,
-    'site.tree-approval': 9,
-    'felling.offline-capture': 2,
-    'transport.reconciliation': 1,
-  };
+  // Each badge belongs to one event type, so a role only sees the badges for events it receives.
+  const counts: [string, string, number][] = [
+    ['licence.expiry-alerts', 'permit-expiry', 3],
+    ['site.tree-approval', 'approval-waiting', 9],
+    ['felling.offline-capture', 'sync-failed', 2],
+    ['transport.reconciliation', 'logs-missing', 1],
+  ];
+  return Object.fromEntries(counts.filter(([, event]) => notifiesRole(event, role)).map(([id, , n]) => [id, n]));
 }
 
 // ---- My preferences (S-21.7) ----

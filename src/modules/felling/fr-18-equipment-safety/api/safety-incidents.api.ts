@@ -5,8 +5,8 @@
  */
 import { api } from '@/shared/lib/api-client';
 
-import { INCIDENT_NEXT_STATUS } from '../permissions/fr18-permissions';
-import type { Fr18User } from '../types/roles.types';
+import { allowedIncidentTransitions } from '../permissions/fr18-permissions';
+import type { Fr18User } from '../types/user.types';
 import type { IncidentStatus, SafetyIncident, SafetyIncidentInput } from '../types/safety-incident.types';
 
 import { mockDelay as delay, nextMockReference, USE_MOCK } from './config';
@@ -203,7 +203,7 @@ export async function changeSafetyIncidentStatus(
   if (USE_MOCK) {
     await delay();
     return mockStore.update(id, (i) => {
-      if (!INCIDENT_NEXT_STATUS[i.status].includes(nextStatus)) {
+      if (!allowedIncidentTransitions(user, i).includes(nextStatus)) {
         throw new Error(`${i.reference} cannot move from ${i.status} to ${nextStatus}`);
       }
       return {

@@ -1,0 +1,129 @@
+/* Mobile card-list layouts for FR-48 tables (WR-01, <= 640px). Tokens only — zero hex colors. */
+
+.mobileList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobileItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--tt-divider);
+  color: var(--tt-text-primary);
+}
+
+.mobileItem:last-child {
+  border-bottom: 0;
+}
+
+.mobileClickable {
+  cursor: pointer;
+}
+
+.mobileClickable:hover {
+  background: var(--tt-surface-subtle);
+}
+
+.mobileInactive {
+  color: var(--tt-text-muted);
+}
+
+.mobileTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mobileTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--tt-text-primary);
+  min-width: 0;
+  word-break: break-word;
+}
+
+.mobileInactive .mobileTitle {
+  color: var(--tt-text-muted);
+}
+
+.mobileTitleBtn {
+  height: auto;
+  min-height: 32px;
+  padding: 2px 4px;
+  margin-left: -4px;
+  text-align: left;
+  color: inherit;
+  font-weight: 600;
+}
+
+.mobileMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: var(--text-xs);
+  color: var(--tt-text-muted);
+}
+
+.mobileCodePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-xs);
+  background: var(--tt-surface-subtle);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.mobileSubtext {
+  flex: 1;
+  min-width: 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  word-break: break-word;
+}
+
+.mobileInactive .mobileSubtext {
+  color: var(--tt-text-muted);
+}
+
+.mobileRunTrigger {
+  height: auto;
+  min-height: 30px;
+  padding: 2px 4px;
+  margin-left: -4px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.mobileRecords {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--tt-text-secondary);
+}
+
+@media (min-width: 641px) {
+  .mobileList {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .desktopTableWrap {
+    display: none;
+  }
+}

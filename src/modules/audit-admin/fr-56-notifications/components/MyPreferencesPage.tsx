@@ -13,11 +13,12 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { TextField } from '@/shared/components/ui/TextField';
+import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { PreferencesError, saveMyPreferences } from '../api/notifications.api';
 import { useMyPreferences } from '../hooks/useMyPreferences';
-import { alwaysInApp, defaultPreferences, EVENT_TYPES } from '../schemas/notification.schema';
+import { alwaysInApp, defaultPreferences, eventsForRole } from '../schemas/notification.schema';
 import type { NotificationChannel, NotificationPreferences } from '../types/notification.types';
 
 import styles from './MyPreferencesPage.module.css';
@@ -45,6 +46,7 @@ export function MyPreferencesPage() {
 
 function PreferencesForm({ initial }: { initial: NotificationPreferences }) {
   const t = useT();
+  const role = useSession().user?.role;
   const [prefs, setPrefs] = useState<NotificationPreferences>(initial);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ tone: 'ok' | 'crit'; text: string } | null>(null);
@@ -117,7 +119,7 @@ function PreferencesForm({ initial }: { initial: NotificationPreferences }) {
                 </tr>
               </thead>
               <tbody>
-                {EVENT_TYPES.map((e) => (
+                {eventsForRole(role).map((e) => (
                   <tr key={e.id}>
                     <th scope="row" className={styles.eventCell}>
                       <span className={styles.eventName}>{t(`notifications.events.${e.id}`)}</span>

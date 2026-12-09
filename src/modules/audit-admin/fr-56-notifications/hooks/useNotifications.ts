@@ -3,6 +3,8 @@
 /** Loads the signed-in user's notifications for the centre page and keeps them in step with the bell. */
 import { useCallback, useEffect, useState } from 'react';
 
+import { useSession } from '@/shared/lib/auth/SessionProvider';
+
 import {
   clearNotifications,
   listNotifications,
@@ -12,19 +14,20 @@ import {
 import type { AppNotification } from '../types/notification.types';
 
 export function useNotifications() {
+  const role = useSession().user?.role;
   const [items, setItems] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
   const load = useCallback(() => {
-    return listNotifications()
+    return listNotifications(role)
       .then((data) => {
         setItems(data);
         setError(null);
       })
       .catch((err: unknown) => setError(err))
       .finally(() => setLoading(false));
-  }, []);
+  }, [role]);
 
   useEffect(() => {
     void load();

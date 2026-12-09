@@ -1,0 +1,221 @@
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
+import { companyToday } from '@/shared/lib/dates';
+import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
+
+import type {
+  FellingEntry,
+  FellingEntryInput,
+  QuotaApiFailure,
+  QuotaErrorCode,
+  QuotaPermit,
+  RecordFellingResult,
+} from '../types/quota.types';
+import { recordFellingEntry, type QuotaServerState } from '../utils/quota-server';
+
+/**
+ * PROPOSED endpoints: no backend contract is published yet (docs/api/README.md).
+ * Confirm or change them here, in this one place, when the backend team publishes theirs.
+ * See docs/api/fr-06-fr-07-proposed-contract.md.
+ */
+const ENDPOINT = {
+  permits: '/licence-permit/quota/permits',
+  entries: (permitId: string) => `/licence-permit/quota/permits/${encodeURIComponent(permitId)}/felling-entries`,
+  record: '/licence-permit/quota/felling-entries',
+};
+
+/** Thrown by this module's functions so the UI never has to read raw HTTP errors. */
+export class QuotaApiError extends Error {
+  constructor(public readonly failure: QuotaApiFailure) {
+    super(failure.message);
+    this.name = 'QuotaApiError';
+  }
+}
+
+const CODES: QuotaErrorCode[] = [
+  'QUOTA_EXCEEDED',
+  'QUOTA_EXHAUSTED',
+  'QUOTA_CHANGED',
+  'PERMIT_NOT_ACTIVE',
+  'DOCUMENT_EXPIRED',
+  'INVALID_INPUT',
+];
+
+/** Turns an ApiError body of the proposed shape { code, message, availableM3?, requestedM3? } into a failure. */
+function toFailure(error: unknown): QuotaApiFailure {
+  if (error instanceof QuotaApiError) return error.failure;
+  if (error instanceof ApiError) {
+    const body = (error.body ?? {}) as Partial<QuotaApiFailure>;
+    const code = CODES.includes(body.code as QuotaErrorCode) ? (body.code as QuotaErrorCode) : 'UNKNOWN';
+    return {
+      code,
+      message: typeof body.message === 'string' ? body.message : 'The server could not process this request.',
+      availableM3: typeof body.availableM3 === 'number' ? body.availableM3 : undefined,
+      requestedM3: typeof body.requestedM3 === 'number' ? body.requestedM3 : undefined,
+    };
+  }
+  return { code: 'UNKNOWN', message: 'Could not reach the server. Check your connection and try again.' };
+}
+
+export function describeQuotaError(error: unknown): QuotaApiFailure {
+  return toFailure(error);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Mock data (only used while NEXT_PUBLIC_USE_MOCK_API=true). Ids match the FR-08 sample permits.
+// ---------------------------------------------------------------------------------------------
+const MOCK_KEY = 'fr06-quota-v1';
+
+function seed(): QuotaServerState {
+  const year = new Date().getFullYear();
+  const permits: QuotaPermit[] = [
+    {
+      id: 'FP-2026-001',
+      reference: 'FP-2026-001',
+      siteName: 'Ratnapura South Lot A',
+      species: ['Teak'],
+      allocatedM3: 120,
+      usedM3: 35.5,
+      status: 'ACTIVE',
+      validFrom: `${year}-01-01`,
+      validUntil: `${year}-12-31`,
+      version: 1,
+    },
+    {
+      id: 'FP-2026-002',
+      reference: 'FP-2026-002',
+      siteName: 'Kalutara Ridge Block 2',
+      species: ['Mahogany'],
+      allocatedM3: 90,
+      usedM3: 38,
+      status: 'ACTIVE',
+      validFrom: `${year}-01-01`,
+      validUntil: `${year}-12-31`,
+      version: 1,
+    },
+    {
+      id: 'FP-2026-003',
+      reference: 'FP-2026-003',
+      siteName: 'Kegalle Block B',
+      species: ['Hora', 'Teak'],
+      allocatedM3: 65,
+      usedM3: 26.8,
+      status: 'ACTIVE',
+      validFrom: `${year}-01-01`,
+      validUntil: `${year}-12-31`,
+      version: 1,
+    },
+    {
+      id: 'FP-2026-004',
+      reference: 'FP-2026-004',
+      siteName: 'Matara Lowland Reserve',
+      species: ['Nadun'],
+      allocatedM3: 85,
+      usedM3: 0,
+      status: 'ACTIVE',
+      validFrom: `${year}-01-01`,
+      validUntil: `${year}-12-31`,
+      version: 1,
+    },
+    {
+      id: 'FP-2026-005',
+      reference: 'FP-2026-005',
+      siteName: 'Galle Forest Fringe',
+      species: ['Mahogany'],
+      allocatedM3: 40,
+      usedM3: 40,
+      status: 'ACTIVE',
+      validFrom: `${year}-01-01`,
+      validUntil: `${year}-12-31`,
+      version: 1,
+    },
+    {
+      id: 'FP-2025-019',
+      reference: 'FP-2025-019',
+      siteName: 'Badulla Hill Lot C',
+      species: ['Teak'],
+      allocatedM3: 55,
+      usedM3: 22,
+      status: 'EXPIRED',
+      validFrom: `${year - 1}-01-01`,
+      validUntil: `${year - 1}-12-31`,
+      version: 1,
+    },
+  ];
+  const mk = (
+    n: number,
+    permitId: string,
+    date: string,
+    species: string,
+    logs: number,
+    volume: number,
+    used: number,
+    alloc: number,
+  ): FellingEntry => {
+    const permit = permits.find((p) => p.id === permitId)!;
+    return {
+      id: `seed-${n}`,
+      reference: `FEL-${year}-${String(n).padStart(4, '0')}`,
+      permitId,
+      fellingDate: date,
+      siteName: permit.siteName,
+      species,
+      logCount: logs,
+      volumeM3: volume,
+      remainingAfterM3: Math.round((alloc - used) * 1000) / 1000,
+      status: 'APPROVED',
+      recordedBy: 'Field Team',
+      recordedAt: `${date}T09:30:00+05:30`,
+    };
+  };
+  const entries: FellingEntry[] = [
+    mk(4, 'FP-2026-001', `${year}-03-18`, 'Teak', 6, 8.4, 35.5, 120),
+    mk(3, 'FP-2026-001', `${year}-03-11`, 'Teak', 9, 12.6, 27.1, 120),
+    mk(2, 'FP-2026-001', `${year}-02-24`, 'Teak', 8, 10.1, 14.5, 120),
+    mk(1, 'FP-2026-001', `${year}-02-10`, 'Teak', 4, 4.4, 4.4, 120),
+    mk(8, 'FP-2026-005', `${year}-04-02`, 'Mahogany', 15, 40, 40, 40),
+    mk(7, 'FP-2026-003', `${year}-03-29`, 'Hora', 10, 26.8, 26.8, 65),
+  ];
+  return { permits, entries, processed: {} };
+}
+
+const load = (): QuotaServerState => readMock<QuotaServerState>(MOCK_KEY, seed);
+const save = (state: QuotaServerState): void => writeMock(MOCK_KEY, state);
+
+// ---------------------------------------------------------------------------------------------
+
+export async function listQuotaPermits(): Promise<QuotaPermit[]> {
+  if (USE_MOCK_API) {
+    await mockDelay();
+    return load().permits;
+  }
+  return api.get<QuotaPermit[]>(ENDPOINT.permits);
+}
+
+export async function listFellingEntries(permitId: string): Promise<FellingEntry[]> {
+  if (USE_MOCK_API) {
+    await mockDelay();
+    return load().entries.filter((e) => e.permitId === permitId);
+  }
+  return api.get<FellingEntry[]>(ENDPOINT.entries(permitId));
+}
+
+/**
+ * Saves a felling entry. The SERVER decides whether the quota allows it; this function never
+ * pre-approves anything. Rejects with a QuotaApiError carrying the server's figures.
+ */
+export async function recordFelling(input: FellingEntryInput, officerName: string): Promise<RecordFellingResult> {
+  if (USE_MOCK_API) {
+    await mockDelay(500);
+    const outcome = recordFellingEntry(load(), input, { officer: officerName, now: new Date(), today: companyToday() });
+    save(outcome.state);
+    if (!outcome.ok) throw new QuotaApiError(outcome.error);
+    return outcome.result;
+  }
+  try {
+    return await api.post<RecordFellingResult>(ENDPOINT.record, input, {
+      headers: { 'Idempotency-Key': input.idempotencyKey },
+    });
+  } catch (error) {
+    throw new QuotaApiError(toFailure(error));
+  }
+}

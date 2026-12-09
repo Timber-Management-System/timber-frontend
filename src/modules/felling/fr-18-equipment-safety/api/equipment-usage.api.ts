@@ -7,7 +7,7 @@
 import { api } from '@/shared/lib/api-client';
 
 import type { EquipmentUsage, EquipmentUsageInput } from '../types/equipment-usage.types';
-import type { Fr18User } from '../types/roles.types';
+import type { Fr18User } from '../types/user.types';
 import { hoursBetween } from '../utils/time';
 
 import { mockDelay as delay, nextMockReference, USE_MOCK } from './config';
@@ -183,7 +183,7 @@ export async function createEquipmentUsage(
 export async function updateEquipmentUsage(
   id: string,
   input: EquipmentUsageInput,
-  options: { submit: boolean },
+  options: { submit: boolean; user: Fr18User },
 ): Promise<EquipmentUsage> {
   if (USE_MOCK) {
     await delay();
@@ -192,6 +192,7 @@ export async function updateEquipmentUsage(
       const submit = options.submit && r.status === 'DRAFT';
       return {
         ...applyInput(r, input),
+        lastEditedBy: options.user.name,
         status: submit ? 'SUBMITTED' : r.status,
         submittedAt: submit ? new Date().toISOString() : r.submittedAt,
       };
@@ -216,10 +217,10 @@ export async function approveEquipmentUsage(id: string, user: Fr18User): Promise
   return api.post<EquipmentUsage>(`${ENDPOINT}/${id}/approve`);
 }
 
-export async function returnEquipmentUsage(id: string, note: string): Promise<EquipmentUsage> {
+export async function returnEquipmentUsage(id: string, note: string, user: Fr18User): Promise<EquipmentUsage> {
   if (USE_MOCK) {
     await delay();
-    return mockStore.update(id, (r) => mockReturn(r, note));
+    return mockStore.update(id, (r) => mockReturn(r, note, user));
   }
   return api.post<EquipmentUsage>(`${ENDPOINT}/${id}/return`, { note });
 }

@@ -92,6 +92,7 @@ export default function PriceListTable({
           <input
             type="text"
             placeholder="Search timber..."
+            aria-label="Search timber"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{

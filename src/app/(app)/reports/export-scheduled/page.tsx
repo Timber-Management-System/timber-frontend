@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { ExportScheduledPage } from '@/modules/reports/fr-55-export-scheduled';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Scheduled exports"
-      requirement="FR-55"
-      codeFolder="src/modules/reports/fr-55-export-scheduled"
-    />
-  );
+  return <ExportScheduledPage />;
 }

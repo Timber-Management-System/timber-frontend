@@ -1,0 +1,18 @@
+.config {
+  display: grid;
+  gap: 20px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--tt-text-muted);
+}

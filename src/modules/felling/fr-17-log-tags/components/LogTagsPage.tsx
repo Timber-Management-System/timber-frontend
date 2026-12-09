@@ -19,10 +19,12 @@ import { createLogRecord, generateLogQR } from '../api/log-tags.api';
 import type { LogRecord } from '../types/log-tags.types';
 import { QRCodeSVG } from 'qrcode.react';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import styles from './LogTagsPage.module.css';
 
 export function LogTagsPage() {
+  const t = useT();
   const searchParams = useSearchParams();
   const canCreate = usePermission('trees-felling', 'C');
 
@@ -122,7 +124,7 @@ export function LogTagsPage() {
   function actionsFor(item: LogRecord): RowMenuItem[] {
     return [
       {
-        label: 'View QR',
+        label: t('logTags.viewQR'),
         icon: 'eye',
         onSelect: () => void handleViewQR(item),
       },
@@ -135,10 +137,10 @@ export function LogTagsPage() {
         <div>
           <p className={styles.kicker}>FR-17</p>
           <h1 id="log-tags-title" className={styles.title}>
-            Log IDs & QR Tags
+            {t('logTags.title')}
           </h1>
           <p className={styles.description}>
-            Manage log records and their QR tag generation status.
+            {t('logTags.description')}
           </p>
         </div>
 
@@ -153,48 +155,48 @@ export function LogTagsPage() {
       </header>
 
       <div className={styles.filterCard}>
-        <h2 className={styles.sectionTitle}>Search Log Records</h2>
+        <h2 className={styles.sectionTitle}>{t('logTags.search')}</h2>
 
         <div className={styles.filterGrid}>
           <label className={styles.filterField}>
-            Tree ID
+            {t('logTags.treeId')}
             <input
               type="text"
-              placeholder="Enter Tree ID"
+              placeholder={t('logTags.enterTreeId')}
               value={treeId}
               onChange={(event) => setTreeId(event.target.value)}
             />
           </label>
 
           <label className={styles.filterField}>
-            Log ID
+            {t('logTags.logId')}
             <input
               type="text"
-              placeholder="Enter Log ID"
+              placeholder={t('logTags.enterLogId')}
               value={logId}
               onChange={(event) => setLogId(event.target.value)}
             />
           </label>
 
           <label className={styles.filterField}>
-            Permit ID
+            {t('logTags.permitId')}
             <input
               type="text"
-              placeholder="Enter Permit ID"
+              placeholder={t('logTags.enterPermitId')}
               value={permitId}
               onChange={(event) => setPermitId(event.target.value)}
             />
           </label>
 
           <label className={styles.filterField}>
-            QR Status
+            {t('logTags.qrStatus')}
             <select
               value={qrStatus}
               onChange={(event) => setQrStatus(event.target.value)}
             >
-              <option value="">All statuses</option>
-              <option value="GENERATED">Generated</option>
-              <option value="PENDING">Pending</option>
+              <option value="">{t('logTags.allStatuses')}</option>
+              <option value="GENERATED">{t('logTags.generated')}</option>
+              <option value="PENDING">{t('logTags.pending')}</option>
             </select>
           </label>
         </div>
@@ -208,16 +210,16 @@ export function LogTagsPage() {
 
       <div className={styles.card}>
         <div className={styles.tableHeader}>
-          <h2 className={styles.sectionTitle}>Log Records</h2>
+          <h2 className={styles.sectionTitle}>{t('logTags.records')}</h2>
         </div>
 
         {loading && (
-          <p className={styles.muted}>Loading log records...</p>
+          <p className={styles.muted}>{t('logTags.loading')}</p>
         )}
 
         {Boolean(error) && (
           <p className={styles.error} role="alert">
-            Could not load log records. Please try again.
+            {t('logTags.loadError')}
           </p>
         )}
 
@@ -228,13 +230,13 @@ export function LogTagsPage() {
                 <thead>
                   <tr>
                     <th scope="col">#</th>
-                    <th scope="col">Log ID</th>
-                    <th scope="col">Tree ID</th>
-                    <th scope="col">Permit ID</th>
-                    <th scope="col">Length (m)</th>
-                    <th scope="col">Diameter (cm)</th>
-                    <th scope="col">QR Status</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">{t('logTags.logId')}</th>
+                    <th scope="col">{t('logTags.treeId')}</th>
+                    <th scope="col">{t('logTags.permitId')}</th>
+                    <th scope="col">{t('logTags.length')}</th>
+                    <th scope="col">{t('logTags.diameter')}</th>
+                    <th scope="col">{t('logTags.qrStatus')}</th>
+                    <th scope="col">{t('logTags.actions')}</th>
                   </tr>
                 </thead>
 
@@ -252,13 +254,13 @@ export function LogTagsPage() {
                           tone={item.qrStatus === 'GENERATED' ? 'ok' : 'warn'}
                         >
                           {item.qrStatus === 'GENERATED'
-                            ? 'Generated'
-                            : 'Pending'}
+                            ? t('logTags.generated')
+                            : t('logTags.pending')}
                         </Badge>
                       </td>
                       <td>
                         <RowMenu
-                          label={`Actions for ${item.logId}`}
+                          label={`${t('logTags.actions')} ${item.logId}`}
                           items={actionsFor(item)}
                         />
                       </td>
@@ -268,7 +270,7 @@ export function LogTagsPage() {
                   {filteredItems.length === 0 && (
                     <tr>
                       <td colSpan={8} className={styles.empty}>
-                        No log records found.
+                        {t('logTags.noRecords')}
                       </td>
                     </tr>
                   )}
@@ -277,7 +279,7 @@ export function LogTagsPage() {
             </div>
 
             <p className={styles.muted}>
-              Total records: {filteredItems.length}
+              {t('logTags.total')} {filteredItems.length}
             </p>
           </>
         )}
@@ -287,20 +289,20 @@ export function LogTagsPage() {
         open={isAddLogOpen}
         onClose={() => setIsAddLogOpen(false)}
         eyebrow="FR-17"
-        title="Add New Log"
-        description="Enter the details of the new log record."
+        title={t('logTags.addTitle')}
+        description={t('logTags.addDescription')}
         size="lg"
         bodyTone="sections"
       >
         <FormSection
           number="01"
-          title="Log Information"
-          description="Enter the details of the log."
+          title={t('logTags.information')}
+          description={t('logTags.informationDescription')}
         >
           <SelectField
             label="Tree ID"
             options={treeOptions}
-            placeholder="Select a tree"
+            placeholder={t('logTags.selectTree')}
             value={newLogTreeId}
             onChange={(event) => setNewLogTreeId(event.target.value)}
             required
@@ -310,7 +312,7 @@ export function LogTagsPage() {
             label="Permit ID"
             value={selectedTree?.permitId ?? ''}
             readOnly
-            hint="Automatically filled from the selected tree."
+            hint={t('logTags.permitHint')}
           />
 
           <TextField
@@ -334,7 +336,7 @@ export function LogTagsPage() {
           />
 
           <TextField
-            label="Remarks"
+            label={t('logTags.remarks')}
             value={newLogRemarks}
             onChange={(event) => setNewLogRemarks(event.target.value)}
           />
@@ -358,8 +360,8 @@ export function LogTagsPage() {
         open={selectedLog !== null}
         onClose={() => setSelectedLog(null)}
         eyebrow="FR-17"
-        title="QR Tag Preview"
-        description="Preview the QR tag for the selected log record."
+        title={t('logTags.preview')}
+        description={t('logTags.previewDescription')}
         size="md"
       >
         {selectedLog && (

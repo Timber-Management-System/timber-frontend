@@ -1,0 +1,517 @@
+
+/* ========================================
+   COMPANY LICENCE DETAILS PAGE
+======================================== */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  color: var(--tt-text-primary);
+}
+
+/* ========================================
+   PAGE HEADER
+======================================== */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.title {
+  margin: 4px 0 0;
+
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+
+  color: var(--tt-text-primary);
+}
+
+.description {
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  color: var(--tt-text-secondary);
+}
+
+/* ========================================
+   INFORMATION CARD
+======================================== */
+
+.card {
+  min-width: 0;
+  padding: 28px;
+
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+
+  background: var(--tt-surface-card);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  padding-bottom: 24px;
+
+  border-bottom: 1px solid var(--tt-border-default);
+}
+
+.licenceNumber {
+  margin: 8px 0 0;
+
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+.label {
+  margin: 0;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  color: var(--tt-text-secondary);
+}
+
+/* ========================================
+   LICENCE STATUS BADGES
+======================================== */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 14px;
+
+  border-radius: 24px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.active {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.expiring {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.expired {
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
+/* ========================================
+   LICENCE INFORMATION GRID
+======================================== */
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  padding: 24px 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  min-width: 0;
+  padding: 18px;
+
+  border: 1px solid var(--tt-border-default);
+  border-radius: 10px;
+
+  background: var(--tt-surface-header);
+}
+
+.field p {
+  margin: 0;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  color: var(--tt-text-primary);
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   REMARKS
+======================================== */
+
+.remarks {
+  padding: 18px;
+
+  border: 1px solid var(--tt-border-default);
+  border-radius: 10px;
+
+  background: var(--tt-surface-header);
+}
+
+.remarks p {
+  margin: 10px 0 0;
+
+  font-size: 14px;
+  line-height: 1.7;
+
+  color: var(--tt-text-primary);
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   SUPPORTING DOCUMENTS HEADER
+======================================== */
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding-bottom: 20px;
+
+  border-bottom: 1px solid var(--tt-border-default);
+}
+
+.sectionIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 12px;
+
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.sectionTitle {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 600;
+
+  color: var(--tt-text-primary);
+}
+
+.sectionDescription {
+  margin: 6px 0 0;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  color: var(--tt-text-secondary);
+}
+
+/* ========================================
+   UPLOADED DOCUMENTS HEADER
+======================================== */
+
+.documentsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin: 28px 0 18px;
+}
+
+.documentsTitle {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+
+  color: var(--tt-text-primary);
+}
+
+.documentsDescription {
+  margin: 6px 0 0;
+
+  font-size: 13px;
+  line-height: 1.5;
+
+  color: var(--tt-text-muted);
+}
+
+.documentCount {
+  padding: 7px 12px;
+
+  border: 1px solid var(--tt-border-default);
+  border-radius: 20px;
+
+  background: var(--tt-surface-header);
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: var(--tt-text-secondary);
+}
+
+/* ========================================
+   EMPTY DOCUMENT STATE
+======================================== */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  min-height: 160px;
+  padding: 28px 16px;
+
+  border: 1px dashed var(--tt-border-default);
+  border-radius: 12px;
+
+  background: var(--tt-surface-header);
+
+  text-align: center;
+}
+
+.emptyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 60px;
+  height: 60px;
+
+  margin-bottom: 4px;
+
+  border-radius: 50%;
+
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.emptyState h4 {
+  margin: 0;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  color: var(--tt-text-primary);
+}
+
+.emptyState p {
+  max-width: 360px;
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  color: var(--tt-text-muted);
+}
+
+/* ========================================
+   UPLOADED DOCUMENT LIST
+======================================== */
+
+.documentList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.documentItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  min-width: 0;
+  padding: 18px;
+
+  border: 1px solid var(--tt-border-default);
+  border-radius: 12px;
+
+  background: var(--tt-surface-card);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.documentItem:hover {
+  border-color: var(--tt-green-500);
+}
+
+.documentIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 50px;
+  height: 50px;
+
+  border-radius: 10px;
+
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.documentInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.documentName {
+  font-size: 14px;
+  font-weight: 600;
+
+  color: var(--tt-text-primary);
+
+  overflow-wrap: anywhere;
+}
+
+.documentType {
+  font-size: 12px;
+
+  color: var(--tt-text-muted);
+}
+
+.documentStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  font-size: 11px;
+  font-weight: 500;
+
+  color: var(--ok-fg);
+}
+
+.downloadContent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  white-space: nowrap;
+}
+
+/* ========================================
+   FOOTER ACTIONS
+======================================== */
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding-top: 4px;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 768px) {
+
+  .card {
+    padding: 20px;
+  }
+
+  .detailsGrid {
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .field {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+
+  .container {
+    gap: 18px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .detailsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionHeader {
+    align-items: flex-start;
+  }
+
+  .sectionTitle {
+    font-size: 17px;
+  }
+
+  .documentItem {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+
+    padding: 14px;
+  }
+
+  .documentIcon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .documentItem > button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+}

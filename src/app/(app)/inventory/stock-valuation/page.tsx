@@ -1,11 +1,6 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+
+import { StockValuationView } from "@/modules/inventory/fr-34-stock-valuation";
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Stock valuation"
-      requirement="FR-34"
-      codeFolder="src/modules/inventory/fr-34-stock-valuation"
-    />
-  );
+  return <StockValuationView />;
 }

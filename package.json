@@ -13,7 +13,10 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write src",
-    "format:check": "prettier --check src"
+    "format:check": "prettier --check src",
+    "safety": "node scripts/repo-safety.mjs",
+    "safety:clean": "node scripts/repo-safety.mjs --clean-local",
+    "test": "node --test \"src/**/__tests__/*.test.ts\""
   },
   "dependencies": {
     "next": "16.4.6",

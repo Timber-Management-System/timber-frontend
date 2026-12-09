@@ -1,0 +1,141 @@
+/* FR-20 Trips list (S-05.1). Design tokens only, no hex colours. */
+.page {
+  padding: 24px 28px 40px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.subText {
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kpiCard {
+  padding: 16px 18px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.kpiLabel {
+  margin-bottom: 8px;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.kpiValue {
+  color: var(--tt-text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.tableCard {
+  overflow: hidden;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.message {
+  margin: 0;
+  padding: 36px 16px;
+  color: var(--tt-text-muted);
+  text-align: center;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 13px 16px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.table tbody tr:hover td {
+  background: var(--tt-surface-subtle);
+}
+
+.tripCode {
+  color: var(--tt-text-link);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 16px 14px 32px;
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

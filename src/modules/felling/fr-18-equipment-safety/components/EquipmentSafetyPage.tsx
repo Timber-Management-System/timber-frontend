@@ -3,19 +3,23 @@
 /**
  * FR-18 · Equipment, labour & safety (wireframes S-04.6, S-04.9, S-04.10, S-04.12).
  * One page with three tabs; the active tab is kept in the URL (?tab=equipment|labour|incidents).
+ * The user and what they may do come from the login session (useFr18User).
  */
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useRef } from 'react';
 
+import { PageBody, Stack } from '@/shared/components/layout/PageBody';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
 import { Icon } from '@/shared/components/ui/Icon';
+import { TabPanel, Tabs, type TabItem } from '@/shared/components/ui/Tabs';
 
-import { useFr18Role } from '../hooks/useFr18Role';
-import { t } from '../i18n/t';
-import { canView, isReadOnly } from '../permissions/fr18-permissions';
+import { useFr18User } from '../hooks/useFr18User';
+import { useFr18T } from '../i18n/t';
+import { canCreate, canView, isReadOnly } from '../permissions/fr18-permissions';
 
-import { RoleSwitcher } from './common/RoleSwitcher';
-import { Tabs, type TabItem } from './common/Tabs';
-import styles from './EquipmentSafetyPage.module.css';
+import type { RecordTabHandle } from './common/RecordListParts';
 import { EquipmentUsageTab } from './equipment/EquipmentUsageTab';
 import { SafetyIncidentsTab } from './incidents/SafetyIncidentsTab';
 import { LabourRecordsTab } from './labour/LabourRecordsTab';
@@ -23,21 +27,32 @@ import { LabourRecordsTab } from './labour/LabourRecordsTab';
 type TabId = 'equipment' | 'labour' | 'incidents';
 const TAB_IDS: TabId[] = ['equipment', 'labour', 'incidents'];
 const TAB_PREFIX = 'fr18';
+/** The page's one primary button changes with the tab (docs/ux-guidelines.md section 2). */
+const NEW_LABEL: Record<TabId, string> = {
+  equipment: 'equipment.newRecord',
+  labour: 'labour.newRecord',
+  incidents: 'incidents.newRecord',
+};
 
 export function EquipmentSafetyPage() {
+  const t = useFr18T();
   // useSearchParams needs a Suspense boundary so the route can still be pre-rendered.
   return (
-    <Suspense fallback={<p className={styles.fallback}>{t('common.loading')}</p>}>
-      <EquipmentSafetyContent />
-    </Suspense>
+    <PageBody>
+      <Suspense fallback={<p>{t('common.loading')}</p>}>
+        <EquipmentSafetyContent />
+      </Suspense>
+    </PageBody>
   );
 }
 
 function EquipmentSafetyContent() {
+  const t = useFr18T();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, isMock, setRole } = useFr18Role();
+  const { user, loading } = useFr18User();
+  const tabRef = useRef<RecordTabHandle>(null);
 
   const requested = searchParams.get('tab');
   const active: TabId = TAB_IDS.includes(requested as TabId) ? (requested as TabId) : 'equipment';
@@ -50,53 +65,43 @@ function EquipmentSafetyContent() {
   }
 
   return (
-    <section className={styles.page} aria-labelledby="fr18-title">
-      <header className={styles.head}>
-        <div className={styles.heading}>
-          <p className={styles.kicker}>{t('page.kicker')}</p>
-          <h1 id="fr18-title" className={styles.title}>
-            {t('page.title')}
-          </h1>
-          <p className={styles.subtitle}>{t('page.subtitle')}</p>
-        </div>
-        {isMock && (
-          <div className={styles.role}>
-            <RoleSwitcher role={user.role} onChange={setRole} />
-          </div>
-        )}
-      </header>
+    <Stack>
+      <PageHeader
+        breadcrumb={[{ label: t('page.module') }, { label: t('page.title') }]}
+        title={t('page.title')}
+        description={t('page.subtitle')}
+        actions={
+          user &&
+          canCreate(user.access) && (
+            <Button
+              leftIcon={<Icon name={active === 'incidents' ? 'warning' : 'plus'} />}
+              onClick={() => tabRef.current?.openNew()}
+            >
+              {t(NEW_LABEL[active])}
+            </Button>
+          )
+        }
+      />
 
-      {!canView(user.role) ? (
-        <div className={styles.noAccess} role="alert">
-          <Icon name="blocked" size={22} />
-          <div>
-            <p className={styles.noAccessTitle}>{t('page.noAccessTitle')}</p>
-            <p>{t('page.noAccessText', { role: t(`roles.${user.role}`) })}</p>
-          </div>
-        </div>
+      {loading || !user ? (
+        <p>{t('common.loading')}</p>
+      ) : !canView(user.access) ? (
+        <Callout tone="crit" title={t('page.noAccessTitle')}>
+          {t('page.noAccessText')}
+        </Callout>
       ) : (
         <>
-          {isReadOnly(user.role) && (
-            <p className={styles.readOnly}>
-              <Icon name="info" size={16} />
-              {t('page.readOnly')}
-            </p>
-          )}
+          {isReadOnly(user.access) && <Callout tone="info">{t('page.readOnly')}</Callout>}
 
-          <Tabs label={t('page.tabsLabel')} items={tabs} active={active} onChange={selectTab} idPrefix={TAB_PREFIX} />
+          <Tabs label={t('page.tabsLabel')} tabs={tabs} value={active} onChange={selectTab} idPrefix={TAB_PREFIX} />
 
-          <div
-            role="tabpanel"
-            id={`${TAB_PREFIX}-panel-${active}`}
-            aria-labelledby={`${TAB_PREFIX}-tab-${active}`}
-            className={styles.panel}
-          >
-            {active === 'equipment' && <EquipmentUsageTab user={user} />}
-            {active === 'labour' && <LabourRecordsTab user={user} />}
-            {active === 'incidents' && <SafetyIncidentsTab user={user} />}
-          </div>
+          <TabPanel idPrefix={TAB_PREFIX} id={active}>
+            {active === 'equipment' && <EquipmentUsageTab ref={tabRef} user={user} />}
+            {active === 'labour' && <LabourRecordsTab ref={tabRef} user={user} />}
+            {active === 'incidents' && <SafetyIncidentsTab ref={tabRef} user={user} />}
+          </TabPanel>
         </>
       )}
-    </section>
+    </Stack>
   );
 }

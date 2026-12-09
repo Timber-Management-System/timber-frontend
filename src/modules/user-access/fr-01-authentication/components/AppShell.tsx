@@ -65,7 +65,7 @@ function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user || portal) return; // customers have no staff counts
     let active = true;
-    Promise.all([getMenuCounts(), getLiveMenuCounts()])
+    Promise.all([getMenuCounts(user.role), getLiveMenuCounts()])
       .then(([sample, live]) => {
         if (active) setMenuCounts({ ...sample, ...live });
       })

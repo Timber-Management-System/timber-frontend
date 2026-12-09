@@ -1,16 +1,17 @@
 'use client';
 
 /**
- * Centred modal popup built on the native <dialog> element, so focus trapping, Escape, the background
- * overlay and returning focus to the opener all come from the browser.
+ * Every FR-18 popup, on the shared Dialog (docs/design-system.md): module name as eyebrow, title, an optional
+ * badge line under it, a scrolling body and footer actions.
  *   size="lg"  forms and record details (New / View / Edit)
  *   size="sm"  confirmations
- * Every FR-18 popup uses the same header (title + optional badge), scrolling body and footer actions.
  * Content is only rendered while open, so forms start fresh each time.
  */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import styles from './Dialog.module.css';
+import { Dialog as SharedDialog } from '@/shared/components/ui/Dialog';
+
+import { useFr18T } from '../../i18n/t';
 
 interface DialogProps {
   open: boolean;
@@ -19,7 +20,7 @@ interface DialogProps {
   /** Small line under the title, e.g. a status badge. */
   meta?: ReactNode;
   size?: 'sm' | 'lg';
-  /** Prevent closing (Escape / overlay click) while an action is running. */
+  /** Prevent closing while an action is running. */
   busy?: boolean;
   /** Action buttons. Put Cancel / Close first and the main action last. */
   footer?: ReactNode;
@@ -27,44 +28,20 @@ interface DialogProps {
 }
 
 export function Dialog({ open, onClose, title, meta, size = 'lg', busy = false, footer, children }: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
+  const t = useFr18T();
   return (
-    <dialog
-      ref={ref}
-      className={`${styles.dialog} ${styles[size]}`}
-      aria-labelledby={titleId}
-      onClose={() => {
-        if (open) onClose();
-      }}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-      onClick={(event) => {
-        // A click on the <dialog> element itself (not its content) is a click on the overlay.
-        if (event.target === event.currentTarget && !busy) onClose();
-      }}
+    <SharedDialog
+      open={open}
+      onClose={onClose}
+      title={title}
+      eyebrow={t('page.title')}
+      description={meta}
+      size={size}
+      dismissible={!busy}
+      closeLabel={t('common.close')}
+      footer={footer}
     >
-      {open && (
-        <div className={styles.inner}>
-          <header className={styles.header}>
-            <h2 id={titleId} className={styles.title}>
-              {title}
-            </h2>
-            {meta}
-          </header>
-          <div className={styles.body}>{children}</div>
-          {footer && <footer className={styles.footer}>{footer}</footer>}
-        </div>
-      )}
-    </dialog>
+      {children}
+    </SharedDialog>
   );
 }

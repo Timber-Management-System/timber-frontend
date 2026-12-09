@@ -3,17 +3,17 @@
 /**
  * FR-18 › Safety incidents: report, view, edit and track incidents through
  *   Reported → Under investigation → Action required → Resolved → Closed.
- * Proposal §12: Field supervisor reports (C), edits and moves the investigation on (U) and closes (A);
- * Admin, Management, Compliance and Yard can only view. Incidents are never deleted.
+ * Session permissions ("trees-felling"): create (C) reports, update (U) edits and moves the investigation on,
+ * approve (A) closes; read-only users can only view. Incidents are never deleted.
  */
-import { useMemo, useState } from 'react';
+import { useImperativeHandle, useMemo, useState, type Ref } from 'react';
 
-import { Icon } from '@/shared/components/ui/Icon';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 
 import { useSafetyIncidents } from '../../hooks/useSafetyIncidents';
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 import { allowedIncidentTransitions, canEditIncident, canReportIncident } from '../../permissions/fr18-permissions';
-import type { Fr18User } from '../../types/roles.types';
+import type { Fr18User } from '../../types/user.types';
 import {
   EMPTY_INCIDENT_FILTERS,
   type SafetyIncident,
@@ -21,12 +21,12 @@ import {
 } from '../../types/safety-incident.types';
 import { filterSafetyIncidents, summariseSafetyIncidents } from '../../utils/filter-safety-incidents';
 import {
-  countActiveFilters,
+  hasActiveFilters,
+  RecordFilterBar,
   RecordListBody,
-  RecordToolbar,
+  type RecordTabHandle,
+  RuleNote,
   siteOptions,
-  SummaryCard,
-  SummaryCards,
   tabStyles as styles,
 } from '../common/RecordListParts';
 
@@ -36,11 +36,11 @@ import { IncidentFormDialog } from './IncidentFormDialog';
 import { IncidentStatusDialog } from './IncidentStatusDialog';
 import { IncidentsTable } from './IncidentsTable';
 
-export function SafetyIncidentsTab({ user }: { user: Fr18User }) {
+export function SafetyIncidentsTab({ user, ref }: { user: Fr18User; ref?: Ref<RecordTabHandle> }) {
+  const t = useFr18T();
   const { incidents, workOrders, loading, error, reload, actions } = useSafetyIncidents(user);
 
   const [filters, setFilters] = useState<Filters>(EMPTY_INCIDENT_FILTERS);
-  const [showFilters, setShowFilters] = useState(false);
   // The form is remounted (session key) on every open so it always starts fresh.
   const [form, setForm] = useState<{ open: boolean; incident: SafetyIncident | null; session: number }>({
     open: false,
@@ -62,83 +62,77 @@ export function SafetyIncidentsTab({ user }: { user: Fr18User }) {
 
   /** New (incident = null) or Edit. Guarded here too, not only by hiding the buttons. */
   function openForm(incident: SafetyIncident | null) {
-    if (incident ? !canEditIncident(user.role, incident) : !canReportIncident(user.role)) return;
+    if (incident ? !canEditIncident(user.access, incident) : !canReportIncident(user.access)) return;
     setViewingId(null);
     setForm((f) => ({ open: true, incident, session: f.session + 1 }));
   }
 
   function openStatusChange(incident: SafetyIncident) {
-    if (allowedIncidentTransitions(user.role, incident).length === 0) return;
+    if (allowedIncidentTransitions(user, incident).length === 0) return;
     setStatusTargetId(incident.id);
   }
 
+  // The page header's "New" button (proposal: one primary action per page).
+  useImperativeHandle(ref, () => ({ openNew: () => openForm(null) }));
   return (
     <div className={styles.tab}>
-      <SummaryCards label={t('page.tabs.incidents')}>
-        <SummaryCard
-          icon="warning"
-          label={t('incidents.summary.open')}
-          value={String(summary.open)}
-          tone={summary.open > 0 ? 'warn' : undefined}
+      <StatTiles
+        label={t('page.tabs.incidents')}
+        tiles={[
+          {
+            id: 'open',
+            label: t('incidents.summary.open'),
+            value: summary.open,
+            tone: summary.open > 0 ? 'warn' : 'neutral',
+          },
+          {
+            id: 'seriousOpen',
+            label: t('incidents.summary.seriousOpen'),
+            value: summary.seriousOpen,
+            tone: summary.seriousOpen > 0 ? 'crit' : 'neutral',
+          },
+          { id: 'injuries', label: t('incidents.summary.injuries'), value: summary.injuries },
+          { id: 'nearMisses', label: t('incidents.summary.nearMisses'), value: summary.nearMisses },
+        ]}
+      />
+
+      <RecordFilterBar
+        searchLabel={t('incidents.searchLabel')}
+        searchPlaceholder={t('incidents.searchPlaceholder')}
+        search={filters.search}
+        onSearch={(search) => setFilters({ ...filters, search })}
+        shown={filtered.length}
+        total={incidents.length}
+        active={hasActiveFilters({ ...filters })}
+        onClear={clearFilters}
+      >
+        <IncidentFilters filters={filters} sites={sites} onChange={setFilters} />
+      </RecordFilterBar>
+
+      <RecordListBody
+        loading={loading}
+        error={error}
+        onRetry={reload}
+        shown={filtered.length}
+        total={incidents.length}
+        emptyIcon="shield"
+        emptyTitle={t('incidents.emptyTitle')}
+        emptyText={t('incidents.emptyText')}
+        noMatchTitle={t('incidents.noMatchTitle')}
+        noMatchText={t('incidents.noMatchText')}
+        onClearFilters={clearFilters}
+      >
+        <IncidentsTable
+          incidents={filtered}
+          access={user.access}
+          onView={(i) => setViewingId(i.id)}
+          onEdit={openForm}
         />
-        <SummaryCard
-          icon="blocked"
-          label={t('incidents.summary.seriousOpen')}
-          value={String(summary.seriousOpen)}
-          tone={summary.seriousOpen > 0 ? 'crit' : undefined}
-        />
-        <SummaryCard icon="user" label={t('incidents.summary.injuries')} value={String(summary.injuries)} />
-        <SummaryCard icon="shield" label={t('incidents.summary.nearMisses')} value={String(summary.nearMisses)} />
-      </SummaryCards>
+      </RecordListBody>
 
-      <div className={styles.card}>
-        <RecordToolbar
-          idPrefix="fr18-inc"
-          searchLabel={t('incidents.searchLabel')}
-          searchPlaceholder={t('incidents.searchPlaceholder')}
-          search={filters.search}
-          onSearch={(search) => setFilters({ ...filters, search })}
-          filtersOpen={showFilters}
-          onToggleFilters={() => setShowFilters((v) => !v)}
-          activeFilterCount={countActiveFilters({ ...filters })}
-          newLabel={canReportIncident(user.role) ? t('incidents.newRecord') : undefined}
-          newIcon="warning"
-          onNew={() => openForm(null)}
-        />
+      <RuleNote>{t('incidents.neverDeleted')}</RuleNote>
 
-        {showFilters && (
-          <IncidentFilters
-            id="fr18-inc-filters"
-            filters={filters}
-            sites={sites}
-            onChange={setFilters}
-            onClear={clearFilters}
-          />
-        )}
-
-        <p className={styles.note}>
-          <Icon name="info" size={16} />
-          {t('incidents.neverDeleted')}
-        </p>
-
-        <RecordListBody
-          loading={loading}
-          error={error}
-          onRetry={reload}
-          shown={filtered.length}
-          total={incidents.length}
-          emptyIcon="shield"
-          emptyTitle={t('incidents.emptyTitle')}
-          emptyText={t('incidents.emptyText')}
-          noMatchTitle={t('incidents.noMatchTitle')}
-          noMatchText={t('incidents.noMatchText')}
-          onClearFilters={clearFilters}
-        >
-          <IncidentsTable incidents={filtered} role={user.role} onView={(i) => setViewingId(i.id)} onEdit={openForm} />
-        </RecordListBody>
-      </div>
-
-      {/* Report / Edit popup. openForm() only opens it for roles allowed to create or update. */}
+      {/* Report / Edit popup. openForm() only opens it for users allowed to create or update. */}
       <IncidentFormDialog
         key={form.session}
         open={form.open}
@@ -150,7 +144,7 @@ export function SafetyIncidentsTab({ user }: { user: Fr18User }) {
 
       <IncidentDetailDialog
         incident={viewing}
-        role={user.role}
+        user={user}
         onEdit={openForm}
         onChangeStatus={openStatusChange}
         onClose={() => setViewingId(null)}
@@ -158,7 +152,7 @@ export function SafetyIncidentsTab({ user }: { user: Fr18User }) {
 
       <IncidentStatusDialog
         incident={statusTarget}
-        role={user.role}
+        user={user}
         onConfirm={(next, note) =>
           statusTarget ? actions.changeStatus(statusTarget.id, next, note) : Promise.resolve()
         }

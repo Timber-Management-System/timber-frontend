@@ -9,7 +9,7 @@ import {
   reportSafetyIncident,
   updateSafetyIncident,
 } from '../api/safety-incidents.api';
-import type { Fr18User } from '../types/roles.types';
+import type { Fr18User } from '../types/user.types';
 import type { IncidentStatus, SafetyIncidentInput } from '../types/safety-incident.types';
 
 import { useRecordList } from './useRecordList';

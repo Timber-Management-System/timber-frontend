@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { ProductionOutputForm } from '@/modules/sawmill/fr-26-production-output';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Output, yield & wastage"
-      requirement="FR-26"
-      codeFolder="src/modules/sawmill/fr-26-production-output"
-    />
-  );
+  return <ProductionOutputForm orderId="PO-0012" />;
 }

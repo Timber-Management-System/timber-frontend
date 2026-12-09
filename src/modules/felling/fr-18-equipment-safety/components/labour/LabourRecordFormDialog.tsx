@@ -10,8 +10,13 @@
 import { useState, type ChangeEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { tableStyles } from '@/shared/components/ui/DataTable';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextAreaField } from '@/shared/components/ui/TextAreaField';
+import { TextField } from '@/shared/components/ui/TextField';
 
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 import { hasErrors, type FieldErrors } from '../../schemas/common';
 import {
   emptyLabourRecordForm,
@@ -32,7 +37,7 @@ import type { WorkOrderOption } from '../../types/workflow.types';
 import { formatNumber, hoursBetween, todayIso } from '../../utils/time';
 import { Dialog } from '../common/Dialog';
 import styles from '../common/form-layout.module.css';
-import { describedBy, fieldStyles, FormField } from '../common/FormField';
+import { fieldBinder, workOrderOptions } from '../common/FormField';
 import { RecordStatusBadge } from '../common/RecordStatusBadge';
 
 interface Props {
@@ -49,6 +54,7 @@ const FORM_ID = 'fr18-labour-form';
 const fid = (name: keyof Values) => `fr18-lab-${name}`;
 
 export function LabourRecordFormDialog({ open, record, workOrders, onSave, onClose }: Props) {
+  const t = useFr18T();
   const [values, setValues] = useState<Values>(() => (record ? labourRecordToForm(record) : emptyLabourRecordForm()));
   const [errors, setErrors] = useState<FieldErrors<Values>>({});
   const [attempted, setAttempted] = useState(false);
@@ -90,14 +96,7 @@ export function LabourRecordFormDialog({ open, record, workOrders, onSave, onClo
     }
   }
 
-  const control = (name: keyof Values, hint = false) => ({
-    id: fid(name),
-    className: fieldStyles.control,
-    value: values[name],
-    onChange: set(name),
-    'aria-invalid': Boolean(errors[name]),
-    'aria-describedby': describedBy(fid(name), { hint, error: Boolean(errors[name]) }),
-  });
+  const field = fieldBinder({ t, values, errors, set, fid });
 
   return (
     <Dialog
@@ -127,100 +126,59 @@ export function LabourRecordFormDialog({ open, record, workOrders, onSave, onClo
         }}
       >
         {record?.returnNote && record.status === 'DRAFT' && (
-          <p className={`${styles.full} ${styles.notice}`} role="note">
-            <strong>{t('workflow.returnNote')}:</strong> {record.returnNote}
-          </p>
+          <div className={styles.full}>
+            <Callout tone="warn" title={t('workflow.returnNote')}>
+              {record.returnNote}
+            </Callout>
+          </div>
         )}
 
-        <FormField htmlFor={fid('workDate')} label={f('workDate')} error={errors.workDate}>
-          <input type="date" max={todayIso()} {...control('workDate')} />
-        </FormField>
+        <TextField type="date" max={todayIso()} {...field('workDate', f('workDate'))} />
+        <SelectField
+          {...field('workOrderRef', f('workOrderRef'))}
+          placeholder={t('common.selectPlaceholder')}
+          options={workOrderOptions(workOrders)}
+        />
+        <TextField
+          className={styles.full}
+          label={f('site')}
+          value={site ? `${site.siteName} (${site.siteRef})` : ''}
+          placeholder={t('common.none')}
+          readOnly
+        />
 
-        <FormField htmlFor={fid('workOrderRef')} label={f('workOrderRef')} error={errors.workOrderRef}>
-          <select {...control('workOrderRef')} className={`${fieldStyles.control} ${fieldStyles.mono}`}>
-            <option value="">{t('common.selectPlaceholder')}</option>
-            {workOrders.map((w) => (
-              <option key={w.reference} value={w.reference}>
-                {w.reference}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField htmlFor="fr18-lab-site" label={f('site')} className={styles.full}>
-          <input
-            id="fr18-lab-site"
-            className={fieldStyles.control}
-            value={site ? `${site.siteName} (${site.siteRef})` : ''}
-            placeholder={t('common.none')}
-            readOnly
-          />
-        </FormField>
-
-        <FormField htmlFor={fid('workerName')} label={f('workerName')} error={errors.workerName}>
-          <input {...control('workerName')} maxLength={LABOUR_LIMITS.workerName} autoComplete="off" />
-        </FormField>
-
-        <FormField
-          htmlFor={fid('workerId')}
-          label={f('workerId')}
-          optional
-          hint={f('workerIdHint')}
-          error={errors.workerId}
-        >
-          <input
-            {...control('workerId', true)}
-            className={`${fieldStyles.control} ${fieldStyles.mono}`}
-            maxLength={LABOUR_LIMITS.workerId}
-            autoComplete="off"
-          />
-        </FormField>
-
-        <FormField htmlFor={fid('workerRole')} label={f('workerRole')} error={errors.workerRole}>
-          <select {...control('workerRole')}>
-            <option value="">{t('common.selectPlaceholder')}</option>
-            {WORKER_ROLES.map((role) => (
-              <option key={role} value={role}>
-                {t(`labour.roles.${role}`)}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField htmlFor={fid('attendance')} label={f('attendance')} error={errors.attendance}>
-          <select {...control('attendance')}>
-            {ATTENDANCE_TYPES.map((a) => (
-              <option key={a} value={a}>
-                {t(`labour.attendance.${a}`)}
-              </option>
-            ))}
-          </select>
-        </FormField>
+        <TextField {...field('workerName', f('workerName'))} maxLength={LABOUR_LIMITS.workerName} autoComplete="off" />
+        <TextField
+          {...field('workerId', f('workerId'), { optional: true, hint: f('workerIdHint') })}
+          inputClassName={tableStyles.mono}
+          maxLength={LABOUR_LIMITS.workerId}
+          autoComplete="off"
+        />
+        <SelectField
+          {...field('workerRole', f('workerRole'))}
+          placeholder={t('common.selectPlaceholder')}
+          options={WORKER_ROLES.map((role) => ({ value: role, label: t(`labour.roles.${role}`) }))}
+        />
+        <SelectField
+          {...field('attendance', f('attendance'))}
+          options={ATTENDANCE_TYPES.map((a) => ({ value: a, label: t(`labour.attendance.${a}`) }))}
+        />
 
         {working ? (
           <>
-            <FormField htmlFor={fid('startTime')} label={f('startTime')} error={errors.startTime}>
-              <input type="time" {...control('startTime')} />
-            </FormField>
-
-            <FormField htmlFor={fid('endTime')} label={f('endTime')} error={errors.endTime}>
-              <input type="time" {...control('endTime')} />
-            </FormField>
-
+            <TextField type="time" {...field('startTime', f('startTime'))} />
+            <TextField type="time" {...field('endTime', f('endTime'))} />
             <p className={`${styles.full} ${styles.hours}`} aria-live="polite">
               {f('hoursWorked')}: <strong>{hours === null ? t('common.none') : formatNumber(hours)}</strong>
             </p>
-
-            <FormField htmlFor={fid('overtimeHours')} label={f('overtimeHours')} optional error={errors.overtimeHours}>
-              <input
-                type="number"
-                inputMode="decimal"
-                min={0}
-                max={LABOUR_LIMITS.overtimeHours}
-                step="0.5"
-                {...control('overtimeHours')}
-              />
-            </FormField>
+            <TextField
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={LABOUR_LIMITS.overtimeHours}
+              step="0.5"
+              {...field('overtimeHours', f('overtimeHours'), { optional: true })}
+            />
           </>
         ) : (
           <p className={`${styles.full} ${styles.hours}`} role="note">
@@ -228,25 +186,21 @@ export function LabourRecordFormDialog({ open, record, workOrders, onSave, onClo
           </p>
         )}
 
-        <FormField
-          htmlFor={fid('task')}
-          label={f('task')}
-          optional
-          hint={f('taskHint')}
-          error={errors.task}
+        <TextField
           className={working ? undefined : styles.full}
-        >
-          <input {...control('task', true)} maxLength={LABOUR_LIMITS.task} />
-        </FormField>
-
-        <FormField htmlFor={fid('notes')} label={f('notes')} optional error={errors.notes} className={styles.full}>
-          <textarea {...control('notes')} maxLength={LABOUR_LIMITS.notes} />
-        </FormField>
+          {...field('task', f('task'), { optional: true, hint: f('taskHint') })}
+          maxLength={LABOUR_LIMITS.task}
+        />
+        <TextAreaField
+          className={styles.full}
+          {...field('notes', f('notes'), { optional: true })}
+          maxLength={LABOUR_LIMITS.notes}
+        />
 
         {failed && (
-          <p role="alert" className={`${styles.full} ${fieldStyles.error}`}>
-            {t('common.actionError')}
-          </p>
+          <div className={styles.full}>
+            <Callout tone="crit">{t('common.actionError')}</Callout>
+          </div>
         )}
       </form>
     </Dialog>

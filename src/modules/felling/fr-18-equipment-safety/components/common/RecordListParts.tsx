@@ -1,127 +1,128 @@
 'use client';
 
 /**
- * Building blocks of each record tab, so the three sections look and behave the same:
- *   SummaryCards / SummaryCard   the figures row above the list
- *   RecordToolbar                search + Filters toggle + main "New" button
- *   RecordListBody               loading / error / empty / "showing x of y" states around the table
- *   FilterSelect / DateRangeFilter / FilterPanel   the filter controls
+ * Building blocks of each record tab, so the three sections look and behave the same
+ * (docs/ux-guidelines.md section 2: StatTiles → FilterBar → DataTable → rule note):
+ *   RecordFilterBar   search + filters + "Showing x of y" + Clear filters (shared FilterBar)
+ *   RecordListBody    loading / error / empty states around the table
+ *   RuleNote          the short rule paragraph under the list
+ *   FilterSelect / DateRangeFilter   filter controls (shared SelectField / TextField)
  */
 import type { ReactNode } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextField } from '@/shared/components/ui/TextField';
 
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 
-import { describedBy, fieldStyles, FormField } from './FormField';
 import styles from './tab.module.css';
 
 export const tabStyles = styles;
 
 // ---------------------------------------------------------------------------------------------
-// Summary
+// Main action
 // ---------------------------------------------------------------------------------------------
 
-export function SummaryCards({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <ul className={styles.summary} aria-label={label}>
-      {children}
-    </ul>
-  );
-}
-
-export function SummaryCard({
-  icon,
-  label,
-  value,
-  tone,
-}: {
-  icon: IconName;
-  label: string;
-  value: string;
-  tone?: 'warn' | 'crit';
-}) {
-  return (
-    <li className={`${styles.summaryCard} ${tone ? styles[tone] : ''}`}>
-      <span className={styles.summaryIcon}>
-        <Icon name={icon} size={20} />
-      </span>
-      <span>
-        <span className={styles.summaryValue}>{value}</span>
-        <span className={styles.summaryLabel}>{label}</span>
-      </span>
-    </li>
-  );
+/** What the page header's "New" button calls on the active tab (one primary button per page). */
+export interface RecordTabHandle {
+  openNew: () => void;
 }
 
 // ---------------------------------------------------------------------------------------------
-// Toolbar
+// Search and filters
 // ---------------------------------------------------------------------------------------------
 
-interface ToolbarProps {
-  idPrefix: string;
+interface FilterBarProps {
   searchLabel: string;
   searchPlaceholder: string;
   search: string;
   onSearch: (value: string) => void;
-  filtersOpen: boolean;
-  onToggleFilters: () => void;
-  activeFilterCount: number;
-  /** Main action; omitted for roles that cannot create. */
-  newLabel?: string;
-  newIcon?: IconName;
-  onNew?: () => void;
+  shown: number;
+  total: number;
+  /** True when any filter or the search is set, so "Clear filters" only shows when it does something. */
+  active: boolean;
+  onClear: () => void;
+  /** The filter selects for this tab. */
+  children: ReactNode;
 }
 
-export function RecordToolbar({
-  idPrefix,
+export function RecordFilterBar({
   searchLabel,
   searchPlaceholder,
   search,
   onSearch,
-  filtersOpen,
-  onToggleFilters,
-  activeFilterCount,
-  newLabel,
-  newIcon = 'plus',
-  onNew,
-}: ToolbarProps) {
-  const searchId = `${idPrefix}-search`;
+  shown,
+  total,
+  active,
+  onClear,
+  children,
+}: FilterBarProps) {
+  const t = useFr18T();
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.search}>
-        <label htmlFor={searchId} className={styles.srOnly}>
-          {searchLabel}
-        </label>
-        <span className={styles.searchIcon} aria-hidden="true">
-          <Icon name="search" size={16} />
-        </span>
-        <input
-          id={searchId}
-          type="search"
-          className={`${fieldStyles.control} ${styles.searchInput}`}
-          placeholder={searchPlaceholder}
-          value={search}
-          onChange={(event) => onSearch(event.target.value)}
-        />
-      </div>
-      <Button
-        variant="secondary"
-        leftIcon={<Icon name="sliders" />}
-        aria-expanded={filtersOpen}
-        aria-controls={`${idPrefix}-filters`}
-        onClick={onToggleFilters}
-      >
-        {filtersOpen ? t('common.hideFilters') : t('common.filters')}
-        {activeFilterCount > 0 && <span className={styles.count}>{activeFilterCount}</span>}
-      </Button>
-      {newLabel && onNew && (
-        <Button leftIcon={<Icon name={newIcon} />} onClick={onNew} className={styles.newButton}>
-          {newLabel}
-        </Button>
-      )}
-    </div>
+    <FilterBar
+      search={{ label: searchLabel, value: search, onChange: onSearch, placeholder: searchPlaceholder }}
+      onClear={active ? onClear : undefined}
+      clearLabel={t('common.clearFilters')}
+      summary={t('common.showing', { shown, total })}
+    >
+      {children}
+    </FilterBar>
+  );
+}
+
+interface FilterSelectProps<V extends string> {
+  label: string;
+  value: V | '';
+  options: readonly { value: V; label: string }[];
+  onChange: (value: V | '') => void;
+}
+
+/** Select with an "All" option first. */
+export function FilterSelect<V extends string>({ label, value, options, onChange }: FilterSelectProps<V>) {
+  const t = useFr18T();
+  return (
+    <SelectField
+      label={label}
+      placeholder={t('common.all')}
+      options={[...options]}
+      value={value}
+      onChange={(event) => onChange(event.target.value as V | '')}
+    />
+  );
+}
+
+interface DateRangeProps {
+  from: string;
+  to: string;
+  onChange: (range: { from: string; to: string }) => void;
+}
+
+export function DateRangeFilter({ from, to, onChange }: DateRangeProps) {
+  const t = useFr18T();
+  const rangeError = from && to && from > to ? t('validation.dateRange') : undefined;
+  return (
+    <>
+      <TextField
+        label={t('common.dateFrom')}
+        type="date"
+        value={from}
+        max={to || undefined}
+        onChange={(event) => onChange({ from: event.target.value, to })}
+      />
+      <TextField
+        label={t('common.dateTo')}
+        type="date"
+        value={to}
+        min={from || undefined}
+        error={rangeError}
+        onChange={(event) => onChange({ from, to: event.target.value })}
+      />
+    </>
   );
 }
 
@@ -159,128 +160,52 @@ export function RecordListBody({
   onClearFilters,
   children,
 }: ListBodyProps) {
+  const t = useFr18T();
+
   if (loading) return <p className={styles.muted}>{t('common.loading')}</p>;
 
   if (error) {
     return (
-      <div role="alert" className={styles.state}>
-        <p>{t('common.loadError')}</p>
-        <Button variant="secondary" onClick={onRetry}>
+      <Callout tone="crit">
+        <p className={styles.calloutText}>{t('common.loadError')}</p>
+        <Button variant="secondary" size="sm" onClick={onRetry}>
           {t('common.retry')}
         </Button>
-      </div>
+      </Callout>
     );
   }
 
-  return (
-    <>
-      <p className={styles.muted} aria-live="polite">
-        {t('common.showing', { shown, total })}
-      </p>
-      {shown > 0 ? (
-        children
-      ) : (
-        <div className={styles.state}>
-          <Icon name={emptyIcon} size={28} />
-          <p className={styles.stateTitle}>{total === 0 ? emptyTitle : noMatchTitle}</p>
-          <p className={styles.muted}>{total === 0 ? emptyText : noMatchText}</p>
-          {total > 0 && (
-            <Button variant="secondary" onClick={onClearFilters}>
-              {t('common.clearFilters')}
-            </Button>
-          )}
-        </div>
-      )}
-    </>
-  );
-}
+  if (shown > 0) return <>{children}</>;
 
-// ---------------------------------------------------------------------------------------------
-// Filters
-// ---------------------------------------------------------------------------------------------
-
-export function FilterPanel({ id, onClear, children }: { id: string; onClear: () => void; children: ReactNode }) {
-  return (
-    <div id={id} className={styles.filters} role="group" aria-label={t('common.filters')}>
-      {children}
-      <div className={styles.filterActions}>
-        <Button variant="ghost" onClick={onClear}>
+  return total === 0 ? (
+    <EmptyState icon={emptyIcon} title={emptyTitle} text={emptyText} />
+  ) : (
+    <EmptyState
+      icon="search"
+      title={noMatchTitle}
+      text={noMatchText}
+      action={
+        <Button variant="secondary" onClick={onClearFilters}>
           {t('common.clearFilters')}
         </Button>
-      </div>
-    </div>
+      }
+    />
   );
 }
 
-interface FilterSelectProps<V extends string> {
-  id: string;
-  label: string;
-  value: V | '';
-  options: readonly { value: V; label: string }[];
-  onChange: (value: V | '') => void;
-}
-
-/** Select with an "All" option first. */
-export function FilterSelect<V extends string>({ id, label, value, options, onChange }: FilterSelectProps<V>) {
+/** Short paragraph under the list that says which rule applies, in plain words. */
+export function RuleNote({ children }: { children: ReactNode }) {
   return (
-    <FormField htmlFor={id} label={label}>
-      <select
-        id={id}
-        className={fieldStyles.control}
-        value={value}
-        onChange={(event) => onChange(event.target.value as V | '')}
-      >
-        <option value="">{t('common.all')}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </FormField>
+    <p className={styles.note}>
+      <Icon name="info" size={16} />
+      {children}
+    </p>
   );
 }
 
-interface DateRangeProps {
-  idPrefix: string;
-  from: string;
-  to: string;
-  onChange: (range: { from: string; to: string }) => void;
-}
-
-export function DateRangeFilter({ idPrefix, from, to, onChange }: DateRangeProps) {
-  const fromId = `${idPrefix}-from`;
-  const toId = `${idPrefix}-to`;
-  const rangeError = from && to && from > to ? { key: 'validation.dateRange' } : undefined;
-  const aria = {
-    'aria-invalid': Boolean(rangeError),
-    'aria-describedby': describedBy(toId, { error: Boolean(rangeError) }),
-  };
-  return (
-    <>
-      <FormField htmlFor={fromId} label={t('common.dateFrom')}>
-        <input
-          id={fromId}
-          type="date"
-          className={fieldStyles.control}
-          value={from}
-          onChange={(event) => onChange({ from: event.target.value, to })}
-          {...aria}
-        />
-      </FormField>
-      <FormField htmlFor={toId} label={t('common.dateTo')} error={rangeError}>
-        <input
-          id={toId}
-          type="date"
-          className={fieldStyles.control}
-          value={to}
-          onChange={(event) => onChange({ from, to: event.target.value })}
-          {...aria}
-        />
-      </FormField>
-    </>
-  );
-}
+// ---------------------------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------------------------
 
 /** Unique sites from the work orders and records, sorted by name, for the site filter. */
 export function siteOptions(rows: { siteRef: string; siteName: string }[]): { value: string; label: string }[] {
@@ -289,7 +214,7 @@ export function siteOptions(rows: { siteRef: string; siteName: string }[]): { va
   return [...bySite].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
 }
 
-/** Number of filters in use, not counting the search box. */
-export function countActiveFilters(filters: Record<string, string>): number {
-  return Object.entries(filters).filter(([key, value]) => key !== 'search' && value !== '').length;
+/** True when the search box or any filter is set. */
+export function hasActiveFilters(filters: Record<string, string>): boolean {
+  return Object.values(filters).some((value) => value !== '');
 }

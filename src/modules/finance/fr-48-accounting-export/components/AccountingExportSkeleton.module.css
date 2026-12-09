@@ -1,0 +1,62 @@
+/* Loading skeleton for FR-48. Design tokens only — zero hex colors. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bar {
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+  border: 1px solid var(--tt-divider);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.title {
+  width: 38%;
+  height: 20px;
+}
+
+.field {
+  width: 100%;
+  height: 40px;
+}
+
+.line {
+  width: 72%;
+  height: 24px;
+}
+
+.row {
+  width: 100%;
+  height: 36px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .gridTwo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

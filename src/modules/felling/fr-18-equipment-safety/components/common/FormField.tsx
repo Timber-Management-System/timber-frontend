@@ -1,53 +1,39 @@
-import type { ReactNode } from 'react';
-
-import { Icon } from '@/shared/components/ui/Icon';
-
-import { t } from '../../i18n/t';
-import type { FieldError } from '../../schemas/common';
-
-import styles from './fields.module.css';
-
-export const fieldStyles = styles;
-
-/** ids for aria-describedby: pass the same id you gave FormField's htmlFor. */
-export function describedBy(id: string, opts: { hint?: boolean; error?: boolean }): string | undefined {
-  const ids = [opts.hint && `${id}-hint`, opts.error && `${id}-error`].filter(Boolean);
-  return ids.length ? ids.join(' ') : undefined;
-}
-
-interface FormFieldProps {
-  htmlFor: string;
-  label: string;
-  optional?: boolean;
-  hint?: string;
-  error?: FieldError;
-  className?: string;
-  children: ReactNode;
-}
-
 /**
- * Label + control + hint + error. The control inside must use id={htmlFor},
- * aria-invalid={Boolean(error)} and aria-describedby={describedBy(htmlFor, { hint, error })}.
+ * Props for the shared TextField / SelectField / TextAreaField in the FR-18 forms:
+ *   const field = fieldBinder({ t, values, errors, set, fid });
+ *   <TextField type="date" {...field('usageDate', t('equipment.fields.usageDate'))} />
+ * Validation errors are i18n keys (schemas/), translated here. The id lets save() focus the first error.
  */
-export function FormField({ htmlFor, label, optional, hint, error, className, children }: FormFieldProps) {
-  return (
-    <div className={[styles.field, className].filter(Boolean).join(' ')}>
-      <label htmlFor={htmlFor} className={styles.label}>
-        {label}
-        {optional && <span className={styles.optional}>({t('common.optional')})</span>}
-      </label>
-      {children}
-      {hint && (
-        <p id={`${htmlFor}-hint`} className={styles.hint}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${htmlFor}-error`} className={styles.error}>
-          <Icon name="warning" size={14} />
-          {t(error.key, error.params)}
-        </p>
-      )}
-    </div>
-  );
+import type { ChangeEvent } from 'react';
+
+import type { Fr18Translate } from '../../i18n/t';
+import type { FieldErrors } from '../../schemas/common';
+
+type ChangeHandler = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
+
+interface BinderInput<V> {
+  t: Fr18Translate;
+  values: V;
+  errors: FieldErrors<V>;
+  set: (name: keyof V) => ChangeHandler;
+  fid: (name: keyof V) => string;
+}
+
+export function fieldBinder<V extends { [K in keyof V]: string }>({ t, values, errors, set, fid }: BinderInput<V>) {
+  return (name: keyof V, label: string, extra: { optional?: boolean; hint?: string } = {}) => {
+    const error = errors[name];
+    return {
+      id: fid(name),
+      label: extra.optional ? `${label} (${t('common.optional')})` : label,
+      hint: extra.hint,
+      value: values[name],
+      onChange: set(name),
+      error: error ? t(error.key, error.params) : undefined,
+    };
+  };
+}
+
+/** Work order options for the selects (reference only; the site is shown read-only next to it). */
+export function workOrderOptions(workOrders: { reference: string }[]) {
+  return workOrders.map((w) => ({ value: w.reference, label: w.reference }));
 }

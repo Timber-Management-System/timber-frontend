@@ -111,7 +111,10 @@ export function NotificationCentrePage() {
           label={t('notifications.centre.module')}
           value={module}
           placeholder={t('common.all')}
-          options={NOTIFICATION_MODULES.map((m) => ({ value: m, label: t(`notifications.modules.${m}`) }))}
+          options={NOTIFICATION_MODULES.filter((m) => items.some((n) => n.module === m)).map((m) => ({
+            value: m,
+            label: t(`notifications.modules.${m}`),
+          }))}
           onChange={(e) => {
             setModule(e.target.value);
             setVisibleCount(PAGE_SIZE);

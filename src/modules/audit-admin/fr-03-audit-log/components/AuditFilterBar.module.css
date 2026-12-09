@@ -3,6 +3,7 @@
   --reset-fg: var(--tt-wood-800, var(--warn-fg));
 
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   padding: 20px 22px 22px;
   background: var(--tt-surface-card);

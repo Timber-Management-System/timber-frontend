@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { QuotaTrackingPage } from '@/modules/licence-permit/fr-06-quota-tracking';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Quota tracking"
-      requirement="FR-06"
-      codeFolder="src/modules/licence-permit/fr-06-quota-tracking"
-    />
-  );
+  return <QuotaTrackingPage />;
 }

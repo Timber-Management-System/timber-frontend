@@ -1,0 +1,101 @@
+.wrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table tbody tr:hover td {
+  background: var(--tt-surface-subtle);
+}
+
+.table tfoot td {
+  background: var(--tt-surface-header);
+  color: var(--tt-text-primary);
+  font-weight: 700;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.strong {
+  color: var(--tt-text-primary);
+  font-weight: 600;
+}
+
+.sub {
+  display: block;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.actions {
+  width: 56px;
+  text-align: right;
+}
+
+.ref {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--tt-text-link);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ref:hover {
+  text-decoration-thickness: 2px;
+}
+
+.ref:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+/* A left edge marks rows that need attention (not colour alone: the status badge says why). */
+.rowCrit td:first-child {
+  box-shadow: inset 4px 0 0 var(--crit-solid);
+}
+
+.rowWarn td:first-child {
+  box-shadow: inset 4px 0 0 var(--warn-solid);
+}

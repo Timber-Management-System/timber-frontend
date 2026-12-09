@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
 import {
   clearNotifications,
@@ -36,6 +37,7 @@ function ago(iso: string, t: Translate): string {
  * unread count, All / Unread / Critical tabs, mark all as read, clear, and a link to the full list.
  */
 export function NotificationCenter({ t }: { t: Translate }) {
+  const role = useSession().user?.role;
   const [items, setItems] = useState<AppNotification[]>([]);
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
@@ -47,7 +49,7 @@ export function NotificationCenter({ t }: { t: Translate }) {
   useEffect(() => {
     let active = true;
     const load = () =>
-      listNotifications()
+      listNotifications(role)
         .then((list) => {
           if (active) setItems(list);
         })
@@ -59,7 +61,7 @@ export function NotificationCenter({ t }: { t: Translate }) {
       active = false;
       window.removeEventListener(NOTIFICATIONS_CHANGED, load);
     };
-  }, []);
+  }, [role]);
 
   useEffect(() => {
     if (!open) return;

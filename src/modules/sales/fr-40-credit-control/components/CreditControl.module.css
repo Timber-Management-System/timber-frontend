@@ -1,0 +1,276 @@
+/* FR-40 credit control. Tokens only. */
+.message:not(:empty) {
+  margin-bottom: 14px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.critText {
+  color: var(--tt-danger-700);
+  font-weight: 700;
+}
+
+.rule {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--tt-warn-line);
+  border-radius: var(--radius-control);
+  background: var(--warn-soft);
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.meterCell {
+  min-width: 150px;
+}
+
+.reason {
+  max-width: 280px;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* Customer credit page */
+.section {
+  margin-top: 24px;
+}
+
+.h3 {
+  margin: 0 0 10px;
+  color: var(--tt-text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.period > * {
+  min-width: 170px;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  padding: 10px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+}
+
+.timelineHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--tt-text-primary);
+  font-weight: 600;
+}
+
+/* Printable statement (S-08.25) */
+.docHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--tt-green-700);
+}
+
+.docCompany {
+  margin: 0;
+  color: var(--tt-green-900);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.docTitle {
+  text-align: right;
+}
+
+.docTitle h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.docTitle p {
+  margin: 4px 0 0;
+}
+
+.docMeta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.docLabel {
+  margin: 0 0 4px;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.docStrong {
+  margin: 0;
+  color: var(--tt-text-primary);
+  font-weight: 700;
+}
+
+.docFoot {
+  margin: 20px 0 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.lines {
+  overflow-x: auto;
+}
+
+.linesTable {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.linesTable th,
+.linesTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--tt-divider);
+  color: var(--tt-text-secondary);
+  text-align: left;
+}
+
+.linesTable thead th {
+  background: var(--tt-surface-header);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.linesTable .num {
+  text-align: right;
+}
+
+.totalRow th,
+.totalRow td {
+  color: var(--tt-text-primary);
+  font-weight: 800;
+}
+
+.ageingGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 20px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+}
+
+.ageingGrid > div {
+  padding: 8px 10px;
+  border-right: 1px solid var(--tt-divider);
+}
+
+.ageingGrid > div:last-child {
+  border-right: 0;
+}
+
+.ageingGrid strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--tt-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .formRow,
+  .docMeta {
+    grid-template-columns: 1fr;
+  }
+
+  .docTitle {
+    text-align: left;
+  }
+
+  .ageingGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ageingGrid > div {
+    border-bottom: 1px solid var(--tt-divider);
+  }
+}
+
+/* Customer names in tables: readable text link (codes use the mono .ref style). */
+.nameLink {
+  color: var(--tt-text-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--tt-border-default);
+  text-underline-offset: 3px;
+}
+
+.nameLink:hover {
+  color: var(--tt-green-700);
+  text-decoration-color: currentColor;
+}
+
+.nameLink:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.decide {
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
