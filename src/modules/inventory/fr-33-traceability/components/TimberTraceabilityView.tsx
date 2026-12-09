@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId, useState, type FormEvent } from 'react';
+import React, { useEffect, useId, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
@@ -17,6 +17,9 @@ import { CUSTODY_STEP_TONE } from './status';
 import styles from './TimberTraceabilityView.module.css';
 
 type ActiveModal = 'treePreview' | 'qrScanner' | null;
+
+const MOBILE_PAGE_SIZE = 5;
+const DESKTOP_PAGE_SIZE = 10;
 
 export function TimberTraceabilityView() {
   const t = useT();
@@ -37,6 +40,36 @@ export function TimberTraceabilityView() {
   const [modal, setModal] = useState<ActiveModal>(null);
   const qrFormId = useId();
   const [qrInput, setQrInput] = useState('QR-LOG-001');
+
+  const [isMobile, setIsMobile] = useState(false);
+  const paginationKey = `${activeRecord.queryCode}:${isMobile}`;
+  const [pageState, setPageState] = useState({ key: '', page: 1 });
+  const currentPage = pageState.key === paginationKey ? pageState.page : 1;
+
+  function setCurrentPage(nextPage: number | ((page: number) => number)) {
+    setPageState((previous) => {
+      const page = previous.key === paginationKey ? previous.page : 1;
+      return {
+        key: paginationKey,
+        page: typeof nextPage === 'function' ? nextPage(page) : nextPage,
+      };
+    });
+  }
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 768px)');
+    const syncViewport = () => setIsMobile(media.matches);
+    syncViewport();
+    media.addEventListener('change', syncViewport);
+    return () => media.removeEventListener('change', syncViewport);
+  }, []);
+
+  const pageSize = isMobile ? MOBILE_PAGE_SIZE : DESKTOP_PAGE_SIZE;
+  const totalEvents = activeRecord.events.length;
+  const totalPages = Math.max(1, Math.ceil(totalEvents / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedEvents = activeRecord.events.slice(startIndex, startIndex + pageSize);
 
   function handleQrSubmit(e: FormEvent) {
     e.preventDefault();
@@ -253,15 +286,16 @@ export function TimberTraceabilityView() {
         </dl>
       </div>
 
-      {/* Lifecycle Event History (All 7 columns visible without clipping) */}
+      {/* Lifecycle Event History */}
       <div className={styles.card}>
         <div className={styles.cardHeader}>
           <h2 className={styles.cardTitle}>{t('traceability.timeline.heading')}</h2>
           <Badge tone="neutral">
-            {t('traceability.timeline.countBadge', { count: activeRecord.events.length })}
+            {t('traceability.timeline.countBadge', { count: totalEvents })}
           </Badge>
         </div>
 
+        {/* Desktop Table View */}
         <div className={styles.tableScroll}>
           <table className={styles.table}>
             <thead>
@@ -276,7 +310,7 @@ export function TimberTraceabilityView() {
               </tr>
             </thead>
             <tbody>
-              {activeRecord.events.map((evt) => (
+              {paginatedEvents.map((evt) => (
                 <tr key={evt.id}>
                   <td>
                     <strong>{evt.stage}</strong>
@@ -296,6 +330,92 @@ export function TimberTraceabilityView() {
             </tbody>
           </table>
         </div>
+
+        {/* Mobile Card List View (5 items per page, no horizontal scroll) */}
+        <div className={styles.mobileCardList}>
+          {paginatedEvents.map((evt) => (
+            <article key={evt.id} className={styles.mobileEventCard}>
+              <div className={styles.mobileCardHeader}>
+                <span className={styles.mobileCardEyebrow}>
+                  {t('traceability.timeline.col.stage')}
+                </span>
+                <div className={styles.mobileCardTitle}>{evt.stage}</div>
+                <div className={styles.mobileCardSubCode}>{evt.referenceId}</div>
+              </div>
+
+              <div className={styles.mobileCardGrid}>
+                <div className={styles.mobileField}>
+                  <span className={styles.mobileFieldLabel}>
+                    {t('traceability.timeline.col.timestamp')}
+                  </span>
+                  <span className={styles.mobileFieldValue}>{evt.timestamp}</span>
+                </div>
+                <div className={styles.mobileField}>
+                  <span className={styles.mobileFieldLabel}>
+                    {t('traceability.timeline.col.location')}
+                  </span>
+                  <span className={styles.mobileFieldValue}>{evt.location}</span>
+                </div>
+                <div className={styles.mobileField}>
+                  <span className={styles.mobileFieldLabel}>
+                    {t('traceability.timeline.col.actor')}
+                  </span>
+                  <span className={styles.mobileFieldValue}>{evt.actor}</span>
+                </div>
+                <div className={styles.mobileField}>
+                  <span className={styles.mobileFieldLabel}>
+                    {t('traceability.timeline.col.volume')}
+                  </span>
+                  <span className={styles.mobileFieldMono}>{evt.volumeDetails}</span>
+                </div>
+                <div className={styles.mobileField}>
+                  <span className={styles.mobileFieldLabel}>Compliance</span>
+                  <div>
+                    <Badge tone={evt.complianceStatus === 'VERIFIED' ? 'ok' : 'warn'}>
+                      {evt.complianceStatus === 'VERIFIED' ? 'Verified' : 'Pending'}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {totalEvents > 0 && (
+          <div className={styles.tableFooter}>
+            <span>
+              Showing {startIndex + 1}–{startIndex + paginatedEvents.length} of {totalEvents}
+            </span>
+            <div className={styles.pagination}>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                {t('stockTake.footer.prev')}
+              </Button>
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+                <Button
+                  key={pageNum}
+                  variant={pageNum === safePage ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setCurrentPage(pageNum)}
+                >
+                  {pageNum}
+                </Button>
+              ))}
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              >
+                {t('stockTake.footer.next')}
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Standing Tree Photo & GPS Dialog */}
@@ -395,6 +515,3 @@ export function TimberTraceabilityView() {
     </div>
   );
 }
-
-
-
