@@ -75,7 +75,8 @@
   white-space: nowrap;
 }
 
-.ref {
+.ref,
+.link {
   padding: 2px 0;
   border: 0;
   background: none;
@@ -88,14 +89,23 @@
   cursor: pointer;
 }
 
-.ref:hover {
+.ref:hover,
+.link:hover {
   text-decoration-thickness: 2px;
 }
 
-.ref:focus-visible {
+.ref:focus-visible,
+.link:focus-visible {
   border-radius: 4px;
   outline: 2px solid var(--tt-green-400);
   outline-offset: 2px;
+}
+
+/* .link: a name (not a code) that opens the record, in the body font and free to wrap. */
+.link {
+  font-family: inherit;
+  text-align: left;
+  white-space: normal;
 }
 
 /* A left edge marks rows that need attention (not colour alone: the status badge says why). */

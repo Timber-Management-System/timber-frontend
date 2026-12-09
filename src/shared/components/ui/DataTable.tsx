@@ -34,7 +34,7 @@ import { Pagination } from './Pagination';
  *   - `empty`: shown in place of the table when there are no rows (use <EmptyState>).
  *
  * Cell classes: `tableStyles.num` (right-aligned numbers), `.mono` (IDs like FP-2026-001), `.ref`
- * (an ID button that opens the record), `.strong`, `.sub` (second line), `.actions` (the ••• column),
+ * (an ID button that opens the record), `.link` (the same for a name), `.strong`, `.sub` (second line), `.actions` (the ••• column),
  * `.full` (spans the whole card on phones),
  * row classes `.rowCrit` / `.rowWarn` (row needs attention).
  */
