@@ -10,13 +10,6 @@
   min-width: 240px;
 }
 
-.target {
-  flex: 1 1 280px;
-  margin: 28px 0 0;
-  color: var(--tt-text-secondary);
-  font-size: var(--text-sm);
-}
-
 .attention {
   margin: 16px 0;
 }
@@ -81,9 +74,7 @@
     flex: 1 1 100%;
   }
 
-  .target {
-    margin-top: 0;
-  }
+  
 
   .parts li {
     grid-template-columns: minmax(0, 1fr);
