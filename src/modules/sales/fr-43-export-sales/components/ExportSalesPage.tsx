@@ -237,7 +237,7 @@ export function ExportSalesPage() {
         {message && <Callout tone="ok">{message}</Callout>}
       </div>
       {roleAlert && (
-        <div className={styles.message}>
+        <div className={`${styles.message} ${styles.alertCallout}`}>
           <Callout tone={roleAlert.tone}>
             <div className={styles.alertRow}>
               <span className={styles.alertText}>{roleAlert.text}</span>
