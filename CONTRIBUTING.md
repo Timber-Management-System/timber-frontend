@@ -106,9 +106,9 @@ git push -u origin feature/fr-12-tree-approval
    - **Dependency Review**: no new npm package with a known security problem
    - **Repo safety scan**: blocks hidden-malware tricks (auto-run VS Code tasks, fake font files, install scripts, unpinned actions)
    - **CodeQL**: security scan of the code
-   - **Vercel**: preview deployment. Open its link to see your change running.
 3. An **admin reviews** the PR. If they ask for changes, push more commits to the same branch.
 4. The **admin squash-merges** it, and the branch is deleted automatically. Developers can't merge.
+   Once CI passes on `main`, the change goes live on Vercel by itself ([docs/deployment/vercel.md](docs/deployment/vercel.md)).
 
 ## 6. After the merge
 
