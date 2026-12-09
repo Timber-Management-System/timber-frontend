@@ -6,6 +6,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -35,8 +36,6 @@ interface ReconciliationWorkspaceProps {
   onRequestConfirmArrival: (trip: TransportTrip) => void;
 }
 
-const MANIFEST_PAGE_SIZE = 6;
-
 export function ReconciliationWorkspace({
   trip,
   allTrips,
@@ -52,7 +51,6 @@ export function ReconciliationWorkspace({
   const locale = useLocale();
 
   const [manifestQuery, setManifestQuery] = useState('');
-  const [manifestPage, setManifestPage] = useState(1);
   const [qrInput, setQrInput] = useState('');
   const [qrFeedback, setQrFeedback] = useState<{ tone: 'ok' | 'warn' | 'crit'; text: string } | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -72,12 +70,6 @@ export function ReconciliationWorkspace({
     if (!q) return trip.logs;
     return trip.logs.filter((l) => l.logId.toLowerCase().includes(q) || l.species.toLowerCase().includes(q));
   }, [trip.logs, manifestQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredManifest.length / MANIFEST_PAGE_SIZE));
-  const safePage = Math.min(manifestPage, totalPages);
-  const pagedManifest = filteredManifest.slice((safePage - 1) * MANIFEST_PAGE_SIZE, safePage * MANIFEST_PAGE_SIZE);
-  const fromIdx = filteredManifest.length === 0 ? 0 : (safePage - 1) * MANIFEST_PAGE_SIZE + 1;
-  const toIdx = Math.min(safePage * MANIFEST_PAGE_SIZE, filteredManifest.length);
 
   // Pin missing/unscanned logs at top of QR Verification panel (matching wireframe FR-22 D2)
   const verificationLogs = useMemo(() => {
@@ -182,7 +174,6 @@ export function ReconciliationWorkspace({
               value={trip.id}
               onChange={(e) => {
                 onSelectTrip(e.target.value);
-                setManifestPage(1);
                 setManifestQuery('');
                 setQrFeedback(null);
                 setSubmitErrors({});
@@ -325,72 +316,39 @@ export function ReconciliationWorkspace({
                 value={manifestQuery}
                 onChange={(e) => {
                   setManifestQuery(e.target.value);
-                  setManifestPage(1);
                 }}
               />
             </div>
           }
         >
-          <div className={styles.tableWrap}>
-            <table className={styles.innerTable}>
-              <thead>
-                <tr>
-                  <th scope="col">{t('fr22.recon.col.logId')}</th>
-                  <th scope="col">{t('fr22.recon.col.species')}</th>
-                  <th scope="col" className={styles.num}>
-                    {t('fr22.recon.col.volume')}
+          <DataTable caption={t('fr22.recon.manifestTitle')} minWidth={520}>
+            <thead>
+              <tr>
+                <th scope="col">{t('fr22.recon.col.logId')}</th>
+                <th scope="col">{t('fr22.recon.col.species')}</th>
+                <th scope="col" className={tableStyles.num}>
+                  {t('fr22.recon.col.volume')}
+                </th>
+                <th scope="col">{t('fr22.recon.col.tagStatus')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredManifest.map((log) => (
+                <tr key={log.logId} className={!log.received ? styles.rowMissing : undefined}>
+                  <th scope="row" className={styles.mono}>
+                    {log.logId}
                   </th>
-                  <th scope="col">{t('fr22.recon.col.tagStatus')}</th>
+                  <td>{log.species}</td>
+                  <td className={tableStyles.num}>{log.volumeM3.toFixed(2)} m³</td>
+                  <td>
+                    <Badge tone={log.received ? 'ok' : 'crit'}>
+                      {log.received ? t('fr22.recon.tag.verified') : t('fr22.recon.tag.missing')}
+                    </Badge>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {pagedManifest.map((log) => (
-                  <tr key={log.logId} className={!log.received ? styles.rowMissing : undefined}>
-                    <th scope="row" className={styles.mono}>
-                      {log.logId}
-                    </th>
-                    <td>{log.species}</td>
-                    <td className={styles.num}>{log.volumeM3.toFixed(2)} m³</td>
-                    <td>
-                      <Badge tone={log.received ? 'ok' : 'crit'}>
-                        {log.received ? t('fr22.recon.tag.verified') : t('fr22.recon.tag.missing')}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className={styles.pager}>
-            <span>
-              {t('fr22.recon.showing', {
-                from: fromIdx,
-                to: toIdx,
-                total: filteredManifest.length,
-              })}
-            </span>
-            <div className={styles.pagerBtns}>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={safePage <= 1}
-                onClick={() => setManifestPage((p) => Math.max(1, p - 1))}
-              >
-                ‹ {t('common.prev')}
-              </Button>
-              <span className={styles.mono}>
-                {safePage} / {totalPages}
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={safePage >= totalPages}
-                onClick={() => setManifestPage((p) => Math.min(totalPages, p + 1))}
-              >
-                {t('common.next')} ›
-              </Button>
-            </div>
-          </div>
+              ))}
+            </tbody>
+          </DataTable>
         </Card>
 
         {/* Right: Sawmill QR Scan Verification */}
@@ -440,46 +398,44 @@ export function ReconciliationWorkspace({
             )}
           </div>
 
-          <div className={styles.tableWrap}>
-            <table className={styles.innerTable}>
-              <thead>
-                <tr>
-                  <th scope="col">{t('fr22.recon.col.logId')}</th>
-                  <th scope="col">{t('fr22.recon.col.species')}</th>
-                  <th scope="col">{t('fr22.recon.col.scanTime')}</th>
-                  <th scope="col">{t('fr22.recon.col.scanStatus')}</th>
+          <DataTable caption={t('fr22.recon.qrTitle')} minWidth={520}>
+            <thead>
+              <tr>
+                <th scope="col">{t('fr22.recon.col.logId')}</th>
+                <th scope="col">{t('fr22.recon.col.species')}</th>
+                <th scope="col">{t('fr22.recon.col.scanTime')}</th>
+                <th scope="col">{t('fr22.recon.col.scanStatus')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {verificationLogs.map((log) => (
+                <tr key={log.logId} className={!log.received ? styles.rowMissing : undefined}>
+                  <th scope="row" className={styles.mono}>
+                    {log.logId}
+                  </th>
+                  <td>{log.species}</td>
+                  <td className={styles.mono}>{log.scannedAt ? formatTime(log.scannedAt, locale) : '—'}</td>
+                  <td>
+                    <button
+                      type="button"
+                      disabled={!canEdit || togglingId === log.logId}
+                      onClick={() => void handleToggle(log.logId)}
+                      className={[
+                        styles.scanToggle,
+                        log.received ? styles.scanToggleOk : styles.scanToggleMissing,
+                      ].join(' ')}
+                      title={log.received ? t('fr22.actions.toggleMissing') : t('fr22.actions.toggleMatch')}
+                    >
+                      <Icon name={log.received ? 'check' : 'warning'} size={14} />
+                      <span>
+                        {log.received ? t('fr22.recon.status.matchedBtn') : t('fr22.recon.status.missingBtn')}
+                      </span>
+                    </button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {verificationLogs.map((log) => (
-                  <tr key={log.logId} className={!log.received ? styles.rowMissing : undefined}>
-                    <th scope="row" className={styles.mono}>
-                      {log.logId}
-                    </th>
-                    <td>{log.species}</td>
-                    <td className={styles.mono}>{log.scannedAt ? formatTime(log.scannedAt, locale) : '—'}</td>
-                    <td>
-                      <button
-                        type="button"
-                        disabled={!canEdit || togglingId === log.logId}
-                        onClick={() => void handleToggle(log.logId)}
-                        className={[
-                          styles.scanToggle,
-                          log.received ? styles.scanToggleOk : styles.scanToggleMissing,
-                        ].join(' ')}
-                        title={log.received ? t('fr22.actions.toggleMissing') : t('fr22.actions.toggleMatch')}
-                      >
-                        <Icon name={log.received ? 'check' : 'warning'} size={14} />
-                        <span>
-                          {log.received ? t('fr22.recon.status.matchedBtn') : t('fr22.recon.status.missingBtn')}
-                        </span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </DataTable>
         </Card>
       </div>
 

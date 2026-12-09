@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@/shared/components/ui/Icon';
 import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 
 import type { Trip } from '../types/log-receiving.types';
 
@@ -19,6 +21,7 @@ import ReceiptModal from './ReceiptModal';
 import styles from './receiving.module.css';
 
 export default function Dashboard() {
+  const tOr = useTranslateOr();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [editing, setEditing] = useState<Trip | null>(null);
 
@@ -142,24 +145,23 @@ export default function Dashboard() {
             </span>
           </div>
 
-          <div className={styles['table-wrap']}>
-            <table>
+          <DataTable caption={tOr('nav.sawmill.log-receiving.label', 'Log receipts')} minWidth={680}>
               <thead>
                 <tr>
-                  <th>Trip No.</th>
-                  <th>Origin</th>
-                  <th>Vehicle</th>
-                  <th>Expected</th>
-                  <th>Received</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th scope="col">Trip No.</th>
+                  <th scope="col">Origin</th>
+                  <th scope="col">Vehicle</th>
+                  <th scope="col">Expected</th>
+                  <th scope="col">Received</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
 
               <tbody>
                 {trips.map((trip) => (
                   <tr key={trip.id}>
-                    <td className={styles.strong}>
+                    <td className={tableStyles.mono}>
                       {trip.id}
                     </td>
 
@@ -209,8 +211,7 @@ export default function Dashboard() {
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+          </DataTable>
         </section>
 
         <p className={styles.hint}>

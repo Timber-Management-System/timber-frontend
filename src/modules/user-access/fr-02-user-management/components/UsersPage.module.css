@@ -18,61 +18,12 @@
   height: 42px;
 }
 
-.tableCard {
-  overflow: hidden;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  background: var(--tt-surface-card);
-  box-shadow: var(--shadow-card);
-}
 
-.tableWrap {
-  position: relative; /* keeps hidden (sr-only) labels inside the scroll box, so phones don't get a wide page */
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  min-width: 900px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.table th,
-.table td {
-  padding: 13px 16px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-}
-
-.table thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-.table tbody tr:hover td,
-.table tbody tr:hover th {
-  background: var(--tt-surface-subtle);
-}
-
-.name {
-  color: var(--tt-text-primary) !important;
-  font-weight: 700;
-}
-
-.empty {
-  padding: 32px 16px !important;
-  color: var(--tt-text-muted) !important;
-  text-align: center;
-}
-
-.actionsCell {
-  width: 56px;
-  text-align: right;
+/* The shared table, then the server pager under it. */
+.listBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .pager {
@@ -81,8 +32,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--tt-divider);
+  padding: 10px 4px;
   color: var(--tt-text-muted);
   font-size: var(--text-sm);
 }

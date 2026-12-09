@@ -4,6 +4,7 @@
 import React, { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
@@ -524,7 +525,7 @@ export function StockTakeAlertsView() {
         </div>
       </div>
 
-      <div className={styles.tableCard}>
+      <div className={styles.tableArea}>
         {loading && <p className={styles.emptyText}>{t('common.loading')}</p>}
         {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
         {!loading && !error && (

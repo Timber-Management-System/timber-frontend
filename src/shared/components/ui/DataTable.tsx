@@ -27,12 +27,15 @@ import { Pagination } from './Pagination';
  *   - Pages of 10 rows with a pager ("Showing 11–20 of 57", rows per page). Pass `pageSize={false}`
  *     for short fixed tables (totals, line items on a document). The page goes back to 1 when the
  *     number of rows changes (e.g. after a filter).
- *   - Phones (WR-01): each row becomes a card, every cell labelled with its column heading.
+ *   - Phones (WR-01): each row becomes its own card. Every value has its column heading above it, in
+ *     two columns; the first cell (ID or name) spans the card. Add `tableStyles.full` to a cell that
+ *     should span the card too (long names, notes).
  *     `mobile="scroll"` keeps the sideways-scrolling table instead (wide numeric grids).
  *   - `empty`: shown in place of the table when there are no rows (use <EmptyState>).
  *
  * Cell classes: `tableStyles.num` (right-aligned numbers), `.mono` (IDs like FP-2026-001), `.ref`
- * (an ID button that opens the record), `.strong`, `.sub` (second line), `.actions` (the ••• column),
+ * (an ID button that opens the record), `.link` (the same for a name), `.strong`, `.sub` (second line), `.actions` (the ••• column),
+ * `.full` (spans the whole card on phones),
  * row classes `.rowCrit` / `.rowWarn` (row needs attention).
  */
 export { styles as tableStyles };
@@ -73,12 +76,14 @@ export function DataTable({
   const visible = pageSize && paged ? rows.slice((page - 1) * pageSize, page * pageSize) : rows;
   const content = parts.map((part) => (part === body ? cloneElement(part, { key: 'tbody' }, visible) : part));
 
-  useMobileLabels(tableRef, mobile === 'cards');
+  const showEmpty = Boolean(body && total === 0 && empty);
+  // Re-run when the table appears: a list that loads its rows starts out as the empty state.
+  useMobileLabels(tableRef, mobile === 'cards' && !showEmpty);
 
-  if (body && total === 0 && empty) return <>{empty}</>;
+  if (showEmpty) return <>{empty}</>;
 
   return (
-    <div className={styles.frame}>
+    <div className={[styles.frame, mobile === 'cards' ? styles.frameCards : ''].join(' ')}>
       <div className={[styles.wrap, mobile === 'cards' ? styles.cards : ''].join(' ')}>
         <table ref={tableRef} className={styles.table} style={{ '--table-min': `${minWidth}px` } as CSSProperties}>
           <caption className="sr-only">{caption}</caption>
@@ -104,7 +109,7 @@ export function DataTable({
 
 /**
  * Copies each column heading onto its cells as `data-label`, which the phone card layout shows in
- * front of the value. Watches the table so rows added later (filters, paging, live updates) get labels too.
+ * front of the value, and marks one-amount totals rows (`data-sum`). Watches the table so rows added later (filters, paging, live updates) get labels too.
  */
 function useMobileLabels(ref: React.RefObject<HTMLTableElement | null>, enabled: boolean) {
   useEffect(() => {
@@ -118,8 +123,12 @@ function useMobileLabels(ref: React.RefObject<HTMLTableElement | null>, enabled:
         for (let i = 0; i < span; i += 1) headings.push(text);
       });
       table.querySelectorAll('tbody tr, tfoot tr').forEach((tr) => {
+        const cells = (tr as HTMLTableRowElement).cells;
+        // A totals line ("Subtotal" across the columns, then one amount) reads as one line on phones.
+        const sum = cells.length === 2 && cells[0].colSpan > 1;
+        if (sum !== tr.hasAttribute('data-sum')) tr.toggleAttribute('data-sum', sum);
         let column = 0;
-        Array.from((tr as HTMLTableRowElement).cells).forEach((cell) => {
+        Array.from(cells).forEach((cell) => {
           const label = headings[column] ?? '';
           if (cell.getAttribute('data-label') !== label) cell.setAttribute('data-label', label);
           column += cell.colSpan || 1;

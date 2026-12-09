@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 
@@ -142,20 +143,19 @@ export function StockMovementsPage() {
           </select>
         </div>
 
-        <div className={styles.tableWrap}>
-          <table className={styles.table} style={{ minWidth: 980 }}>
+        <DataTable caption={t.title} minWidth={980}>
             <thead>
               <tr>
-                <th>{t.cols.id}</th>
-                <th>{t.cols.type}</th>
-                <th>{t.cols.item}</th>
-                <th>{t.cols.fromTo}</th>
-                <th className={styles.right}>{t.cols.qty}</th>
-                <th>{t.cols.refReason}</th>
-                <th>{t.cols.user}</th>
-                <th>{t.cols.date}</th>
-                <th>{t.cols.status}</th>
-                <th className={styles.right}>{t.cols.actions}</th>
+                <th scope="col">{t.cols.id}</th>
+                <th scope="col">{t.cols.type}</th>
+                <th scope="col">{t.cols.item}</th>
+                <th scope="col">{t.cols.fromTo}</th>
+                <th scope="col" className={tableStyles.num}>{t.cols.qty}</th>
+                <th scope="col">{t.cols.refReason}</th>
+                <th scope="col">{t.cols.user}</th>
+                <th scope="col">{t.cols.date}</th>
+                <th scope="col">{t.cols.status}</th>
+                <th scope="col" className={tableStyles.num}>{t.cols.actions}</th>
               </tr>
             </thead>
             <tbody>
@@ -163,14 +163,14 @@ export function StockMovementsPage() {
                 const sq = signedQty(m);
                 const note = noteOf(m);
                 return (
-                  <tr key={m.id} className={m.status === 'blocked' ? styles.rowCritical : undefined}>
-                    <td className={styles.mono}>{m.id}</td>
+                  <tr key={m.id} className={m.status === 'blocked' ? tableStyles.rowCrit : undefined}>
+                    <td className={tableStyles.mono}>{m.id}</td>
                     <td>{copy.movementType[m.type]}</td>
-                    <td className={styles.mono}>{m.itemCode}</td>
+                    <td className={tableStyles.mono}>{m.itemCode}</td>
                     <td>
                       {m.fromLocation ?? '—'} → {m.toLocation ?? '—'}
                     </td>
-                    <td className={`${styles.right} ${styles.num}`}>
+                    <td className={tableStyles.num}>
                       {sq > 0 ? '+' : ''}
                       {fmt(sq || m.qtyM3)}
                     </td>
@@ -216,8 +216,7 @@ export function StockMovementsPage() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+        </DataTable>
         <div className={styles.tableFoot}>
           <span>{t.footCount(rows.length, movements.length)}</span>
           <span>{t.sampleData}</span>

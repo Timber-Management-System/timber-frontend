@@ -7,10 +7,8 @@ import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 
 import { useQualityInspections, type ActionOutcome } from '../hooks/useQualityInspections';
-import { PAGE_SIZE_OPTIONS } from '../utils/inspection-options';
 import { InspectionDetailsDrawer } from './InspectionDetailsDrawer';
 import { InspectionFilters } from './InspectionFilters';
-import { InspectionPagination } from './InspectionPagination';
 import { InspectionStats } from './InspectionStats';
 import { InspectionTable } from './InspectionTable';
 import { InspectionToast, type ToastMessage } from './InspectionToast';
@@ -69,9 +67,8 @@ export function QualityGradingDashboard() {
         onReset={inspections.resetFilters}
       />
 
-      <div className={styles.tableCard}>
-        <InspectionTable
-          records={inspections.visibleRecords}
+      <InspectionTable
+          records={inspections.filteredRecords}
           loading={inspections.loading}
           loadError={inspections.loadError}
           hasActiveFilters={inspections.hasActiveFilters}
@@ -81,18 +78,6 @@ export function QualityGradingDashboard() {
           onEdit={inspections.openEdit}
           onInspect={inspections.openInspect}
         />
-        {!inspections.loading && !inspections.loadError && (
-          <InspectionPagination
-            page={inspections.page}
-            pageCount={inspections.pageCount}
-            pageSize={inspections.pageSize}
-            total={inspections.totalRecords}
-            pageSizeOptions={PAGE_SIZE_OPTIONS}
-            onPageChange={inspections.setPage}
-            onPageSizeChange={inspections.setPageSize}
-          />
-        )}
-      </div>
 
       {inspections.selectedRecord && (
         <InspectionDetailsDrawer record={inspections.selectedRecord} onClose={inspections.closeDetails} />

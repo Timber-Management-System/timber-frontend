@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -125,23 +126,22 @@ export function SupplierPaymentsPage() {
       </Card>
 
       <Card className={styles.tableCard} title="Payment Records" subtitle={`${filteredPayments.length} payment records`}>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
+        <DataTable caption="Payment records" minWidth={760}>
             <thead>
               <tr>
-                <th>Payment Reference</th>
-                <th>Supplier</th>
-                <th>Payment Date</th>
-                <th>Payment Method</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th scope="col">Payment Reference</th>
+                <th scope="col">Supplier</th>
+                <th scope="col">Payment Date</th>
+                <th scope="col">Payment Method</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>
               {filteredPayments.map((payment) => (
                 <tr key={payment.id}>
-                  <td className={styles.idCell}>{payment.id}</td>
+                  <td className={tableStyles.mono}>{payment.id}</td>
                   <td className={styles.supplierName}>{payment.supplier}</td>
                   <td>{new Date(`${payment.date}T00:00:00`).toLocaleDateString('en-GB', {
                     day: '2-digit',
@@ -149,7 +149,7 @@ export function SupplierPaymentsPage() {
                     year: 'numeric',
                   })}</td>
                   <td>{payment.method}</td>
-                  <td className={styles.amount}>{formatAmount(payment.amount)}</td>
+                  <td className={tableStyles.num}>{formatAmount(payment.amount)}</td>
                   <td>
                     <Badge tone={payment.status === 'Paid' ? 'ok' : 'warn'}>
                       {payment.status}
@@ -174,8 +174,7 @@ export function SupplierPaymentsPage() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
       </Card>
     </div>
   );

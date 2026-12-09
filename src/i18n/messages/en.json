@@ -3173,12 +3173,6 @@
       "createPo": "Create PO",
       "view": "View"
     },
-    "footer": {
-      "showing": "Showing 1–{count} of {total} inventory items | Inventory Policy: Stock levels cannot go negative",
-      "rowsPerPage": "Rows per page: 10",
-      "prev": "Prev",
-      "next": "Next"
-    },
     "dialog": {
       "eyebrow": "Inventory Control",
       "reconcileTitle": "Reconcile Stock Variance",
@@ -3238,7 +3232,8 @@
     "validation": {
       "auditNoteRequired": "Audit note is required for stock reconciliation.",
       "negativeStock": "Physical volume cannot result in negative stock."
-    }
+    },
+    "policyNote": "Inventory policy: stock levels can never go negative (BR-05)."
   },
   "traceability": {
     "title": "Timber Traceability",

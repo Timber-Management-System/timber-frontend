@@ -334,6 +334,8 @@ export function useQualityInspections() {
     resetFilters,
     hasActiveFilters: haveActiveFilters(filters),
     visibleRecords,
+    /** Every record that passes the filters; the shared DataTable pages them. */
+    filteredRecords: filtered,
     totalRecords: filtered.length,
     page: currentPage,
     pageSize,

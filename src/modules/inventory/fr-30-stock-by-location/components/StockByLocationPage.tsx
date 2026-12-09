@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 
@@ -180,35 +181,34 @@ export function StockByLocationPage() {
           </select>
         </div>
 
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
+        <DataTable caption={t.title} minWidth={960}>
             <thead>
               <tr>
-                <th>{t.cols.code}</th>
-                <th>{t.cols.type}</th>
-                <th>{t.cols.species}</th>
-                <th>{t.cols.grade}</th>
-                <th>{t.cols.size}</th>
-                <th>{t.cols.location}</th>
-                <th className={styles.right}>{t.cols.onHand}</th>
-                <th className={styles.right}>{t.cols.available}</th>
-                <th>{t.cols.status}</th>
-                <th className={styles.right}>{t.cols.actions}</th>
+                <th scope="col">{t.cols.code}</th>
+                <th scope="col">{t.cols.type}</th>
+                <th scope="col">{t.cols.species}</th>
+                <th scope="col">{t.cols.grade}</th>
+                <th scope="col">{t.cols.size}</th>
+                <th scope="col">{t.cols.location}</th>
+                <th scope="col" className={tableStyles.num}>{t.cols.onHand}</th>
+                <th scope="col" className={tableStyles.num}>{t.cols.available}</th>
+                <th scope="col">{t.cols.status}</th>
+                <th scope="col" className={tableStyles.num}>{t.cols.actions}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((i) => {
                 const st = stockStatus(i);
                 return (
-                  <tr key={i.id} className={st.tone === 'crit' ? styles.rowCritical : undefined}>
-                    <td className={styles.mono}>{i.code}</td>
+                  <tr key={i.id} className={st.tone === 'crit' ? tableStyles.rowCrit : undefined}>
+                    <td className={tableStyles.mono}>{i.code}</td>
                     <td>{copy.itemType[i.type]}</td>
                     <td>{i.species}</td>
                     <td>{i.grade ?? '—'}</td>
                     <td>{i.size}</td>
                     <td>{i.location}</td>
-                    <td className={`${styles.right} ${styles.num}`}>{fmt(i.onHandM3)}</td>
-                    <td className={`${styles.right} ${styles.num}`}>{fmt(availableM3(i))}</td>
+                    <td className={tableStyles.num}>{fmt(i.onHandM3)}</td>
+                    <td className={tableStyles.num}>{fmt(availableM3(i))}</td>
                     <td>
                       <Badge tone={st.tone}>{copy.stockStatus[st.key]}</Badge>
                     </td>
@@ -252,8 +252,7 @@ export function StockByLocationPage() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+        </DataTable>
         <div className={styles.tableFoot}>
           <span>{t.footCount(rows.length, items.length)}</span>
           <span>{t.sampleData}</span>

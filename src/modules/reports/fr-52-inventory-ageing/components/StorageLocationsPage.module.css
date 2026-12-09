@@ -739,61 +739,6 @@
   font-size: 12px;
 }
 
-.tableWrapper {
-  overflow-x: auto;
-  border: 1px solid var(--tt-border-default);
-  border-radius: 4px;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-  text-align: left;
-  min-width: 820px;
-}
-
-.table th {
-  background-color: var(--tt-bg-canvas);
-  padding: 10px 14px;
-  font-weight: 600;
-  color: var(--tt-text-primary);
-  border-bottom: 1px solid var(--tt-border-default);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--tt-border-default);
-  color: var(--tt-text-secondary);
-  vertical-align: middle;
-}
-
-.table th.alignRight,
-.table td.alignRight {
-  text-align: right;
-}
-
-.table tr:last-child td {
-  border-bottom: none;
-}
-
-.table tbody tr:hover td {
-  background-color: var(--tt-surface-subtle);
-}
-
-.locationNameCell {
-  font-weight: 600;
-  color: var(--tt-text-primary);
-  white-space: nowrap;
-}
-
-.speciesCell {
-  font-weight: 600;
-  color: var(--tt-text-primary);
-}
-
 .numberCell {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -809,12 +754,6 @@
 
 .traceLink:hover {
   text-decoration: underline;
-}
-
-.emptyTableCell {
-  text-align: center;
-  padding: 28px 16px !important;
-  color: var(--tt-text-muted);
 }
 
 @media (max-width: 1024px) {

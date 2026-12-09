@@ -18,12 +18,6 @@
   font-size: var(--text-xs);
 }
 
-.num {
-  text-align: right;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
 .subText {
   color: var(--tt-text-muted);
   font-size: var(--text-xs);
@@ -195,84 +189,12 @@
   text-align: center;
 }
 
-.tableWrap,
-.desktopTableWrap {
-  position: relative;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  min-width: 920px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.table th,
-.table td {
-  padding: 13px 16px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  vertical-align: middle;
-}
-
-.table thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-.table tbody tr:hover td,
-.table tbody tr:hover th {
-  background: var(--tt-surface-subtle);
-}
-
-.innerTable {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: var(--text-sm);
-}
-
-.innerTable th,
-.innerTable td {
-  padding: 11px 14px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  vertical-align: middle;
-}
-
-.innerTable thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-}
-
 .clickableRow {
   cursor: pointer;
 }
 
 .clickableRow:hover td {
   background: var(--tt-surface-subtle);
-}
-
-.refBtn {
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--tt-text-link);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 .cellStack {
@@ -286,11 +208,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-
-.actionCol {
-  text-align: right;
-  white-space: nowrap;
 }
 
 .inlineActions {
@@ -367,48 +284,6 @@
 }
 
 /* ---------- Pagination ---------- */
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-muted);
-  font-size: var(--text-sm);
-}
-
-.pagerRight {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-}
-
-.rowsPerPage {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-xs);
-}
-
-.pageSizeSelect {
-  height: 30px;
-  padding: 0 8px;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-xs);
-  background: var(--tt-surface-card);
-  color: var(--tt-text-primary);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.pageBtns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
 
 /* ---------- Maintenance Progress ---------- */
 .progressCell {
@@ -522,42 +397,6 @@
 }
 
 /* ---------- Mobile Cards ---------- */
-.mobileCardList {
-  display: none;
-}
-
-.mobileCard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border-top: 1px solid var(--tt-divider);
-}
-
-.mobileCard:first-child {
-  border-top: 0;
-}
-
-.mobileCardTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.mobileMetaBox {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 10px;
-  border-radius: var(--radius-xs);
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-}
-
-.mobileCardActions {
-  display: flex;
-  gap: 8px;
-}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
@@ -582,12 +421,8 @@
     grid-template-columns: 1fr;
   }
 
-  .desktopTableWrap {
-    display: none;
-  }
+  
 
-  .mobileCardList {
-    display: block;
-  }
+  
 }
 

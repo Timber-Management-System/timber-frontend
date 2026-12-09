@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { Badge } from "@/shared/components/ui/Badge";
 import { Button } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
+import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Dialog } from "@/shared/components/ui/Dialog";
 
 import "./CustomerListView.css";
@@ -263,30 +264,28 @@ export function TaxDetailsModal({
           <span className="tax-audit-hint">History of tax profile updates</span>
         </div>
 
-        <div className="details-table-scroll">
-          <table className="details-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Updated By</th>
-                <th>Change Description</th>
-                <th>Previous Value</th>
-                <th>New Value</th>
+        <DataTable caption="Tax Modification Audit Log" minWidth={720}>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Updated By</th>
+              <th scope="col">Change Description</th>
+              <th scope="col">Previous Value</th>
+              <th scope="col">New Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {taxProfile.auditLog.map((entry) => (
+              <tr key={entry.id}>
+                <td>{entry.date}</td>
+                <td>{entry.updatedBy}</td>
+                <td className={tableStyles.full}>{entry.changeDescription}</td>
+                <td>{entry.previousValue}</td>
+                <td>{entry.newValue}</td>
               </tr>
-            </thead>
-            <tbody>
-              {taxProfile.auditLog.map((entry) => (
-                <tr key={entry.id}>
-                  <td>{entry.date}</td>
-                  <td>{entry.updatedBy}</td>
-                  <td>{entry.changeDescription}</td>
-                  <td>{entry.previousValue}</td>
-                  <td>{entry.newValue}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </DataTable>
       </div>
     </Dialog>
   );

@@ -40,6 +40,7 @@
 
 .headerActions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -111,17 +112,9 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .paginationArea {
-    width: 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
+  
 
-  .pagination {
-    width: 100%;
-    justify-content: center;
-  }
+  
 }
 
 .searchFieldGroup,
@@ -305,48 +298,6 @@
 }
 
 /* 4. Table Layout */
-.tableResponsive {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm, 0.8125rem);
-  text-align: left;
-  table-layout: fixed;
-  min-width: 980px;
-}
-
-.table th {
-  background: var(--tt-surface-header);
-  color: var(--tt-text-primary);
-  font-family: var(--font-heading);
-  font-size: var(--text-xs, 0.75rem);
-  font-weight: 700;
-  padding: 0.625rem 0.875rem;
-  border-bottom: 1px solid var(--tt-border-default);
-  white-space: nowrap;
-  text-align: left;
-}
-
-.table td {
-  padding: 0.75rem 0.875rem;
-  border-bottom: 1px solid var(--tt-divider);
-  color: var(--tt-text-primary);
-  white-space: nowrap;
-}
-
-.table th.alignRight,
-.table td.alignRight {
-  text-align: right;
-}
-
-.table th.alignCenter,
-.table td.alignCenter {
-  text-align: center;
-}
 
 .row {
   cursor: pointer;
@@ -355,35 +306,6 @@
 
 .row:hover {
   background-color: var(--tt-surface-subtle);
-}
-
-.table tr:last-child td {
-  border-bottom: none;
-}
-
-.alignRight {
-  text-align: right;
-}
-
-.alignCenter {
-  text-align: center;
-}
-
-.itemCode {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--tt-text-link, #1a4224);
-}
-
-.refCode {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs, 0.75rem);
-  color: var(--tt-text-muted);
-}
-
-.tabularNum {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .viewLink {
@@ -492,61 +414,6 @@
   font-weight: 700;
   color: var(--tt-text-primary);
   font-variant-numeric: tabular-nums;
-}
-
-.paginationArea {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-}
-
-.paginationText {
-  font-size: var(--text-xs, 0.75rem);
-  color: var(--tt-text-muted);
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.pageBtn {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 0.5rem;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-control, 4px);
-  background: #ffffff;
-  color: var(--tt-text-secondary);
-  font-size: var(--text-xs, 0.75rem);
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.pageBtn:hover:not(:disabled) {
-  border-color: var(--tt-border-strong);
-  color: var(--tt-text-primary);
-  background: var(--tt-surface-subtle);
-}
-
-.pageBtnActive {
-  background: #333333;
-  border-color: #333333;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.pageBtnActive:hover:not(:disabled) {
-  background: #222222;
-  border-color: #222222;
-}
-
-.pageBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* Skeleton loader */

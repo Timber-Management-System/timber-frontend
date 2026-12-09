@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+
 import type { AgeingBucket } from '../types';
 import styles from './AgeingSection.module.css';
 
@@ -80,49 +82,42 @@ export function AgeingSection({ buckets, isLoading = false }: AgeingSectionProps
 
         {/* Bucket Table Panel */}
         <div className={styles.tablePanel}>
-          <div className={styles.tableWrapper}>
-            <table className={styles.table}>
-              <colgroup>
-                <col style={{ width: '44%' }} />
-                <col style={{ width: '28%' }} />
-                <col style={{ width: '28%' }} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>Age bucket</th>
-                  <th className={styles.alignRight}>Items</th>
-                  <th className={styles.alignRight}>Volume (m³)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading
-                  ? Array.from({ length: 4 }).map((_, idx) => (
-                      <tr key={`skel-${idx}`}>
-                        <td>
-                          <div className={styles.skeletonCell} style={{ width: '80px' }} />
-                        </td>
-                        <td className={styles.alignRight}>
-                          <div className={styles.skeletonCell} style={{ width: '40px', marginLeft: 'auto' }} />
-                        </td>
-                        <td className={styles.alignRight}>
-                          <div className={styles.skeletonCell} style={{ width: '50px', marginLeft: 'auto' }} />
-                        </td>
-                      </tr>
-                    ))
-                  : buckets.map((bucket) => (
-                      <tr key={bucket.id}>
-                        <td className={styles.bucketLabel}>{bucket.label}</td>
-                        <td className={`${styles.alignRight} ${styles.tabularNum}`}>
-                          {bucket.itemCount}
-                        </td>
-                        <td className={`${styles.alignRight} ${styles.tabularNum}`}>
-                          {bucket.volumeM3.toFixed(1)}
-                        </td>
-                      </tr>
-                    ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable caption="Stock by age bucket" minWidth={300} pageSize={false}>
+            <thead>
+              <tr>
+                <th scope="col">Age bucket</th>
+                <th scope="col" className={tableStyles.num}>Items</th>
+                <th scope="col" className={tableStyles.num}>Volume (m³)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading
+                ? Array.from({ length: 4 }).map((_, idx) => (
+                    <tr key={`skel-${idx}`}>
+                      <td>
+                        <div className={styles.skeletonCell} style={{ width: '80px' }} />
+                      </td>
+                      <td className={tableStyles.num}>
+                        <div className={styles.skeletonCell} style={{ width: '40px', marginLeft: 'auto' }} />
+                      </td>
+                      <td className={tableStyles.num}>
+                        <div className={styles.skeletonCell} style={{ width: '50px', marginLeft: 'auto' }} />
+                      </td>
+                    </tr>
+                  ))
+                : buckets.map((bucket) => (
+                    <tr key={bucket.id}>
+                      <td className={tableStyles.strong}>{bucket.label}</td>
+                      <td className={tableStyles.num}>
+                        {bucket.itemCount}
+                      </td>
+                      <td className={tableStyles.num}>
+                        {bucket.volumeM3.toFixed(1)}
+                      </td>
+                    </tr>
+                  ))}
+            </tbody>
+          </DataTable>
         </div>
       </div>
     </section>

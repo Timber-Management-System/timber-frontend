@@ -1,4 +1,5 @@
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 
 import type { StockRecord } from '../types';
 import {
@@ -26,9 +27,7 @@ const COLUMN_COUNT = 11;
 
 export function StockTable({ records, locationName, hasActiveFilters, onView, onReset }: StockTableProps) {
   return (
-    <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Current stock table (scrollable)">
-      <table className={styles.table}>
-        <caption className={styles.srOnly}>Current stock across raw logs, work-in-progress and finished timber</caption>
+    <DataTable caption="Current stock across raw logs, work-in-progress and finished timber" minWidth={1040}>
         <thead>
           <tr>
             <th scope="col">Item Code</th>
@@ -36,21 +35,21 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
             <th scope="col">Species / Grade</th>
             <th scope="col">Size</th>
             <th scope="col">Location</th>
-            <th scope="col" className={styles.num}>
+            <th scope="col" className={tableStyles.num}>
               Quantity
             </th>
-            <th scope="col" className={styles.num}>
+            <th scope="col" className={tableStyles.num}>
               Volume
             </th>
-            <th scope="col" className={styles.num}>
+            <th scope="col" className={tableStyles.num}>
               Available
             </th>
-            <th scope="col" className={styles.num}>
+            <th scope="col" className={tableStyles.num}>
               Reserved
             </th>
             <th scope="col">Status</th>
-            <th scope="col">
-              <span className={styles.srOnly}>Actions</span>
+            <th scope="col" className={tableStyles.actions}>
+              <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
@@ -70,7 +69,7 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
           ) : (
             records.map((record) => (
               <tr key={record.id}>
-                <td className={styles.code}>{record.itemCode}</td>
+                <td className={tableStyles.mono}>{record.itemCode}</td>
                 <td>{formatStockType(record.type)}</td>
                 <td>
                   <span className={styles.species}>{record.species}</span>
@@ -78,16 +77,16 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
                 </td>
                 <td>{record.size}</td>
                 <td>{locationName.get(record.locationId) ?? '—'}</td>
-                <td className={styles.num}>{formatQuantity(record.quantity)}</td>
-                <td className={styles.num}>{formatVolumeNumber(record.volume)} m³</td>
-                <td className={`${styles.num} ${styles.strong}`}>
+                <td className={tableStyles.num}>{formatQuantity(record.quantity)}</td>
+                <td className={tableStyles.num}>{formatVolumeNumber(record.volume)} m³</td>
+                <td className={`${tableStyles.num} ${styles.strong}`}>
                   {formatVolumeNumber(getAvailableVolume(record))} m³
                 </td>
-                <td className={styles.num}>{formatVolumeNumber(getReservedVolume(record))} m³</td>
+                <td className={tableStyles.num}>{formatVolumeNumber(getReservedVolume(record))} m³</td>
                 <td>
                   <StockStatusBadge status={record.status} />
                 </td>
-                <td>
+                <td className={tableStyles.actions}>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -102,7 +101,6 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
             ))
           )}
         </tbody>
-      </table>
-    </div>
+    </DataTable>
   );
 }

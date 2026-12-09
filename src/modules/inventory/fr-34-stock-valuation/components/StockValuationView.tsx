@@ -6,6 +6,7 @@ import styles from "./StockValuationView.module.css";
 
 import { PageHeader } from "@/shared/components/layout/PageHeader";
 import { Card } from "@/shared/components/ui/Card";
+import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Button } from "@/shared/components/ui/Button";
 import { Icon } from "@/shared/components/ui/Icon";
 
@@ -317,18 +318,17 @@ export function StockValuationView() {
               </span>
             </div>
 
-            <div className={styles.tableWrapper}>
-              <table className={styles.table}>
+            <DataTable caption="Stock Valuation Records" minWidth={860}>
                 <thead>
                   <tr>
-                    <th>Batch ID</th>
-                    <th>Species</th>
-                    <th>Location</th>
-                    <th className={styles.alignRight}>Volume</th>
-                    <th className={styles.alignRight}>
+                    <th scope="col">Batch ID</th>
+                    <th scope="col">Species</th>
+                    <th scope="col">Location</th>
+                    <th scope="col" className={tableStyles.num}>Volume</th>
+                    <th scope="col" className={tableStyles.num}>
                       Unit Cost / m³
                     </th>
-                    <th className={styles.alignRight}>
+                    <th scope="col" className={tableStyles.num}>
                       Total Value
                     </th>
                   </tr>
@@ -352,19 +352,19 @@ export function StockValuationView() {
                         <td>{item.location}</td>
 
                         <td
-                          className={`${styles.numeric} ${styles.alignRight}`}
+                          className={tableStyles.num}
                         >
                           {item.volume.toFixed(1)} m³
                         </td>
 
                         <td
-                          className={`${styles.numeric} ${styles.alignRight}`}
+                          className={tableStyles.num}
                         >
                           {formatCurrency(item.unitCost)}
                         </td>
 
                         <td
-                          className={`${styles.totalValue} ${styles.alignRight}`}
+                          className={`${styles.totalValue} ${tableStyles.num}`}
                         >
                           {formatCurrency(totalValue)}
                         </td>
@@ -395,8 +395,7 @@ export function StockValuationView() {
                     </tr>
                   )}
                 </tbody>
-              </table>
-            </div>
+              </DataTable>
           </Card>
         </>
       )}

@@ -6,6 +6,8 @@ import { Badge, type BadgeTone } from "@/shared/components/ui/Badge";
 import { Button } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
 import { ConfirmDialog } from "@/shared/components/ui/ConfirmDialog";
+import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
+import { EmptyState } from "@/shared/components/ui/EmptyState";
 import { Icon } from "@/shared/components/ui/Icon";
 import { SelectField, type SelectOption } from "@/shared/components/ui/SelectField";
 import { TextField } from "@/shared/components/ui/TextField";
@@ -1945,113 +1947,100 @@ export function QuotationsListView({
             />
           </div>
 
-          <div className={styles.tableCard}>
-            <table className={styles.dataTable}>
-              <thead>
-                <tr>
-                  <th>Quote No.</th>
-                  <th>Date &amp; Time</th>
-                  <th>Customer</th>
-                  <th>Valid Until</th>
-                  <th>Total (LKR)</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={7} className={styles.emptyCell}>
-                      Loading quotations...
-                    </td>
-                  </tr>
-                ) : filteredQuotations.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className={styles.emptyCell}>
-                      No quotations match your search or filter criteria.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredQuotations.map((row) => {
-                    const canEdit =
-                      row.status === "Sent" ||
-                      row.status === "Pending" ||
-                      row.status === "Draft";
-                    const canConvert = row.status === "Approved";
-                    const rowTime =
-                      storedExtrasById[row.id]?.createdTime ||
-                      getFallbackQuoteTime(row.quoteNo);
+          <DataTable
+            caption="Quotations"
+            minWidth={920}
+            empty={
+              <EmptyState
+                icon="file"
+                title={
+                  loading
+                    ? "Loading quotations..."
+                    : "No quotations match your search or filter criteria."
+                }
+              />
+            }
+          >
+            <thead>
+              <tr>
+                <th scope="col">Quote No.</th>
+                <th scope="col">Date &amp; Time</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Valid Until</th>
+                <th scope="col" className={tableStyles.num}>Total (LKR)</th>
+                <th scope="col">Status</th>
+                <th scope="col" className={tableStyles.actions}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredQuotations.map((row) => {
+                  const canEdit =
+                    row.status === "Sent" ||
+                    row.status === "Pending" ||
+                    row.status === "Draft";
+                  const canConvert = row.status === "Approved";
+                  const rowTime =
+                    storedExtrasById[row.id]?.createdTime ||
+                    getFallbackQuoteTime(row.quoteNo);
 
-                    return (
-                      <tr key={row.id}>
-                        <td className={styles.codeCell}>{row.quoteNo}</td>
-                        <td>
-                          <span className={styles.dateTimeCell}>
-                            <span>{row.date}</span>
-                            <span className={styles.timeSubText}>{rowTime}</span>
-                          </span>
-                        </td>
-                        <td className={styles.nameCell}>{row.customerName}</td>
-                        <td>{row.validUntil}</td>
-                        <td className={styles.amountCell}>
-                          {formatAmountLkr(row.totalLkr)}
-                        </td>
-                        <td>
-                          <Badge tone={getQuoteStatusBadgeTone(row.status)}>
-                            {row.status}
-                          </Badge>
-                        </td>
-                        <td>
-                          <div className={styles.actionGroup}>
-                            <button
-                              type="button"
-                              className={styles.rowLink}
-                              onClick={() => setViewQuoteTarget(row)}
-                            >
-                              View
-                            </button>
+                  return (
+                    <tr key={row.id}>
+                      <td className={tableStyles.mono}>{row.quoteNo}</td>
+                      <td>
+                        <span className={styles.dateTimeCell}>
+                          <span>{row.date}</span>
+                          <span className={styles.timeSubText}>{rowTime}</span>
+                        </span>
+                      </td>
+                      <td className={tableStyles.strong}>{row.customerName}</td>
+                      <td>{row.validUntil}</td>
+                      <td className={tableStyles.num}>
+                        {formatAmountLkr(row.totalLkr)}
+                      </td>
+                      <td>
+                        <Badge tone={getQuoteStatusBadgeTone(row.status)}>
+                          {row.status}
+                        </Badge>
+                      </td>
+                      <td className={tableStyles.actions}>
+                        <div className={styles.actionGroup}>
+                          <button
+                            type="button"
+                            className={styles.rowLink}
+                            onClick={() => setViewQuoteTarget(row)}
+                          >
+                            View
+                          </button>
 
-                            {canEdit && (
-                              <>
-                                <span className={styles.actionSep}>/</span>
-                                <button
-                                  type="button"
-                                  className={styles.rowLink}
-                                  onClick={() => handleOpenEditModal(row)}
-                                >
-                                  Edit
-                                </button>
-                              </>
-                            )}
-
-                            {canConvert && (
+                          {canEdit && (
+                            <>
+                              <span className={styles.actionSep}>/</span>
                               <button
                                 type="button"
-                                className={styles.convertPillBtn}
-                                onClick={() => setConvertTarget(row)}
+                                className={styles.rowLink}
+                                onClick={() => handleOpenEditModal(row)}
                               >
-                                Convert to Order
+                                Edit
                               </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                            </>
+                          )}
 
-            <div className={styles.tableFooter}>
-              <span>
-                Showing 1-{filteredQuotations.length} of {quotations.length}{" "}
-                quotations
-              </span>
-              <span>
-                Switch to Sales Orders above to view confirmed customer orders
-              </span>
-            </div>
-          </div>
+                          {canConvert && (
+                            <button
+                              type="button"
+                              className={styles.convertPillBtn}
+                              onClick={() => setConvertTarget(row)}
+                            >
+                              Convert to Order
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </DataTable>
         </>
       ) : (
         <>
@@ -2108,139 +2097,128 @@ export function QuotationsListView({
             />
           </div>
 
-          <div className={styles.tableCard}>
-            <table className={styles.dataTable}>
-              <thead>
-                <tr>
-                  <th>Order No.</th>
-                  <th>Date &amp; Time</th>
-                  <th>Customer</th>
-                  <th>From Quote</th>
-                  <th>Total (LKR)</th>
-                  <th>Stock Status</th>
-                  <th>Order Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredSalesOrders.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className={styles.emptyCell}>
-                      No sales orders match your search or filter criteria.
+          <DataTable
+            caption="Sales orders"
+            minWidth={1240}
+            empty={
+              <EmptyState
+                icon="cart"
+                title="No sales orders match your search or filter criteria."
+              />
+            }
+          >
+            <thead>
+              <tr>
+                <th scope="col">Order No.</th>
+                <th scope="col">Date &amp; Time</th>
+                <th scope="col">Customer</th>
+                <th scope="col">From Quote</th>
+                <th scope="col" className={tableStyles.num}>Total (LKR)</th>
+                <th scope="col">Stock Status</th>
+                <th scope="col">Order Status</th>
+                <th scope="col" className={tableStyles.actions}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSalesOrders.map((order) => (
+                  <tr
+                    key={order.id}
+                    className={
+                      highlightedOrderId === order.id
+                        ? styles.highlightedOrderRow
+                        : ""
+                    }
+                  >
+                    <td className={tableStyles.mono}>
+                      <span>{order.orderNo}</span>
+                      {highlightedOrderId === order.id && (
+                        <span className={styles.quoteRefSub}>New</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={styles.dateTimeCell}>
+                        <span>{order.date}</span>
+                        <span className={styles.timeSubText}>
+                          {order.createdTime}
+                        </span>
+                      </span>
+                    </td>
+                    <td className={tableStyles.strong}>{order.customerName}</td>
+                    <td className={tableStyles.mono}>{order.fromQuoteNo}</td>
+                    <td className={tableStyles.num}>
+                      {formatAmountLkr(order.totalLkr)}
+                    </td>
+                    <td>
+                      <div className={styles.statusControlCell}>
+                        <Badge tone={getStockBadgeTone(order.stockStatus)}>
+                          {order.stockStatus}
+                        </Badge>
+                        <select
+                          aria-label={`Change stock status for ${order.orderNo}`}
+                          className={styles.inlineStatusSelect}
+                          value={order.stockStatus}
+                          onChange={(e) => {
+                            const nextStock = e.target
+                              .value as StockReservationStatus;
+                            if (nextStock !== order.stockStatus) {
+                              setPendingStatusChange({
+                                order,
+                                field: "stockStatus",
+                                nextValue: nextStock,
+                              });
+                            }
+                          }}
+                        >
+                          {STOCK_STATUS_CHOICES.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </td>
+                    <td>
+                      <div className={styles.statusControlCell}>
+                        <Badge tone={getOrderBadgeTone(order.orderStatus)}>
+                          {order.orderStatus}
+                        </Badge>
+                        <select
+                          aria-label={`Change order status for ${order.orderNo}`}
+                          className={styles.inlineStatusSelect}
+                          value={order.orderStatus}
+                          onChange={(e) => {
+                            const nextOrd = e.target
+                              .value as SalesOrderProgressStatus;
+                            if (nextOrd !== order.orderStatus) {
+                              setPendingStatusChange({
+                                order,
+                                field: "orderStatus",
+                                nextValue: nextOrd,
+                              });
+                            }
+                          }}
+                        >
+                          {ORDER_STATUS_CHOICES.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </td>
+                    <td className={tableStyles.actions}>
+                      <button
+                        type="button"
+                        className={styles.rowLink}
+                        onClick={() => setViewOrderTarget(order)}
+                      >
+                        View
+                      </button>
                     </td>
                   </tr>
-                ) : (
-                  filteredSalesOrders.map((order) => (
-                    <tr
-                      key={order.id}
-                      className={
-                        highlightedOrderId === order.id
-                          ? styles.highlightedOrderRow
-                          : ""
-                      }
-                    >
-                      <td className={styles.codeCell}>
-                        <span>{order.orderNo}</span>
-                        {highlightedOrderId === order.id && (
-                          <span className={styles.quoteRefSub}>New</span>
-                        )}
-                      </td>
-                      <td>
-                        <span className={styles.dateTimeCell}>
-                          <span>{order.date}</span>
-                          <span className={styles.timeSubText}>
-                            {order.createdTime}
-                          </span>
-                        </span>
-                      </td>
-                      <td className={styles.nameCell}>{order.customerName}</td>
-                      <td>{order.fromQuoteNo}</td>
-                      <td className={styles.amountCell}>
-                        {formatAmountLkr(order.totalLkr)}
-                      </td>
-                      <td>
-                        <div className={styles.statusControlCell}>
-                          <Badge tone={getStockBadgeTone(order.stockStatus)}>
-                            {order.stockStatus}
-                          </Badge>
-                          <select
-                            aria-label={`Change stock status for ${order.orderNo}`}
-                            className={styles.inlineStatusSelect}
-                            value={order.stockStatus}
-                            onChange={(e) => {
-                              const nextStock = e.target
-                                .value as StockReservationStatus;
-                              if (nextStock !== order.stockStatus) {
-                                setPendingStatusChange({
-                                  order,
-                                  field: "stockStatus",
-                                  nextValue: nextStock,
-                                });
-                              }
-                            }}
-                          >
-                            {STOCK_STATUS_CHOICES.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </td>
-                      <td>
-                        <div className={styles.statusControlCell}>
-                          <Badge tone={getOrderBadgeTone(order.orderStatus)}>
-                            {order.orderStatus}
-                          </Badge>
-                          <select
-                            aria-label={`Change order status for ${order.orderNo}`}
-                            className={styles.inlineStatusSelect}
-                            value={order.orderStatus}
-                            onChange={(e) => {
-                              const nextOrd = e.target
-                                .value as SalesOrderProgressStatus;
-                              if (nextOrd !== order.orderStatus) {
-                                setPendingStatusChange({
-                                  order,
-                                  field: "orderStatus",
-                                  nextValue: nextOrd,
-                                });
-                              }
-                            }}
-                          >
-                            {ORDER_STATUS_CHOICES.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.rowLink}
-                          onClick={() => setViewOrderTarget(order)}
-                        >
-                          View
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-
-            <div className={styles.tableFooter}>
-              <span>
-                Showing 1-{filteredSalesOrders.length} of {salesOrders.length}{" "}
-                sales orders
-              </span>
-              <span>
-                Changing Stock Status or Order Status prompts for confirmation
-              </span>
-            </div>
-          </div>
+                ))}
+            </tbody>
+          </DataTable>
 
           <div className={styles.workflowBar}>
             <span>
@@ -2477,34 +2455,32 @@ export function QuotationsListView({
                   </span>
                 </div>
 
-                <div className={styles.detailItemsScrollFree}>
-                  <table className={styles.quoteDetailItemsTable}>
-                    <thead>
-                      <tr>
-                        <th>Product</th>
-                        <th>Species / Grade</th>
-                        <th>Size</th>
-                        <th>Qty (m³)</th>
-                        <th>Unit Price (LKR)</th>
-                        <th>Total (LKR)</th>
+                <DataTable caption="Line items" minWidth={640} pageSize={false}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Product</th>
+                      <th scope="col">Species / Grade</th>
+                      <th scope="col">Size</th>
+                      <th scope="col" className={tableStyles.num}>Qty (m³)</th>
+                      <th scope="col" className={tableStyles.num}>Unit Price (LKR)</th>
+                      <th scope="col" className={tableStyles.num}>Total (LKR)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {viewQuoteLineItems.map((line, idx) => (
+                      <tr key={`${line.product}-${idx}`}>
+                        <td className={tableStyles.strong}>{line.product}</td>
+                        <td>{line.speciesGrade}</td>
+                        <td>{line.size}</td>
+                        <td className={tableStyles.num}>{line.qtyM3.toFixed(2)}</td>
+                        <td className={tableStyles.num}>{formatAmountLkr(line.unitPriceLkr)}</td>
+                        <td className={tableStyles.num}>
+                          {formatAmountLkr(line.totalLkr)}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {viewQuoteLineItems.map((line, idx) => (
-                        <tr key={`${line.product}-${idx}`}>
-                          <td>{line.product}</td>
-                          <td>{line.speciesGrade}</td>
-                          <td>{line.size}</td>
-                          <td>{line.qtyM3.toFixed(2)}</td>
-                          <td>{formatAmountLkr(line.unitPriceLkr)}</td>
-                          <td className={styles.amountCell}>
-                            {formatAmountLkr(line.totalLkr)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </DataTable>
               </div>
 
               <div className={styles.quoteDetailNotesBar}>
@@ -2712,34 +2688,32 @@ export function QuotationsListView({
                   </span>
                 </div>
 
-                <div className={styles.detailItemsScrollFree}>
-                  <table className={styles.quoteDetailItemsTable}>
-                    <thead>
-                      <tr>
-                        <th>Product</th>
-                        <th>Species / Grade</th>
-                        <th>Size</th>
-                        <th>Qty (m³)</th>
-                        <th>Unit Price (LKR)</th>
-                        <th>Total (LKR)</th>
+                <DataTable caption="Line items" minWidth={640} pageSize={false}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Product</th>
+                      <th scope="col">Species / Grade</th>
+                      <th scope="col">Size</th>
+                      <th scope="col" className={tableStyles.num}>Qty (m³)</th>
+                      <th scope="col" className={tableStyles.num}>Unit Price (LKR)</th>
+                      <th scope="col" className={tableStyles.num}>Total (LKR)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {viewedOrderLineItems.map((line, idx) => (
+                      <tr key={`${line.product}-${idx}`}>
+                        <td className={tableStyles.strong}>{line.product}</td>
+                        <td>{line.speciesGrade}</td>
+                        <td>{line.size}</td>
+                        <td className={tableStyles.num}>{line.qtyM3.toFixed(2)}</td>
+                        <td className={tableStyles.num}>{formatAmountLkr(line.unitPriceLkr)}</td>
+                        <td className={tableStyles.num}>
+                          {formatAmountLkr(line.totalLkr)}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {viewedOrderLineItems.map((line, idx) => (
-                        <tr key={`${line.product}-${idx}`}>
-                          <td>{line.product}</td>
-                          <td>{line.speciesGrade}</td>
-                          <td>{line.size}</td>
-                          <td>{line.qtyM3.toFixed(2)}</td>
-                          <td>{formatAmountLkr(line.unitPriceLkr)}</td>
-                          <td className={styles.amountCell}>
-                            {formatAmountLkr(line.totalLkr)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </DataTable>
               </div>
 
               <div className={styles.quoteDetailNotesBar}>
@@ -2910,139 +2884,137 @@ export function QuotationsListView({
                   </button>
                 </div>
 
-                <div className={styles.quoteItemsWrap}>
-                  <table className={styles.quoteItemsTable}>
-                    <thead>
-                      <tr>
-                        <th>Item / Timber Product</th>
-                        <th>Species</th>
-                        <th>Grade</th>
-                        <th>Size</th>
-                        <th>Available (m³)</th>
-                        <th>Qty (m³)</th>
-                        <th>Unit Price (LKR)</th>
-                        <th>Total (LKR)</th>
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {items.map((row) => {
-                        const hasPricing =
-                          row.unitPrice !== null && row.unitPrice !== undefined;
-                        const lineTotal =
-                          Number(row.qty || 0) * Number(row.unitPrice || 0);
+                <DataTable caption="Quotation items" minWidth={1080} pageSize={false}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Item / Timber Product</th>
+                      <th scope="col">Species</th>
+                      <th scope="col">Grade</th>
+                      <th scope="col">Size</th>
+                      <th scope="col" className={tableStyles.num}>Available (m³)</th>
+                      <th scope="col" className={tableStyles.num}>Qty (m³)</th>
+                      <th scope="col" className={tableStyles.num}>Unit Price (LKR)</th>
+                      <th scope="col" className={tableStyles.num}>Total (LKR)</th>
+                      <th scope="col" className={tableStyles.actions}>Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((row) => {
+                      const hasPricing =
+                        row.unitPrice !== null && row.unitPrice !== undefined;
+                      const lineTotal =
+                        Number(row.qty || 0) * Number(row.unitPrice || 0);
 
-                        return (
-                          <tr key={row.rowId}>
-                            <td>
-                              <SearchableSelect
-                                compact
-                                value={row.productType}
-                                onChange={(val) =>
-                                  updateItemField(row.rowId, "productType", val)
+                      return (
+                        <tr key={row.rowId}>
+                          <td>
+                            <SearchableSelect
+                              compact
+                              value={row.productType}
+                              onChange={(val) =>
+                                updateItemField(row.rowId, "productType", val)
+                              }
+                              options={PRODUCT_OPTIONS}
+                              placeholder="Select or type..."
+                              getOptionValue={(o) => o}
+                              getOptionLabel={(o) => o}
+                            />
+                          </td>
+
+                          <td>
+                            <SearchableSelect
+                              compact
+                              value={row.species}
+                              onChange={(val) =>
+                                updateItemField(row.rowId, "species", val)
+                              }
+                              options={SPECIES_OPTIONS}
+                              placeholder="Select or type..."
+                              getOptionValue={(o) => o}
+                              getOptionLabel={(o) => o}
+                            />
+                          </td>
+
+                          <td>
+                            <SearchableSelect
+                              compact
+                              value={row.grade}
+                              onChange={(val) =>
+                                updateItemField(row.rowId, "grade", val)
+                              }
+                              options={GRADE_OPTIONS}
+                              placeholder="Select or type..."
+                              getOptionValue={(o) => o}
+                              getOptionLabel={(o) => o}
+                            />
+                          </td>
+
+                          <td>
+                            <SearchableSelect
+                              compact
+                              value={row.size}
+                              onChange={(val) =>
+                                updateItemField(row.rowId, "size", val)
+                              }
+                              options={SIZE_OPTIONS}
+                              placeholder="Select or type..."
+                              getOptionValue={(o) => o}
+                              getOptionLabel={(o) => o}
+                            />
+                          </td>
+
+                          <td className={tableStyles.num}>
+                            {row.availableQty !== null &&
+                            row.availableQty !== undefined
+                              ? Number(row.availableQty).toFixed(2)
+                              : "-"}
+                          </td>
+
+                          <td>
+                            <div className={styles.quoteQtyBox}>
+                              <input
+                                type="number"
+                                step="0.5"
+                                min="0"
+                                max={row.availableQty ?? undefined}
+                                placeholder="0.00"
+                                aria-label="Quantity in cubic meters"
+                                value={row.qty}
+                                onChange={(e) =>
+                                  handleQtyChange(row.rowId, e.target.value)
                                 }
-                                options={PRODUCT_OPTIONS}
-                                placeholder="Select or type..."
-                                getOptionValue={(o) => o}
-                                getOptionLabel={(o) => o}
                               />
-                            </td>
+                            </div>
+                          </td>
 
-                            <td>
-                              <SearchableSelect
-                                compact
-                                value={row.species}
-                                onChange={(val) =>
-                                  updateItemField(row.rowId, "species", val)
-                                }
-                                options={SPECIES_OPTIONS}
-                                placeholder="Select or type..."
-                                getOptionValue={(o) => o}
-                                getOptionLabel={(o) => o}
-                              />
-                            </td>
+                          <td className={tableStyles.num}>
+                            {hasPricing
+                              ? formatAmountLkr(row.unitPrice!)
+                              : "-"}
+                          </td>
 
-                            <td>
-                              <SearchableSelect
-                                compact
-                                value={row.grade}
-                                onChange={(val) =>
-                                  updateItemField(row.rowId, "grade", val)
-                                }
-                                options={GRADE_OPTIONS}
-                                placeholder="Select or type..."
-                                getOptionValue={(o) => o}
-                                getOptionLabel={(o) => o}
-                              />
-                            </td>
+                          <td className={tableStyles.num}>
+                            {hasPricing || Number(row.qty || 0) > 0
+                              ? formatAmountLkr(lineTotal)
+                              : "-"}
+                          </td>
 
-                            <td>
-                              <SearchableSelect
-                                compact
-                                value={row.size}
-                                onChange={(val) =>
-                                  updateItemField(row.rowId, "size", val)
-                                }
-                                options={SIZE_OPTIONS}
-                                placeholder="Select or type..."
-                                getOptionValue={(o) => o}
-                                getOptionLabel={(o) => o}
-                              />
-                            </td>
-
-                            <td>
-                              {row.availableQty !== null &&
-                              row.availableQty !== undefined
-                                ? Number(row.availableQty).toFixed(2)
-                                : "-"}
-                            </td>
-
-                            <td>
-                              <div className={styles.quoteQtyBox}>
-                                <input
-                                  type="number"
-                                  step="0.5"
-                                  min="0"
-                                  max={row.availableQty ?? undefined}
-                                  placeholder="0.00"
-                                  aria-label="Quantity in cubic meters"
-                                  value={row.qty}
-                                  onChange={(e) =>
-                                    handleQtyChange(row.rowId, e.target.value)
-                                  }
-                                />
-                              </div>
-                            </td>
-
-                            <td>
-                              {hasPricing
-                                ? formatAmountLkr(row.unitPrice!)
-                                : "-"}
-                            </td>
-
-                            <td className={styles.amountCell}>
-                              {hasPricing || Number(row.qty || 0) > 0
-                                ? formatAmountLkr(lineTotal)
-                                : "-"}
-                            </td>
-
-                            <td>
-                              <button
-                                type="button"
-                                className={styles.quoteRemoveBtn}
-                                title="Remove item"
-                                aria-label="Remove item"
-                                onClick={() => handleRemoveItem(row.rowId)}
-                              >
-                                ×
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                          <td className={tableStyles.actions}>
+                            <button
+                              type="button"
+                              className={styles.quoteRemoveBtn}
+                              title="Remove item"
+                              aria-label="Remove item"
+                              onClick={() => handleRemoveItem(row.rowId)}
+                            >
+                              ×
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </DataTable>
               </div>
 
               <div className={styles.quoteBottomTwoCol}>

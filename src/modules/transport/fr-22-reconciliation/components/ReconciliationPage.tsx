@@ -7,6 +7,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -159,14 +160,13 @@ export function ReconciliationPage() {
     );
   }
 
-  function renderTripAction(trip: TransportTrip, fullWidth = false) {
+  function renderTripAction(trip: TransportTrip) {
     if (trip.status === 'IN_TRANSIT') {
       const activeCp = trip.checkpoints.find((c) => c.status === 'ACTIVE');
       if (activeCp?.kind === 'DESTINATION') {
         return canEdit ? (
           <Button
             size="sm"
-            fullWidth={fullWidth}
             leftIcon={<Icon name="factory" size={14} />}
             onClick={(e) => {
               e.stopPropagation();
@@ -179,7 +179,6 @@ export function ReconciliationPage() {
           <Button
             size="sm"
             variant="secondary"
-            fullWidth={fullWidth}
             onClick={(e) => {
               e.stopPropagation();
               setSelectedTripId(trip.id);
@@ -194,7 +193,6 @@ export function ReconciliationPage() {
           <Button
             size="sm"
             variant="secondary"
-            fullWidth={fullWidth}
             leftIcon={<Icon name="mapPin" size={14} />}
             onClick={(e) => {
               e.stopPropagation();
@@ -209,7 +207,6 @@ export function ReconciliationPage() {
         <Button
           size="sm"
           variant="secondary"
-          fullWidth={fullWidth}
           onClick={(e) => {
             e.stopPropagation();
             setSelectedTripId(trip.id);
@@ -225,7 +222,6 @@ export function ReconciliationPage() {
         <Button
           size="sm"
           variant="secondary"
-          fullWidth={fullWidth}
           leftIcon={<Icon name="file" size={14} />}
           onClick={(e) => {
             e.stopPropagation();
@@ -241,7 +237,6 @@ export function ReconciliationPage() {
       <Button
         size="sm"
         variant={trip.status === 'DISCREPANCY_FLAGGED' ? 'danger' : 'primary'}
-        fullWidth={fullWidth}
         onClick={(e) => {
           e.stopPropagation();
           openReconciliation(trip.id);
@@ -429,165 +424,99 @@ export function ReconciliationPage() {
             </div>
           </div>
 
-          {/* Desktop Trips Table + Mobile Cards (FR-22 M1) */}
-          <div className={styles.tableCard}>
-            {loading ? (
-              <p className={styles.emptyState}>{t('common.loading')}</p>
-            ) : filteredTrips.length === 0 ? (
-              <p className={styles.emptyState}>{t('fr22.filter.empty')}</p>
-            ) : (
-              <>
-                <div className={styles.desktopTripsWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">{t('fr22.table.tripId')}</th>
-                        <th scope="col">{t('fr22.table.vehicleDriver')}</th>
-                        <th scope="col">{t('fr22.table.route')}</th>
-                        <th scope="col">{t('fr22.table.permitRef')}</th>
-                        <th scope="col">{t('fr22.table.checkpoints')}</th>
-                        <th scope="col">{t('fr22.table.logs')}</th>
-                        <th scope="col">{t('fr22.table.status')}</th>
-                        <th scope="col" className={styles.actionCol}>
-                          {t('fr22.table.action')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredTrips.map((trip) => {
-                        const metrics = computeTripMetrics(trip.logs);
-                        const badge = getTripBadgeDisplay(trip);
-                        const isSelected = selectedTrip?.id === trip.id;
+          {/* Trips table (FR-22 M1): one card per trip on phones */}
+          {loading || filteredTrips.length === 0 ? (
+            <div className={styles.tableCard}>
+              <p className={styles.emptyState}>{loading ? t('common.loading') : t('fr22.filter.empty')}</p>
+            </div>
+          ) : (
+            <DataTable caption={t('fr22.tabs.all')} minWidth={1100}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('fr22.table.tripId')}</th>
+                  <th scope="col">{t('fr22.table.vehicleDriver')}</th>
+                  <th scope="col">{t('fr22.table.route')}</th>
+                  <th scope="col">{t('fr22.table.permitRef')}</th>
+                  <th scope="col">{t('fr22.table.checkpoints')}</th>
+                  <th scope="col">{t('fr22.table.logs')}</th>
+                  <th scope="col">{t('fr22.table.status')}</th>
+                  <th scope="col" className={tableStyles.actions}>
+                    {t('fr22.table.action')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredTrips.map((trip) => {
+                  const metrics = computeTripMetrics(trip.logs);
+                  const badge = getTripBadgeDisplay(trip);
+                  const isSelected = selectedTrip?.id === trip.id;
 
-                        return (
-                          <tr
-                            key={trip.id}
-                            className={isSelected ? styles.selectedRow : undefined}
-                            onClick={() => setSelectedTripId(trip.id)}
-                          >
-                            <th scope="row">
-                              <button
-                                type="button"
-                                className={styles.tripRefBtn}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedTripId(trip.id);
-                                }}
-                              >
-                                {trip.tripCode}
-                              </button>
-                            </th>
-                            <td>
-                              <div className={styles.primaryCell}>
-                                <span className={styles.mono}>{trip.vehicleNo}</span>
-                                <span className={styles.subText}>{trip.driverName}</span>
-                              </div>
-                            </td>
-                            <td>
-                              <div className={styles.primaryCell}>
-                                <span>{trip.originSite}</span>
-                                <span className={styles.subText}>→ {trip.destinationMill}</span>
-                              </div>
-                            </td>
-                            <td className={styles.mono}>{trip.permitRef}</td>
-                            <td>
-                              <CheckpointStepper
-                                checkpoints={trip.checkpoints}
-                                tripStatus={trip.status}
-                                variant="compact"
-                              />
-                            </td>
-                            <td>
-                              {trip.status === 'IN_TRANSIT' ? (
-                                <span className={styles.mono}>
-                                  {t('fr22.table.logsInTransit', { loaded: metrics.loadedCount })}
-                                </span>
-                              ) : metrics.missingCount > 0 ? (
-                                <span className={styles.logVariancePill}>
-                                  {t('fr22.table.logsMissing', {
-                                    loaded: metrics.loadedCount,
-                                    received: metrics.receivedCount,
-                                    missing: metrics.missingCount,
-                                  })}
-                                </span>
-                              ) : (
-                                <span className={styles.logMatchedText}>
-                                  {t('fr22.table.logsMatched', {
-                                    loaded: metrics.loadedCount,
-                                    received: metrics.receivedCount,
-                                  })}
-                                </span>
-                              )}
-                            </td>
-                            <td>
-                              <Badge tone={badge.tone}>{t(badge.labelKey)}</Badge>
-                            </td>
-                            <td className={styles.actionCol}>{renderTripAction(trip)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Responsive Mobile Trip Cards (FR-22 M1) */}
-                <div className={styles.mobileList}>
-                  {filteredTrips.map((trip) => {
-                    const metrics = computeTripMetrics(trip.logs);
-                    const badge = getTripBadgeDisplay(trip);
-                    const isSelected = selectedTrip?.id === trip.id;
-
-                    return (
-                      <article
-                        key={trip.id}
-                        className={[styles.mobileCard, isSelected && styles.mobileCardSelected]
-                          .filter(Boolean)
-                          .join(' ')}
-                        onClick={() => setSelectedTripId(trip.id)}
-                      >
-                        <div className={styles.mobileCardTop}>
-                          <div>
-                            <span className={styles.tripPill}>{trip.tripCode}</span>
-                            <span className={styles.mobilePermit}>{trip.permitRef}</span>
-                          </div>
-                          <Badge tone={badge.tone}>{t(badge.labelKey)}</Badge>
+                  return (
+                    <tr
+                      key={trip.id}
+                      className={isSelected ? styles.selectedRow : undefined}
+                      onClick={() => setSelectedTripId(trip.id)}
+                    >
+                      <th scope="row">
+                        <button
+                          type="button"
+                          className={tableStyles.ref}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedTripId(trip.id);
+                          }}
+                        >
+                          {trip.tripCode}
+                        </button>
+                      </th>
+                      <td>
+                        <div className={styles.primaryCell}>
+                          <span className={styles.mono}>{trip.vehicleNo}</span>
+                          <span className={styles.subText}>{trip.driverName}</span>
                         </div>
-
-                        <div className={styles.mobileCardMeta}>
-                          <strong className={styles.mono}>
-                            {trip.vehicleNo} · {trip.driverName}
-                          </strong>
-                          <span>{trip.routeLabel}</span>
+                      </td>
+                      <td>
+                        <div className={styles.primaryCell}>
+                          <span>{trip.originSite}</span>
+                          <span className={styles.subText}>→ {trip.destinationMill}</span>
                         </div>
-
+                      </td>
+                      <td className={styles.mono}>{trip.permitRef}</td>
+                      <td className={tableStyles.full}>
                         <CheckpointStepper checkpoints={trip.checkpoints} tripStatus={trip.status} variant="compact" />
-
-                        <div className={styles.mobileCardLogs}>
-                          <span>{t('fr22.table.logs')}:</span>
-                          <strong>
-                            {trip.status === 'IN_TRANSIT'
-                              ? t('fr22.table.logsInTransit', { loaded: metrics.loadedCount })
-                              : metrics.missingCount > 0
-                                ? t('fr22.table.logsMissing', {
-                                    loaded: metrics.loadedCount,
-                                    received: metrics.receivedCount,
-                                    missing: metrics.missingCount,
-                                  })
-                                : t('fr22.table.logsMatched', {
-                                    loaded: metrics.loadedCount,
-                                    received: metrics.receivedCount,
-                                  })}
-                          </strong>
-                        </div>
-
-                        <div className={styles.mobileCardActions}>{renderTripAction(trip, true)}</div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
+                      </td>
+                      <td>
+                        {trip.status === 'IN_TRANSIT' ? (
+                          <span className={styles.mono}>
+                            {t('fr22.table.logsInTransit', { loaded: metrics.loadedCount })}
+                          </span>
+                        ) : metrics.missingCount > 0 ? (
+                          <span className={styles.logVariancePill}>
+                            {t('fr22.table.logsMissing', {
+                              loaded: metrics.loadedCount,
+                              received: metrics.receivedCount,
+                              missing: metrics.missingCount,
+                            })}
+                          </span>
+                        ) : (
+                          <span className={styles.logMatchedText}>
+                            {t('fr22.table.logsMatched', {
+                              loaded: metrics.loadedCount,
+                              received: metrics.receivedCount,
+                            })}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Badge tone={badge.tone}>{t(badge.labelKey)}</Badge>
+                      </td>
+                      <td className={tableStyles.actions}>{renderTripAction(trip)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </DataTable>
+          )}
 
           {/* Selected Trip Audit Trail & Checkpoint Timeline */}
           {selectedTrip && (

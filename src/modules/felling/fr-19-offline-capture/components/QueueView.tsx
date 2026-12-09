@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
-import { formatTime } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import {
@@ -25,7 +25,7 @@ import { ConnectionBanner } from './ConnectionBanner';
 import { DiscardDialog } from './DiscardDialog';
 import { EntryDetailsDialog } from './EntryDetailsDialog';
 import styles from './FieldCapture.module.css';
-import { entryTitle, formatDateTime, StatusBadge, ViewLink } from './parts';
+import { formatDateTime, StatusBadge, ViewLink } from './parts';
 import { SyncNowButton } from './SyncNowButton';
 
 type Popup = { kind: 'view'; entry: OfflineEntry } | { kind: 'discard'; initial: string[] } | null;
@@ -104,10 +104,12 @@ export function QueueView() {
         ))}
       </div>
 
-      <div className={styles.tableCard}>
-        {!loaded ? (
+      {!loaded ? (
+        <div className={styles.tableCard}>
           <p className={styles.muted}>{t('common.loading')}</p>
-        ) : queued.length === 0 ? (
+        </div>
+      ) : queued.length === 0 ? (
+        <div className={styles.tableCard}>
           <EmptyState
             icon="check"
             title={t('offlineCapture.queue.empty')}
@@ -120,78 +122,66 @@ export function QueueView() {
               )
             }
           />
-        ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <caption className="sr-only">{t('offlineCapture.queue.tableLabel')}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className={styles.checkCol}>
-                    {canCreate && (
+        </div>
+      ) : (
+        <DataTable caption={t('offlineCapture.queue.tableLabel')} minWidth={820}>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className={styles.selectCell}>
+                  {canCreate && (
+                    <input
+                      type="checkbox"
+                      aria-label={t('offlineCapture.queue.selectAll')}
+                      checked={allSelected}
+                      disabled={discardable.length === 0}
+                      onChange={(e) => setSelected(e.target.checked ? discardable.map((x) => x.id) : [])}
+                    />
+                  )}
+                  {t('offlineCapture.field.type')}
+                </span>
+              </th>
+              <th scope="col">{t('offlineCapture.field.recordId')}</th>
+              <th scope="col">{t('offlineCapture.field.site')}</th>
+              <th scope="col">{t('offlineCapture.field.saved')}</th>
+              <th scope="col">{t('offlineCapture.field.status')}</th>
+              <th scope="col" className={tableStyles.actions}>
+                {t('offlineCapture.field.details')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {queued.map((entry) => (
+              <tr key={entry.id}>
+                <td>
+                  <span className={styles.selectCell}>
+                    {canCreate && isWaiting(entry) && (
                       <input
                         type="checkbox"
-                        aria-label={t('offlineCapture.queue.selectAll')}
-                        checked={allSelected}
-                        disabled={discardable.length === 0}
-                        onChange={(e) => setSelected(e.target.checked ? discardable.map((x) => x.id) : [])}
+                        aria-label={t('offlineCapture.queue.select', { ref: entry.recordId })}
+                        checked={liveSelection.includes(entry.id)}
+                        onChange={(e) => toggle(entry.id, e.target.checked)}
                       />
                     )}
-                  </th>
-                  <th scope="col">{t('offlineCapture.field.type')}</th>
-                  <th scope="col" className={styles.mobileHidden}>
-                    {t('offlineCapture.field.recordId')}
-                  </th>
-                  <th scope="col" className={styles.mobileHidden}>
-                    {t('offlineCapture.field.site')}
-                  </th>
-                  <th scope="col">{t('offlineCapture.field.saved')}</th>
-                  <th scope="col">{t('offlineCapture.field.status')}</th>
-                  <th scope="col" className={styles.right}>
-                    {t('offlineCapture.field.details')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {queued.map((entry) => (
-                  <tr key={entry.id}>
-                    <td className={styles.checkCol}>
-                      {canCreate && isWaiting(entry) && (
-                        <input
-                          type="checkbox"
-                          aria-label={t('offlineCapture.queue.select', { ref: entry.recordId })}
-                          checked={liveSelection.includes(entry.id)}
-                          onChange={(e) => toggle(entry.id, e.target.checked)}
-                        />
-                      )}
-                    </td>
-                    <td>
-                      <span className={styles.desktopInline}>{t(`offlineCapture.kinds.${entry.kind}`)}</span>
-                      <span className={styles.mobileCell}>
-                        <strong>{entryTitle(t, entry)}</strong>
-                        <small>{entry.siteLabel}</small>
-                      </span>
-                    </td>
-                    <td className={[styles.mobileHidden, styles.mono].join(' ')}>{entry.recordId}</td>
-                    <td className={styles.mobileHidden}>{entry.siteLabel}</td>
-                    <td>
-                      <span className={styles.desktopInline}>{formatDateTime(entry.savedAt, locale)}</span>
-                      <span className={styles.mobileInline}>{formatTime(entry.savedAt, locale)}</span>
-                    </td>
-                    <td>
-                      <StatusBadge status={entry.status} />
-                    </td>
-                    <td className={styles.right}>
-                      <Button variant="secondary" size="sm" onClick={() => setPopup({ kind: 'view', entry })}>
-                        {t('common.view')}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                    {t(`offlineCapture.kinds.${entry.kind}`)}
+                  </span>
+                </td>
+                <td className={tableStyles.mono}>{entry.recordId}</td>
+                <td>{entry.siteLabel}</td>
+                <td>{formatDateTime(entry.savedAt, locale)}</td>
+                <td>
+                  <StatusBadge status={entry.status} />
+                </td>
+                <td className={tableStyles.actions}>
+                  <Button variant="secondary" size="sm" onClick={() => setPopup({ kind: 'view', entry })}>
+                    {t('common.view')}
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
 
       <div className={[styles.howCard, styles.desktopOnlyBlock].join(' ')}>
         <strong>{t('offlineCapture.queue.howTitle')}</strong>

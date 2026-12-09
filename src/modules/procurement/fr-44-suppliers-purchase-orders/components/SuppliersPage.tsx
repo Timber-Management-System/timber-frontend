@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -155,22 +156,21 @@ export function SuppliersPage() {
       </Card>
 
       <Card className={styles.tableCard} title="Supplier List" subtitle={`${filtered.length} supplier records`}>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
+        <DataTable caption="Supplier list" minWidth={760}>
             <thead>
               <tr>
-                <th>Supplier ID</th>
-                <th>Supplier Name</th>
-                <th>Category</th>
-                <th>Contact Number</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th scope="col">Supplier ID</th>
+                <th scope="col">Supplier Name</th>
+                <th scope="col">Category</th>
+                <th scope="col">Contact Number</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>
               {visibleSuppliers.map((supplier) => (
                 <tr key={supplier.id}>
-                  <td className={styles.idCell}>{supplier.id}</td>
+                  <td className={tableStyles.mono}>{supplier.id}</td>
                   <td>
                     <div className={styles.supplierName}>{supplier.name}</div>
                     <div className={styles.email}>{supplier.email}</div>
@@ -200,8 +200,7 @@ export function SuppliersPage() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
 
         <div className={styles.pagination}>
           <span>
