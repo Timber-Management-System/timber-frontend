@@ -12,6 +12,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { DataTable } from '@/shared/components/ui/DataTable';
 import { TextField } from '@/shared/components/ui/TextField';
 import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
@@ -107,7 +108,7 @@ function PreferencesForm({ initial }: { initial: NotificationPreferences }) {
             <h2 id="pref-events" className={styles.heading}>
               {t('notifications.prefs.events')}
             </h2>
-            <table className={styles.table}>
+            <DataTable caption={t('notifications.prefs.events')} minWidth={560} pageSize={false}>
               <thead>
                 <tr>
                   <th scope="col">{t('notifications.prefs.event')}</th>
@@ -131,7 +132,7 @@ function PreferencesForm({ initial }: { initial: NotificationPreferences }) {
                     {CHANNELS.map((c) => {
                       const locked = c === 'inApp' && alwaysInApp(e.id);
                       return (
-                        <td key={c} className={styles.channel} data-label={t(`notifications.channels.${c}`)}>
+                        <td key={c} className={styles.channel}>
                           <Checkbox
                             label={
                               <span className="sr-only">{`${t(`notifications.events.${e.id}`)}: ${t(`notifications.channels.${c}`)}`}</span>
@@ -140,16 +141,13 @@ function PreferencesForm({ initial }: { initial: NotificationPreferences }) {
                             disabled={locked}
                             onChange={(ev) => setChannel(e.id, c, ev.target.checked)}
                           />
-                          <span className={styles.channelLabel} aria-hidden="true">
-                            {t(`notifications.channels.${c}`)}
-                          </span>
                         </td>
                       );
                     })}
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataTable>
             <p className={styles.hint}>{t('notifications.prefs.criticalNote')}</p>
           </section>
 

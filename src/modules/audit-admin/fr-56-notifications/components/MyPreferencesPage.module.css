@@ -32,29 +32,6 @@
   font-size: var(--text-sm);
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.table th,
-.table td {
-  padding: 10px 12px;
-  border-top: 1px solid var(--tt-divider);
-  vertical-align: middle;
-}
-
-.table thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  color: var(--tt-text-secondary);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
 .channel {
   width: 110px;
   text-align: center;
@@ -62,10 +39,6 @@
 
 .channel > label {
   justify-content: center;
-}
-
-.channelLabel {
-  display: none;
 }
 
 .eventCell {
@@ -101,62 +74,18 @@
   margin-top: 20px;
 }
 
-/* Phone: each event becomes a block with its three choices side by side and visible labels. */
+/* Phone: the shared table shows each event as a card with its channel choices. */
 @media (max-width: 760px) {
   .page {
     padding: 16px 16px 28px;
   }
 
-  .table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-
-  .table,
-  .table tbody,
-  .table tr {
-    display: block;
-  }
-
-  .table tr {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 0;
-    padding: 12px 0;
-    border-top: 1px solid var(--tt-divider);
-  }
-
-  .table th,
-  .table td {
-    border-top: 0;
-    padding: 4px 0;
-  }
-
-  .eventCell {
-    flex: 1 0 100%;
-  }
-
-  .channel {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    width: auto;
-    min-height: 44px;
-  }
-
-  .channelLabel {
-    display: block;
-    color: var(--tt-text-secondary);
-    font-size: var(--text-xs);
+  .channel > label {
+    justify-content: flex-start;
   }
 
   .times {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .actions > * {
