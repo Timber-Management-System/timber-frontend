@@ -25,7 +25,7 @@ interface ConfirmArrivalDialogProps {
 export function ConfirmArrivalDialog({
   inTransitTrips,
   initialTrip,
-  defaultReceiver = 'N. Fernando (Yard Sup)',
+  defaultReceiver = 'Dilini Fernando (Yard Manager)',
   onClose,
   onConfirm,
 }: ConfirmArrivalDialogProps) {
