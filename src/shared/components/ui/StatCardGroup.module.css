@@ -1,0 +1,28 @@
+.group {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  width: 100%;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.wrap {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+  .group:not(.wrap) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .group:not(.wrap),
+  .group.wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
