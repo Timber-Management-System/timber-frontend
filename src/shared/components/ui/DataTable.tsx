@@ -76,9 +76,11 @@ export function DataTable({
   const visible = pageSize && paged ? rows.slice((page - 1) * pageSize, page * pageSize) : rows;
   const content = parts.map((part) => (part === body ? cloneElement(part, { key: 'tbody' }, visible) : part));
 
-  useMobileLabels(tableRef, mobile === 'cards');
+  const showEmpty = Boolean(body && total === 0 && empty);
+  // Re-run when the table appears: a list that loads its rows starts out as the empty state.
+  useMobileLabels(tableRef, mobile === 'cards' && !showEmpty);
 
-  if (body && total === 0 && empty) return <>{empty}</>;
+  if (showEmpty) return <>{empty}</>;
 
   return (
     <div className={[styles.frame, mobile === 'cards' ? styles.frameCards : ''].join(' ')}>
