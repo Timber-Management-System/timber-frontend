@@ -9,7 +9,12 @@
  * only corrected by a logged adjustment (a rejected scan stays in the archive; upload a new one).
  */
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
+
+import { getCompanyLicences } from '../../fr-04-company-licence/api/companyLicenceApi';
+import { listFellingPermits } from '../../fr-05-felling-permit/api/felling-permit.api';
+import { listTransportPermits } from '../../fr-08-transport-permit/api/transport-permit.api';
 
 import { fileFormat, retainUntil } from '../schemas/permit-document.schema';
 import type {
@@ -24,7 +29,7 @@ import type {
 } from '../types/permit-document.types';
 
 const ENDPOINT = '/licence-permit/permit-documents'; // TODO: real path from docs/api/
-const MOCK_KEY = 'fr09-permit-documents-v2';
+const MOCK_KEY = 'fr09-permit-documents-v3';
 
 /** Error code thrown until the backend contract for file upload / download exists. */
 export const NOT_READY = 'ENDPOINT_NOT_READY';
@@ -39,32 +44,69 @@ export function getUploadedPreviewFile(docId: string): File | undefined {
 const MB = 1024 * 1024;
 const COMPLIANCE = 'Nimal Perera';
 
-/** TODO: load these from FR-04 (licences), FR-05 (felling permits) and FR-08 (transport permits). */
-const PERMITS: LinkablePermit[] = [
-  { ref: 'LIC-2025-099', category: 'COMPANY_LICENCE', note: 'Dept. of Forest (Expired)', expired: true, expiryDate: '2025-12-31' },
-  { ref: 'LIC-2026-001', category: 'COMPANY_LICENCE', note: 'Dept. of Forest' },
-  { ref: 'LIC-2026-002', category: 'COMPANY_LICENCE', note: 'Central Environmental Authority' },
-  { ref: 'LIC-2026-003', category: 'COMPANY_LICENCE', note: 'Divisional Secretariat' },
-  { ref: 'LIC-2026-004', category: 'COMPANY_LICENCE', note: 'Registrar of Companies' },
-  { ref: 'LIC-2026-005', category: 'COMPANY_LICENCE', note: 'Dept. of Commerce' },
-  { ref: 'FP-2026-011', category: 'FELLING_PERMIT', note: 'Mahogany - 80 m³' },
-  { ref: 'FP-2026-012', category: 'FELLING_PERMIT', note: 'Teak - 120 m³' },
-  { ref: 'FP-2026-013', category: 'FELLING_PERMIT', note: 'Jak - 60 m³' },
-  { ref: 'FP-2026-014', category: 'FELLING_PERMIT', note: 'Teak - 95 m³' },
-  { ref: 'FP-2026-015', category: 'FELLING_PERMIT', note: 'Eucalyptus - 200 m³' },
-  { ref: 'FP-2026-016', category: 'FELLING_PERMIT', note: 'Mahogany - 70 m³' },
-  { ref: 'FP-2026-017', category: 'FELLING_PERMIT', note: 'Pine - 140 m³' },
-  { ref: 'FP-2026-018', category: 'FELLING_PERMIT', note: 'Teak - 110 m³' },
-  { ref: 'FP-2026-019', category: 'FELLING_PERMIT', note: 'Teak - 150 m³' },
-  { ref: 'TP-2026-009', category: 'TRANSPORT_PERMIT', note: 'Per trip' },
-  { ref: 'TP-2026-010', category: 'TRANSPORT_PERMIT', note: 'Per trip' },
-  { ref: 'TP-2026-011', category: 'TRANSPORT_PERMIT', note: 'Monthly' },
-  { ref: 'TP-2026-012', category: 'TRANSPORT_PERMIT', note: 'Per trip' },
-  { ref: 'TP-2026-013', category: 'TRANSPORT_PERMIT', note: 'Per trip' },
-  { ref: 'TP-2026-014', category: 'TRANSPORT_PERMIT', note: 'Per trip' },
-];
+/**
+ * The licences and permits a document can be linked to come from the modules that own them
+ * (FR-04 licences, FR-05 felling permits, FR-08 transport permits), so the references and expiry
+ * dates here are the same as on those pages.
+ */
+async function sourcePermits(): Promise<LinkablePermit[]> {
+  const today = companyToday();
+  const [licences, felling, transport] = await Promise.all([
+    getCompanyLicences(),
+    listFellingPermits(),
+    listTransportPermits(),
+  ]);
+  return [
+    ...licences.map<LinkablePermit>((l) => ({
+      ref: l.licenceNumber,
+      category: 'COMPANY_LICENCE',
+      note: l.issuingAuthority,
+      expired: l.expiryDate < today,
+      expiryDate: l.expiryDate,
+    })),
+    ...felling
+      .filter((p) => p.status !== 'DRAFT' && p.status !== 'REJECTED')
+      .map<LinkablePermit>((p) => ({
+        ref: p.permitNo,
+        category: 'FELLING_PERMIT',
+        note: `${p.site} · ${p.species.join(', ')}`,
+        expired: p.validUntil < today || p.status === 'EXPIRED',
+        expiryDate: p.validUntil,
+      })),
+    ...transport
+      .filter((p) => p.status !== 'DRAFT' && p.status !== 'REJECTED')
+      .map<LinkablePermit>((p) => ({
+        ref: p.permitId,
+        category: 'TRANSPORT_PERMIT',
+        note: p.vehicleAndRoute,
+        expired: p.status === 'EXPIRED',
+        expiryDate: p.expiryDate,
+      })),
+  ];
+}
 
-const noteFor = (ref: string) => PERMITS.find((p) => p.ref === ref)?.note;
+/** Notes shown with the sample documents (the same text the source records give). */
+const SEED_NOTES: Record<string, string> = {
+  'LIC-2026-001': 'Forest Department',
+  'LIC-2026-002': 'Central Environmental Authority',
+  'LIC-2026-003': 'Department of Motor Traffic',
+  'LIC-2024-007': 'Central Environmental Authority',
+  'LIC-2026-008': 'Local Authority',
+  'FP-2026-001': 'Ratnapura South Lot A · Teak',
+  'FP-2026-002': 'Kalutara Ridge Block 2 · Mahogany',
+  'FP-2026-003': 'Kegalle Block B · Hora, Teak',
+  'FP-2026-004': 'Matara Lowland Reserve · Nadun',
+  'FP-2026-005': 'Galle Forest Fringe · Mahogany',
+  'FP-2026-006': 'Kegalle Block B · Teak',
+  'FP-2025-019': 'Badulla Hill Lot C · Teak',
+  'TP-2026-009': 'SP LA-3349 (Kegalle → Yard B)',
+  'TP-2026-011': 'WP LD-5518 (Matara → Main Sawmill)',
+  'TP-2026-012': 'WP LK-7740 (Kalutara → Yard A)',
+  'TP-2026-013': 'WP LG-9012 (Ratnapura → Mill)',
+  'TP-2026-014': 'WP LK-4821 (Ratnapura → Mill)',
+  'TP-2026-015': 'WP LD-2210 (Kalutara → Main Sawmill)',
+};
+const noteFor = (ref: string) => SEED_NOTES[ref];
 
 type SeedRow = [
   date: string,
@@ -78,44 +120,342 @@ type SeedRow = [
 ];
 
 const SEED: SeedRow[] = [
-  ['2026-01-08', 'COMPANY_LICENCE', 'Forestry licence 2026 - application', 'Forestry_Licence_2026_Application.pdf', 1.6, 'LIC-2026-001', COMPLIANCE],
-  ['2026-01-15', 'COMPANY_LICENCE', 'Sawmill operating licence (EPL)', 'Sawmill_EPL_2026.pdf', 2.1, 'LIC-2026-002', COMPLIANCE],
-  ['2026-01-22', 'COMPANY_LICENCE', 'Timber dealer licence', 'Timber_Dealer_Licence.pdf', 0.9, 'LIC-2026-003', COMPLIANCE],
-  ['2026-02-03', 'COMPLIANCE_REPORT', 'Monthly compliance report - January 2026', 'Compliance_Report_2026-01.pdf', 1.4, '', COMPLIANCE],
-  ['2026-02-10', 'COMPANY_LICENCE', 'Business registration certificate', 'Business_Registration_Certificate.jpg', 0.7, 'LIC-2026-004', COMPLIANCE],
-  ['2026-02-18', 'FELLING_PERMIT', 'Felling permit - Lot A Kegalle', 'Felling_Permit_LotA_Kegalle.pdf', 1.5, 'FP-2026-011', 'Asela Bandara'],
-  ['2026-03-04', 'COMPLIANCE_REPORT', 'Monthly compliance report - February 2026', 'Compliance_Report_2026-02.pdf', 1.5, '', COMPLIANCE],
-  ['2026-03-12', 'FELLING_PERMIT', 'Felling permit - Lot C Ratnapura', 'Felling_Permit_LotC_Ratnapura.pdf', 1.7, 'FP-2026-012', 'Asela Bandara'],
-  ['2026-03-25', 'TRANSPORT_PERMIT', 'Transport permit TP009 - endorsed', 'Transport_Permit_TP009_Endorsed.pdf', 1.0, 'TP-2026-009', 'Nuwan Silva'],
-  ['2026-04-03', 'COMPLIANCE_REPORT', 'Monthly compliance report - March 2026', 'Compliance_Report_2026-03.pdf', 1.6, '', COMPLIANCE],
+  [
+    '2026-01-08',
+    'COMPANY_LICENCE',
+    'Timber dealer licence 2026 - application',
+    'Timber_Dealer_Licence_2026_Application.pdf',
+    1.6,
+    'LIC-2026-001',
+    COMPLIANCE,
+  ],
+  [
+    '2026-01-15',
+    'COMPANY_LICENCE',
+    'Sawmill operating licence (EPL)',
+    'Sawmill_EPL_2026.pdf',
+    2.1,
+    'LIC-2026-002',
+    COMPLIANCE,
+  ],
+  [
+    '2026-01-22',
+    'COMPANY_LICENCE',
+    'Timber transport licence',
+    'Timber_Transport_Licence.pdf',
+    0.9,
+    'LIC-2026-003',
+    COMPLIANCE,
+  ],
+  [
+    '2026-02-03',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - January 2026',
+    'Compliance_Report_2026-01.pdf',
+    1.4,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-02-10',
+    'COMPANY_LICENCE',
+    'Trade licence certificate',
+    'Trade_Licence_Certificate.jpg',
+    0.7,
+    'LIC-2026-008',
+    COMPLIANCE,
+  ],
+  [
+    '2026-02-18',
+    'FELLING_PERMIT',
+    'Felling permit - Kegalle Block B',
+    'Felling_Permit_Kegalle_BlockB.pdf',
+    1.5,
+    'FP-2026-003',
+    'Asela Silva',
+  ],
+  [
+    '2026-03-04',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - February 2026',
+    'Compliance_Report_2026-02.pdf',
+    1.5,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-03-12',
+    'FELLING_PERMIT',
+    'Felling permit - Ratnapura South Lot A',
+    'Felling_Permit_Ratnapura_LotA.pdf',
+    1.7,
+    'FP-2026-001',
+    'Asela Silva',
+  ],
+  [
+    '2026-03-25',
+    'TRANSPORT_PERMIT',
+    'Transport permit TP-2026-009 - endorsed',
+    'Transport_Permit_TP009_Endorsed.pdf',
+    1.0,
+    'TP-2026-009',
+    'Nuwan Dias',
+  ],
+  [
+    '2026-04-03',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - March 2026',
+    'Compliance_Report_2026-03.pdf',
+    1.6,
+    '',
+    COMPLIANCE,
+  ],
   ['2026-04-14', 'COMPANY_LICENCE', 'EPL renewal letter', 'EPL_Renewal_Letter.pdf', 0.5, 'LIC-2026-002', COMPLIANCE],
-  ['2026-04-21', 'FELLING_PERMIT', 'Felling permit - Lot D Kurunegala', 'Felling_Permit_LotD_Kurunegala.pdf', 1.4, 'FP-2026-013', 'Asela Bandara'],
-  ['2026-05-05', 'COMPLIANCE_REPORT', 'Monthly compliance report - April 2026', 'Compliance_Report_2026-04.pdf', 1.6, '', COMPLIANCE],
-  ['2026-05-13', 'FELLING_PERMIT', 'Felling permit - Lot E Matale', 'Felling_Permit_LotE_Matale.jpg', 2.2, 'FP-2026-014', 'Asela Bandara'],
-  ['2026-05-27', 'TRANSPORT_PERMIT', 'Transport permit TP010 - endorsed', 'Transport_Permit_TP010_Endorsed.pdf', 1.1, 'TP-2026-010', 'Nuwan Silva'],
-  ['2026-06-03', 'COMPLIANCE_REPORT', 'Monthly compliance report - May 2026', 'Compliance_Report_2026-05.pdf', 1.7, '', COMPLIANCE],
-  ['2026-06-11', 'COMPANY_LICENCE', 'Timber dealer licence - stamped copy', 'Timber_Dealer_Licence_Stamped.jpg', 1.2, 'LIC-2026-003', COMPLIANCE],
-  ['2026-06-19', 'FELLING_PERMIT', 'Felling permit - Lot F Badulla', 'Felling_Permit_LotF_Badulla.pdf', 1.6, 'FP-2026-015', 'Asela Bandara'],
-  ['2026-07-03', 'COMPLIANCE_REPORT', 'Monthly compliance report - June 2026', 'Compliance_Report_2026-06.pdf', 1.8, '', COMPLIANCE],
-  ['2026-07-09', 'TRANSPORT_PERMIT', 'Transport permit TP011 - monthly', 'Transport_Permit_TP011_Monthly.pdf', 0.9, 'TP-2026-011', 'Nuwan Silva'],
-  ['2026-07-16', 'COMPLIANCE_REPORT', 'Compliance audit - Q2 2026', 'Compliance_Audit_Q2_2026.pdf', 2.9, '', COMPLIANCE],
-  ['2026-07-28', 'FELLING_PERMIT', 'Felling permit - Lot G Galle', 'Felling_Permit_LotG_Galle.pdf', 1.3, 'FP-2026-016', 'Asela Bandara'],
-  ['2026-08-04', 'COMPLIANCE_REPORT', 'Monthly compliance report - July 2026', 'Compliance_Report_2026-07.pdf', 1.8, '', COMPLIANCE],
-  ['2026-08-12', 'COMPANY_LICENCE', 'Export licence 2026', 'Export_Licence_2026.pdf', 1.1, 'LIC-2026-005', COMPLIANCE],
-  ['2026-08-20', 'TRANSPORT_PERMIT', 'Transport permit TP012 - endorsed', 'Transport_Permit_TP012_Endorsed.pdf', 1.0, 'TP-2026-012', 'Nuwan Silva'],
-  ['2026-09-03', 'COMPLIANCE_REPORT', 'Monthly compliance report - August 2026', 'Compliance_Report_2026-08.pdf', 1.9, '', COMPLIANCE],
-  ['2026-09-10', 'FELLING_PERMIT', 'Felling permit - Lot H Monaragala', 'Felling_Permit_LotH_Monaragala.pdf', 1.5, 'FP-2026-017', 'Asela Bandara'],
-  ['2026-09-24', 'FELLING_PERMIT', 'Felling permit - Lot H boundary map', 'Felling_Permit_LotH_Map.png', 3.4, 'FP-2026-017', 'Asela Bandara'],
-  ['2026-10-05', 'COMPLIANCE_REPORT', 'Monthly compliance report - September 2026', 'Compliance_Report_2026-09.pdf', 1.9, '', COMPLIANCE],
-  ['2026-10-14', 'TRANSPORT_PERMIT', 'Transport permit TP013 - endorsed', 'Transport_Permit_TP013_Endorsed.pdf', 1.0, 'TP-2026-013', 'Nuwan Silva'],
-  ['2026-10-22', 'FELLING_PERMIT', 'Felling permit - Lot J Anuradhapura', 'Felling_Permit_LotJ_Anuradhapura.pdf', 1.6, 'FP-2026-018', 'Asela Bandara'],
-  ['2026-10-29', 'TRANSPORT_PERMIT', 'Transport permit TP013 - return trip', 'Transport_Permit_TP013_Return.jpg', 0.8, 'TP-2026-013', 'Nuwan Silva'],
-  ['2026-11-03', 'COMPLIANCE_REPORT', 'Monthly compliance report - October 2026', 'Compliance_Report_2026-10.pdf', 2.0, '', COMPLIANCE],
-  ['2026-11-06', 'FELLING_PERMIT', 'Felling permit - Lot J survey sheet', 'Felling_Permit_LotJ_Survey.pdf', 1.2, 'FP-2026-018', 'Asela Bandara', true],
-  ['2026-11-10', 'COMPANY_LICENCE', 'Forestry licence 2026 - signed', 'Forestry_Licence_2026_Signed.pdf', 2.4, 'LIC-2026-001', COMPLIANCE],
-  ['2026-11-12', 'FELLING_PERMIT', 'Felling permit - Lot B Ratnapura', 'Felling_Permit_LotB_Ratnapura.pdf', 1.8, 'FP-2026-019', 'Asela Bandara'],
-  ['2026-11-15', 'TRANSPORT_PERMIT', 'Transport permit TP014 - endorsed', 'Transport_Permit_TP014_Endorsed.pdf', 1.1, 'TP-2026-014', 'Nuwan Silva', true],
-  ['2026-11-17', 'COMPLIANCE_REPORT', 'Compliance audit - Q4 2026', 'Compliance_Audit_Q4_2026.pdf', 3.2, '', COMPLIANCE],
+  [
+    '2026-04-21',
+    'FELLING_PERMIT',
+    'Felling permit - Kalutara Ridge Block 2',
+    'Felling_Permit_Kalutara_Block2.pdf',
+    1.4,
+    'FP-2026-002',
+    'Asela Silva',
+  ],
+  [
+    '2026-05-05',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - April 2026',
+    'Compliance_Report_2026-04.pdf',
+    1.6,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-05-13',
+    'FELLING_PERMIT',
+    'Felling permit - Matara Lowland Reserve',
+    'Felling_Permit_Matara_Lowland.jpg',
+    2.2,
+    'FP-2026-004',
+    'Asela Silva',
+  ],
+  [
+    '2026-05-27',
+    'TRANSPORT_PERMIT',
+    'Transport permit TP-2026-015 - consignment',
+    'Transport_Permit_TP015_Consignment.pdf',
+    1.1,
+    'TP-2026-015',
+    'Nuwan Dias',
+  ],
+  [
+    '2026-06-03',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - May 2026',
+    'Compliance_Report_2026-05.pdf',
+    1.7,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-06-11',
+    'COMPANY_LICENCE',
+    'Timber dealer licence - stamped copy',
+    'Timber_Dealer_Licence_Stamped.jpg',
+    1.2,
+    'LIC-2026-001',
+    COMPLIANCE,
+  ],
+  [
+    '2026-06-19',
+    'FELLING_PERMIT',
+    'Felling permit - Badulla Hill Lot C',
+    'Felling_Permit_Badulla_LotC.pdf',
+    1.6,
+    'FP-2025-019',
+    'Asela Silva',
+  ],
+  [
+    '2026-07-03',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - June 2026',
+    'Compliance_Report_2026-06.pdf',
+    1.8,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-07-09',
+    'TRANSPORT_PERMIT',
+    'Transport permit TP-2026-011 - consignment',
+    'Transport_Permit_TP011_Consignment.pdf',
+    0.9,
+    'TP-2026-011',
+    'Nuwan Dias',
+  ],
+  [
+    '2026-07-16',
+    'COMPLIANCE_REPORT',
+    'Compliance audit - Q2 2026',
+    'Compliance_Audit_Q2_2026.pdf',
+    2.9,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-07-28',
+    'FELLING_PERMIT',
+    'Felling permit - Galle Forest Fringe',
+    'Felling_Permit_Galle_Fringe.pdf',
+    1.3,
+    'FP-2026-005',
+    'Asela Silva',
+  ],
+  [
+    '2026-08-04',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - July 2026',
+    'Compliance_Report_2026-07.pdf',
+    1.8,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-08-12',
+    'COMPANY_LICENCE',
+    'Environmental protection licence (CEA)',
+    'EPL_CEA_Licence.pdf',
+    1.1,
+    'LIC-2024-007',
+    COMPLIANCE,
+  ],
+  [
+    '2026-08-20',
+    'TRANSPORT_PERMIT',
+    'Transport permit TP-2026-012 - endorsed',
+    'Transport_Permit_TP012_Endorsed.pdf',
+    1.0,
+    'TP-2026-012',
+    'Nuwan Dias',
+  ],
+  [
+    '2026-09-03',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - August 2026',
+    'Compliance_Report_2026-08.pdf',
+    1.9,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-09-10',
+    'FELLING_PERMIT',
+    'Felling permit - Kalutara Ridge signed copy',
+    'Felling_Permit_Kalutara_Signed.pdf',
+    1.5,
+    'FP-2026-002',
+    'Asela Silva',
+  ],
+  [
+    '2026-09-24',
+    'FELLING_PERMIT',
+    'Felling permit - Kalutara Ridge boundary map',
+    'Felling_Permit_Kalutara_Map.png',
+    3.4,
+    'FP-2026-002',
+    'Asela Silva',
+  ],
+  [
+    '2026-10-05',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - September 2026',
+    'Compliance_Report_2026-09.pdf',
+    1.9,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-10-14',
+    'TRANSPORT_PERMIT',
+    'Transport permit TP-2026-013 - endorsed',
+    'Transport_Permit_TP013_Endorsed.pdf',
+    1.0,
+    'TP-2026-013',
+    'Nuwan Dias',
+  ],
+  [
+    '2026-10-22',
+    'FELLING_PERMIT',
+    'Felling permit application - Kegalle Block B extension',
+    'Felling_Permit_Kegalle_Extension.pdf',
+    1.6,
+    'FP-2026-006',
+    'Asela Silva',
+  ],
+  [
+    '2026-10-29',
+    'TRANSPORT_PERMIT',
+    'Transport permit TP-2026-013 - checkpoint stamp',
+    'Transport_Permit_TP013_Checkpoint.jpg',
+    0.8,
+    'TP-2026-013',
+    'Nuwan Dias',
+  ],
+  [
+    '2026-11-03',
+    'COMPLIANCE_REPORT',
+    'Monthly compliance report - October 2026',
+    'Compliance_Report_2026-10.pdf',
+    2.0,
+    '',
+    COMPLIANCE,
+  ],
+  [
+    '2026-11-06',
+    'FELLING_PERMIT',
+    'Felling permit - Kegalle Block B survey sheet',
+    'Felling_Permit_Kegalle_Survey.pdf',
+    1.2,
+    'FP-2026-006',
+    'Asela Silva',
+    true,
+  ],
+  [
+    '2026-11-10',
+    'COMPANY_LICENCE',
+    'Timber dealer licence 2026 - signed',
+    'Timber_Dealer_Licence_2026_Signed.pdf',
+    2.4,
+    'LIC-2026-001',
+    COMPLIANCE,
+  ],
+  [
+    '2026-11-12',
+    'FELLING_PERMIT',
+    'Felling permit - Ratnapura South signed copy',
+    'Felling_Permit_Ratnapura_Signed.pdf',
+    1.8,
+    'FP-2026-001',
+    'Asela Silva',
+  ],
+  [
+    '2026-11-15',
+    'TRANSPORT_PERMIT',
+    'Transport permit TP-2026-014 - endorsed',
+    'Transport_Permit_TP014_Endorsed.pdf',
+    1.1,
+    'TP-2026-014',
+    'Nuwan Dias',
+    true,
+  ],
+  [
+    '2026-11-17',
+    'COMPLIANCE_REPORT',
+    'Compliance audit - Q4 2026',
+    'Compliance_Audit_Q4_2026.pdf',
+    3.2,
+    '',
+    COMPLIANCE,
+  ],
 ];
 
 const FIRST_SEED_NUMBER = 44 - SEED.length + 1;
@@ -238,7 +578,7 @@ export async function listPermitDocuments(): Promise<PermitDocument[]> {
 export async function listLinkablePermits(): Promise<LinkablePermit[]> {
   if (!USE_MOCK_API) return api.get<LinkablePermit[]>(`${ENDPOINT}/linkable-permits`); // TODO: confirm path
   await mockDelay(150);
-  return PERMITS;
+  return sourcePermits();
 }
 
 /** Uploads a scan. It starts as PENDING_REVIEW until the Compliance Officer verifies it. */
@@ -249,7 +589,7 @@ export async function uploadPermitDocument(input: UploadInput, { actor }: Actor)
     throw new Error(NOT_READY);
   }
   await mockDelay(600);
-  const permit = PERMITS.find((p) => p.ref === input.linkedRef);
+  const permit = (await sourcePermits()).find((p) => p.ref === input.linkedRef);
   if (permit?.expired) throw new MockApiError('BR06_PERMIT_EXPIRED', 409);
 
   const docs = readDocs();
@@ -268,7 +608,7 @@ export async function uploadPermitDocument(input: UploadInput, { actor }: Actor)
     format: fileFormat(input.file.name),
     category: input.category,
     linkedRef: input.linkedRef,
-    linkedNote: noteFor(input.linkedRef),
+    linkedNote: permit?.note,
     uploadedAt: now,
     uploadedBy: actor,
     status: 'PENDING_REVIEW',
@@ -419,7 +759,17 @@ export async function downloadComplianceReport(
   const ids = new Set(report.includedDocIds ?? []);
   const rows = docs
     .filter((d) => ids.has(d.id))
-    .map((d) => [d.docId, d.title, d.fileName, d.linkedRef, d.linkedNote ?? '', d.category, d.status, d.uploadedAt.slice(0, 10), d.retainUntil]);
+    .map((d) => [
+      d.docId,
+      d.title,
+      d.fileName,
+      d.linkedRef,
+      d.linkedNote ?? '',
+      d.category,
+      d.status,
+      d.uploadedAt.slice(0, 10),
+      d.retainUntil,
+    ]);
   const csv = [columns, ...rows]
     .map((cols) => cols.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
     .join('\r\n');

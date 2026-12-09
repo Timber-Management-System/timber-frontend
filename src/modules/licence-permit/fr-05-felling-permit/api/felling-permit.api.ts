@@ -8,6 +8,7 @@
  *   - quotas can be amended, never below what is already felled, and every change is logged (BR-09)
  * There is no delete (BR-09): permits are rejected, suspended or left to expire.
  */
+import { getCompanyLicences } from '@/modules/licence-permit/fr-04-company-licence/api/companyLicenceApi';
 import { checkNoProtectedSpecies } from '@/business-rules/br-02-protected-species';
 import { checkDocumentNotExpired } from '@/business-rules/br-06-expired-licence-block';
 import { checkAdjustmentReason } from '@/business-rules/br-09-no-delete-adjust-only';
@@ -43,12 +44,7 @@ export interface SaveOptions {
 }
 
 const OPTIONS: PermitFormOptions = {
-  licences: [
-    { licenceNo: 'LIC-2026-001', holder: 'Timber dealer', expiresOn: '2027-06-30' },
-    { licenceNo: 'LIC-2026-002', holder: 'Sawmill operation', expiresOn: '2027-03-31' },
-    { licenceNo: 'LIC-2026-003', holder: 'Timber transport', expiresOn: '2027-12-31' },
-    { licenceNo: 'LIC-2025-004', holder: 'Timber dealer (old)', expiresOn: '2025-12-31' },
-  ],
+  licences: [], // filled from FR-04 company licences (licenceOptions below)
   authorities: ['Forest Department', 'Divisional Secretariat', 'State Timber Corporation'],
   sites: [
     { name: 'Ratnapura South Lot A', lots: ['Lot 1', 'Lot 2', 'Lot 3'] },
@@ -203,10 +199,15 @@ export async function listFellingPermits(): Promise<FellingPermit[]> {
   return readPermits();
 }
 
+/** Licences come from FR-04, so a permit can only be issued under a licence the company holds. */
+async function licenceOptions(): Promise<PermitFormOptions['licences']> {
+  const licences = await getCompanyLicences();
+  return licences.map((l) => ({ licenceNo: l.licenceNumber, holder: l.issuingAuthority, expiresOn: l.expiryDate }));
+}
+
 export async function getPermitFormOptions(): Promise<PermitFormOptions> {
   if (!USE_MOCK_API) return api.get<PermitFormOptions>(`${ENDPOINT}/form-options`);
-  await mockDelay(150);
-  return OPTIONS;
+  return { ...OPTIONS, licences: await licenceOptions() };
 }
 
 export async function getFellingPermit(id: string): Promise<FellingPermit> {
@@ -218,11 +219,16 @@ export async function getFellingPermit(id: string): Promise<FellingPermit> {
 }
 
 /** The server-side checks of "Record felling permit" (diagram B). Drafts skip them until sent. */
-function validateOnServer(input: FellingPermitInput, permits: FellingPermit[], selfId?: string) {
+function validateOnServer(
+  input: FellingPermitInput,
+  permits: FellingPermit[],
+  licences: PermitFormOptions['licences'],
+  selfId?: string,
+) {
   if (permits.some((p) => p.id !== selfId && p.permitNo.toUpperCase() === input.permitNo.trim().toUpperCase())) {
     throw new MockApiError('DUPLICATE_PERMIT_NO', 409);
   }
-  const licence = OPTIONS.licences.find((l) => l.licenceNo === input.licenceNo);
+  const licence = licences.find((l) => l.licenceNo === input.licenceNo);
   if (!licence) throw new MockApiError('LICENCE_EXPIRED', 422);
   if (
     !checkDocumentNotExpired({ documentRef: licence.licenceNo, expiresOn: licence.expiresOn, onDate: companyToday() })
@@ -248,7 +254,7 @@ export async function createFellingPermit(input: FellingPermitInput, options: Sa
   if (!USE_MOCK_API) return api.post<FellingPermit>(ENDPOINT, { ...input, draft: options.draft });
   await mockDelay();
   const permits = readPermits();
-  if (!options.draft) validateOnServer(input, permits);
+  if (!options.draft) validateOnServer(input, permits, await licenceOptions());
   const permit: FellingPermit = {
     ...fromInput(input),
     id: input.permitNo.trim().toUpperCase() || `DRAFT-${Date.now()}`,
@@ -276,7 +282,7 @@ export async function updateFellingPermit(
   if (!current) throw new MockApiError('NOT_FOUND', 404);
   if (current.status !== 'DRAFT' && current.status !== 'PENDING') throw new MockApiError('NOT_EDITABLE', 409);
   if (options.draft && current.status !== 'DRAFT') throw new MockApiError('NOT_EDITABLE', 409);
-  if (!options.draft) validateOnServer(input, permits, id);
+  if (!options.draft) validateOnServer(input, permits, await licenceOptions(), id);
   const updated: FellingPermit = {
     ...current,
     ...fromInput(input),

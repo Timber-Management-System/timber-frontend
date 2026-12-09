@@ -1,5 +1,5 @@
 import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
-import { companyToday } from '@/shared/lib/dates';
+import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
 import type {
@@ -21,6 +21,7 @@ const ENDPOINT = {
   permits: '/licence-permit/quota/permits',
   entries: (permitId: string) => `/licence-permit/quota/permits/${encodeURIComponent(permitId)}/felling-entries`,
   record: '/licence-permit/quota/felling-entries',
+  blocked: '/licence-permit/quota/felling-entries?status=BLOCKED',
 };
 
 /** Thrown by this module's functions so the UI never has to read raw HTTP errors. */
@@ -63,10 +64,12 @@ export function describeQuotaError(error: unknown): QuotaApiFailure {
 // ---------------------------------------------------------------------------------------------
 // Mock data (only used while NEXT_PUBLIC_USE_MOCK_API=true). Ids match the FR-08 sample permits.
 // ---------------------------------------------------------------------------------------------
-const MOCK_KEY = 'fr06-quota-v1';
+// v2: dates match FR-05 permits, and every used m³ is backed by felling entries.
+const MOCK_KEY = 'fr06-quota-v3';
 
 function seed(): QuotaServerState {
-  const year = new Date().getFullYear();
+  const today = companyToday();
+  const year = Number(today.slice(0, 4));
   const permits: QuotaPermit[] = [
     {
       id: 'FP-2026-001',
@@ -89,7 +92,7 @@ function seed(): QuotaServerState {
       usedM3: 38,
       status: 'ACTIVE',
       validFrom: `${year}-01-01`,
-      validUntil: `${year}-12-31`,
+      validUntil: addDays(companyToday(), 21),
       version: 1,
     },
     {
@@ -101,7 +104,7 @@ function seed(): QuotaServerState {
       usedM3: 26.8,
       status: 'ACTIVE',
       validFrom: `${year}-01-01`,
-      validUntil: `${year}-12-31`,
+      validUntil: `${year + 1}-03-31`,
       version: 1,
     },
     {
@@ -163,10 +166,20 @@ function seed(): QuotaServerState {
       volumeM3: volume,
       remainingAfterM3: Math.round((alloc - used) * 1000) / 1000,
       status: 'APPROVED',
-      recordedBy: 'Field Team',
+      recordedBy: 'Kasun Silva',
       recordedAt: `${date}T09:30:00+05:30`,
     };
   };
+  const blockedEntry = (e: FellingEntry, code: 'QUOTA_EXCEEDED' | 'QUOTA_EXHAUSTED', left: number): FellingEntry => ({
+    ...e,
+    status: 'BLOCKED',
+    remainingAfterM3: left,
+    blockedCode: code,
+    blockedReason:
+      code === 'QUOTA_EXHAUSTED'
+        ? 'This permit has no quota left.'
+        : `Exceeds available quota by ${Math.round((e.volumeM3 - left) * 1000) / 1000} m³. Felling record cannot be submitted.`,
+  });
   const entries: FellingEntry[] = [
     mk(4, 'FP-2026-001', `${year}-03-18`, 'Teak', 6, 8.4, 35.5, 120),
     mk(3, 'FP-2026-001', `${year}-03-11`, 'Teak', 9, 12.6, 27.1, 120),
@@ -174,6 +187,12 @@ function seed(): QuotaServerState {
     mk(1, 'FP-2026-001', `${year}-02-10`, 'Teak', 4, 4.4, 4.4, 120),
     mk(8, 'FP-2026-005', `${year}-04-02`, 'Mahogany', 15, 40, 40, 40),
     mk(7, 'FP-2026-003', `${year}-03-29`, 'Hora', 10, 26.8, 26.8, 65),
+    mk(10, 'FP-2026-002', `${year}-05-14`, 'Mahogany', 11, 20, 38, 90),
+    mk(9, 'FP-2026-002', `${year}-04-22`, 'Mahogany', 9, 18, 18, 90),
+    { ...mk(6, 'FP-2025-019', `${year - 1}-09-12`, 'Teak', 14, 22, 22, 55), reference: `FEL-${year - 1}-0006` },
+    // BR-01 blocked attempts (the server keeps them so compliance can see who tried what).
+    blockedEntry(mk(12, 'FP-2026-005', addDays(today, -2), 'Mahogany', 3, 4.2, 40, 40), 'QUOTA_EXHAUSTED', 0),
+    blockedEntry(mk(11, 'FP-2026-002', addDays(today, -6), 'Mahogany', 30, 60, 38, 90), 'QUOTA_EXCEEDED', 52),
   ];
   return { permits, entries, processed: {} };
 }
@@ -189,6 +208,17 @@ export async function listQuotaPermits(): Promise<QuotaPermit[]> {
     return load().permits;
   }
   return api.get<QuotaPermit[]>(ENDPOINT.permits);
+}
+
+/** Every blocked felling attempt on any permit, newest first (BR-01 / BR-06 register). */
+export async function listBlockedFellingAttempts(): Promise<FellingEntry[]> {
+  if (USE_MOCK_API) {
+    await mockDelay();
+    return load()
+      .entries.filter((e) => e.status === 'BLOCKED')
+      .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
+  }
+  return api.get<FellingEntry[]>(ENDPOINT.blocked);
 }
 
 export async function listFellingEntries(permitId: string): Promise<FellingEntry[]> {

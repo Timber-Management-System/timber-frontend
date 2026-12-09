@@ -1,51 +1,55 @@
 'use client';
 
-import type { Machine, MachineStatus } from '../types';
+/** FR-27 · The machine list with this month's hours. */
+import { Badge } from '@/shared/components/ui/Badge';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { useT } from '@/web-requirements/wr-08-multi-language';
+
+import type { Machine } from '../types';
+import { formatHours } from '../utils/hours';
+
 import styles from './machines.module.css';
 
-const STATUS_LABEL: Record<MachineStatus, string> = {
-  active: 'Active',
-  'under-maintenance': 'Under maintenance',
-};
-
 export function MachinesTab({ machines }: { machines: Machine[] }) {
+  const t = useT();
   return (
     <>
-      <div className={`${styles.card} ${styles.tableScroll}`}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Machine</th>
-              <th>Type</th>
-              <th>Status</th>
-              <th>Hours this month</th>
+      <DataTable
+        caption={t('machines.tab.machines')}
+        minWidth={560}
+        pageSize={false}
+        empty={<EmptyState icon="box" title={t('machines.noMachines')} />}
+      >
+        <thead>
+          <tr>
+            <th scope="col">{t('machines.col.machine')}</th>
+            <th scope="col">{t('machines.col.type')}</th>
+            <th scope="col">{t('machines.col.status')}</th>
+            <th scope="col" className={tableStyles.num}>
+              {t('machines.col.hoursMonth')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {machines.map((m) => (
+            <tr key={m.id}>
+              <td>
+                <span className={tableStyles.strong}>{m.name}</span>
+                <span className={[tableStyles.sub, tableStyles.mono].join(' ')}>{m.id}</span>
+              </td>
+              <td>{m.type}</td>
+              <td>
+                <Badge tone={m.status === 'under-maintenance' ? 'warn' : 'ok'}>
+                  {t(`machines.status.${m.status}`)}
+                </Badge>
+              </td>
+              <td className={tableStyles.num}>{formatHours(m.hoursThisMonth)}</td>
             </tr>
-          </thead>
-          <tbody>
-            {machines.map((m: Machine) => (
-              <tr key={m.id}>
-                <td data-label="Machine">{m.name}</td>
-                <td data-label="Type">{m.type}</td>
-                <td data-label="Status">
-                  <span
-                    className={`${styles.pill} ${
-                      m.status === 'under-maintenance' ? styles.pillWarn : ''
-                    }`}
-                  >
-                    {STATUS_LABEL[m.status]}
-                  </span>
-                </td>
-                <td data-label="Hours this month">
-                  {m.hoursThisMonth.toFixed(1)} h
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className={styles.hint}>
-        Machine types and status values come from master data (FR-57).
-      </p>
+          ))}
+        </tbody>
+      </DataTable>
+      <p className={styles.hint}>{t('machines.masterDataHint')}</p>
     </>
   );
 }

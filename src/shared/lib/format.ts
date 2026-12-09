@@ -2,6 +2,8 @@
  * Date and number formatting that follows the UI language (WR-08) and Sri Lankan conventions
  * (Asia/Colombo, dd/MM/yyyy). Use these instead of formatting by hand.
  */
+import { getDateFormat, type DateFormat } from './system-settings';
+
 const TIME_ZONE = process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Colombo';
 
 /** Intl locale for a UI language: Sinhala / Tamil as used in Sri Lanka. */
@@ -19,13 +21,32 @@ export function formatTime(iso: string, locale: string): string {
   }).format(new Date(iso));
 }
 
-export function formatDate(iso: string, locale: string): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+/**
+ * A calendar date in the format the administrator chose in FR-58 (dd/MM/yyyy by default),
+ * in Colombo time. Accepts "2026-12-09" or a full ISO timestamp; returns "" for an empty value.
+ */
+export function formatDate(iso: string | null | undefined, locale: string, format: DateFormat = getDateFormat()): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return String(iso);
+  const parts = new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
     timeZone: TIME_ZONE,
-  }).format(new Date(iso));
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  const [d, m, y] = [part('day'), part('month'), part('year')];
+  void locale; // digits are the same in English, Sinhala and Tamil; kept for a future locale rule.
+  if (format === 'MM/dd/yyyy') return `${m}/${d}/${y}`;
+  if (format === 'yyyy-MM-dd') return `${y}-${m}-${d}`;
+  return `${d}/${m}/${y}`;
+}
+
+/** Date and time: "09/12/2026 14:05" (date in the administrator's format). */
+export function formatDateTime(iso: string | null | undefined, locale: string): string {
+  if (!iso) return '';
+  return `${formatDate(iso, locale)} ${formatTime(iso, locale)}`;
 }
 
 /** Whole days between two dates in Colombo time (0 = same day). */

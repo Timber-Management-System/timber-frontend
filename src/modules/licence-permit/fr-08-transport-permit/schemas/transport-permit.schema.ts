@@ -1,91 +1,85 @@
-import type {
-  TransportPermitFormValues,
-  TransportPermitInput,
-} from '../types/transport-permit.types';
+import type { TransportPermitFormValues, TransportPermitInput } from '../types/transport-permit.types';
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 type Field = keyof TransportPermitFormValues;
 
 export const STEP_FIELDS: Field[][] = [
-  [
-    'permitId',
-    'parentFellingPermit',
-    'tripOrConsignmentRef',
-    'deliveryNoteRef',
-    'scheduledTripsCount',
-  ],
+  ['permitId', 'parentFellingPermit', 'tripOrConsignmentRef', 'deliveryNoteRef', 'scheduledTripsCount'],
   ['volumeM3', 'vehicleAndRoute', 'expiryDate'],
   [],
 ];
 
 export const DRAFT_FIELDS: Field[] = ['permitId', 'parentFellingPermit'];
 
+/**
+ * Returns translation keys (transportPermit.error.*), not text: the form shows t(key).
+ * `today` lets the check reject an expiry date in the past.
+ */
 export function validateTransportPermit(
   values: TransportPermitFormValues,
   fields: Field[] = STEP_FIELDS.flat(),
   remainingQuotaM3?: number,
+  today?: string,
 ): FieldErrors<TransportPermitFormValues> {
   const errors: FieldErrors<TransportPermitFormValues> = {};
   const checks = (field: Field) => fields.includes(field);
 
   if (checks('permitId') && !values.permitId.trim()) {
-    errors.permitId = 'This field is required.';
+    errors.permitId = 'transportPermit.error.required';
   }
   if (checks('parentFellingPermit') && !values.parentFellingPermit.trim()) {
-    errors.parentFellingPermit = 'This field is required.';
+    errors.parentFellingPermit = 'transportPermit.error.required';
   }
   if (checks('tripOrConsignmentRef') && !values.tripOrConsignmentRef.trim()) {
-    errors.tripOrConsignmentRef = 'This field is required.';
+    errors.tripOrConsignmentRef = 'transportPermit.error.required';
   }
   if (checks('deliveryNoteRef') && !values.deliveryNoteRef.trim()) {
-    errors.deliveryNoteRef = 'Delivery Note reference is required (BR-04).';
+    errors.deliveryNoteRef = 'transportPermit.error.deliveryNote';
   }
   if (checks('scheduledTripsCount') && values.scope === 'PER_CONSIGNMENT') {
     const count = Number(values.scheduledTripsCount);
     if (!values.scheduledTripsCount.trim() || !Number.isInteger(count) || count < 2) {
-      errors.scheduledTripsCount = 'A batch consignment must have at least 2 scheduled trips.';
+      errors.scheduledTripsCount = 'transportPermit.error.trips';
     }
   }
   if (checks('volumeM3')) {
     const volRaw = values.volumeM3.replace(/m³|m3/gi, '').trim();
     const vol = Number(volRaw);
     if (!volRaw) {
-      errors.volumeM3 = 'This field is required.';
+      errors.volumeM3 = 'transportPermit.error.required';
     } else if (!Number.isFinite(vol) || vol <= 0) {
-      errors.volumeM3 = 'Enter a number greater than 0.';
+      errors.volumeM3 = 'transportPermit.error.volume';
     } else if (remainingQuotaM3 !== undefined && vol > remainingQuotaM3) {
-      errors.volumeM3 = `BR-01 Quota Exceeded: ${vol.toFixed(1)} m³ exceeds remaining parent permit quota (${remainingQuotaM3.toFixed(1)} m³).`;
+      errors.volumeM3 = 'transportPermit.error.quota';
     }
   }
   if (checks('vehicleAndRoute') && !values.vehicleAndRoute.trim()) {
-    errors.vehicleAndRoute = 'This field is required.';
+    errors.vehicleAndRoute = 'transportPermit.error.required';
   }
   if (checks('expiryDate') && !values.expiryDate) {
-    errors.expiryDate = 'Expiry date is required (FR-07 / BR-06).';
+    errors.expiryDate = 'transportPermit.error.expiry';
+  } else if (checks('expiryDate') && today && values.expiryDate < today) {
+    errors.expiryDate = 'transportPermit.error.expiryPast';
   }
 
   return errors;
 }
 
-export function firstStepWithError(
-  errors: FieldErrors<TransportPermitFormValues>,
-): number {
+export function firstStepWithError(errors: FieldErrors<TransportPermitFormValues>): number {
   return STEP_FIELDS.findIndex((fields) => fields.some((field) => errors[field]));
 }
 
-export function toTransportPermitInput(
-  values: TransportPermitFormValues,
-): TransportPermitInput {
+export function toTransportPermitInput(values: TransportPermitFormValues): TransportPermitInput {
   const volRaw = values.volumeM3.replace(/m³|m3/gi, '').trim();
   const parsedVol = Number(volRaw);
   const parsedTrips = Number(values.scheduledTripsCount);
   return {
     permitId: values.permitId.trim(),
     scope: values.scope,
-    tripOrConsignmentRef: values.tripOrConsignmentRef.trim() || 'TRP-NEW',
-    deliveryNoteRef: values.deliveryNoteRef.trim() || 'DN-2026-090',
+    tripOrConsignmentRef: values.tripOrConsignmentRef.trim(),
+    deliveryNoteRef: values.deliveryNoteRef.trim(),
     parentFellingPermit: values.parentFellingPermit.trim(),
-    vehicleAndRoute: values.vehicleAndRoute.trim() || 'TBD',
+    vehicleAndRoute: values.vehicleAndRoute.trim(),
     driverName: values.driverName.trim() || undefined,
     volumeM3: Number.isFinite(parsedVol) && parsedVol > 0 ? parsedVol : 0,
     selectedLogIds: values.selectedLogIds.length > 0 ? values.selectedLogIds : undefined,
@@ -95,7 +89,7 @@ export function toTransportPermitInput(
         : values.scope === 'PER_CONSIGNMENT'
           ? 3
           : 1,
-    expiryDate: values.expiryDate || '2026-12-15',
+    expiryDate: values.expiryDate,
     documentName: values.documentName.trim() || undefined,
     issueImmediately: values.issueImmediately,
   };

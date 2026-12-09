@@ -17,7 +17,7 @@ import type {
   SalesLedger,
 } from '@/shared/types/sales-ledger';
 
-const KEY = 'sales-ledger-v1';
+const KEY = 'sales-ledger-v2'; // v2: staff names match the demo accounts
 export const VAT_RATE = 18;
 
 const teak = (m3: number, grade = 'A'): InvoiceLine => ({
@@ -152,7 +152,7 @@ function seed(): SalesLedger {
     lines,
     taxRate: VAT_RATE,
     status: 'ISSUED',
-    createdBy: 'Amali Gunasekara',
+    createdBy: 'Amali Jayasinghe',
     ...extra,
   });
 
@@ -191,7 +191,7 @@ function seed(): SalesLedger {
     method,
     allocations,
     status: 'CLEARED',
-    recordedBy: 'Tharindu Bandara',
+    recordedBy: 'Tharindu Gunawardena',
     recordedAt: at(days, '11:40'),
     ...extra,
   });
@@ -273,7 +273,7 @@ function seed(): SalesLedger {
           driver: 'Sunil Rathnayake',
           status: 'DELIVERED',
           quantityM3: 3,
-          receivedBy: 'K. Fernando',
+          receivedBy: 'Kamal Fernando',
         },
         {
           noteNo: 'DN-2026-0086',
@@ -282,7 +282,7 @@ function seed(): SalesLedger {
           driver: 'Ajith Kumara',
           status: 'DELIVERED',
           quantityM3: 1.8,
-          receivedBy: 'K. Fernando',
+          receivedBy: 'Kamal Fernando',
         },
       ],
     },
@@ -303,7 +303,7 @@ function seed(): SalesLedger {
           driver: 'Ajith Kumara',
           status: 'DELIVERED',
           quantityM3: 7.67,
-          receivedBy: 'D. Fernando',
+          receivedBy: 'Dilshan Fernando',
         },
       ],
     },
@@ -324,12 +324,12 @@ function seed(): SalesLedger {
       description: '12 mahogany planks delivered as 1" × 6" instead of 1" × 8".',
       items: [{ description: 'Mahogany planks 1" × 8"', quantityM3: 0.42, unitPrice: 180_000 }],
       status: 'AWAITING_APPROVAL',
-      assignedTo: 'Amali Gunasekara',
+      assignedTo: 'Amali Jayasinghe',
       inspection: {
         acceptedM3: 0.42,
         condition: 'REGRADE',
         notes: 'Sound timber, wrong cut. Re-grade to 1" × 6" stock.',
-        inspectedBy: 'Dilini Herath',
+        inspectedBy: 'Dilini Fernando',
         inspectedAt: at(-3),
       },
       resolution: {
@@ -337,7 +337,7 @@ function seed(): SalesLedger {
         amount: 89_208,
         creditNoteId: 'cn-012',
         note: 'Full credit for the returned planks.',
-        requestedBy: 'Amali Gunasekara',
+        requestedBy: 'Amali Jayasinghe',
         status: 'PENDING',
       },
       messages: [
@@ -349,7 +349,7 @@ function seed(): SalesLedger {
         },
         {
           at: at(-5),
-          by: 'Amali Gunasekara',
+          by: 'Amali Jayasinghe',
           text: 'Sorry about this. Our truck will collect them on the next delivery.',
           external: true,
         },
@@ -369,7 +369,7 @@ function seed(): SalesLedger {
       description: 'Some teak planks have surface cracks on one end.',
       items: [{ description: 'Teak sawn timber 2" × 6"', quantityM3: 0.3, unitPrice: 250_000 }],
       status: 'INSPECTION',
-      assignedTo: 'Amali Gunasekara',
+      assignedTo: 'Amali Jayasinghe',
       messages: [
         { at: at(-2), by: 'Kamal Fernando', text: 'Photos sent by email. About 10 planks affected.', external: true },
       ],
@@ -388,14 +388,14 @@ function seed(): SalesLedger {
       description: 'Delivery arrived two days after the agreed date.',
       items: [],
       status: 'CLOSED',
-      assignedTo: 'Amali Gunasekara',
+      assignedTo: 'Amali Jayasinghe',
       resolution: {
         type: 'NO_ACTION',
         amount: 0,
         note: 'Apologised; delay was due to a permit check at the checkpoint.',
-        requestedBy: 'Amali Gunasekara',
+        requestedBy: 'Amali Jayasinghe',
         status: 'APPROVED',
-        decidedBy: 'Amali Gunasekara',
+        decidedBy: 'Amali Jayasinghe',
       },
       messages: [],
     },
@@ -415,7 +415,7 @@ function seed(): SalesLedger {
         amount: 89_208,
         reason: 'Return RC-2026-031: wrong size',
         status: 'PENDING',
-        requestedBy: 'Amali Gunasekara',
+        requestedBy: 'Amali Jayasinghe',
         createdAt: at(-3),
       },
       {
@@ -426,8 +426,8 @@ function seed(): SalesLedger {
         amount: 20_000,
         reason: 'Price correction agreed with customer',
         status: 'APPROVED',
-        requestedBy: 'Amali Gunasekara',
-        decidedBy: 'Tharindu Bandara',
+        requestedBy: 'Amali Jayasinghe',
+        decidedBy: 'Tharindu Gunawardena',
         createdAt: at(-20),
       },
     ],
@@ -440,7 +440,7 @@ function seed(): SalesLedger {
         amount: 590_000,
         reason: 'Long-standing customer; INV-0214 payment promised this week.',
         status: 'PENDING',
-        requestedBy: 'Amali Gunasekara',
+        requestedBy: 'Amali Jayasinghe',
         requestedAt: at(-1),
       },
     ],

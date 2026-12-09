@@ -1,55 +1,37 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { addSpecies, getSpecies, updateSpecies } from '../api/species';
-import type {
-  ProtectedSpecies,
-  SpeciesInput,
-  SpeciesStatus,
-} from '../types/species';
+import { listSpeciesWithCounts } from '../api/species';
+import type { ProtectedSpecies } from '../types/species';
 
-export function useSpecies(search: string, status: SpeciesStatus | '') {
+/** The FR-13 list with live tree counts. `reload()` after a change. */
+export function useSpecies() {
   const [species, setSpecies] = useState<ProtectedSpecies[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      setSpecies(await listSpeciesWithCounts());
+      setError(null);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
-    getSpecies({ search, status }).then((data) => {
-      if (active) {
-        setSpecies(data);
-        setLoading(false);
-      }
-    });
+    listSpeciesWithCounts()
+      .then((data) => active && setSpecies(data))
+      .catch((e) => active && setError(e))
+      .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [search, status]);
+  }, []);
 
-  async function refresh() {
-    setSpecies(await getSpecies({ search, status }));
-  }
-
-  /** Both functions return an error message key, or null when the change was saved. */
-  async function add(input: SpeciesInput): Promise<string | null> {
-    try {
-      await addSpecies(input);
-      await refresh();
-      return null;
-    } catch (e) {
-      return e instanceof Error ? e.message : 'common.saveError';
-    }
-  }
-
-  async function update(id: number, input: SpeciesInput): Promise<string | null> {
-    try {
-      await updateSpecies(id, input);
-      await refresh();
-      return null;
-    } catch (e) {
-      return e instanceof Error ? e.message : 'common.saveError';
-    }
-  }
-
-  return { species, loading, add, update };
+  return { species, loading, error, reload };
 }

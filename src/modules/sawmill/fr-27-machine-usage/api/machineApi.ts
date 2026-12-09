@@ -15,7 +15,8 @@ import {
   validateSession,
 } from '../schemas/validate';
 
-const KEY = 'fr27-machine-usage-v1';
+// v2: sessions use the FR-25 orders and their operators.
+const KEY = 'fr27-machine-usage-v2';
 
 type Store = {
   machines: Machine[];
@@ -39,9 +40,9 @@ function seed(): Store {
       { id: 'M-04', name: 'Crosscut 1', type: 'Crosscut', status: 'under-maintenance', hoursThisMonth: 0 },
     ],
     sessions: [
-      { id: 's1', machineId: 'M-01', operator: 'Kamal', orderId: 'PO-0012', startAt: at(0, 8), endAt: at(0, 12), status: 'completed' },
-      { id: 's2', machineId: 'M-03', operator: 'Nimal', orderId: 'PO-0013', startAt: at(0, 8, 30), endAt: null, status: 'running' },
-      { id: 's3', machineId: 'M-02', operator: 'Sunil', orderId: 'PO-0014', startAt: at(0, 9), endAt: at(0, 11), status: 'completed' },
+      { id: 's1', machineId: 'M-01', operator: 'A. Perera', orderId: 'PO-2026-0042', startAt: at(0, 8), endAt: at(0, 12), status: 'completed' },
+      { id: 's2', machineId: 'M-03', operator: 'A. Perera', orderId: 'PO-2026-0042', startAt: at(0, 8, 30), endAt: null, status: 'running' },
+      { id: 's3', machineId: 'M-02', operator: 'S. Fernando', orderId: 'PO-2026-0041', startAt: at(0, 9), endAt: at(0, 11), status: 'completed' },
     ],
     downtime: [
       { id: 'd1', machineId: 'M-01', reason: 'breakdown', planned: false, startAt: at(0, 10), endAt: at(0, 10, 30), notes: '' },
@@ -103,7 +104,7 @@ export async function startSession(
 export async function stopSession(id: string): Promise<MachineSession> {
   const store = read();
   const found = store.sessions.find((s: MachineSession) => s.id === id);
-  if (!found) throw new Error('Session not found.');
+  if (!found) throw new Error('machines.error.sessionNotFound');
 
   const stopped: MachineSession = {
     ...found,
@@ -138,13 +139,13 @@ export function resetDemoData(): void {
 export async function addMachine(input: MachineInput): Promise<Machine> {
   const store = read();
   const name = input.name.trim();
-  if (!name) throw new Error('Enter the machine name.');
+  if (!name) throw new Error('machines.error.nameRequired');
   if (
     store.machines.some(
       (m: Machine) => m.name.toLowerCase() === name.toLowerCase(),
     )
   ) {
-    throw new Error('A machine with this name already exists.');
+    throw new Error('machines.error.duplicate');
   }
 
   const machine: Machine = {

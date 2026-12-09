@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import styles from './Card.module.css';
+import { Icon, type IconName } from './Icon';
 
 /**
  * Content card (cream surface, border, soft shadow).
@@ -8,6 +9,8 @@ import styles from './Card.module.css';
  */
 export interface CardProps {
   title?: ReactNode;
+  /** Small icon tile in front of the title, related to what the card holds. */
+  icon?: IconName;
   subtitle?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
@@ -17,12 +20,17 @@ export interface CardProps {
   as?: 'section' | 'div';
 }
 
-export function Card({ title, subtitle, actions, children, flush, className, as: Tag = 'section' }: CardProps) {
+export function Card({ title, icon, subtitle, actions, children, flush, className, as: Tag = 'section' }: CardProps) {
   return (
     <Tag className={[styles.card, flush && styles.flush, className].filter(Boolean).join(' ')}>
       {(title || actions) && (
         <header className={styles.head}>
-          <div>
+          {icon && (
+            <span className={styles.icon} aria-hidden="true">
+              <Icon name={icon} size={18} />
+            </span>
+          )}
+          <div className={styles.headText}>
             {title && <h2 className={styles.title}>{title}</h2>}
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           </div>

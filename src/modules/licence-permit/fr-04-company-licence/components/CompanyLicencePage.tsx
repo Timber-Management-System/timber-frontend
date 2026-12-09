@@ -1,246 +1,348 @@
+'use client';
 
-"use client";
+import { useState } from 'react';
 
-import { useState } from "react";
+import { PageBody } from '@/shared/components/layout/PageBody';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
+import { Icon } from '@/shared/components/ui/Icon';
+import { RowMenu } from '@/shared/components/ui/RowMenu';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { useUrlParam } from '@/shared/hooks/useUrlParam';
+import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { downloadCsv } from '@/shared/lib/csv';
+import { formatDate } from '@/shared/lib/format';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { useCompanyLicences } from "../hooks/useCompanyLicences";
+import { useCompanyLicences, type StatusFilter } from '../hooks/useCompanyLicences';
+import { LICENCE_TYPES, type CompanyLicence } from '../types/companyLicence';
 
-import { Button } from "@/shared/components/ui/Button";
-import { Icon } from "@/shared/components/ui/Icon";
+import { LicenceDetailDialog } from './LicenceDetailDialog';
+import { LicenceFormDialog, type LicenceFormMode } from './LicenceFormDialog';
+import styles from './CompanyLicence.module.css';
+import { LicenceStatusBadge, daysLeftText } from './LicenceStatusBadge';
 
-import { AddLicenceForm } from "./AddLicenceForm";
-import { ViewLicenceDetails } from "./ViewLicenceDetails";
-import { EditLicenceForm } from "./EditLicenceForm";
-import { LicenceSummaryCards } from "./LicenceSummaryCards";
-import { LicenceFilters } from "./LicenceFilters";
-import { LicenceTable } from "./LicenceTable";
-
-import type {
-  CompanyLicenceFormData,
-} from "../types/companyLicence";
-
-import styles from "./CompanyLicencePage.module.css";
-
+/**
+ * FR-04 Company licences: the licences the company trades, saws and transports under.
+ * The open licence and form live in the address (?licence=…&form=…), so browser Back closes them.
+ * BR-06: an expired licence blocks new permits and transport; BR-09: corrections keep history.
+ */
 export function CompanyLicencePage() {
+  const t = useT();
+  const locale = useLocale();
+  const canAdd = usePermission('licences-permits', 'C');
+  const canEdit = usePermission('licences-permits', 'U');
+  const data = useCompanyLicences();
+  const { filters } = data;
+  const [openId, setOpenId] = useUrlParam('licence');
+  const [form, setForm] = useUrlParam('form');
+  const [notice, setNotice] = useState<string | null>(null);
 
-  // Page states
-  const [showAddForm, setShowAddForm] =
-    useState(false);
+  const open = data.licences.find((l) => l.id === openId);
+  const formMode = (['new', 'correct', 'renew'] as LicenceFormMode[]).find((m) => m === form);
+  const needsAction = data.licences.filter((l) => l.status !== 'active');
 
-  const [selectedLicenceId, setSelectedLicenceId] =
-    useState<string | null>(null);
+  const showStatus = (status: StatusFilter) => filters.setStatus(filters.status === status ? '' : status);
 
-  const [showEditForm, setShowEditForm] =
-    useState(false);
+  function exportCsv() {
+    downloadCsv(
+      'company-licences',
+      [
+        t('licences.field.number'),
+        t('licences.field.type'),
+        t('licences.field.authority'),
+        t('licences.field.issued'),
+        t('licences.field.expires'),
+        t('licences.col.status'),
+        t('licences.col.documents'),
+      ],
+      data.filtered.map((l) => [
+        l.licenceNumber,
+        t(`licences.type.${l.licenceType}`),
+        l.issuingAuthority,
+        formatDate(l.issueDate, locale),
+        formatDate(l.expiryDate, locale),
+        t(`licences.status.${l.status}`),
+        l.documents.length,
+      ]),
+    );
+  }
 
-  // Company licence hook
-  const {
-    licences,
-    filteredLicences,
-    summary,
-    loading,
-    error,
-    search,
-    setSearch,
-    statusFilter,
-    setStatusFilter,
-    resetFilters,
-    addLicence,
-    editLicence,
-    uploadDocument,
-    uploading,
-    saving,
-  } = useCompanyLicences();
-
-  // Find selected licence
-  const selectedLicence = licences.find(
-    (licence) => licence.id === selectedLicenceId
+  const rowMenu = (licence: CompanyLicence) => (
+    <RowMenu
+      label={t('licences.actionsFor', { number: licence.licenceNumber })}
+      items={[
+        { label: t('common.view'), icon: 'eye', onSelect: () => setOpenId(licence.id) },
+        ...(canEdit
+          ? [
+              {
+                label: t('licences.action.renew'),
+                icon: 'refresh' as const,
+                onSelect: () => openForm(licence.id, 'renew'),
+              },
+              {
+                label: t('licences.action.correct'),
+                icon: 'edit' as const,
+                onSelect: () => openForm(licence.id, 'correct'),
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 
-  // Open licence details
-  function handleViewLicence(id: string) {
-    setShowEditForm(false);
-    setSelectedLicenceId(id);
+  function openForm(id: string | null, mode: LicenceFormMode) {
+    if (id && id !== openId) setOpenId(id, { replace: true });
+    setForm(mode);
   }
 
-  // Save new company licence
-  async function handleAddLicence(
-    data: CompanyLicenceFormData
-  ): Promise<boolean> {
-
-    const success = await addLicence(data);
-
-    if (success) {
-      resetFilters();
-      setShowAddForm(false);
-    }
-
-    return success;
-  }
-
-  // Update existing company licence
-  async function handleEditLicence(
-    id: string,
-    data: CompanyLicenceFormData
-  ): Promise<boolean> {
-
-    const success = await editLicence(id, data);
-
-    if (success) {
-      setShowEditForm(false);
-    }
-
-    return success;
-  }
-
-  // Upload supporting document
-  async function handleUploadDocument(
-    file: File
-  ): Promise<boolean> {
-
-    if (!selectedLicenceId || uploading) {
-      return false;
-    }
-
-    return await uploadDocument(
-      selectedLicenceId,
-      file
-    );
-  }
-
-  // Display Add Licence Form
-  if (showAddForm) {
-    return (
-      <div className={styles.container}>
-
-        <AddLicenceForm
-          licences={licences}
-          onSave={handleAddLicence}
-          onCancel={() => setShowAddForm(false)}
-          saving={saving}
-        />
-
-      </div>
-    );
-  }
-
-  // Display Edit Licence Form
-  if (selectedLicence && showEditForm) {
-    return (
-      <div className={styles.container}>
-
-        <EditLicenceForm
-          key={selectedLicence.id}
-          licence={selectedLicence}
-          licences={licences}
-          onSave={handleEditLicence}
-          onCancel={() => setShowEditForm(false)}
-          saving={saving}
-        />
-
-      </div>
-    );
-  }
-
-  // Display View Licence Details
-  if (selectedLicence) {
-    return (
-      <div className={styles.container}>
-
-        <ViewLicenceDetails
-          key={selectedLicence.id}
-          licence={selectedLicence}
-          onBack={() => {
-            setShowEditForm(false);
-            setSelectedLicenceId(null);
-          }}
-          onEdit={() => setShowEditForm(true)}
-          onUploadDocument={handleUploadDocument}
-          uploading={uploading}
-        />
-
-      </div>
-    );
-  }
-
-  // Company Licence Records Page
   return (
-    <div className={styles.container}>
-
-      {/* Page header */}
-      <header className={styles.header}>
-
-        <div>
-          <h1 className={styles.title}>
-            Company licences
-          </h1>
-
-          <p className={styles.description}>
-            Manage company licence records and validity.
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          leftIcon={<Icon name="plus" />}
-          onClick={() => setShowAddForm(true)}
-        >
-          Add licence
-        </Button>
-
-      </header>
-
-      {/* Summary cards component */}
-      <LicenceSummaryCards
-        summary={summary}
+    <PageBody>
+      <PageHeader
+        title={t('licences.title')}
+        description={t('licences.description')}
+        actions={
+          canAdd && (
+            <Button leftIcon={<Icon name="plus" />} onClick={() => openForm(null, 'new')}>
+              {t('licences.action.add')}
+            </Button>
+          )
+        }
       />
 
-      {/* Licence records */}
-      <section className={styles.records}>
+      {!canEdit && (
+        <div className={styles.notice}>
+          <Callout tone="info">{t('licences.readOnly')}</Callout>
+        </div>
+      )}
+      {notice && (
+        <div className={styles.notice} aria-live="polite">
+          <Callout tone="ok">{notice}</Callout>
+        </div>
+      )}
 
-        <h2>Licence records</h2>
+      <StatTiles
+        label={t('ui.summary')}
+        tiles={[
+          {
+            id: 'total',
+            label: t('licences.kpi.total'),
+            value: data.summary.total,
+            icon: 'file',
+            hint: t('licences.kpi.totalHint'),
+            onClick: () => filters.setStatus(''),
+            active: !filters.status,
+          },
+          {
+            id: 'active',
+            label: t('licences.kpi.active'),
+            value: data.summary.active,
+            tone: 'ok',
+            icon: 'check',
+            hint: t('licences.kpi.activeHint'),
+            onClick: () => showStatus('active'),
+            active: filters.status === 'active',
+          },
+          {
+            id: 'soon',
+            label: t('licences.kpi.soon'),
+            value: data.summary.expiringSoon,
+            tone: data.summary.expiringSoon ? 'warn' : 'neutral',
+            icon: 'clock',
+            hint: t('licences.kpi.soonHint'),
+            onClick: () => showStatus('expiring-soon'),
+            active: filters.status === 'expiring-soon',
+          },
+          {
+            id: 'expired',
+            label: t('licences.kpi.expired'),
+            value: data.summary.expired,
+            tone: data.summary.expired ? 'crit' : 'neutral',
+            icon: 'blocked',
+            hint: t('licences.kpi.expiredHint'),
+            onClick: () => showStatus('expired'),
+            active: filters.status === 'expired',
+          },
+        ]}
+      />
 
-        {/* Search and filters component */}
-        <LicenceFilters
-          search={search}
-          statusFilter={statusFilter}
-          onSearchChange={setSearch}
-          onStatusChange={setStatusFilter}
-          onReset={resetFilters}
-        />
-
-        {/* Loading and error states */}
-        {loading ? (
-
-          <p>Loading licence records...</p>
-
-        ) : error === "LOAD_LICENCES_FAILED" ? (
-
-          <p
-            role="alert"
-            className={styles.expiredText}
+      {needsAction.length > 0 && (
+        <div className={styles.notice}>
+          <Callout
+            tone={needsAction.some((l) => l.status === 'expired') ? 'crit' : 'warn'}
+            title={t('licences.attention', { count: needsAction.length })}
           >
-            Unable to load licence records.
-          </p>
+            {needsAction
+              .slice(0, 4)
+              .map((l) => `${l.licenceNumber} · ${daysLeftText(t, l)}`)
+              .join(' · ')}
+          </Callout>
+        </div>
+      )}
 
-        ) : (
+      <FilterBar
+        search={{
+          label: t('common.search'),
+          value: filters.search,
+          onChange: filters.setSearch,
+          placeholder: t('licences.searchHint'),
+        }}
+        activeCount={data.activeFilters}
+        onClear={data.activeFilters || filters.search ? data.clearFilters : undefined}
+        summary={t('ui.showing', { count: data.filtered.length, total: data.licences.length })}
+        actions={
+          <Button
+            variant="secondary"
+            leftIcon={<Icon name="download" />}
+            onClick={exportCsv}
+            disabled={!data.filtered.length}
+          >
+            {t('ui.exportCsv')}
+          </Button>
+        }
+      >
+        <SelectField
+          label={t('licences.col.status')}
+          value={filters.status}
+          onChange={(e) => filters.setStatus(e.target.value as StatusFilter)}
+          options={[
+            { value: '', label: t('licences.allStatuses') },
+            ...(['active', 'expiring-soon', 'expired'] as const).map((s) => ({
+              value: s,
+              label: t(`licences.status.${s}`),
+            })),
+          ]}
+        />
+        <SelectField
+          label={t('licences.field.type')}
+          value={filters.type}
+          onChange={(e) => filters.setType(e.target.value)}
+          options={[
+            { value: '', label: t('licences.allTypes') },
+            ...LICENCE_TYPES.map((v) => ({ value: v, label: t(`licences.type.${v}`) })),
+          ]}
+        />
+        <SelectField
+          label={t('licences.field.authority')}
+          value={filters.authority}
+          onChange={(e) => filters.setAuthority(e.target.value)}
+          options={[
+            { value: '', label: t('licences.allAuthorities') },
+            ...data.authorities.map((a) => ({ value: a, label: a })),
+          ]}
+        />
+      </FilterBar>
 
-          /* Licence table component */
-          <LicenceTable
-            licences={filteredLicences}
-            onView={handleViewLicence}
-          />
+      {data.loadFailed ? (
+        <Callout tone="crit" title={t('common.loadError')}>
+          <Button variant="secondary" size="sm" onClick={() => void data.reload()}>
+            {t('status.error.retry')}
+          </Button>
+        </Callout>
+      ) : data.loading ? (
+        <p role="status">{t('common.loading')}</p>
+      ) : (
+        <DataTable
+          caption={t('licences.title')}
+          minWidth={860}
+          empty={
+            <EmptyState
+              icon="file"
+              title={data.licences.length ? t('ui.noMatch') : t('licences.empty')}
+              text={data.licences.length ? t('ui.noMatchHint') : t('licences.emptyHint')}
+            />
+          }
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t('licences.col.licence')}</th>
+              <th scope="col">{t('licences.field.authority')}</th>
+              <th scope="col">{t('licences.field.issued')}</th>
+              <th scope="col">{t('licences.field.expires')}</th>
+              <th scope="col">{t('licences.col.status')}</th>
+              <th scope="col" className={tableStyles.num}>
+                {t('licences.col.documents')}
+              </th>
+              <th scope="col" className={tableStyles.actions}>
+                <span className="sr-only">{t('common.actions')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.filtered.map((l) => (
+              <tr
+                key={l.id}
+                className={
+                  l.status === 'expired'
+                    ? tableStyles.rowCrit
+                    : l.status === 'expiring-soon'
+                      ? tableStyles.rowWarn
+                      : undefined
+                }
+              >
+                <td>
+                  <button type="button" className={tableStyles.ref} onClick={() => setOpenId(l.id)}>
+                    {l.licenceNumber}
+                  </button>
+                  <span className={tableStyles.sub}>{t(`licences.type.${l.licenceType}`)}</span>
+                </td>
+                <td>{l.issuingAuthority}</td>
+                <td>{formatDate(l.issueDate, locale)}</td>
+                <td>
+                  <span className={tableStyles.strong}>{formatDate(l.expiryDate, locale)}</span>
+                  <span className={tableStyles.sub}>{daysLeftText(t, l)}</span>
+                </td>
+                <td>
+                  <LicenceStatusBadge licence={l} />
+                </td>
+                <td className={tableStyles.num}>{l.documents.length}</td>
+                <td className={tableStyles.actions}>{rowMenu(l)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
 
-        )}
+      <p className={styles.ruleNote}>{t('licences.ruleNote')}</p>
 
-        {/* Record count */}
-        <p className={styles.recordCount}>
-          Showing {filteredLicences.length} of{" "}
-          {summary.total} records
-        </p>
+      {open && !formMode && (
+        <LicenceDetailDialog
+          licence={open}
+          canEdit={canEdit}
+          onClose={() => setOpenId(null)}
+          onCorrect={() => setForm('correct')}
+          onRenew={() => setForm('renew')}
+          onUpload={(file) => data.upload(open.id, file)}
+        />
+      )}
 
-      </section>
-
-    </div>
+      {formMode && (formMode === 'new' ? canAdd : canEdit && open) && (
+        <LicenceFormDialog
+          key={`${formMode}-${open?.id ?? 'new'}`}
+          mode={formMode}
+          licence={formMode === 'new' ? undefined : open}
+          existing={data.licences}
+          onClose={() => setForm(null)}
+          onSave={async (values, reason) => {
+            const result =
+              formMode === 'new'
+                ? await data.add(values)
+                : formMode === 'renew'
+                  ? await data.renew(open!.id, { issueDate: values.issueDate, expiryDate: values.expiryDate }, reason)
+                  : await data.correct(open!.id, values, reason);
+            if (result.ok) {
+              setForm(null);
+              setNotice(t(`licences.saved.${formMode}`, { number: result.licence.licenceNumber }));
+            }
+            return result;
+          }}
+        />
+      )}
+    </PageBody>
   );
 }

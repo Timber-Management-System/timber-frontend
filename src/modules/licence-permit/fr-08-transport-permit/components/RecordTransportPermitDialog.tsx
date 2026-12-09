@@ -10,6 +10,8 @@ import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { Stepper } from '@/shared/components/ui/Stepper';
 import { TextField } from '@/shared/components/ui/TextField';
+import { Icon } from '@/shared/components/ui/Icon';
+import { addDays, companyToday } from '@/shared/lib/dates';
 import { MockApiError } from '@/shared/lib/mock-store';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
@@ -27,13 +29,8 @@ import {
   validateTransportPermit,
   type FieldErrors,
 } from '../schemas/transport-permit.schema';
-import type {
-  PermitScope,
-  TransportPermit,
-  TransportPermitFormValues,
-} from '../types/transport-permit.types';
+import type { PermitScope, TransportPermit, TransportPermitFormValues } from '../types/transport-permit.types';
 
-import { PERMIT_SCOPE_LABEL } from './status';
 import styles from './TransportPermitsPage.module.css';
 
 const FORM_ID = 'fr08-transport-permit-form';
@@ -46,12 +43,18 @@ export interface SavedInfo {
 
 export function RecordTransportPermitDialog({
   permit,
+  actorName,
+  canIssue = false,
   nextPermitNumber,
   nextDeliveryNoteNumber,
   onClose,
   onSaved,
 }: {
   permit?: TransportPermit;
+  /** Signed-in user, written to the permit's history. */
+  actorName: string;
+  /** Approvers may issue the permit straight away instead of sending it for approval. */
+  canIssue?: boolean;
   nextPermitNumber: string;
   nextDeliveryNoteNumber: string;
   onClose: () => void;
@@ -59,14 +62,14 @@ export function RecordTransportPermitDialog({
 }) {
   const t = useT();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const today = companyToday();
 
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<TransportPermitFormValues>({
     permitId: permit?.permitId ?? nextPermitNumber,
     scope: permit?.scope ?? 'PER_TRIP',
-    parentFellingPermit: permit?.parentFellingPermit ?? 'FP-2026-001',
-    tripOrConsignmentRef:
-      permit?.tripOrConsignmentRef ?? (permit?.scope === 'PER_CONSIGNMENT' ? 'CNS-015' : 'TRP-089'),
+    parentFellingPermit: permit?.parentFellingPermit ?? PARENT_FELLING_PERMITS[0].value,
+    tripOrConsignmentRef: permit?.tripOrConsignmentRef ?? '',
     deliveryNoteRef: permit?.deliveryNoteRef ?? nextDeliveryNoteNumber,
     scheduledTripsCount: String(permit?.scheduledTripsCount ?? 3),
     volumeM3: permit?.volumeM3 ? String(permit.volumeM3) : '',
@@ -74,7 +77,7 @@ export function RecordTransportPermitDialog({
     documentName: permit?.documentName ?? '',
     vehicleAndRoute: permit?.vehicleAndRoute ?? '',
     driverName: permit?.driverName ?? '',
-    expiryDate: permit?.expiryDate ?? '2026-12-15',
+    expiryDate: permit?.expiryDate ?? addDays(today, 7),
     issueImmediately: false,
   });
   const [errors, setErrors] = useState<FieldErrors<TransportPermitFormValues>>({});
@@ -82,12 +85,10 @@ export function RecordTransportPermitDialog({
   const [saving, setSaving] = useState<'draft' | 'final' | null>(null);
 
   const isDraft = !permit || permit.status === 'DRAFT';
-  const steps = ['Information', 'Details & QR Logs', 'Review'];
+  const steps = [t('transportPermit.form.step1'), t('transportPermit.form.step2'), t('transportPermit.form.step3')];
 
   const selectedParentPermit = useMemo(
-    () =>
-      PARENT_FELLING_PERMITS.find((p) => p.value === values.parentFellingPermit) ??
-      PARENT_FELLING_PERMITS[0],
+    () => PARENT_FELLING_PERMITS.find((p) => p.value === values.parentFellingPermit) ?? PARENT_FELLING_PERMITS[0],
     [values.parentFellingPermit],
   );
 
@@ -100,47 +101,38 @@ export function RecordTransportPermitDialog({
   const quotaPercentage = Math.min(
     100,
     Math.round(
-      ((selectedParentPermit.totalQuotaM3 -
-        selectedParentPermit.remainingQuotaM3 +
-        typedVolumeNum) /
+      ((selectedParentPermit.totalQuotaM3 - selectedParentPermit.remainingQuotaM3 + typedVolumeNum) /
         selectedParentPermit.totalQuotaM3) *
         100,
     ),
   );
   const quotaOverLimit = typedVolumeNum > selectedParentPermit.remainingQuotaM3;
 
-  const setField =
-    (field: keyof TransportPermitFormValues) =>
-    (e: { target: { value: string } }) => {
-      const nextVal = e.target.value;
-      setValues((prev) => {
-        if (field === 'parentFellingPermit') {
-          return { ...prev, parentFellingPermit: nextVal, selectedLogIds: [] };
-        }
-        return { ...prev, [field]: nextVal };
-      });
-      if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
-      if (apiError) setApiError('');
-    };
-
-  const setScope = (scope: PermitScope) => {
+  const setField = (field: keyof TransportPermitFormValues) => (e: { target: { value: string } }) => {
+    const nextVal = e.target.value;
     setValues((prev) => {
-      const autoRef =
-        !permit && (prev.tripOrConsignmentRef === 'TRP-089' || prev.tripOrConsignmentRef === 'CNS-015')
-          ? scope === 'PER_CONSIGNMENT'
-            ? 'CNS-015'
-            : 'TRP-089'
-          : prev.tripOrConsignmentRef;
-      return { ...prev, scope, tripOrConsignmentRef: autoRef };
+      if (field === 'parentFellingPermit') {
+        return { ...prev, parentFellingPermit: nextVal, selectedLogIds: [] };
+      }
+      return { ...prev, [field]: nextVal };
     });
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+    if (apiError) setApiError('');
   };
+
+  const setScope = (scope: PermitScope) => setValues((prev) => ({ ...prev, scope }));
+  const err = (field: keyof TransportPermitFormValues) =>
+    errors[field]
+      ? t(errors[field]!, {
+          n: selectedParentPermit.remainingQuotaM3.toFixed(1),
+          permit: selectedParentPermit.value,
+        })
+      : undefined;
 
   function toggleQrLog(logId: string, logVol: number) {
     setValues((prev) => {
       const exists = prev.selectedLogIds.includes(logId);
-      const nextLogs = exists
-        ? prev.selectedLogIds.filter((id) => id !== logId)
-        : [...prev.selectedLogIds, logId];
+      const nextLogs = exists ? prev.selectedLogIds.filter((id) => id !== logId) : [...prev.selectedLogIds, logId];
 
       const totalSelectedVol = AVAILABLE_QR_LOGS.filter((l) => nextLogs.includes(l.logId)).reduce(
         (sum, l) => sum + l.volumeM3,
@@ -179,12 +171,13 @@ export function RecordTransportPermitDialog({
     }
   }
 
+  function removeFile() {
+    setValues((prev) => ({ ...prev, documentName: '' }));
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
   function next() {
-    const found = validateTransportPermit(
-      values,
-      STEP_FIELDS[step],
-      selectedParentPermit.remainingQuotaM3,
-    );
+    const found = validateTransportPermit(values, STEP_FIELDS[step], selectedParentPermit.remainingQuotaM3, today);
     setErrors(found);
     if (Object.keys(found).length === 0) setStep((s) => s + 1);
   }
@@ -194,6 +187,7 @@ export function RecordTransportPermitDialog({
       values,
       draft ? DRAFT_FIELDS : undefined,
       draft ? undefined : selectedParentPermit.remainingQuotaM3,
+      draft ? undefined : today,
     );
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -204,15 +198,15 @@ export function RecordTransportPermitDialog({
     setSaving(draft ? 'draft' : 'final');
     setApiError('');
     try {
-      const input = toTransportPermitInput(values);
+      const input = toTransportPermitInput({ ...values, issueImmediately: canIssue && values.issueImmediately });
       const result = permit
-        ? await updateTransportPermit(permit.id, input, { draft })
-        : await createTransportPermit(input, { draft });
+        ? await updateTransportPermit(permit.id, input, { draft }, actorName)
+        : await createTransportPermit(input, { draft }, actorName);
       onSaved(result, { created: !permit, draft });
       onClose();
     } catch (err: unknown) {
       if (err instanceof MockApiError && err.code === 'PERMIT_ID_EXISTS') {
-        setApiError('A transport permit with this Permit ID already exists.');
+        setApiError(t('transportPermit.error.duplicate'));
         setStep(0);
       } else {
         setApiError(t('common.saveError'));
@@ -230,9 +224,9 @@ export function RecordTransportPermitDialog({
 
   const busy = saving !== null;
   const finalLabel = isDraft
-    ? values.issueImmediately
-      ? 'Issue Active Permit'
-      : 'Create record'
+    ? canIssue && values.issueImmediately
+      ? t('transportPermit.form.issue')
+      : t('transportPermit.form.submit')
     : t('common.saveChanges');
 
   return (
@@ -241,9 +235,9 @@ export function RecordTransportPermitDialog({
       onClose={onClose}
       size="lg"
       bodyTone="sections"
-      eyebrow="Licences & permits · FR-08"
-      title={permit ? `Edit ${permit.permitId}` : 'New Transport Permit'}
-      description="Record a per-trip or batch consignment transport permit against an approved felling permit."
+      eyebrow={t('transportPermit.title')}
+      title={permit ? t('transportPermit.form.editTitle', { ref: permit.permitId }) : t('transportPermit.record')}
+      description={t('transportPermit.form.description')}
       subheader={
         <Stepper
           steps={steps}
@@ -277,12 +271,7 @@ export function RecordTransportPermitDialog({
               {t('common.saveDraft')}
             </Button>
           )}
-          <Button
-            type="submit"
-            form={FORM_ID}
-            loading={saving === 'final'}
-            disabled={saving === 'draft'}
-          >
+          <Button type="submit" form={FORM_ID} loading={saving === 'final'} disabled={saving === 'draft'}>
             {step < LAST_STEP ? t('common.continue') : finalLabel}
           </Button>
         </>
@@ -293,62 +282,58 @@ export function RecordTransportPermitDialog({
 
         {step === 0 && (
           <>
-            <FormSection number="01" title="Permit scope (FR-08)" columns={1}>
-              <div className={styles.scopeCards} role="radiogroup" aria-label="Permit Scope">
+            <FormSection number="01" title={t('transportPermit.form.scopeTitle')} columns={1}>
+              <div className={styles.scopeCards} role="radiogroup" aria-label={t('transportPermit.col.scope')}>
                 <button
                   type="button"
                   role="radio"
                   aria-checked={values.scope === 'PER_TRIP'}
-                  className={[
-                    styles.scopeCardBtn,
-                    values.scope === 'PER_TRIP' && styles.scopeCardBtnActive,
-                  ]
+                  className={[styles.scopeCardBtn, values.scope === 'PER_TRIP' && styles.scopeCardBtnActive]
                     .filter(Boolean)
                     .join(' ')}
                   onClick={() => setScope('PER_TRIP')}
                 >
-                  <span className={styles.scopeCardTitle}>Per Trip (Single Vehicle)</span>
-                  <span className={styles.scopeCardDesc}>1 Permit → 1 Vehicle Trip</span>
+                  <Icon name="truck" size={20} />
+                  <span className={styles.scopeCardTitle}>{t('transportPermit.scope.PER_TRIP')}</span>
+                  <span className={styles.scopeCardDesc}>{t('transportPermit.form.perTripHint')}</span>
                 </button>
 
                 <button
                   type="button"
                   role="radio"
                   aria-checked={values.scope === 'PER_CONSIGNMENT'}
-                  className={[
-                    styles.scopeCardBtn,
-                    values.scope === 'PER_CONSIGNMENT' && styles.scopeCardBtnActive,
-                  ]
+                  className={[styles.scopeCardBtn, values.scope === 'PER_CONSIGNMENT' && styles.scopeCardBtnActive]
                     .filter(Boolean)
                     .join(' ')}
                   onClick={() => setScope('PER_CONSIGNMENT')}
                 >
-                  <span className={styles.scopeCardTitle}>Per Consignment (Batch)</span>
-                  <span className={styles.scopeCardDesc}>
-                    1 Permit → Multiple Scheduled Trips
-                  </span>
+                  <Icon name="box" size={20} />
+                  <span className={styles.scopeCardTitle}>{t('transportPermit.scope.PER_CONSIGNMENT')}</span>
+                  <span className={styles.scopeCardDesc}>{t('transportPermit.form.perBatchHint')}</span>
                 </button>
               </div>
             </FormSection>
 
-            <FormSection number="02" title="Permit & quota reference (BR-01 & BR-04)">
+            <FormSection number="02" title={t('transportPermit.form.refTitle')}>
               <TextField
-                label="Transport Permit ID"
-                placeholder="TP-2026-016"
+                label={t('transportPermit.col.permit')}
                 value={values.permitId}
                 onChange={setField('permitId')}
-                error={errors.permitId}
+                error={err('permitId')}
                 inputClassName={styles.mono}
                 readOnly={Boolean(permit)}
                 required
               />
 
               <SelectField
-                label="Parent Felling Permit"
-                options={PARENT_FELLING_PERMITS}
+                label={t('transportPermit.col.parent')}
+                options={PARENT_FELLING_PERMITS.map((p) => ({
+                  value: p.value,
+                  label: `${p.value} · ${p.siteName} (${p.species})`,
+                }))}
                 value={values.parentFellingPermit}
                 onChange={setField('parentFellingPermit')}
-                error={errors.parentFellingPermit}
+                error={err('parentFellingPermit')}
                 required
               />
 
@@ -356,23 +341,19 @@ export function RecordTransportPermitDialog({
                 <div className={styles.quotaMeterBox}>
                   <div className={styles.quotaMeterHeader}>
                     <span>
-                      <strong>{selectedParentPermit.value}</strong> ({selectedParentPermit.siteName}{' '}
-                      · {selectedParentPermit.species})
+                      <strong>{selectedParentPermit.value}</strong> ({selectedParentPermit.siteName} ·{' '}
+                      {selectedParentPermit.species})
                     </span>
                     <span className={styles.mono}>
-                      Remaining Quota:{' '}
-                      <strong>{selectedParentPermit.remainingQuotaM3.toFixed(1)} m³</strong> /{' '}
-                      {selectedParentPermit.totalQuotaM3.toFixed(1)} m³
+                      {t('transportPermit.form.quotaLeft', {
+                        left: selectedParentPermit.remainingQuotaM3.toFixed(1),
+                        total: selectedParentPermit.totalQuotaM3.toFixed(1),
+                      })}
                     </span>
                   </div>
                   <div className={styles.quotaTrack}>
                     <div
-                      className={[
-                        styles.quotaFill,
-                        quotaOverLimit && styles.quotaFillDanger,
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
+                      className={[styles.quotaFill, quotaOverLimit && styles.quotaFillDanger].filter(Boolean).join(' ')}
                       style={{ width: `${quotaPercentage}%` }}
                     />
                   </div>
@@ -380,25 +361,22 @@ export function RecordTransportPermitDialog({
               </FullWidth>
 
               <TextField
-                label={
-                  values.scope === 'PER_TRIP'
-                    ? 'Trip Reference'
-                    : 'Consignment Reference (Batch ID)'
-                }
+                label={t(
+                  values.scope === 'PER_TRIP' ? 'transportPermit.form.tripRef' : 'transportPermit.form.batchRef',
+                )}
                 placeholder={values.scope === 'PER_TRIP' ? 'TRP-089' : 'CNS-015'}
                 value={values.tripOrConsignmentRef}
                 onChange={setField('tripOrConsignmentRef')}
-                error={errors.tripOrConsignmentRef}
+                error={err('tripOrConsignmentRef')}
                 inputClassName={styles.mono}
                 required
               />
 
               <TextField
-                label="Delivery Note Reference (BR-04)"
-                placeholder="DN-2026-090"
+                label={t('transportPermit.col.deliveryNote')}
                 value={values.deliveryNoteRef}
                 onChange={setField('deliveryNoteRef')}
-                error={errors.deliveryNoteRef}
+                error={err('deliveryNoteRef')}
                 inputClassName={styles.mono}
                 required
               />
@@ -406,14 +384,14 @@ export function RecordTransportPermitDialog({
               {values.scope === 'PER_CONSIGNMENT' && (
                 <FullWidth>
                   <TextField
-                    label="Scheduled Trips in Consignment Batch"
+                    label={t('transportPermit.form.trips')}
                     type="number"
                     min={2}
                     max={25}
                     value={values.scheduledTripsCount}
                     onChange={setField('scheduledTripsCount')}
-                    error={errors.scheduledTripsCount}
-                    hint="Number of scheduled vehicle trips covered under this batch transport permit."
+                    error={err('scheduledTripsCount')}
+                    hint={t('transportPermit.form.tripsHint')}
                     inputClassName={styles.mono}
                     required
                   />
@@ -427,23 +405,20 @@ export function RecordTransportPermitDialog({
           <>
             <FormSection
               number="03"
-              title="Traceable QR logs & volume (BR-03 & BR-15 Smalian Under-Bark)"
-              description="Select QR-tagged logs from the parent felling permit to auto-calculate Smalian under-bark volume, or type the volume directly."
+              title={t('transportPermit.form.logsTitle')}
+              description={t('transportPermit.form.logsText')}
               columns={1}
             >
               <div className={styles.qrLogsSelector}>
                 <div className={styles.qrLogsHead}>
                   <span className={styles.fieldLabel}>
-                    Available QR Logs under {values.parentFellingPermit} (
-                    {values.selectedLogIds.length} selected)
+                    {t('transportPermit.form.logsAvailable', {
+                      permit: values.parentFellingPermit,
+                      n: values.selectedLogIds.length,
+                    })}
                   </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleSelectAllLogs}
-                  >
-                    Select all logs
+                  <Button type="button" variant="ghost" size="sm" onClick={handleSelectAllLogs}>
+                    {t('transportPermit.form.selectAll')}
                   </Button>
                 </div>
                 <div className={styles.qrLogsGrid}>
@@ -453,13 +428,9 @@ export function RecordTransportPermitDialog({
                       <button
                         key={log.logId}
                         type="button"
+                        aria-pressed={checked}
                         onClick={() => toggleQrLog(log.logId, log.volumeM3)}
-                        className={[
-                          styles.qrLogChip,
-                          checked && styles.qrLogChipActive,
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
+                        className={[styles.qrLogChip, checked && styles.qrLogChipActive].filter(Boolean).join(' ')}
                       >
                         <span className={styles.mono}>{log.logId}</span>
                         <span className={styles.qrLogMeta}>
@@ -472,54 +443,69 @@ export function RecordTransportPermitDialog({
               </div>
             </FormSection>
 
-            <FormSection number="04" title="Volume, route, validity & document">
+            <FormSection number="04" title={t('transportPermit.form.detailsTitle')}>
               <TextField
-                label="Timber Volume (m³, Smalian Under-Bark)"
+                label={t('transportPermit.col.volume')}
                 placeholder="14.2"
                 inputMode="decimal"
                 value={values.volumeM3}
                 onChange={setField('volumeM3')}
-                error={errors.volumeM3}
-                hint={`Max available on ${selectedParentPermit.value}: ${selectedParentPermit.remainingQuotaM3.toFixed(1)} m³`}
+                error={err('volumeM3')}
+                hint={t('transportPermit.form.volumeHint', {
+                  permit: selectedParentPermit.value,
+                  n: selectedParentPermit.remainingQuotaM3.toFixed(1),
+                })}
                 inputClassName={styles.mono}
                 required
                 autoFocus
               />
 
               <TextField
-                label="Valid Until / Expiry Date (FR-07 / BR-06)"
+                label={t('transportPermit.col.expires')}
                 type="date"
+                min={today}
                 value={values.expiryDate}
                 onChange={setField('expiryDate')}
-                error={errors.expiryDate}
+                error={err('expiryDate')}
                 required
               />
 
               <TextField
-                label="Vehicle & Route"
+                label={t('transportPermit.col.vehicle')}
                 placeholder="WP LD-2210 (Ratnapura → Mill)"
                 value={values.vehicleAndRoute}
                 onChange={setField('vehicleAndRoute')}
-                error={errors.vehicleAndRoute}
+                error={err('vehicleAndRoute')}
                 required
               />
 
               <TextField
-                label="Assigned Driver (Optional)"
-                placeholder="e.g. K. Bandara"
+                label={t('transportPermit.form.driver')}
                 value={values.driverName}
                 onChange={setField('driverName')}
               />
 
               <FullWidth>
                 <div className={styles.uploadGroup}>
-                  <span className={styles.fieldLabel}>Upload Signed Permit Document</span>
+                  <span className={styles.fieldLabel}>{t('transportPermit.form.document')}</span>
                   <div className={styles.uploadRow}>
                     <div className={styles.uploadDisplay}>
                       {values.documentName ? (
-                        <span className={styles.mono}>{values.documentName}</span>
+                        <>
+                          <Icon name="file" size={16} />
+                          <span className={styles.mono}>{values.documentName}</span>
+                          <button
+                            type="button"
+                            className={styles.removeFile}
+                            onClick={removeFile}
+                            aria-label={t('transportPermit.form.removeFile', { name: values.documentName })}
+                            title={t('transportPermit.form.removeFile', { name: values.documentName })}
+                          >
+                            <Icon name="close" size={16} />
+                          </button>
+                        </>
                       ) : (
-                        <span className={styles.uploadPlaceholder}>PDF / PNG / JPEG</span>
+                        <span className={styles.uploadPlaceholder}>{t('transportPermit.form.documentHint')}</span>
                       )}
                     </div>
                     <input
@@ -528,13 +514,18 @@ export function RecordTransportPermitDialog({
                       accept=".pdf,.png,.jpg,.jpeg"
                       className={styles.hiddenFileInput}
                       onChange={handleFileChange}
+                      tabIndex={-1}
+                      aria-hidden="true"
                     />
                     <Button
                       type="button"
                       variant="secondary"
+                      leftIcon={<Icon name="download" />}
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      Upload
+                      {values.documentName
+                        ? t('transportPermit.form.replaceFile')
+                        : t('transportPermit.form.chooseFile')}
                     </Button>
                   </div>
                 </div>
@@ -546,36 +537,33 @@ export function RecordTransportPermitDialog({
         {step === LAST_STEP && (
           <FormSection
             number="05"
-            title="Review & issue transport permit"
-            description="Check the transport permit details below before saving."
+            title={t('transportPermit.form.reviewTitle')}
+            description={t('transportPermit.form.reviewText')}
             columns={1}
           >
             <dl className={styles.details}>
               {[
-                ['Transport Permit ID', values.permitId || '—'],
+                [t('transportPermit.col.permit'), values.permitId || '—'],
                 [
-                  'Permit Scope (FR-08)',
+                  t('transportPermit.col.scope'),
                   values.scope === 'PER_CONSIGNMENT'
-                    ? `Per Consignment (Batch · ${values.scheduledTripsCount} Scheduled Trips)`
-                    : PERMIT_SCOPE_LABEL[values.scope],
+                    ? `${t('transportPermit.scope.PER_CONSIGNMENT')} · ${t('transportPermit.form.tripsCount', { n: values.scheduledTripsCount })}`
+                    : t('transportPermit.scope.PER_TRIP'),
                 ],
-                ['Parent Felling Permit', values.parentFellingPermit || '—'],
-                ['Trip / Consignment Ref', values.tripOrConsignmentRef || '—'],
-                ['Delivery Note Ref (BR-04)', values.deliveryNoteRef || '—'],
+                [t('transportPermit.col.parent'), values.parentFellingPermit || '—'],
+                [t('transportPermit.col.trip'), values.tripOrConsignmentRef || '—'],
+                [t('transportPermit.col.deliveryNote'), values.deliveryNoteRef || '—'],
+                [t('transportPermit.col.volume'), values.volumeM3 ? `${values.volumeM3} m³` : '—'],
                 [
-                  'Timber Volume (BR-15)',
-                  values.volumeM3 ? `${values.volumeM3} m³ (Smalian Under-Bark)` : '—',
-                ],
-                [
-                  'Traceable QR Logs (BR-03)',
+                  t('transportPermit.col.logs'),
                   values.selectedLogIds.length > 0
-                    ? `${values.selectedLogIds.join(', ')} (${values.selectedLogIds.length} logs)`
-                    : 'Auto-assigned from felling permit pool',
+                    ? `${values.selectedLogIds.join(', ')} (${t('transportPermit.logsCount', { n: values.selectedLogIds.length })})`
+                    : t('transportPermit.form.logsAuto'),
                 ],
-                ['Vehicle & Route', values.vehicleAndRoute || '—'],
-                ['Driver', values.driverName || '—'],
-                ['Valid Until (Expiry)', values.expiryDate || '—'],
-                ['Document', values.documentName || '—'],
+                [t('transportPermit.col.vehicle'), values.vehicleAndRoute || '—'],
+                [t('transportPermit.col.driver'), values.driverName || '—'],
+                [t('transportPermit.col.expires'), values.expiryDate || '—'],
+                [t('transportPermit.col.document'), values.documentName || '—'],
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>
@@ -584,15 +572,15 @@ export function RecordTransportPermitDialog({
               ))}
             </dl>
 
-            <div className={styles.issueImmediateBox}>
-              <Checkbox
-                label="Verify quota and issue immediately as Active (skip Pending queue)"
-                checked={values.issueImmediately}
-                onChange={(e) =>
-                  setValues((prev) => ({ ...prev, issueImmediately: e.target.checked }))
-                }
-              />
-            </div>
+            {canIssue && (
+              <div className={styles.issueImmediateBox}>
+                <Checkbox
+                  label={t('transportPermit.form.issueNow')}
+                  checked={values.issueImmediately}
+                  onChange={(e) => setValues((prev) => ({ ...prev, issueImmediately: e.target.checked }))}
+                />
+              </div>
+            )}
           </FormSection>
         )}
       </form>

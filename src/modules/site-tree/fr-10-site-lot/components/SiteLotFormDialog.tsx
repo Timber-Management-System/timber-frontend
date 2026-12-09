@@ -20,7 +20,7 @@ import { TextField } from '@/shared/components/ui/TextField';
 import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { DISTRICTS, PERMITS, createSiteLot, listAllSiteLots, updateSiteLot } from '../api/site-lot.api';
+import { DISTRICTS, createSiteLot, listAllSiteLots, listPermitOptions, updateSiteLot } from '../api/site-lot.api';
 import {
   STEP_FIELDS,
   firstStepWithError,
@@ -53,6 +53,22 @@ export function SiteLotFormDialog({
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<SiteLotFormValues>(() => toFormValues(site ?? null));
   const [errors, setErrors] = useState<SiteLotErrors>({});
+  // Permits come from FR-05; an edited lot keeps its own permit in the list even if it has since expired.
+  const [permits, setPermits] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    listPermitOptions()
+      .then((list) => {
+        if (!cancelled) setPermits(list);
+      })
+      .catch(() => {
+        if (!cancelled) setPermits([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const permitOptions = site?.permit && !permits.includes(site.permit) ? [site.permit, ...permits] : permits;
   // The pin on the map follows the latitude / longitude fields once both hold a valid point.
   const lat = Number(values.latitude);
   const lng = Number(values.longitude);
@@ -256,7 +272,7 @@ export function SiteLotFormDialog({
                 value={values.permit}
                 onChange={(e) => set('permit', e.target.value)}
                 placeholder={t('siteLot.form.selectPermit')}
-                options={PERMITS.map((p) => ({ value: p, label: p }))}
+                options={permitOptions.map((p) => ({ value: p, label: p }))}
               />
               <FullWidth>
                 <TextField

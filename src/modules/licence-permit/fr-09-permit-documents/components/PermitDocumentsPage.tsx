@@ -3,14 +3,22 @@
 /** S-02.7 Permit documents & compliance reports (FR-09, BR-06, BR-09). */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { Card } from '@/shared/components/ui/Card';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
+import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
 import { SelectField } from '@/shared/components/ui/SelectField';
-import { TextField } from '@/shared/components/ui/TextField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { TabPanel, Tabs } from '@/shared/components/ui/Tabs';
+import { useUrlParam } from '@/shared/hooks/useUrlParam';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
 import { formatDate } from '@/shared/lib/format';
@@ -43,14 +51,13 @@ import { DocumentDetailsDialog } from './DocumentDetailsDialog';
 import { GenerateReportDialog } from './GenerateReportDialog';
 import styles from './PermitDocumentsPage.module.css';
 import { STATUSES, STATUS_TONE, UPLOAD_CATEGORIES, categoryKey, statusKey } from './status';
-import { SummaryCards } from './SummaryCards';
 import { UploadDocumentDialog } from './UploadDocumentDialog';
 import { VerifyDocumentDialog } from './VerifyDocumentDialog';
 
 const AREA: Area = 'licences-permits';
-const PAGE_SIZES = [10, 25, 50];
 const NO_FILTERS: DocFilters = { category: 'ALL', status: '', format: '', search: '', onlySlaOverdue: false };
 const TABS: DocFilters['category'][] = ['ALL', ...UPLOAD_CATEGORIES];
+const READINESS: PermitReadinessStatus[] = ['MISSING', 'EXPIRED', 'PENDING', 'COMPLIANT'];
 
 const READINESS_TONE: Record<PermitReadinessStatus, BadgeTone> = {
   COMPLIANT: 'ok',
@@ -63,7 +70,6 @@ type Popup =
   | { kind: 'upload' }
   | { kind: 'replace'; doc: PermitDocument }
   | { kind: 'report' }
-  | { kind: 'view'; doc: PermitDocument; tab: 'preview' | 'details' }
   | { kind: 'verify'; doc: PermitDocument }
   | { kind: 'reject'; doc: PermitDocument }
   | { kind: 'legalHold'; doc: PermitDocument }
@@ -79,13 +85,13 @@ export function PermitDocumentsPage() {
   const { docs, loading, error, replace, reload } = usePermitDocuments();
 
   const [permits, setPermits] = useState<LinkablePermit[]>([]);
-  const [showReadiness, setShowReadiness] = useState(false);
+  const [readinessFilter, setReadinessFilter] = useState<PermitReadinessStatus | 'ALL' | 'ACTION'>('ACTION');
   const [filters, setFilters] = useState<DocFilters>(NO_FILTERS);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState<{ tone: 'ok' | 'crit'; text: string } | null>(null);
-  const [downloading, setDownloading] = useState<string | null>(null);
+  // The open document (and its tab) is in the address, so Back closes it instead of leaving the page.
+  const [viewId, setViewId] = useUrlParam('doc');
+  const [viewTab, setViewTab] = useState<'preview' | 'details'>('preview');
 
   useEffect(() => {
     let cancelled = false;
@@ -94,7 +100,7 @@ export function PermitDocumentsPage() {
         if (!cancelled) setPermits(list);
       })
       .catch(() => {
-        // Non-blocking: readiness strip stays hidden if permits fail to load
+        // Non-blocking: the readiness card stays hidden if permits fail to load
       });
     return () => {
       cancelled = true;
@@ -103,23 +109,32 @@ export function PermitDocumentsPage() {
 
   const summary = useMemo(() => summarize(docs), [docs]);
   const readiness = useMemo(() => computePermitReadiness(permits, docs), [permits, docs]);
-  const compliantCount = readiness.filter((r) => r.status === 'COMPLIANT').length;
-  const filtered = useMemo(() => filterDocuments(docs, filters), [docs, filters]);
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, pages);
-  const rows = filtered.slice((current - 1) * pageSize, current * pageSize);
-  const from = filtered.length === 0 ? 0 : (current - 1) * pageSize + 1;
-  const to = Math.min(current * pageSize, filtered.length);
+  const readinessCount = (s: PermitReadinessStatus) => readiness.filter((r) => r.status === s).length;
+  const needsAction = readiness.filter((r) => r.status !== 'COMPLIANT');
+  const readinessShown =
+    readinessFilter === 'ALL'
+      ? readiness
+      : readinessFilter === 'ACTION'
+        ? needsAction
+        : readiness.filter((r) => r.status === readinessFilter);
+
+  const rows = useMemo(() => filterDocuments(docs, filters), [docs, filters]);
+  const viewing = docs.find((d) => d.id === viewId) ?? null;
 
   const close = () => setPopup(null);
   const open = (next: Popup) => {
     setMessage(null);
     setPopup(next);
   };
-  const setFilter = (patch: Partial<DocFilters>) => {
-    setFilters((f) => ({ ...f, ...patch }));
-    setPage(1);
+  const openDoc = (doc: PermitDocument, tab: 'preview' | 'details') => {
+    setMessage(null);
+    setViewTab(tab);
+    setViewId(doc.id);
   };
+  const setFilter = (patch: Partial<DocFilters>) => setFilters((f) => ({ ...f, ...patch }));
+  const activeFilters = [filters.status, filters.format, filters.search.trim(), filters.onlySlaOverdue].filter(
+    Boolean,
+  ).length;
 
   const saved = (doc: PermitDocument, text: string) => {
     replace(doc);
@@ -144,12 +159,19 @@ export function PermitDocumentsPage() {
   }
 
   async function download(doc: PermitDocument) {
-    setDownloading(doc.id);
     setMessage(null);
     try {
-      const columns = ['docId', 'title', 'file', 'linked', 'linkedNote', 'category', 'status', 'uploaded', 'retainUntil'].map(
-        (k) => t(`permitDocs.csv.${k}`),
-      );
+      const columns = [
+        'docId',
+        'title',
+        'file',
+        'linked',
+        'linkedNote',
+        'category',
+        'status',
+        'uploaded',
+        'retainUntil',
+      ].map((k) => t(`permitDocs.csv.${k}`));
       const result = await downloadComplianceReport(doc, columns, actor);
       const url = URL.createObjectURL(result.blob);
       const a = document.createElement('a');
@@ -160,8 +182,6 @@ export function PermitDocumentsPage() {
       replace(result.doc);
     } catch {
       setMessage({ tone: 'crit', text: t('permitDocs.downloadError') });
-    } finally {
-      setDownloading(null);
     }
   }
 
@@ -176,9 +196,7 @@ export function PermitDocumentsPage() {
   }
 
   function linked(doc: PermitDocument): ReactNode {
-    if (doc.category === 'COMPLIANCE_REPORT') {
-      return t('permitDocs.allActivePermits', { n: doc.linkedCount ?? 0 });
-    }
+    if (doc.category === 'COMPLIANCE_REPORT') return t('permitDocs.allActivePermits', { n: doc.linkedCount ?? 0 });
     return (
       <>
         <span className={styles.mono}>{doc.linkedRef}</span>
@@ -187,74 +205,35 @@ export function PermitDocumentsPage() {
     );
   }
 
-  function rowActions(doc: PermitDocument): ReactNode {
+  function rowActions(doc: PermitDocument): RowMenuItem[] {
     const isOwnUpload = Boolean(user?.fullName && doc.uploadedBy === user.fullName);
-    const view = (
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() => open({ kind: 'view', doc, tab: 'preview' })}
-        aria-label={t('permitDocs.viewDoc', { ref: doc.docId })}
-      >
-        {t('common.view')}
-      </Button>
-    );
-    let second: ReactNode = null;
+    const items: RowMenuItem[] = [
+      { label: t('common.view'), icon: 'eye', onSelect: () => openDoc(doc, 'preview') },
+      { label: t('permitDocs.audit'), icon: 'clipboard', onSelect: () => openDoc(doc, 'details') },
+    ];
     if (doc.status === 'REGULATOR_READY') {
-      second = (
-        <Button
-          variant="secondary"
-          size="sm"
-          loading={downloading === doc.id}
-          onClick={() => void download(doc)}
-          aria-label={t('permitDocs.downloadDoc', { ref: doc.docId })}
-        >
-          {t('permitDocs.download')}
-        </Button>
-      );
-    } else if (doc.status === 'PENDING_REVIEW' && canApprove && !isOwnUpload) {
-      second = (
-        <Button
-          size="sm"
-          onClick={() => open({ kind: 'verify', doc })}
-          aria-label={t('permitDocs.verifyDoc', { ref: doc.docId })}
-        >
-          {t('permitDocs.verify')}
-        </Button>
-      );
-    } else {
-      second = (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => open({ kind: 'view', doc, tab: 'details' })}
-          aria-label={t('permitDocs.auditDoc', { ref: doc.docId })}
-        >
-          {t('permitDocs.audit')}
-        </Button>
-      );
+      items.push({ label: t('permitDocs.download'), icon: 'download', onSelect: () => void download(doc) });
     }
-    return (
-      <div className={styles.rowActions}>
-        {view}
-        {second}
-      </div>
-    );
+    if (doc.status === 'PENDING_REVIEW' && canApprove && !isOwnUpload) {
+      items.push({ label: t('permitDocs.verify'), icon: 'check', onSelect: () => open({ kind: 'verify', doc }) });
+    }
+    return items;
   }
 
+  const by = summary.verifiedByCategory;
+
   return (
-    <div className={styles.page}>
+    <PageBody>
       <PageHeader
-        breadcrumb={[{ label: t('permitDocs.breadcrumb') }, { label: t('permitDocs.navTitle') }]}
         title={t('permitDocs.title')}
         description={t('permitDocs.description', { years: summary.retentionYears })}
         actions={
           canCreate && (
             <>
-              <Button leftIcon={<Icon name="clipboard" />} onClick={() => open({ kind: 'report' })}>
+              <Button variant="secondary" leftIcon={<Icon name="clipboard" />} onClick={() => open({ kind: 'report' })}>
                 {t('permitDocs.generate')}
               </Button>
-              <Button variant="secondary" leftIcon={<Icon name="plus" />} onClick={() => open({ kind: 'upload' })}>
+              <Button leftIcon={<Icon name="plus" />} onClick={() => open({ kind: 'upload' })}>
                 {t('permitDocs.upload.button')}
               </Button>
             </>
@@ -262,231 +241,233 @@ export function PermitDocumentsPage() {
         }
       />
 
-      <SummaryCards summary={summary} loading={loading} />
+      <div className={styles.stack}>
+        {message && (
+          <div aria-live="polite">
+            <Callout tone={message.tone}>{message.text}</Callout>
+          </div>
+        )}
 
-      {readiness.length > 0 && (
-        <section className={styles.readinessBar} aria-label={t('permitDocs.erp.readinessTitle')}>
-          <div className={styles.readinessHead}>
-            <div className={styles.readinessSummary}>
-              <Icon name="shield" size={18} />
-              <strong>{t('permitDocs.erp.readinessTitle')}</strong>
-              <span>
-                {t('permitDocs.erp.readinessStats', {
-                  compliant: compliantCount,
-                  total: readiness.length,
-                })}
-              </span>
+        <StatTiles
+          label={t('permitDocs.cards.label')}
+          tiles={[
+            {
+              id: 'verified',
+              icon: 'file',
+              label: t('permitDocs.cards.verifiedScans'),
+              value: loading ? '–' : summary.verified,
+              hint: t('permitDocs.cards.byCategory', {
+                licences: by.COMPANY_LICENCE,
+                felling: by.FELLING_PERMIT,
+                transport: by.TRANSPORT_PERMIT,
+              }),
+              tone: 'ok',
+            },
+            {
+              id: 'pending',
+              icon: 'clock',
+              label: t('permitDocs.cards.pending'),
+              value: loading ? '–' : summary.pending,
+              hint:
+                summary.overdueSla > 0
+                  ? t('permitDocs.cards.pendingSlaHint', { n: summary.overdueSla })
+                  : t('permitDocs.cards.pendingHint'),
+              tone: summary.overdueSla > 0 ? 'crit' : summary.pending > 0 ? 'warn' : 'ok',
+              onClick: () => setFilter({ status: filters.status === 'PENDING_REVIEW' ? '' : 'PENDING_REVIEW' }),
+              active: filters.status === 'PENDING_REVIEW',
+            },
+            {
+              id: 'reports',
+              icon: 'clipboard',
+              label: t('permitDocs.cards.reports'),
+              value: loading ? '–' : summary.reports,
+              hint: t('permitDocs.cards.reportsHint'),
+            },
+            {
+              id: 'retention',
+              icon: 'lock',
+              label: t('permitDocs.cards.retention'),
+              value: t('permitDocs.cards.years', { n: summary.retentionYears }),
+              hint:
+                summary.legalHolds > 0
+                  ? t('permitDocs.cards.retentionHoldHint', { n: summary.legalHolds })
+                  : t('permitDocs.cards.retentionHint'),
+            },
+          ]}
+        />
+
+        {readiness.length > 0 && (
+          <Card icon="shield" title={t('permitDocs.erp.readinessTitle')} subtitle={t('permitDocs.erp.readinessText')}>
+            <p className={styles.readinessScore}>
+              {t('permitDocs.erp.readinessStats', { compliant: readinessCount('COMPLIANT'), total: readiness.length })}
+            </p>
+            <div className={styles.readinessChips} role="group" aria-label={t('permitDocs.erp.readinessFilter')}>
+              {(['ACTION', ...READINESS, 'ALL'] as const).map((key) => {
+                const n =
+                  key === 'ALL' ? readiness.length : key === 'ACTION' ? needsAction.length : readinessCount(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={readinessFilter === key}
+                    className={`${styles.chip} ${readinessFilter === key ? styles.chipActive : ''}`}
+                    onClick={() => setReadinessFilter(key)}
+                  >
+                    {key === 'ALL' || key === 'ACTION'
+                      ? t(`permitDocs.erp.readinessShow.${key}`)
+                      : t(`permitDocs.erp.readiness.${key}`)}{' '}
+                    ({n})
+                  </button>
+                );
+              })}
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setShowReadiness((s) => !s)}>
-              {showReadiness ? t('permitDocs.erp.hideMatrix') : t('permitDocs.erp.showMatrix')}
-            </Button>
-          </div>
-          {showReadiness && (
-            <ul className={styles.readinessGrid}>
-              {readiness.map(({ permit, status, verifiedCount, pendingCount }) => (
-                <li key={permit.ref} className={styles.readinessItem}>
-                  <div>
-                    <span className={styles.mono}>{permit.ref}</span>
-                    <span className={styles.sub}>{permit.note}</span>
-                  </div>
-                  <div className={styles.readinessRight}>
-                    <span className={styles.sub}>
-                      {t('permitDocs.erp.docCounts', { verified: verifiedCount, pending: pendingCount })}
-                    </span>
-                    <Badge tone={READINESS_TONE[status]}>{t(`permitDocs.erp.readiness.${status}`)}</Badge>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+            {readinessShown.length === 0 ? (
+              <p className={styles.sub}>{t('permitDocs.erp.readinessAllGood')}</p>
+            ) : (
+              <ul className={styles.readinessGrid}>
+                {readinessShown.map(({ permit, status, verifiedCount, pendingCount }) => (
+                  <li key={permit.ref} className={styles.readinessItem}>
+                    <div>
+                      <span className={styles.mono}>{permit.ref}</span>
+                      <span className={styles.sub}>{permit.note}</span>
+                      <span className={styles.sub}>{t(`permitDocs.erp.readinessHint.${status}`)}</span>
+                    </div>
+                    <div className={styles.readinessRight}>
+                      <Badge tone={READINESS_TONE[status]}>{t(`permitDocs.erp.readiness.${status}`)}</Badge>
+                      <span className={styles.sub}>
+                        {t('permitDocs.erp.docCounts', { verified: verifiedCount, pending: pendingCount })}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        )}
 
-      <div aria-live="polite" className={styles.message}>
-        {message && <Callout tone={message.tone}>{message.text}</Callout>}
-      </div>
+        <Tabs<DocFilters['category']>
+          idPrefix="permit-docs"
+          label={t('permitDocs.categoryFilter')}
+          value={filters.category}
+          onChange={(category) => setFilter({ category })}
+          tabs={TABS.map((tab) => ({
+            id: tab,
+            label: t(`permitDocs.tabs.${tab}`),
+            count: tab === 'ALL' ? docs.length : docs.filter((d) => d.category === tab).length,
+          }))}
+        />
 
-      <section className={styles.filterCard} aria-label={t('permitDocs.filters')}>
-        <div className={styles.filterTopRow}>
-          <div className={styles.tabs} role="group" aria-label={t('permitDocs.categoryFilter')}>
-            {TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                className={[styles.tab, filters.category === tab && styles.tabActive].filter(Boolean).join(' ')}
-                aria-pressed={filters.category === tab}
-                onClick={() => setFilter({ category: tab })}
-              >
-                {t(`permitDocs.tabs.${tab}`)}
-              </button>
-            ))}
-          </div>
-          {summary.overdueSla > 0 && (
-            <button
-              type="button"
-              className={[styles.slaPill, filters.onlySlaOverdue && styles.slaPillActive].filter(Boolean).join(' ')}
-              aria-pressed={Boolean(filters.onlySlaOverdue)}
-              onClick={() => setFilter({ onlySlaOverdue: !filters.onlySlaOverdue })}
+        <TabPanel idPrefix="permit-docs" id={filters.category}>
+          <div className={styles.stack}>
+            <FilterBar
+              search={{
+                label: t('common.search'),
+                value: filters.search,
+                onChange: (search) => setFilter({ search }),
+                placeholder: t('permitDocs.searchPlaceholder'),
+              }}
+              activeCount={activeFilters}
+              onClear={activeFilters ? () => setFilters((f) => ({ ...NO_FILTERS, category: f.category })) : undefined}
+              summary={t('ui.showing', { count: rows.length, total: docs.length })}
             >
-              <Icon name="warning" size={14} />
-              <span>{t('permitDocs.erp.slaFilter', { n: summary.overdueSla })}</span>
-            </button>
-          )}
-        </div>
-        <div className={styles.filters} role="search">
-          <SelectField
-            label={t('permitDocs.field.status')}
-            value={filters.status}
-            onChange={(e) => setFilter({ status: e.target.value as DocFilters['status'] })}
-            placeholder={t('permitDocs.allDocuments')}
-            options={STATUSES.map((s) => ({ value: s, label: t(statusKey(s)) }))}
-          />
-          <SelectField
-            label={t('permitDocs.field.docType')}
-            value={filters.format}
-            onChange={(e) => setFilter({ format: e.target.value as DocFilters['format'] })}
-            placeholder={t('permitDocs.allFormats')}
-            options={[
-              { value: 'PDF', label: t('permitDocs.format.PDF') },
-              { value: 'IMAGE', label: t('permitDocs.format.IMAGE') },
-            ]}
-          />
-          <TextField
-            label={t('common.search')}
-            icon="search"
-            type="search"
-            placeholder={t('permitDocs.searchPlaceholder')}
-            value={filters.search}
-            onChange={(e) => setFilter({ search: e.target.value })}
-          />
-        </div>
-      </section>
+              <SelectField
+                label={t('permitDocs.field.status')}
+                value={filters.status}
+                onChange={(e) => setFilter({ status: e.target.value as DocFilters['status'] })}
+                options={[
+                  { value: '', label: t('permitDocs.allDocuments') },
+                  ...STATUSES.map((s) => ({ value: s, label: t(statusKey(s)) })),
+                ]}
+              />
+              <SelectField
+                label={t('permitDocs.field.docType')}
+                value={filters.format}
+                onChange={(e) => setFilter({ format: e.target.value as DocFilters['format'] })}
+                options={[
+                  { value: '', label: t('permitDocs.allFormats') },
+                  { value: 'PDF', label: t('permitDocs.format.PDF') },
+                  { value: 'IMAGE', label: t('permitDocs.format.IMAGE') },
+                ]}
+              />
+              <SelectField
+                label={t('permitDocs.erp.slaLabel')}
+                value={filters.onlySlaOverdue ? 'overdue' : ''}
+                onChange={(e) => setFilter({ onlySlaOverdue: e.target.value === 'overdue' })}
+                options={[
+                  { value: '', label: t('permitDocs.allDocuments') },
+                  { value: 'overdue', label: t('permitDocs.erp.slaFilter', { n: summary.overdueSla }) },
+                ]}
+              />
+            </FilterBar>
 
-      <div className={styles.tableCard}>
-        {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
-        <div className={styles.tableWrap}>
-          <table className={styles.table} aria-busy={loading}>
-            <caption className="sr-only">{t('permitDocs.title')}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t('permitDocs.field.docId')}</th>
-                <th scope="col">{t('permitDocs.field.titleFile')}</th>
-                <th scope="col">{t('permitDocs.field.linked')}</th>
-                <th scope="col">{t('permitDocs.field.category')}</th>
-                <th scope="col">{t('permitDocs.field.uploaded')}</th>
-                <th scope="col">{t('permitDocs.field.retentionStatus')}</th>
-                <th scope="col" className={styles.actionsHead}>
-                  {t('common.actions')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && (
-                <tr>
-                  <td colSpan={7} className={styles.empty}>
-                    {t('common.loading')}
-                  </td>
-                </tr>
-              )}
-              {!loading && !error && rows.length === 0 && (
-                <tr>
-                  <td colSpan={7} className={styles.empty}>
-                    {t('common.noRecords')}
-                  </td>
-                </tr>
-              )}
-              {!loading &&
-                rows.map((doc) => {
-                  const overdue = isSlaOverdue(doc);
-                  return (
-                    <tr key={doc.id}>
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.ref}
-                          onClick={() => open({ kind: 'view', doc, tab: 'preview' })}
-                        >
-                          {doc.docId}
-                        </button>
-                        <span className={styles.sub}>v{doc.version}.0</span>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.fileBtn}
-                          onClick={() => open({ kind: 'view', doc, tab: 'preview' })}
-                        >
+            {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
+            {loading ? (
+              <p role="status">{t('common.loading')}</p>
+            ) : rows.length === 0 ? (
+              <EmptyState
+                icon="file"
+                title={docs.length === 0 ? t('common.noRecords') : t('ui.noMatch')}
+                text={t('ui.noMatchHint')}
+              />
+            ) : (
+              <DataTable caption={t('permitDocs.title')} minWidth={980}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('permitDocs.field.docId')}</th>
+                    <th scope="col">{t('permitDocs.field.titleFile')}</th>
+                    <th scope="col">{t('permitDocs.field.linked')}</th>
+                    <th scope="col">{t('permitDocs.field.category')}</th>
+                    <th scope="col">{t('permitDocs.field.uploaded')}</th>
+                    <th scope="col">{t('permitDocs.field.retentionStatus')}</th>
+                    <th scope="col" className={tableStyles.actions}>
+                      <span className="sr-only">{t('common.actions')}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((doc) => {
+                    const overdue = isSlaOverdue(doc);
+                    return (
+                      <tr key={doc.id} className={overdue ? tableStyles.rowWarn : undefined}>
+                        <td>
+                          <button type="button" className={styles.ref} onClick={() => openDoc(doc, 'preview')}>
+                            {doc.docId}
+                          </button>
+                          <span className={styles.sub}>v{doc.version}.0</span>
+                        </td>
+                        <td>
                           <span className={styles.docTitle}>{doc.title}</span>
                           <span className={styles.sub}>
                             {doc.fileName} ({formatFileSize(doc.fileSize)})
                           </span>
-                        </button>
-                      </td>
-                      <td>{linked(doc)}</td>
-                      <td>
-                        <span className={styles.pill}>{t(categoryKey(doc.category))}</span>
-                      </td>
-                      <td className={styles.nowrap}>
-                        {formatDate(doc.uploadedAt, locale)}
-                        {overdue && <span className={styles.slaSub}>{t('permitDocs.erp.slaOverdue')}</span>}
-                      </td>
-                      <td>
-                        <div className={styles.statusStack}>
-                          <Badge tone={STATUS_TONE[doc.status]}>{t(statusKey(doc.status))}</Badge>
-                          {doc.legalHold?.active && <Badge tone="warn">{t('permitDocs.erp.legalHoldBadge')}</Badge>}
-                          {doc.supersededByDocId && (
-                            <Badge tone="neutral">{t('permitDocs.erp.supersededBadge')}</Badge>
-                          )}
-                        </div>
-                      </td>
-                      <td className={styles.actionsCell}>{rowActions(doc)}</td>
-                    </tr>
-                  );
-                })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className={styles.pager}>
-          <span>{t('permitDocs.showing', { from, to, total: filtered.length })}</span>
-          <div className={styles.pagerEnd}>
-            <label className={styles.pageSize}>
-              <span>{t('permitDocs.rowsPerPage')}</span>
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                {PAGE_SIZES.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <nav className={styles.pages} aria-label={t('common.pagination')}>
-              <Button variant="ghost" size="sm" disabled={current <= 1} onClick={() => setPage(current - 1)}>
-                ‹ {t('common.prev')}
-              </Button>
-              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                <Button
-                  key={p}
-                  variant={p === current ? 'secondary' : 'ghost'}
-                  size="sm"
-                  aria-current={p === current ? 'page' : undefined}
-                  onClick={() => setPage(p)}
-                >
-                  {p}
-                </Button>
-              ))}
-              <Button variant="ghost" size="sm" disabled={current >= pages} onClick={() => setPage(current + 1)}>
-                {t('common.next')} ›
-              </Button>
-            </nav>
+                        </td>
+                        <td>{linked(doc)}</td>
+                        <td>{t(categoryKey(doc.category))}</td>
+                        <td>
+                          {formatDate(doc.uploadedAt, locale)}
+                          <span className={styles.sub}>{doc.uploadedBy}</span>
+                          {overdue && <span className={styles.slaSub}>{t('permitDocs.erp.slaOverdue')}</span>}
+                        </td>
+                        <td>
+                          <div className={styles.statusStack}>
+                            <Badge tone={STATUS_TONE[doc.status]}>{t(statusKey(doc.status))}</Badge>
+                            {doc.legalHold?.active && <Badge tone="warn">{t('permitDocs.erp.legalHoldBadge')}</Badge>}
+                            {doc.supersededByDocId && (
+                              <Badge tone="neutral">{t('permitDocs.erp.supersededBadge')}</Badge>
+                            )}
+                          </div>
+                        </td>
+                        <td className={tableStyles.actions}>
+                          <RowMenu label={t('common.moreActions', { name: doc.docId })} items={rowActions(doc)} />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </DataTable>
+            )}
           </div>
-        </div>
+        </TabPanel>
       </div>
 
       {(popup?.kind === 'upload' || popup?.kind === 'replace') && (
@@ -516,25 +497,24 @@ export function PermitDocumentsPage() {
         />
       )}
 
-      {popup?.kind === 'view' && (
+      {viewing && !popup && (
         <DocumentDetailsDialog
-          doc={popup.doc}
+          key={`${viewing.id}-${viewTab}`}
+          doc={viewing}
           allDocs={docs}
           currentUser={actor.actor}
-          initialTab={popup.tab}
-          onClose={close}
-          onVerify={canApprove ? () => open({ kind: 'verify', doc: popup.doc }) : undefined}
-          onReject={canApprove ? () => open({ kind: 'reject', doc: popup.doc }) : undefined}
-          onReplace={canCreate ? () => open({ kind: 'replace', doc: popup.doc }) : undefined}
-          onToggleLegalHold={canApprove ? () => open({ kind: 'legalHold', doc: popup.doc }) : undefined}
-          onExportAuditPack={
-            popup.doc.category === 'COMPLIANCE_REPORT' ? () => exportAuditPack(popup.doc) : undefined
-          }
+          initialTab={viewTab}
+          onClose={() => setViewId(null)}
+          onVerify={canApprove ? () => open({ kind: 'verify', doc: viewing }) : undefined}
+          onReject={canApprove ? () => open({ kind: 'reject', doc: viewing }) : undefined}
+          onReplace={canCreate ? () => open({ kind: 'replace', doc: viewing }) : undefined}
+          onToggleLegalHold={canApprove ? () => open({ kind: 'legalHold', doc: viewing }) : undefined}
+          onExportAuditPack={viewing.category === 'COMPLIANCE_REPORT' ? () => exportAuditPack(viewing) : undefined}
           onDownload={
-            popup.doc.status === 'REGULATOR_READY'
+            viewing.status === 'REGULATOR_READY'
               ? () => {
-                  close();
-                  void download(popup.doc);
+                  setViewId(null);
+                  void download(viewing);
                 }
               : undefined
           }
@@ -578,6 +558,6 @@ export function PermitDocumentsPage() {
           onConfirm={(reason) => toggleHold(popup.doc, reason)}
         />
       )}
-    </div>
+    </PageBody>
   );
 }

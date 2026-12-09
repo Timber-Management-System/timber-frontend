@@ -48,3 +48,21 @@
   max-width: 100%;
   gap: 8px;
 }
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: var(--tt-green-50);
+  color: var(--tt-green-700);
+}
+
+.headText {
+  /* Grow from a small base so a long subtitle wraps inside the header instead of pushing the
+     text onto its own line under the icon. */
+  flex: 1 1 240px;
+  min-width: 0;
+}

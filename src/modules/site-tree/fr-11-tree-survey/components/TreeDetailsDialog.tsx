@@ -1,13 +1,14 @@
 'use client';
 
 /** FR-11 · view one surveyed tree (read-only), with "Edit tree" while it can still be corrected. */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection } from '@/shared/components/ui/FormSection';
-import { OsmMap } from '@/web-requirements/wr-06-map-view';
+import { Icon } from '@/shared/components/ui/Icon';
+import { DirectionsLink, OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { SurveyTree } from '../types/tree-survey.types';
@@ -19,13 +20,17 @@ export function TreeDetailsDialog({
   tree,
   onClose,
   onEdit,
+  onPrintTag,
 }: {
   tree: SurveyTree;
   onClose: () => void;
   /** Leave out to hide "Edit tree" (no permission, or the tree is locked). */
   onEdit?: () => void;
+  /** Downloads the tree tag PDF; leave out for felled trees. */
+  onPrintTag?: () => Promise<void>;
 }) {
   const t = useT();
+  const [printing, setPrinting] = useState(false);
 
   const rows = (list: [string, ReactNode][]) => (
     <dl className={styles.details}>
@@ -53,7 +58,25 @@ export function TreeDetailsDialog({
           {t('common.close')}
         </Button>
       }
-      footer={onEdit && <Button onClick={onEdit}>{t('treeSurvey.view.edit')}</Button>}
+      footer={
+        <>
+          <DirectionsLink latitude={tree.latitude} longitude={tree.longitude} name={tree.treeId} />
+          {onPrintTag && (
+            <Button
+              variant="secondary"
+              leftIcon={<Icon name="download" />}
+              disabled={printing}
+              onClick={() => {
+                setPrinting(true);
+                void onPrintTag().finally(() => setPrinting(false));
+              }}
+            >
+              {printing ? t('ui.preparingPdf') : t('treeSurvey.printTag')}
+            </Button>
+          )}
+          {onEdit && <Button onClick={onEdit}>{t('treeSurvey.view.edit')}</Button>}
+        </>
+      }
     >
       <FormSection number="01" title={t('treeSurvey.section.tree')} columns={1}>
         {rows([
