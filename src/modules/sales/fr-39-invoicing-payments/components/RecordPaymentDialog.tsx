@@ -9,6 +9,7 @@ import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -173,15 +174,15 @@ export function RecordPaymentDialog({
             {rows.length === 0 ? (
               <p className={styles.muted}>{t('invoicing.noOpenInvoices')}</p>
             ) : (
-              <table className={styles.linesTable}>
+              <DataTable caption={t('invoicing.allocate')} minWidth={480} pageSize={false}>
                 <thead>
                   <tr>
                     <th scope="col">{t('invoicing.field.invoice')}</th>
                     <th scope="col">{t('invoicing.field.due')}</th>
-                    <th scope="col" className={styles.num}>
+                    <th scope="col" className={tableStyles.num}>
                       {t('invoicing.field.balance')}
                     </th>
-                    <th scope="col" className={styles.num}>
+                    <th scope="col" className={tableStyles.num}>
                       {t('invoicing.field.allocate')}
                     </th>
                   </tr>
@@ -189,10 +190,10 @@ export function RecordPaymentDialog({
                 <tbody>
                   {rows.map((r, i) => (
                     <tr key={r.invoice.id}>
-                      <td className={styles.mono}>{r.invoice.number}</td>
+                      <td className={tableStyles.mono}>{r.invoice.number}</td>
                       <td>{formatDate(r.invoice.dueDate, locale)}</td>
-                      <td className={styles.num}>{lkr(r.balance)}</td>
-                      <td className={styles.num}>
+                      <td className={tableStyles.num}>{lkr(r.balance)}</td>
+                      <td className={tableStyles.num}>
                         <input
                           className={styles.amountInput}
                           inputMode="decimal"
@@ -209,7 +210,7 @@ export function RecordPaymentDialog({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataTable>
             )}
             {validAmount && (
               <p className={left < 0 ? styles.fieldError : styles.muted} aria-live="polite">

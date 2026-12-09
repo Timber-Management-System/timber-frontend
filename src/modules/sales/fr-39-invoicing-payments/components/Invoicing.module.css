@@ -49,9 +49,6 @@
 }
 
 /* Invoice lines and allocation tables inside popups and documents */
-.lines {
-  overflow-x: auto;
-}
 
 .linesTable {
   width: 100%;
