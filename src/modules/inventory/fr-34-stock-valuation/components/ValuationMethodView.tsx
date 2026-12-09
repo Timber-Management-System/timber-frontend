@@ -2,6 +2,7 @@
 
 import { PageHeader } from "@/shared/components/layout/PageHeader";
 import { Card } from "@/shared/components/ui/Card";
+import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Button } from "@/shared/components/ui/Button";
 
 import {
@@ -139,20 +140,19 @@ export function ValuationMethodView({
               title="Stock Valuation Records"
               subtitle="Individual batch volumes and their calculated values."
             >
-              <div className={styles.tableWrapper}>
-                <table className={styles.table}>
+              <DataTable caption="Stock Valuation Records" minWidth={720} pageSize={false}>
                   <thead>
                     <tr>
-                      <th>Batch ID</th>
-                      <th>Received Date</th>
-                      <th className={styles.numeric}>Volume</th>
-                      <th className={styles.numeric}>
+                      <th scope="col">Batch ID</th>
+                      <th scope="col">Received Date</th>
+                      <th scope="col" className={tableStyles.num}>Volume</th>
+                      <th scope="col" className={tableStyles.num}>
                         Original Unit Cost / m³
                       </th>
-                      <th className={styles.numeric}>
+                      <th scope="col" className={tableStyles.num}>
                         Weighted Average Cost / m³
                       </th>
-                      <th className={styles.numeric}>
+                      <th scope="col" className={tableStyles.num}>
                         Valued Amount
                       </th>
                     </tr>
@@ -167,19 +167,19 @@ export function ValuationMethodView({
 
                         <td>{batch.receivedDate}</td>
 
-                        <td className={styles.numeric}>
+                        <td className={tableStyles.num}>
                           {batch.volume.toFixed(2)} m³
                         </td>
 
-                        <td className={styles.numeric}>
+                        <td className={tableStyles.num}>
                           {formatCurrency(batch.unitCost)}
                         </td>
 
-                        <td className={styles.numeric}>
+                        <td className={tableStyles.num}>
                           {formatCurrency(weightedAverageCost)}
                         </td>
 
-                        <td className={styles.numeric}>
+                        <td className={tableStyles.num}>
                           <strong>
                             {formatCurrency(
                               batch.weightedAverageValue
@@ -194,29 +194,28 @@ export function ValuationMethodView({
                         <strong>Total Stock</strong>
                       </td>
 
-                      <td className={styles.numeric}>
+                      <td className={tableStyles.num}>
                         <strong>
                           {totalStockVolume.toFixed(2)} m³
                         </strong>
                       </td>
 
-                      <td className={styles.numeric}>—</td>
+                      <td className={tableStyles.num}>—</td>
 
-                      <td className={styles.numeric}>
+                      <td className={tableStyles.num}>
                         <strong>
                           {formatCurrency(weightedAverageCost)}
                         </strong>
                       </td>
 
-                      <td className={styles.numeric}>
+                      <td className={tableStyles.num}>
                         <strong>
                           {formatCurrency(totalWeightedAverageValue)}
                         </strong>
                       </td>
                     </tr>
                   </tbody>
-                </table>
-              </div>
+                </DataTable>
             </Card>
           </section>
         </>
@@ -321,10 +320,7 @@ export function ValuationMethodView({
               title="Stock Valuation Records"
               subtitle="Each batch retains its original unit cost and stock value."
             >
-              <div className={styles.tableWrapper}>
-                <table
-                  className={`${styles.table} ${styles.fifoTable}`}
-                >
+              <DataTable caption="FIFO stock valuation records" minWidth={720} pageSize={false}>
                   <colgroup>
                     <col style={{ width: "17%" }} />
                     <col style={{ width: "20%" }} />
@@ -335,13 +331,13 @@ export function ValuationMethodView({
 
                   <thead>
                     <tr>
-                      <th>Batch ID</th>
-                      <th>Received Date</th>
-                      <th className={styles.numeric}>Volume</th>
-                      <th className={styles.numeric}>
+                      <th scope="col">Batch ID</th>
+                      <th scope="col">Received Date</th>
+                      <th scope="col" className={tableStyles.num}>Volume</th>
+                      <th scope="col" className={tableStyles.num}>
                         Unit Cost / m³
                       </th>
-                      <th className={styles.numeric}>
+                      <th scope="col" className={tableStyles.num}>
                         Total Stock Value
                       </th>
                     </tr>
@@ -356,15 +352,15 @@ export function ValuationMethodView({
 
                         <td>{batch.receivedDate}</td>
 
-                        <td className={styles.numeric}>
+                        <td className={tableStyles.num}>
                           {batch.volume.toFixed(2)} m³
                         </td>
 
-                        <td className={styles.numeric}>
+                        <td className={tableStyles.num}>
                           {formatCurrency(batch.unitCost)}
                         </td>
 
-                        <td className={styles.numeric}>
+                        <td className={tableStyles.num}>
                           <strong>
                             {formatCurrency(batch.totalValue)}
                           </strong>
@@ -377,23 +373,22 @@ export function ValuationMethodView({
                         <strong>Total Stock</strong>
                       </td>
 
-                      <td className={styles.numeric}>
+                      <td className={tableStyles.num}>
                         <strong>
                           {totalStockVolume.toFixed(2)} m³
                         </strong>
                       </td>
 
-                      <td className={styles.numeric}>—</td>
+                      <td className={tableStyles.num}>—</td>
 
-                      <td className={styles.numeric}>
+                      <td className={tableStyles.num}>
                         <strong>
                           {formatCurrency(totalStockValue)}
                         </strong>
                       </td>
                     </tr>
                   </tbody>
-                </table>
-              </div>
+                </DataTable>
             </Card>
           </section>
         </>

@@ -363,101 +363,14 @@
 
 /* TABLE */
 
-.tableWrapper {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--tt-border);
-  border-radius: 10px;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table th {
-  padding: 15px 17px;
-  background: var(--tt-surface-muted);
-  color: var(--tt-text-secondary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-}
-
-.table td {
-  padding: 16px 17px;
-  border-bottom: 1px solid var(--tt-border);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.table tbody tr {
-  transition: background 0.2s ease;
-}
-
-.table tbody tr:hover {
-  background: var(--tt-surface-muted);
-}
-
-.table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.table tbody td strong {
-  font-weight: 700;
-}
-
-.numeric {
-  text-align: right !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.table .totalRow {
-  background: var(--tt-surface-muted);
-}
-
-.table .totalRow:hover {
-  background: var(--tt-surface-muted);
-}
-
-.table .totalRow td {
-  border-top: 1px solid var(--tt-border);
+/* Totals line at the end of a valuation table. */
+.totalRow td {
+  background: var(--tt-surface-header);
+  color: var(--tt-text-primary);
   font-weight: 700;
 }
 
 /* FIFO TABLE COLUMN ALIGNMENT */
-
-.fifoTable {
-  width: 100%;
-  min-width: 850px;
-  table-layout: fixed;
-}
-
-.fifoTable th,
-.fifoTable td {
-  box-sizing: border-box;
-}
-
-.fifoTable th.numeric,
-.fifoTable td.numeric {
-  text-align: right !important;
-}
-
-.fifoTable th:nth-child(3),
-.fifoTable td:nth-child(3) {
-  text-align: right !important;
-  padding-right: 24px;
-}
-
-.fifoTable th:nth-child(4),
-.fifoTable td:nth-child(4),
-.fifoTable th:nth-child(5),
-.fifoTable td:nth-child(5) {
-  text-align: right !important;
-}
 
 /* NOTE */
 
@@ -552,11 +465,6 @@
   .resultItem {
     min-height: 85px;
   }
-
-  .table th,
-  .table td {
-    padding: 13px 12px;
-  }
 }
 
 /* ACCESSIBILITY */
@@ -565,7 +473,6 @@
   .previewItem,
   .resultItem,
   .fifoSummaryItem,
-  .table tbody tr,
   .backArrow {
     transition: none;
   }

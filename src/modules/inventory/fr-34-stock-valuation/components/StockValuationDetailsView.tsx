@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { PageHeader } from "@/shared/components/layout/PageHeader";
 import { Card } from "@/shared/components/ui/Card";
+import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Button } from "@/shared/components/ui/Button";
 
 import type { ValuationMethod } from "./ValuationMethodView";
@@ -139,18 +140,17 @@ export function StockValuationDetailsView({
             />
           </div>
 
-          <div className={styles.tableWrapper}>
-            <table className={styles.table}>
+          <DataTable caption="Stock Valuation Details" minWidth={900}>
               <thead>
                 <tr>
-                  <th>Batch ID</th>
-                  <th>Species</th>
-                  <th>Location</th>
-                  <th>Received Date</th>
-                  <th className={styles.numeric}>Volume</th>
-                  <th className={styles.numeric}>Unit Cost / m³</th>
-                  <th className={styles.numeric}>Total Value</th>
-                  <th>Action</th>
+                  <th scope="col">Batch ID</th>
+                  <th scope="col">Species</th>
+                  <th scope="col">Location</th>
+                  <th scope="col">Received Date</th>
+                  <th scope="col" className={tableStyles.num}>Volume</th>
+                  <th scope="col" className={tableStyles.num}>Unit Cost / m³</th>
+                  <th scope="col" className={tableStyles.num}>Total Value</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
 
@@ -179,15 +179,15 @@ export function StockValuationDetailsView({
 
                       <td>{item.receivedDate}</td>
 
-                      <td className={styles.numeric}>
+                      <td className={tableStyles.num}>
                         {item.volume.toFixed(2)} m³
                       </td>
 
-                      <td className={styles.numeric}>
+                      <td className={tableStyles.num}>
                         {formatCurrency(item.unitCost)}
                       </td>
 
-                      <td className={`${styles.value} ${styles.numeric}`}>
+                      <td className={`${styles.value} ${tableStyles.num}`}>
                         {formatCurrency(batchValue)}
                       </td>
 
@@ -213,8 +213,7 @@ export function StockValuationDetailsView({
                   </tr>
                 )}
               </tbody>
-            </table>
-          </div>
+            </DataTable>
         </div>
       </Card>
 
