@@ -1,218 +1,273 @@
-
 'use client';
 
-import { useState, type FormEvent } from 'react';
+/** FR-14 · Add a replanting job, or update one (progress, survival check) with a reason. */
+import { useEffect, useState, type FormEvent } from 'react';
 
-import { Dialog } from '@/shared/components/ui/Dialog';
-import { FormSection } from '@/shared/components/ui/FormSection';
-import { TextField } from '@/shared/components/ui/TextField';
-import { SelectField } from '@/shared/components/ui/SelectField';
+import { FELLING_TEAMS, listCoordinators } from '@/modules/felling/fr-15-work-orders';
+import { listAllSiteLots, siteLotName, type SiteLot } from '@/modules/site-tree/fr-10-site-lot';
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { Dialog } from '@/shared/components/ui/Dialog';
+import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextAreaField } from '@/shared/components/ui/TextAreaField';
+import { TextField } from '@/shared/components/ui/TextField';
+import { useSession } from '@/shared/lib/auth/SessionProvider';
+import { companyToday } from '@/shared/lib/dates';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import type {
-  ReplantingRecord,
-  ReplantingCreateInput,
-} from '../types/replanting.types';
-
+import { createReplantingRecord, updateReplantingRecord } from '../api/replanting.api';
 import {
-  validateReplantingCreate,
+  REASON_MIN,
+  REPLANT_SPECIES,
+  toFormValues,
+  TREE_MAX,
+  validateReplanting,
   type FieldErrors,
 } from '../schemas/replanting.schema';
+import type { ReplantingFormValues, ReplantingRecord, ReplantingStatus } from '../types/replanting.types';
 
-import {
-  createReplantingRecord,
-  updateReplantingRecord,
-} from '../api/replanting.api';
+import styles from './Replanting.module.css';
+import { REPLANT_STATUSES } from './status';
 
-interface ReplantingFormDialogProps {
-  item?: ReplantingRecord;
-  onClose: () => void;
-  onSaved: (record: ReplantingRecord) => void;
-}
+const FORM_ID = 'replanting-form';
 
 export function ReplantingFormDialog({
   item,
+  felled,
+  planted,
   onClose,
   onSaved,
-}: ReplantingFormDialogProps) {
+}: {
+  item?: ReplantingRecord;
+  /** Trees felled per lot (FR-16). */
+  felled: Record<string, number>;
+  /** Seedlings planted or planned per lot (not cancelled), for the hint. */
+  planted: Record<string, number>;
+  onClose: () => void;
+  onSaved: (saved: ReplantingRecord, created: boolean) => void;
+}) {
   const t = useT();
-
+  const { user } = useSession();
+  const today = companyToday();
+  const [values, setValues] = useState<ReplantingFormValues>(() => toFormValues(item));
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
-  const [errors, setErrors] = useState<FieldErrors<ReplantingCreateInput>>({});
+  const [lots, setLots] = useState<SiteLot[]>([]);
+  const [coordinators, setCoordinators] = useState<string[]>([]);
 
-  const [form, setForm] = useState<ReplantingCreateInput>({
-    plantingDate: item?.plantingDate ?? '',
-    site: item?.site ?? '',
-    species: item?.species ?? '',
-    treeCount: item?.treeCount ?? 0,
-    responsibleTeam: item?.responsibleTeam ?? '',
-    status: item?.status ?? '',
-  });
+  useEffect(() => {
+    let active = true;
+    Promise.all([listAllSiteLots(), listCoordinators()]).then(([l, c]) => {
+      if (!active) return;
+      setLots(l);
+      setCoordinators(c);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  function updateField<K extends keyof ReplantingCreateInput>(
-    field: K,
-    value: ReplantingCreateInput[K],
-  ) {
-    setForm((previous) => ({ ...previous, [field]: value }));
+  const set = (field: keyof ReplantingFormValues) => (e: { target: { value: string } }) => {
+    setValues((v) => ({ ...v, [field]: e.target.value }));
+    if (errors[field]) setErrors((errs) => ({ ...errs, [field]: undefined }));
+  };
+  const err = (field: keyof ReplantingFormValues) =>
+    errors[field] ? t(errors[field] as string, { max: TREE_MAX, min: REASON_MIN }) : undefined;
 
-    setErrors((previous) => ({
-      ...previous,
-      [field]: undefined,
-    }));
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (saving) return;
-
-    const validationErrors = validateReplantingCreate(form);
-    setErrors(validationErrors);
-    setSaveError('');
-
-    if (Object.keys(validationErrors).length > 0) return;
-
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const found = validateReplanting(values, today, Boolean(item));
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    const lot = lots.find((l) => l.id === values.siteLotId);
+    const team = FELLING_TEAMS.find((x) => x.id === values.teamId);
+    const input = {
+      plantingDate: values.plantingDate,
+      siteLotId: values.siteLotId,
+      siteLot: lot ? siteLotName(lot) : (item?.siteLot ?? ''),
+      species: values.species,
+      treeCount: Number(values.treeCount),
+      survivingCount: values.survivingCount.trim() === '' ? null : Number(values.survivingCount),
+      lastCheckDate: values.lastCheckDate || null,
+      teamId: values.teamId,
+      teamName: team?.name ?? '',
+      supervisor: values.supervisor,
+      notes: values.notes.trim(),
+      status: values.status as ReplantingStatus,
+    };
     setSaving(true);
-
+    setFailed(false);
     try {
-      const savedRecord = item
-        ? await updateReplantingRecord(item.id, form)
-        : await createReplantingRecord(form);
-
-      onSaved(savedRecord);
+      const by = user?.fullName ?? '';
+      const saved = item
+        ? await updateReplantingRecord(item.id, input, values.reason, by)
+        : await createReplantingRecord(input, by);
+      onSaved(saved, !item);
+      onClose();
     } catch {
-      setSaveError(t('replanting.form.saveError'));
+      setFailed(true);
       setSaving(false);
     }
   }
 
-  const siteOptions = ['Site A', 'Site B', 'Site C'].map((value) => ({
-    value,
-    label: value,
-  }));
-
-  const speciesOptions = ['Teak', 'Mahogany', 'Pine'].map((value) => ({
-    value,
-    label: value,
-  }));
-
-  const statusOptions = ['Pending', 'In Progress', 'Completed'].map((value) => ({
-    value,
-    label: value,
-  }));
+  const lotFelled = values.siteLotId ? (felled[values.siteLotId] ?? 0) : 0;
+  const lotPlanted = values.siteLotId
+    ? (planted[values.siteLotId] ?? 0) - (item?.siteLotId === values.siteLotId ? item.treeCount : 0)
+    : 0;
+  const statuses = REPLANT_STATUSES.filter((s) => s !== 'CANCELLED');
+  const coordinatorOptions = [...new Set([...coordinators, ...(item ? [item.supervisor] : [])])];
 
   return (
     <Dialog
       open
       onClose={onClose}
-      eyebrow={t('replanting.form.eyebrow')}
-      title={
-        item
-          ? t('replanting.form.editTitle')
-          : t('replanting.form.addTitle')
-      }
-      description={t('replanting.form.description')}
       size="lg"
       bodyTone="sections"
+      eyebrow={t('replanting.module')}
+      title={item ? t('replanting.form.editTitle', { id: item.recordId }) : t('replanting.form.addTitle')}
+      description={t('replanting.form.description')}
       closeLabel={t('common.close')}
-      dismissible
-      closeOnEscape={false}
+      dismissible={!saving}
+      footerStart={
+        <Button variant="ghost" onClick={onClose} disabled={saving}>
+          {t('common.cancel')}
+        </Button>
+      }
       footer={
-        <Button
-          type="submit"
-          form="replanting-form"
-          loading={saving}
-          disabled={saving}
-        >
-          {saving
-            ? t('common.saving')
-            : t('common.save')}
+        <Button type="submit" form={FORM_ID} loading={saving}>
+          {item ? t('common.saveChanges') : t('replanting.add')}
         </Button>
       }
     >
-      <form id="replanting-form" onSubmit={handleSubmit} noValidate>
-        <FormSection
-          number="01"
-          title={t('replanting.form.sectionTitle')}
-          description={t('replanting.form.sectionDescription')}
-          columns={2}
-        >
-          <TextField
-            label={t('replanting.fields.plantingDate')}
-            type="date"
-            value={form.plantingDate}
-            onChange={(e) => updateField('plantingDate', e.target.value)}
-            error={errors.plantingDate ? t(errors.plantingDate) : undefined}
-            required
-          />
+      <form id={FORM_ID} onSubmit={submit} noValidate className={styles.form}>
+        {failed && <Callout tone="crit">{t('replanting.form.saveError')}</Callout>}
 
+        <FormSection number="01" title={t('replanting.section.planting')}>
           <SelectField
             label={t('replanting.fields.site')}
-            options={siteOptions}
+            value={values.siteLotId}
+            onChange={set('siteLotId')}
             placeholder={t('common.select')}
-            value={form.site}
-            onChange={(e) => updateField('site', e.target.value)}
-            error={errors.site ? t(errors.site) : undefined}
-            required
-          />
-
-          <SelectField
-            label={t('replanting.fields.species')}
-            options={speciesOptions}
-            placeholder={t('common.select')}
-            value={form.species}
-            onChange={(e) => updateField('species', e.target.value)}
-            error={errors.species ? t(errors.species) : undefined}
-            required
-          />
-
-          <TextField
-            label={t('replanting.fields.treeCount')}
-            type="number"
-            min="1"
-            placeholder={t('replanting.fields.treeCountPlaceholder')}
-            value={form.treeCount === 0 ? '' : String(form.treeCount)}
-            onChange={(e) =>
-              updateField(
-                'treeCount',
-                e.target.value === '' ? 0 : Number(e.target.value),
-              )
-            }
-            error={errors.treeCount ? t(errors.treeCount) : undefined}
-            required
-          />
-
-          <TextField
-            label={t('replanting.fields.responsibleTeam')}
-            placeholder={t('replanting.fields.responsibleTeamPlaceholder')}
-            value={form.responsibleTeam}
-            onChange={(e) => updateField('responsibleTeam', e.target.value)}
-            error={
-              errors.responsibleTeam
-                ? t(errors.responsibleTeam)
+            options={lots.map((l) => ({ value: l.id, label: siteLotName(l) }))}
+            error={err('siteLotId')}
+            hint={
+              values.siteLotId
+                ? t('replanting.form.lotHint', { felled: lotFelled, planted: Math.max(0, lotPlanted) })
                 : undefined
             }
             required
           />
-
           <SelectField
             label={t('replanting.fields.status')}
-            options={statusOptions}
-            placeholder={t('common.select')}
-            value={form.status}
-            onChange={(e) => updateField('status', e.target.value)}
-            error={errors.status ? t(errors.status) : undefined}
+            value={values.status}
+            onChange={set('status')}
+            options={statuses.map((s) => ({ value: s, label: t(`replanting.status.${s}`) }))}
+            error={err('status')}
             required
+          />
+          <TextField
+            label={t('replanting.fields.plantingDate')}
+            type="date"
+            value={values.plantingDate}
+            onChange={set('plantingDate')}
+            error={err('plantingDate')}
+            hint={t('replanting.form.dateHint')}
+            required
+          />
+          <SelectField
+            label={t('replanting.fields.species')}
+            value={values.species}
+            onChange={set('species')}
+            placeholder={t('common.select')}
+            options={REPLANT_SPECIES.map((s) => ({ value: s, label: s }))}
+            error={err('species')}
+            required
+          />
+          <TextField
+            label={t('replanting.fields.treeCount')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={TREE_MAX}
+            value={values.treeCount}
+            onChange={set('treeCount')}
+            error={err('treeCount')}
+            required
+          />
+          <SelectField
+            label={t('replanting.fields.responsibleTeam')}
+            value={values.teamId}
+            onChange={set('teamId')}
+            placeholder={t('common.select')}
+            options={FELLING_TEAMS.map((x) => ({ value: x.id, label: x.name }))}
+            hint={
+              values.teamId
+                ? t('replanting.form.teamHint', {
+                    leader: FELLING_TEAMS.find((x) => x.id === values.teamId)?.leader ?? '',
+                  })
+                : undefined
+            }
+            error={err('teamId')}
+            required
+          />
+          <SelectField
+            label={t('replanting.fields.supervisor')}
+            value={values.supervisor}
+            onChange={set('supervisor')}
+            placeholder={t('common.select')}
+            options={coordinatorOptions.map((n) => ({ value: n, label: n }))}
+            error={err('supervisor')}
+            required
+          />
+          <FullWidth>
+            <TextAreaField label={t('replanting.fields.notes')} value={values.notes} onChange={set('notes')} rows={2} />
+          </FullWidth>
+        </FormSection>
+
+        <FormSection
+          number="02"
+          title={t('replanting.section.survival')}
+          description={t('replanting.form.survivalHint')}
+        >
+          <TextField
+            label={t('replanting.fields.survivingCount')}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            value={values.survivingCount}
+            onChange={set('survivingCount')}
+            error={err('survivingCount')}
+            disabled={values.status !== 'COMPLETED'}
+          />
+          <TextField
+            label={t('replanting.fields.lastCheckDate')}
+            type="date"
+            value={values.lastCheckDate}
+            onChange={set('lastCheckDate')}
+            error={err('lastCheckDate')}
+            max={today}
+            disabled={values.status !== 'COMPLETED'}
           />
         </FormSection>
 
-        {saveError && (
-          <p role="alert">
-            {saveError}
-          </p>
+        {item && (
+          <FormSection number="03" title={t('replanting.section.reason')} columns={1}>
+            <TextField
+              label={t('replanting.fields.reason')}
+              hint={t('replanting.form.reasonHint', { min: REASON_MIN })}
+              value={values.reason}
+              onChange={set('reason')}
+              error={err('reason')}
+              required
+            />
+          </FormSection>
         )}
+
+        <p className={styles.addedBy}>
+          {t('replanting.form.addedBy', { name: item?.createdBy ?? user?.fullName ?? '' })}
+        </p>
       </form>
     </Dialog>
   );

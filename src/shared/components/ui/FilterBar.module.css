@@ -1,19 +1,103 @@
 .bar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 14px;
 }
 
-.fields {
-  display: grid;
-  grid-template-columns: minmax(220px, 2fr) repeat(auto-fit, minmax(160px, 1fr));
-  align-items: end;
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 12px;
 }
 
 .search {
+  flex: 2 1 260px;
   min-width: 0;
+}
+
+.inline {
+  display: grid;
+  flex: 3 1 340px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  border-color: var(--tt-border-strong);
+}
+
+.toggle:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.toggleActive {
+  border-color: var(--tt-green-500);
+  background: var(--tt-green-50);
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--tt-green-700);
+  color: var(--tt-text-on-primary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.chevron,
+.chevronOpen {
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-subtle);
+}
+
+.panel[hidden] {
+  display: none;
 }
 
 .meta {
@@ -31,6 +115,9 @@
 }
 
 .clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
   border: 0;
   background: none;
@@ -41,13 +128,26 @@
   cursor: pointer;
 }
 
-.clear:focus-visible {
-  outline: 2px solid var(--tt-green-400);
-  outline-offset: 2px;
-}
-
 @media (max-width: 760px) {
-  .fields {
+  .top {
+    align-items: stretch;
+  }
+
+  .search,
+  .inline {
+    flex-basis: 100%;
+  }
+
+  .inline {
     grid-template-columns: 1fr;
+  }
+
+  .toggle {
+    justify-content: center;
+    flex: 1 1 auto;
+  }
+
+  .actions {
+    margin-left: 0;
   }
 }

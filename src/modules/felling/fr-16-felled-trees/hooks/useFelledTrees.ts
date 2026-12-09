@@ -1,34 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+/** FR-16 · loads the felled tree records, with loading and error states. Call reload() after a save. */
+import { useCallback, useEffect, useState } from 'react';
 
 import { listFelledTrees } from '../api/felled-trees.api';
 import type { FelledTree } from '../types/felled-trees.types';
 
-// Load felled tree records and manage loading and error states.
 export function useFelledTrees() {
-  const [items, setItems] = useState<FelledTree[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
+  const [version, setVersion] = useState(0);
+  const [state, setState] = useState<{ items: FelledTree[]; error: unknown } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-
     listFelledTrees()
-      .then((data) => {
-        if (!cancelled) setItems(data);
+      .then((items) => {
+        if (!cancelled) setState({ items, error: null });
       })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(err);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+      .catch((error: unknown) => {
+        if (!cancelled) setState({ items: [], error });
       });
-
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [version]);
 
-  return { items, loading, error, setItems };
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  return { items: state?.items ?? [], loading: state === null, error: state?.error ?? null, reload };
 }

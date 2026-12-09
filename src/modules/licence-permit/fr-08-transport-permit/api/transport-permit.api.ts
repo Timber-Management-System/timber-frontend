@@ -1,4 +1,5 @@
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { addDays, companyToday, diffDays } from '@/shared/lib/dates';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 
 import { isEditable } from '../components/status';
@@ -11,12 +12,13 @@ import type {
 } from '../types/transport-permit.types';
 
 const ENDPOINT = '/licence-permit/transport-permits';
-const MOCK_KEY = 'fr08-transport-permits-v3';
+const MOCK_KEY = 'fr08-transport-permits-v4';
 
 export interface SaveOptions {
   draft: boolean;
 }
 
+/** Quota figures match the FR-05 permits and FR-06 quota tracking sample data. */
 export const PARENT_FELLING_PERMITS: ParentFellingPermitOption[] = [
   {
     value: 'FP-2026-001',
@@ -44,11 +46,11 @@ export const PARENT_FELLING_PERMITS: ParentFellingPermitOption[] = [
   },
   {
     value: 'FP-2026-004',
-    label: 'FP-2026-004 · Matara Lowland (Nadun · 65.0 m³ quota left)',
+    label: 'FP-2026-004 · Matara Lowland (Nadun · 85.0 m³ quota left)',
     siteName: 'Matara Lowland Reserve',
     species: 'Nadun',
     totalQuotaM3: 85.0,
-    remainingQuotaM3: 65.0,
+    remainingQuotaM3: 85.0,
   },
 ];
 
@@ -59,10 +61,38 @@ export const AVAILABLE_QR_LOGS: TraceableQrLog[] = [
   { logId: 'LOG-1080', parentPermitId: 'FP-2026-001', species: 'Teak', lengthM: 4.8, diameterCm: 55, volumeM3: 3.3 },
   { logId: 'LOG-1081', parentPermitId: 'FP-2026-001', species: 'Teak', lengthM: 4.6, diameterCm: 50, volumeM3: 2.6 },
   { logId: 'LOG-1082', parentPermitId: 'FP-2026-001', species: 'Teak', lengthM: 3.9, diameterCm: 44, volumeM3: 1.9 },
-  { logId: 'LOG-1083', parentPermitId: 'FP-2026-002', species: 'Mahogany', lengthM: 5.0, diameterCm: 56, volumeM3: 3.6 },
-  { logId: 'LOG-1084', parentPermitId: 'FP-2026-002', species: 'Mahogany', lengthM: 4.8, diameterCm: 54, volumeM3: 3.2 },
-  { logId: 'LOG-1085', parentPermitId: 'FP-2026-002', species: 'Mahogany', lengthM: 4.4, diameterCm: 50, volumeM3: 2.7 },
-  { logId: 'LOG-1086', parentPermitId: 'FP-2026-002', species: 'Mahogany', lengthM: 5.2, diameterCm: 58, volumeM3: 4.1 },
+  {
+    logId: 'LOG-1083',
+    parentPermitId: 'FP-2026-002',
+    species: 'Mahogany',
+    lengthM: 5.0,
+    diameterCm: 56,
+    volumeM3: 3.6,
+  },
+  {
+    logId: 'LOG-1084',
+    parentPermitId: 'FP-2026-002',
+    species: 'Mahogany',
+    lengthM: 4.8,
+    diameterCm: 54,
+    volumeM3: 3.2,
+  },
+  {
+    logId: 'LOG-1085',
+    parentPermitId: 'FP-2026-002',
+    species: 'Mahogany',
+    lengthM: 4.4,
+    diameterCm: 50,
+    volumeM3: 2.7,
+  },
+  {
+    logId: 'LOG-1086',
+    parentPermitId: 'FP-2026-002',
+    species: 'Mahogany',
+    lengthM: 5.2,
+    diameterCm: 58,
+    volumeM3: 4.1,
+  },
   { logId: 'LOG-1087', parentPermitId: 'FP-2026-003', species: 'Hora', lengthM: 4.3, diameterCm: 49, volumeM3: 2.5 },
   { logId: 'LOG-1088', parentPermitId: 'FP-2026-003', species: 'Hora', lengthM: 4.6, diameterCm: 51, volumeM3: 2.9 },
   { logId: 'LOG-1089', parentPermitId: 'FP-2026-003', species: 'Hora', lengthM: 4.1, diameterCm: 47, volumeM3: 2.2 },
@@ -71,27 +101,43 @@ export const AVAILABLE_QR_LOGS: TraceableQrLog[] = [
   { logId: 'LOG-1092', parentPermitId: 'FP-2026-004', species: 'Nadun', lengthM: 4.9, diameterCm: 55, volumeM3: 3.5 },
 ];
 
+/** Audit times are stored as ISO date-times and formatted on screen in the user's date format. */
 function formatTimestamp(now = new Date()): string {
-  return (
-    now.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }) +
-    ' ' +
-    now.toTimeString().slice(0, 5)
-  );
+  return now.toISOString();
 }
 
-function computeHoursUntilExpiry(expiryDate: string): number {
-  const target = new Date(`${expiryDate}T23:59:59`);
-  const now = new Date('2026-11-29T12:00:00');
-  const diffMs = target.getTime() - now.getTime();
-  return Math.max(0, Math.round(diffMs / (1000 * 60 * 60)));
+/** Hours until the end of the expiry day in Sri Lanka time (0 once it has passed). */
+function computeHoursUntilExpiry(expiryDate: string, now = new Date()): number {
+  const target = new Date(`${expiryDate}T23:59:59+05:30`);
+  return Math.max(0, Math.round((target.getTime() - now.getTime()) / (1000 * 60 * 60)));
+}
+
+/**
+ * BR-06: a permit past its expiry date can no longer be used. The server does this; the mock
+ * works it out when the list is read, so the sample data stays current on any day.
+ */
+function withLiveStatus(p: TransportPermit, today = companyToday()): TransportPermit {
+  const expiresInHours = computeHoursUntilExpiry(p.expiryDate);
+  const lapsed = today > p.expiryDate && (p.status === 'ACTIVE' || p.status === 'PENDING' || p.status === 'IN_TRANSIT');
+  return { ...p, expiresInHours, status: lapsed ? 'EXPIRED' : p.status };
+}
+
+/** The sample data was written for 29 Nov 2026; move every date so it is as old relative to today. */
+const SEED_ANCHOR = '2026-11-29';
+function shiftSeed(rows: TransportPermit[]): TransportPermit[] {
+  const shift = diffDays(SEED_ANCHOR, companyToday());
+  const day = (iso: string) => addDays(iso.slice(0, 10), shift) + iso.slice(10);
+  return rows.map((p) => ({
+    ...p,
+    issuedDate: day(p.issuedDate),
+    expiryDate: day(p.expiryDate),
+    updatedAt: day(p.updatedAt),
+    auditTrail: p.auditTrail.map((a) => ({ ...a, timestamp: day(a.timestamp) })),
+  }));
 }
 
 function seed(): TransportPermit[] {
-  return [
+  return shiftSeed([
     {
       id: 'tp-1',
       permitId: 'TP-2026-014',
@@ -115,8 +161,8 @@ function seed(): TransportPermit[] {
       auditTrail: [
         {
           id: 'aud-1',
-          timestamp: '12 Nov 2026 09:15',
-          actor: 'S. Silva (Compliance)',
+          timestamp: '2026-11-12T09:15:00+05:30',
+          actor: 'Nimal Perera',
           action: 'issued Per Trip permit against FP-2026-001.',
         },
       ],
@@ -145,14 +191,14 @@ function seed(): TransportPermit[] {
       auditTrail: [
         {
           id: 'aud-2',
-          timestamp: '15 Nov 2026 10:40',
-          actor: 'N. Perera (Compliance)',
+          timestamp: '2026-11-15T10:40:00+05:30',
+          actor: 'Nimal Perera',
           action: 'issued Per Consignment (Batch · 3 scheduled trips) permit against FP-2026-002.',
         },
         {
           id: 'aud-2b',
-          timestamp: '22 Nov 2026 16:10',
-          actor: 'R. Fernando (Transport)',
+          timestamp: '2026-11-22T16:10:00+05:30',
+          actor: 'Saman Kumara',
           action: 'completed 2 of 3 scheduled batch trips under CNS-014.',
         },
       ],
@@ -180,14 +226,14 @@ function seed(): TransportPermit[] {
       auditTrail: [
         {
           id: 'aud-3',
-          timestamp: '10 Nov 2026 08:20',
-          actor: 'S. Silva (Compliance)',
+          timestamp: '2026-11-10T08:20:00+05:30',
+          actor: 'Nimal Perera',
           action: 'issued Per Trip permit against FP-2026-001.',
         },
         {
           id: 'aud-3b',
-          timestamp: '28 Nov 2026 14:00',
-          actor: 'FR-07 Expiry Monitor',
+          timestamp: '2026-11-28T14:00:00+05:30',
+          actor: 'Expiry monitor (FR-07)',
           action: '48h threshold notification triggered (Expiring within 48 hours).',
         },
       ],
@@ -215,13 +261,13 @@ function seed(): TransportPermit[] {
       auditTrail: [
         {
           id: 'aud-4',
-          timestamp: '20 Oct 2026 11:05',
-          actor: 'S. Silva (Compliance)',
+          timestamp: '2026-10-20T11:05:00+05:30',
+          actor: 'Nimal Perera',
           action: 'issued Per Trip permit against FP-2026-003.',
         },
         {
           id: 'aud-4b',
-          timestamp: '18 Nov 2026 23:59',
+          timestamp: '2026-11-18T23:59:00+05:30',
           actor: 'BR-06 Auto-Lock',
           action: 'Permit expired — dispatch & trip start automatically blocked.',
         },
@@ -250,8 +296,8 @@ function seed(): TransportPermit[] {
       auditTrail: [
         {
           id: 'aud-5',
-          timestamp: '05 Nov 2026 15:30',
-          actor: 'N. Perera (Compliance)',
+          timestamp: '2026-11-05T15:30:00+05:30',
+          actor: 'Nimal Perera',
           action: 'issued Per Consignment (Batch · 4 scheduled trips) permit against FP-2026-004.',
         },
       ],
@@ -279,14 +325,14 @@ function seed(): TransportPermit[] {
       auditTrail: [
         {
           id: 'aud-6',
-          timestamp: '08 Nov 2026 09:45',
-          actor: 'S. Silva (Compliance)',
+          timestamp: '2026-11-08T09:45:00+05:30',
+          actor: 'Nimal Perera',
           action: 'submitted Per Trip permit against FP-2026-002 for review.',
         },
       ],
       updatedAt: '2026-11-08T09:45:00Z',
     },
-  ];
+  ]);
 }
 
 const readPermits = () => readMock(MOCK_KEY, seed);
@@ -294,13 +340,14 @@ const readPermits = () => readMock(MOCK_KEY, seed);
 export async function listTransportPermits(): Promise<TransportPermit[]> {
   if (!USE_MOCK_API) return api.get<TransportPermit[]>(ENDPOINT);
   await mockDelay(200);
-  return readPermits();
+  const today = companyToday();
+  return readPermits().map((p) => withLiveStatus(p, today));
 }
 
 export async function createTransportPermit(
   input: TransportPermitInput,
   options: SaveOptions = { draft: false },
-  actorName = 'S. Silva (Compliance)',
+  actorName = 'Nimal Perera',
 ): Promise<TransportPermit> {
   if (!USE_MOCK_API) {
     return api.post<TransportPermit>(ENDPOINT, { ...input, draft: options.draft });
@@ -350,15 +397,14 @@ export async function createTransportPermit(
     qrLogCount,
     selectedLogIds: input.selectedLogIds,
     traceableLogsSummary,
-    scheduledTripsCount: input.scope === 'PER_CONSIGNMENT' ? input.scheduledTripsCount ?? 3 : 1,
+    scheduledTripsCount: input.scope === 'PER_CONSIGNMENT' ? (input.scheduledTripsCount ?? 3) : 1,
     completedTripsCount: 0,
     documentName: input.documentName,
     issuedDate: now.toISOString().slice(0, 10),
     expiryDate: input.expiryDate,
     expiresInHours,
     status,
-    decisionReason:
-      status === 'ACTIVE' ? `Quota verified against ${input.parentFellingPermit}` : undefined,
+    decisionReason: status === 'ACTIVE' ? `Quota verified against ${input.parentFellingPermit}` : undefined,
     auditTrail: [
       {
         id: `aud-${Date.now()}`,
@@ -382,7 +428,7 @@ export async function updateTransportPermit(
   id: string,
   input: TransportPermitInput,
   options: SaveOptions = { draft: false },
-  actorName = 'S. Silva (Compliance)',
+  actorName = 'Nimal Perera',
 ): Promise<TransportPermit> {
   if (!USE_MOCK_API) {
     return api.put<TransportPermit>(`${ENDPOINT}/${id}`, { ...input, draft: options.draft });
@@ -449,7 +495,7 @@ export async function decideTransportPermit(
   id: string,
   decision: TransportPermitDecision,
   reason: string,
-  actorName = 'S. Silva (Compliance)',
+  actorName = 'Nimal Perera',
 ): Promise<TransportPermit> {
   if (!USE_MOCK_API) {
     const action = decision === 'ACTIVE' ? 'approve' : 'reject';
@@ -490,10 +536,7 @@ export async function decideTransportPermit(
   return updated;
 }
 
-export async function dispatchTransportPermitTrip(
-  id: string,
-  actorName = 'R. Fernando (Transport)',
-): Promise<TransportPermit> {
+export async function dispatchTransportPermitTrip(id: string, actorName = 'Saman Kumara'): Promise<TransportPermit> {
   if (!USE_MOCK_API) {
     return api.post<TransportPermit>(`${ENDPOINT}/${id}/dispatch`);
   }
@@ -538,7 +581,7 @@ export async function logTransportPermitAdjustment(
   id: string,
   adjustmentReason: string,
   adjustedVolumeM3?: number,
-  actorName = 'S. Silva (Compliance)',
+  actorName = 'Nimal Perera',
 ): Promise<TransportPermit> {
   if (!USE_MOCK_API) {
     return api.post<TransportPermit>(`${ENDPOINT}/${id}/adjustments`, {

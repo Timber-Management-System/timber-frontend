@@ -1,56 +1,37 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { approveTree, getTrees, rejectTree } from '../api/trees';
-import type { Tree, TreeFilters } from '../types/tree';
+import { getTrees } from '../api/trees';
+import type { Tree } from '../types/tree';
 
-export function useTrees(filters: TreeFilters) {
+/** The FR-12 queue. `reload()` after a decision. */
+export function useTrees() {
   const [trees, setTrees] = useState<Tree[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      setTrees(await getTrees());
+      setError(null);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
-    getTrees(filters).then((data) => {
-      if (active) {
-        setTrees(data);
-        setLoading(false);
-      }
-    });
+    getTrees()
+      .then((data) => active && setTrees(data))
+      .catch((e) => active && setError(e))
+      .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [filters]);
+  }, []);
 
-  async function refresh() {
-    setTrees(await getTrees(filters));
-  }
-
-  /** Returns true when the change was saved. */
-  async function approve(id: number): Promise<boolean> {
-    try {
-      setError(null);
-      await approveTree(id);
-      await refresh();
-      return true;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'common.saveError');
-      return false;
-    }
-  }
-
-  async function reject(id: number, reason: string): Promise<boolean> {
-    try {
-      setError(null);
-      await rejectTree(id, reason);
-      await refresh();
-      return true;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'common.saveError');
-      return false;
-    }
-  }
-
-  return { trees, loading, error, approve, reject };
+  return { trees, loading, error, reload };
 }

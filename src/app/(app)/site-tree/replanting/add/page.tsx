@@ -1,5 +1,6 @@
-import { AddReplantingRecordForm } from '@/modules/site-tree/fr-14-replanting/components/AddReplantingRecordForm';
+import { redirect } from 'next/navigation';
 
+/** Old link: the form is a dialog on the list now. */
 export default function Page() {
-  return <AddReplantingRecordForm />;
+  redirect('/site-tree/replanting?form=new');
 }

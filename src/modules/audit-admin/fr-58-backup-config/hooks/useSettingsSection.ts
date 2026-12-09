@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchSettings, saveSettings } from '../api/backupConfigApi';
 import { errorCodeOf, type BackupErrorCode, type SettingsSection, type SystemSettings } from '../types/backupConfig';
+import { applySystemSettings } from '@/shared/lib/system-settings';
 
 export function useSettingsSection<S extends SettingsSection>(section: S) {
   type Value = SystemSettings[S];
@@ -39,6 +40,8 @@ export function useSettingsSection<S extends SettingsSection>(section: S) {
 
       try {
         const saved = await saveSettings(section, next);
+        // The date format (and later other company settings) applies to everyone straight away.
+        if (section === 'general') applySystemSettings(saved as { dateFormat?: string });
         setResult({ key: reloads, value: saved });
         return true;
       } catch (error) {

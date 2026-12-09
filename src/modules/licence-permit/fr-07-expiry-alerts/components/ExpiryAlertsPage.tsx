@@ -1,389 +1,521 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useMemo, useRef, useState } from 'react';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
-import { Button } from '@/shared/components/ui/Button';
+import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
-import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
+import { Meter } from '@/shared/components/ui/Meter';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { TabPanel, Tabs } from '@/shared/components/ui/Tabs';
+import { useUrlParam } from '@/shared/hooks/useUrlParam';
 import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
+import { downloadCsv } from '@/shared/lib/csv';
 import { companyToday } from '@/shared/lib/dates';
 import { formatDate } from '@/shared/lib/format';
-import { useLocale } from '@/web-requirements/wr-08-multi-language';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { useExpiryAlerts } from '../hooks/useExpiryAlerts';
-import type { ExpiryAlert } from '../types/expiry.types';
+import type { AlertThreshold, ExpiringDocument, ExpiryAlert, ExpiryDocumentKind } from '../types/expiry.types';
 import { daysRemaining, summarizeExpiry, thresholdFor } from '../utils/expiry';
-import {
-  daysText,
-  KIND_LABEL,
-  NOTIFICATION_LABEL,
-  NOTIFICATION_TONE,
-  SEVERITY_LABEL,
-  SEVERITY_TONE,
-  thresholdLabel,
-} from '../utils/labels';
+import { daysText, KIND_ICON, NOTIFICATION_TONE, recordHref, SEVERITY_TONE } from '../utils/labels';
 
 import { AlertDetailDialog } from './AlertDetailDialog';
 import styles from './ExpiryAlerts.module.css';
 
-type View = 'documents' | 'history';
-type BandFilter = 'ALL' | '7' | '14' | '30' | 'EXPIRED';
-const PAGE_SIZE = 8;
+type View = 'board' | 'history';
+type Band = 'EXPIRED' | '7' | '14' | '30';
+const BANDS: Band[] = ['EXPIRED', '7', '14', '30'];
+const KINDS: ExpiryDocumentKind[] = ['COMPANY_LICENCE', 'FELLING_PERMIT', 'TRANSPORT_PERMIT'];
+const BAND_TONE: Record<Band, 'crit' | 'warn' | 'neutral'> = {
+  EXPIRED: 'crit',
+  '7': 'crit',
+  '14': 'warn',
+  '30': 'neutral',
+};
+const BAND_ICON = { EXPIRED: 'blocked', '7': 'warning', '14': 'clock', '30': 'calendar' } as const;
 
+const bandOf = (t: AlertThreshold | null): Band | null => (t === null ? null : (String(t) as Band));
+
+interface Row {
+  doc: ExpiringDocument;
+  days: number;
+  band: Band;
+  /** The alert raised for the document's current band (and current expiry date), if any. */
+  alert?: ExpiryAlert;
+}
+
+/**
+ * FR-07 Licence & permit expiry alerts. A board of cards grouped by how soon each document runs
+ * out (expired → 7 → 14 → 30 days), so the most urgent work is always at the top, with the
+ * acknowledgement and a link to the record right on the card. The alert history is a table.
+ */
 export function ExpiryAlertsPage() {
+  const t = useT();
   const locale = useLocale();
   const session = useSession();
   const canAcknowledge = usePermission('licences-permits', 'U');
   const { documents, alerts, loading, error, refresh, acknowledge } = useExpiryAlerts(session?.user?.fullName ?? '');
 
-  const [view, setView] = useState<View>('documents');
-  const [band, setBand] = useState<BandFilter>('ALL');
-  const [page, setPage] = useState(1);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [viewParam, setViewParam] = useUrlParam('view');
+  const view: View = viewParam === 'history' ? 'history' : 'board';
+  const [openId, setOpenId] = useUrlParam('alert');
+  const [band, setBand] = useState<Band | ''>('');
+  const [kind, setKind] = useState<ExpiryDocumentKind | ''>('');
+  const [onlyOpen, setOnlyOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [failedId, setFailedId] = useState<string | null>(null);
+  const inFlight = useRef(false);
 
   const today = companyToday();
   const summary = useMemo(() => summarizeExpiry(documents, today), [documents, today]);
-  const openAlert = alerts.find((a) => a.id === openId) ?? null;
+  const docById = useMemo(() => new Map(documents.map((d) => [d.id, d])), [documents]);
+  const kindLabel = (k: ExpiryDocumentKind) => t(`expiry.kind.${k}`);
 
-  // The newest alert per document cycle tells the table what to show in "Alert status".
-  const latestByDoc = useMemo(() => {
-    const map = new Map<string, ExpiryAlert>();
-    for (const a of alerts) {
-      const cur = map.get(a.documentId);
-      if (!cur || a.generatedAt > cur.generatedAt) map.set(a.documentId, a);
+  const allRows = useMemo<Row[]>(() => {
+    const out: Row[] = [];
+    for (const doc of documents) {
+      if (doc.status !== 'ACTIVE') continue;
+      const days = daysRemaining(doc.expiresOn, today);
+      const b = bandOf(thresholdFor(days));
+      if (!b) continue;
+      const alert = alerts.find(
+        (a) => a.documentId === doc.id && a.expiresOn === doc.expiresOn && String(a.threshold) === b,
+      );
+      out.push({ doc, days, band: b, alert });
     }
-    return map;
-  }, [alerts]);
-  const unacknowledged = alerts.filter((a) => !a.acknowledgedAt);
+    return out.sort((a, b) => a.days - b.days);
+  }, [documents, alerts, today]);
 
-  const rows = useMemo(
-    () =>
-      documents
-        .filter((d) => d.status === 'ACTIVE')
-        .map((d) => ({ doc: d, days: daysRemaining(d.expiresOn, today) }))
-        .filter(({ days }) => {
-          const t = thresholdFor(days);
-          if (band === 'ALL') return t !== null;
-          return String(t) === band;
-        })
-        .sort((a, b) => a.days - b.days),
-    [documents, today, band],
-  );
+  const needsAck = allRows.filter((r) => r.alert && !r.alert.acknowledgedAt).length;
 
-  const history = useMemo(() => [...alerts].sort((a, b) => b.generatedAt.localeCompare(a.generatedAt)), [alerts]);
-  const list = view === 'documents' ? rows : history;
-  const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const slice = <T,>(items: T[]) => items.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return allRows.filter(
+      (r) =>
+        (!band || r.band === band) &&
+        (!kind || r.doc.kind === kind) &&
+        (!onlyOpen || (r.alert && !r.alert.acknowledgedAt)) &&
+        (!q || [r.doc.reference, r.doc.holder].some((v) => v.toLowerCase().includes(q))),
+    );
+  }, [allRows, band, kind, onlyOpen, search]);
 
-  const bandCount = (b: BandFilter) =>
-    documents.filter(
-      (d) =>
-        d.status === 'ACTIVE' &&
-        (() => {
-          const t = thresholdFor(daysRemaining(d.expiresOn, today));
-          return b === 'ALL' ? t !== null : String(t) === b;
-        })(),
-    ).length;
+  const history = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return [...alerts]
+      .filter(
+        (a) =>
+          (!kind || a.documentKind === kind) &&
+          (!onlyOpen || !a.acknowledgedAt) &&
+          (!q || [a.documentRef, a.holder].some((v) => v.toLowerCase().includes(q))),
+      )
+      .sort((a, b) => b.generatedAt.localeCompare(a.generatedAt));
+  }, [alerts, kind, onlyOpen, search]);
 
-  const BANDS: { id: BandFilter; label: string }[] = [
-    { id: 'ALL', label: 'All' },
-    { id: '7', label: '7 days (critical)' },
-    { id: '14', label: '14 days (urgent)' },
-    { id: '30', label: '30 days' },
-    { id: 'EXPIRED', label: 'Expired' },
-  ];
+  const activeFilters = [band && view === 'board', kind, onlyOpen, search.trim()].filter(Boolean).length;
+  const clearFilters = () => {
+    setBand('');
+    setKind('');
+    setOnlyOpen(false);
+    setSearch('');
+  };
 
-  const openDays = openAlert ? daysRemaining(openAlert.expiresOn, today) : 0;
+  const openAlert = alerts.find((a) => a.id === openId) ?? null;
+  const openDoc = openAlert ? docById.get(openAlert.documentId) : undefined;
+
+  async function quickAcknowledge(id: string) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setSavingId(id);
+    setFailedId(null);
+    try {
+      await acknowledge(id);
+    } catch {
+      setFailedId(id); // nothing was saved: the card keeps its "needs acknowledgement" state
+    } finally {
+      inFlight.current = false;
+      setSavingId(null);
+    }
+  }
+
+  function exportCsv() {
+    if (view === 'board') {
+      downloadCsv(
+        'expiring-documents',
+        [
+          t('expiry.col.reference'),
+          t('expiry.col.type'),
+          t('expiry.col.holder'),
+          t('expiry.col.issued'),
+          t('expiry.col.expires'),
+          t('expiry.col.daysLeft'),
+          t('expiry.col.alert'),
+        ],
+        rows.map((r) => [
+          r.doc.reference,
+          kindLabel(r.doc.kind),
+          r.doc.holder,
+          formatDate(r.doc.issuedOn, locale),
+          formatDate(r.doc.expiresOn, locale),
+          r.days,
+          r.alert ? t(r.alert.acknowledgedAt ? 'expiry.ack.done' : 'expiry.ack.needed') : t('expiry.ack.none'),
+        ]),
+      );
+      return;
+    }
+    downloadCsv(
+      'expiry-alert-history',
+      [
+        t('expiry.col.document'),
+        t('expiry.col.type'),
+        t('expiry.col.threshold'),
+        t('expiry.col.generated'),
+        t('expiry.col.notification'),
+        t('expiry.col.acknowledged'),
+        t('expiry.col.by'),
+      ],
+      history.map((a) => [
+        a.documentRef,
+        kindLabel(a.documentKind),
+        t(`expiry.threshold.${a.threshold}`),
+        formatDate(a.generatedAt, locale),
+        t(`expiry.notification.${a.notificationStatus}`),
+        a.acknowledgedAt ? formatDate(a.acknowledgedAt, locale) : '',
+        a.acknowledgedBy ?? '',
+      ]),
+    );
+  }
+
+  const bandCount = (b: Band) => allRows.filter((r) => r.band === b).length;
+  const toggleBand = (b: Band) => {
+    setBand((cur) => (cur === b ? '' : b));
+    if (view !== 'board') setViewParam(null, { replace: true });
+  };
 
   return (
-    <div className={styles.page}>
+    <PageBody>
       <PageHeader
-        breadcrumb={[{ label: 'Licences & permits' }, { label: 'Expiry alerts' }]}
-        title="Licence & permit expiry alerts"
-        description="The server checks every day and raises alerts 30, 14 and 7 days before expiry, and once when a document expires."
+        title={t('expiry.title')}
+        description={t('expiry.description')}
         actions={
           <Button variant="secondary" leftIcon={<Icon name="refresh" />} onClick={refresh}>
-            Refresh
+            {t('expiry.refresh')}
           </Button>
         }
       />
 
       <div className={styles.stack}>
         {error != null && (
-          <Callout tone="crit" title="Could not load the latest alerts">
-            What you see may be out of date.{' '}
+          <Callout tone="crit" title={t('expiry.loadFailed')}>
+            {t('expiry.loadFailedText')}{' '}
             <Button variant="ghost" size="sm" onClick={refresh}>
-              Try again
+              {t('status.error.retry')}
             </Button>
           </Callout>
         )}
 
-        <section className={styles.kpiGrid} aria-label="Expiry summary">
-          <div className={styles.kpi}>
-            <h2 className={styles.kpiLabel}>Expiring licences</h2>
-            <div className={styles.kpiValue}>{summary.expiringLicences}</div>
-            <p className={styles.kpiNote}>Company licences within 30 days</p>
-          </div>
-          <div className={styles.kpi}>
-            <h2 className={styles.kpiLabel}>Expiring permits</h2>
-            <div className={styles.kpiValue}>{summary.expiringPermits}</div>
-            <p className={styles.kpiNote}>Felling &amp; transport permits within 30 days</p>
-          </div>
-          <div className={`${styles.kpi} ${styles.kpiWarn}`}>
-            <h2 className={styles.kpiLabel}>Needs urgent attention</h2>
-            <div className={styles.kpiValue}>{summary.needsUrgentAttention}</div>
-            <p className={styles.kpiNote}>
-              {summary.critical} critical (7 days) · {summary.urgent} urgent (14 days)
-            </p>
-          </div>
-          <div className={`${styles.kpi} ${summary.expired > 0 ? styles.kpiCrit : ''}`}>
-            <h2 className={styles.kpiLabel}>Expired</h2>
-            <div className={styles.kpiValue}>{summary.expired}</div>
-            <p className={styles.kpiNote}>
-              {summary.monitored} active documents monitored · {summary.upcoming} upcoming (30 days)
-            </p>
-          </div>
-        </section>
+        <StatTiles
+          label={t('ui.summary')}
+          tiles={[
+            ...BANDS.map((b) => ({
+              id: `band-${b}`,
+              icon: BAND_ICON[b],
+              label: t(`expiry.band.${b}`),
+              value: bandCount(b),
+              hint: t(`expiry.bandHint.${b}`),
+              tone:
+                bandCount(b) === 0 ? ('ok' as const) : BAND_TONE[b] === 'neutral' ? ('neutral' as const) : BAND_TONE[b],
+              onClick: () => toggleBand(b),
+              active: band === b,
+            })),
+            {
+              id: 'ack',
+              icon: 'bell',
+              label: t('expiry.kpi.toAcknowledge'),
+              value: needsAck,
+              hint: t('expiry.kpi.monitored', { n: summary.monitored }),
+              tone: needsAck > 0 ? 'warn' : 'ok',
+              onClick: () => setOnlyOpen((v) => !v),
+              active: onlyOpen,
+            },
+          ]}
+        />
 
-        {unacknowledged.length > 0 && (
-          <Card
-            flush
-            title={`Alerts to acknowledge (${unacknowledged.length})`}
-            subtitle="Acknowledging is saved on the server for everyone."
-          >
-            <ul className={styles.alertList}>
-              {unacknowledged.slice(0, 5).map((a) => (
-                <li key={a.id} className={styles.alertItem}>
-                  <div className={styles.alertMain}>
-                    <span className={styles.alertTitle}>
-                      <span className={styles.mono}>{a.documentRef}</span>
-                      <Badge tone={SEVERITY_TONE[a.severity]}>{SEVERITY_LABEL[a.severity]}</Badge>
-                    </span>
-                    <span className={styles.alertMeta}>
-                      {KIND_LABEL[a.documentKind]} · {a.holder} · {daysText(daysRemaining(a.expiresOn, today))}
-                    </span>
-                  </div>
-                  <div className={styles.alertBtns}>
-                    <Button size="sm" variant="secondary" onClick={() => setOpenId(a.id)}>
-                      Review
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
+        <Tabs<View>
+          idPrefix="expiry"
+          label={t('expiry.viewsLabel')}
+          value={view}
+          onChange={(v) => setViewParam(v === 'board' ? null : v, { replace: true })}
+          tabs={[
+            { id: 'board', label: t('expiry.tab.board'), count: allRows.length },
+            { id: 'history', label: t('expiry.tab.history'), count: alerts.length },
+          ]}
+        />
 
-        <div className={styles.tabs} role="tablist" aria-label="Expiry views">
-          {(
-            [
-              ['documents', 'Expiring documents'],
-              ['history', `Alert history (${alerts.length})`],
-            ] as [View, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={view === id}
-              className={`${styles.tab} ${view === id ? styles.tabActive : ''}`}
-              onClick={() => {
-                setView(id);
-                setPage(1);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <Card flush>
-          {view === 'documents' && (
-            <div className={styles.chips} role="group" aria-label="Filter by alert threshold">
-              {BANDS.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  aria-pressed={band === b.id}
-                  className={`${styles.chip} ${band === b.id ? styles.chipActive : ''}`}
-                  onClick={() => {
-                    setBand(b.id);
-                    setPage(1);
-                  }}
-                >
-                  {b.label} ({bandCount(b.id)})
-                </button>
-              ))}
-            </div>
+        <FilterBar
+          search={{
+            label: t('expiry.search'),
+            value: search,
+            onChange: setSearch,
+            placeholder: t('expiry.searchHint'),
+          }}
+          activeCount={activeFilters}
+          onClear={activeFilters ? clearFilters : undefined}
+          actions={
+            <Button variant="secondary" size="sm" leftIcon={<Icon name="download" />} onClick={exportCsv}>
+              {t('ui.exportCsv')}
+            </Button>
+          }
+          summary={t('ui.showing', {
+            count: view === 'board' ? rows.length : history.length,
+            total: view === 'board' ? allRows.length : alerts.length,
+          })}
+        >
+          <SelectField
+            label={t('expiry.col.type')}
+            value={kind}
+            onChange={(e) => setKind(e.target.value as ExpiryDocumentKind | '')}
+            options={[
+              { value: '', label: t('expiry.allTypes') },
+              ...KINDS.map((k) => ({ value: k, label: kindLabel(k) })),
+            ]}
+          />
+          {view === 'board' && (
+            <SelectField
+              label={t('expiry.col.band')}
+              value={band}
+              onChange={(e) => setBand(e.target.value as Band | '')}
+              options={[
+                { value: '', label: t('expiry.allBands') },
+                ...BANDS.map((b) => ({ value: b, label: t(`expiry.band.${b}`) })),
+              ]}
+            />
           )}
+          <SelectField
+            label={t('expiry.col.alert')}
+            value={onlyOpen ? 'open' : ''}
+            onChange={(e) => setOnlyOpen(e.target.value === 'open')}
+            options={[
+              { value: '', label: t('expiry.allAlerts') },
+              { value: 'open', label: t('expiry.ack.needed') },
+            ]}
+          />
+        </FilterBar>
 
-          {loading ? (
-            <div className={styles.empty} role="status">
-              Loading alerts…
-            </div>
-          ) : list.length === 0 ? (
-            <div className={styles.empty}>
-              <Icon name="shield" size={28} />
-              <h3>
-                {view === 'history' ? 'No alerts have been generated yet' : 'No licences or permits are expiring'}
-              </h3>
-              <p>
-                {view === 'history'
-                  ? 'Alerts appear here once a document comes within 30 days of expiry.'
-                  : 'Every active licence and permit is valid for more than 30 days, or none match this filter.'}
-              </p>
-            </div>
-          ) : view === 'documents' ? (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
+        {loading ? (
+          <p role="status">{t('common.loading')}</p>
+        ) : view === 'board' ? (
+          <TabPanel idPrefix="expiry" id="board">
+            {rows.length === 0 ? (
+              <EmptyState
+                icon="shield"
+                title={allRows.length === 0 ? t('expiry.emptyTitle') : t('ui.noMatch')}
+                text={allRows.length === 0 ? t('expiry.emptyText') : t('ui.noMatchHint')}
+              />
+            ) : (
+              BANDS.filter((b) => rows.some((r) => r.band === b)).map((b) => {
+                const group = rows.filter((r) => r.band === b);
+                return (
+                  <section key={b} className={styles.group} aria-labelledby={`band-${b}`}>
+                    <h2 id={`band-${b}`} className={`${styles.groupTitle} ${styles[`tone_${BAND_TONE[b]}`]}`}>
+                      <Icon name={BAND_ICON[b]} size={18} />
+                      {t(`expiry.band.${b}`)}
+                      <span className={styles.groupCount}>{group.length}</span>
+                    </h2>
+                    <ul className={styles.cards}>
+                      {group.map((r) => (
+                        <DocumentCard
+                          key={r.doc.id}
+                          row={r}
+                          canAcknowledge={canAcknowledge}
+                          saving={savingId === r.alert?.id}
+                          failed={failedId === r.alert?.id}
+                          onAcknowledge={quickAcknowledge}
+                          onDetails={(id) => setOpenId(id)}
+                        />
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })
+            )}
+          </TabPanel>
+        ) : (
+          <TabPanel idPrefix="expiry" id="history">
+            {history.length === 0 ? (
+              <EmptyState
+                icon="bell"
+                title={alerts.length === 0 ? t('expiry.noHistoryTitle') : t('ui.noMatch')}
+                text={alerts.length === 0 ? t('expiry.noHistoryText') : t('ui.noMatchHint')}
+              />
+            ) : (
+              <DataTable caption={t('expiry.tab.history')} minWidth={820}>
                 <thead>
                   <tr>
-                    <th scope="col">Reference</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Holder</th>
-                    <th scope="col">Issued</th>
-                    <th scope="col">Expires</th>
-                    <th scope="col">Days remaining</th>
-                    <th scope="col">Alert status</th>
-                    <th scope="col">Action</th>
+                    <th scope="col">{t('expiry.col.document')}</th>
+                    <th scope="col">{t('expiry.col.threshold')}</th>
+                    <th scope="col">{t('expiry.col.generated')}</th>
+                    <th scope="col">{t('expiry.col.notification')}</th>
+                    <th scope="col">{t('expiry.col.acknowledged')}</th>
+                    <th scope="col" className={tableStyles.actions}>
+                      <span className="sr-only">{t('common.actions')}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {slice(rows).map(({ doc, days }) => {
-                    const latest = latestByDoc.get(doc.id);
-                    const sev = latest && latest.expiresOn === doc.expiresOn ? latest : undefined;
-                    return (
-                      <tr key={doc.id} className={days < 0 ? styles.rowCrit : undefined}>
-                        <td data-label="Reference">
-                          <span className={styles.mono}>{doc.reference}</span>
-                        </td>
-                        <td data-label="Type">{KIND_LABEL[doc.kind]}</td>
-                        <td data-label="Holder">{doc.holder}</td>
-                        <td data-label="Issued">{formatDate(doc.issuedOn, locale)}</td>
-                        <td data-label="Expires">{formatDate(doc.expiresOn, locale)}</td>
-                        <td data-label="Days remaining">
-                          <Badge tone={days < 0 || days <= 7 ? 'crit' : days <= 14 ? 'warn' : 'neutral'}>
-                            {daysText(days)}
-                          </Badge>
-                        </td>
-                        <td data-label="Alert status">
-                          {sev ? (
-                            <Badge tone={sev.acknowledgedAt ? 'ok' : 'warn'}>
-                              {sev.acknowledgedAt ? 'Acknowledged' : 'Needs acknowledgement'}
-                            </Badge>
-                          ) : (
-                            <span className={styles.sub}>No alert yet</span>
-                          )}
-                        </td>
-                        <td data-label="Action">
-                          {sev ? (
-                            <Button size="sm" variant="secondary" onClick={() => setOpenId(sev.id)}>
-                              Review
-                            </Button>
-                          ) : (
-                            <span className={styles.sub}>—</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">Document</th>
-                    <th scope="col">Threshold</th>
-                    <th scope="col">Generated</th>
-                    <th scope="col">Notification</th>
-                    <th scope="col">Acknowledgement</th>
-                    <th scope="col">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {slice(history).map((a) => (
+                  {history.map((a) => (
                     <tr key={a.id}>
-                      <td data-label="Document">
-                        <span className={styles.mono}>{a.documentRef}</span>
-                        <span className={styles.sub}>{KIND_LABEL[a.documentKind]}</span>
+                      <td>
+                        <span className={styles.docCell}>
+                          <Icon name={KIND_ICON[a.documentKind]} size={16} />
+                          <span>
+                            <span className={styles.mono}>{a.documentRef}</span>
+                            <span className={styles.sub}>{kindLabel(a.documentKind)}</span>
+                          </span>
+                        </span>
                       </td>
-                      <td data-label="Threshold">
-                        <Badge tone={SEVERITY_TONE[a.severity]}>{thresholdLabel(a.threshold)}</Badge>
+                      <td>
+                        <Badge tone={SEVERITY_TONE[a.severity]}>{t(`expiry.threshold.${a.threshold}`)}</Badge>
                       </td>
-                      <td data-label="Generated">{formatDate(a.generatedAt, locale)}</td>
-                      <td data-label="Notification">
+                      <td>{formatDate(a.generatedAt, locale)}</td>
+                      <td>
                         <Badge tone={NOTIFICATION_TONE[a.notificationStatus]}>
-                          {NOTIFICATION_LABEL[a.notificationStatus]}
+                          {t(`expiry.notification.${a.notificationStatus}`)}
                         </Badge>
                       </td>
-                      <td data-label="Acknowledgement">
+                      <td>
                         {a.acknowledgedAt ? (
-                          <>
-                            Acknowledged
-                            <span className={styles.sub}>
-                              {a.acknowledgedBy} · {formatDate(a.acknowledgedAt, locale)}
-                            </span>
-                          </>
+                          <span>
+                            {a.acknowledgedBy}
+                            <span className={styles.sub}>{formatDate(a.acknowledgedAt, locale)}</span>
+                          </span>
                         ) : (
-                          <span className={styles.sub}>Not acknowledged</span>
+                          <Badge tone="warn">{t('expiry.ack.needed')}</Badge>
                         )}
                       </td>
-                      <td data-label="Action">
+                      <td className={tableStyles.actions}>
                         <Button size="sm" variant="secondary" onClick={() => setOpenId(a.id)}>
-                          Details
+                          {t('expiry.details')}
                         </Button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
-          )}
+              </DataTable>
+            )}
+          </TabPanel>
+        )}
 
-          {!loading && list.length > PAGE_SIZE && (
-            <div className={styles.pager}>
-              <span>
-                Page {currentPage} of {pageCount}
-              </span>
-              <div className={styles.pagerBtns}>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={currentPage <= 1}
-                  onClick={() => setPage(currentPage - 1)}
-                >
-                  Previous
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={currentPage >= pageCount}
-                  onClick={() => setPage(currentPage + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
-        </Card>
+        <p className={styles.ruleNote}>
+          <Icon name="info" size={16} />
+          {t('expiry.ruleNote')}
+        </p>
       </div>
 
       <AlertDetailDialog
         key={openId ?? 'none'}
         alert={openAlert}
-        days={openDays}
-        locale={locale}
+        days={openAlert ? daysRemaining(openAlert.expiresOn, today) : 0}
+        href={openAlert ? recordHref(openDoc, openAlert.documentKind) : ''}
         canAcknowledge={canAcknowledge}
         onClose={() => setOpenId(null)}
         onAcknowledge={acknowledge}
       />
-    </div>
+    </PageBody>
+  );
+}
+
+function DocumentCard({
+  row,
+  canAcknowledge,
+  saving,
+  failed,
+  onAcknowledge,
+  onDetails,
+}: {
+  row: Row;
+  canAcknowledge: boolean;
+  saving: boolean;
+  failed: boolean;
+  onAcknowledge: (id: string) => void;
+  onDetails: (id: string) => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const { doc, days, band, alert } = row;
+  const tone = BAND_TONE[band];
+  const acked = !!alert?.acknowledgedAt;
+
+  return (
+    <li className={`${styles.card} ${styles[`card_${tone}`]}`}>
+      <div className={styles.cardHead}>
+        <span className={`${styles.kindIcon} ${styles[`tone_${tone}`]}`} aria-hidden="true">
+          <Icon name={KIND_ICON[doc.kind]} size={20} />
+        </span>
+        <div className={styles.cardTitle}>
+          <span className={styles.mono}>{doc.reference}</span>
+          <span className={styles.sub}>{t(`expiry.kind.${doc.kind}`)}</span>
+        </div>
+        <Badge tone={tone === 'neutral' ? 'neutral' : tone}>{daysText(days, t)}</Badge>
+      </div>
+
+      <p className={styles.holder}>{doc.holder}</p>
+
+      <Meter
+        value={Math.max(0, days)}
+        max={30}
+        invert
+        warnAt={47}
+        critAt={24}
+        label={t('expiry.meterLabel', { ref: doc.reference })}
+        valueText={t('expiry.expiresOn', { date: formatDate(doc.expiresOn, locale) })}
+      />
+
+      <div className={styles.cardFoot}>
+        {alert ? (
+          acked ? (
+            <Badge tone="ok">{t('expiry.ack.byShort', { name: alert.acknowledgedBy ?? '' })}</Badge>
+          ) : (
+            <Badge tone="warn">{t('expiry.ack.needed')}</Badge>
+          )
+        ) : (
+          <span className={styles.sub}>{t('expiry.ack.none')}</span>
+        )}
+        <div className={styles.cardActions}>
+          {alert && canAcknowledge && !acked && (
+            <Button size="sm" leftIcon={<Icon name="check" />} loading={saving} onClick={() => onAcknowledge(alert.id)}>
+              {t('expiry.acknowledge')}
+            </Button>
+          )}
+          {alert && (
+            <Button size="sm" variant="secondary" onClick={() => onDetails(alert.id)}>
+              {t('expiry.details')}
+            </Button>
+          )}
+          <Link
+            href={recordHref(doc, doc.kind)}
+            className={buttonClassName({ variant: 'ghost', size: 'sm' })}
+            aria-label={t('expiry.openRecordFor', { ref: doc.reference })}
+          >
+            {t('expiry.openRecord')}
+            <Icon name="arrowUpRight" size={14} />
+          </Link>
+        </div>
+      </div>
+      {failed && (
+        <p className={styles.error} role="alert">
+          {t('expiry.ackFailed')}
+        </p>
+      )}
+    </li>
   );
 }

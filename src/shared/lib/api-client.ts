@@ -33,12 +33,14 @@ export class ApiError extends Error {
 type RequestOptions = Omit<RequestInit, 'body' | 'method'> & {
   /** Sent as JSON. */
   json?: unknown;
+  /** Sent as multipart/form-data (file uploads). */
+  form?: FormData;
   /** Added to the URL as ?key=value. Empty values are skipped. */
   query?: Record<string, string | number | boolean | undefined>;
 };
 
 async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
-  const { json, query, headers, ...rest } = options;
+  const { json, form, query, headers, ...rest } = options;
 
   const url = new URL(
     `${BASE_URL}${path}`,
@@ -57,7 +59,7 @@ async function request<T>(method: string, path: string, options: RequestOptions 
       ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
     },
-    body: json !== undefined ? JSON.stringify(json) : undefined,
+    body: form ?? (json !== undefined ? JSON.stringify(json) : undefined),
     signal: rest.signal ?? AbortSignal.timeout(TIMEOUT_MS),
   });
 
@@ -86,5 +88,7 @@ export const api = {
   get: <T>(path: string, options?: RequestOptions) => request<T>('GET', path, options),
   post: <T>(path: string, json?: unknown, options?: RequestOptions) => request<T>('POST', path, { ...options, json }),
   put: <T>(path: string, json?: unknown, options?: RequestOptions) => request<T>('PUT', path, { ...options, json }),
+  /** POST a file (multipart/form-data): `api.upload('/x/1/documents', formWith(file))`. */
+  upload: <T>(path: string, form: FormData, options?: RequestOptions) => request<T>('POST', path, { ...options, form }),
   patch: <T>(path: string, json?: unknown, options?: RequestOptions) => request<T>('PATCH', path, { ...options, json }),
 };

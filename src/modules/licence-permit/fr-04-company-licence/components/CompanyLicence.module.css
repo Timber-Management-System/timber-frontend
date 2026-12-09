@@ -1,0 +1,105 @@
+.form,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.detailHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.docs,
+.history,
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  color: var(--tt-text-secondary);
+}
+
+.docs span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.docs small {
+  color: var(--tt-text-muted);
+}
+
+.history > li {
+  padding: 12px 0;
+  border-top: 1px solid var(--tt-divider);
+}
+
+.history > li:first-child {
+  border-top: 0;
+}
+
+.history p {
+  margin: 6px 0 0;
+}
+
+.historyHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.changes {
+  gap: 2px;
+  margin-top: 6px;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.ruleNote {
+  margin: 18px 0 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notice {
+  margin-bottom: 16px;
+}

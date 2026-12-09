@@ -7,6 +7,7 @@ import { useState, type FormEvent } from 'react';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
+import { iconFor } from '@/shared/components/ui/iconFor';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
 
 import type { Cell, Kpi, QuickAction, Tone, Widget } from '../types/dashboard.types';
@@ -30,24 +31,8 @@ const ID_PATTERN = /^([A-Z]{2,4}[- ])+[A-Z]*-?\d{2,}[A-Z0-9-]*$|^[A-Z]{2,}-\d+( 
 
 const TONE_ICON: Record<Tone, IconName> = { ok: 'check', warn: 'warning', crit: 'blocked', neutral: 'info' };
 
-/** Picks an icon from the meaning of a KPI label (Option B stat-card icon tile). */
-const KPI_ICONS: [RegExp, IconName][] = [
-  [/user|login|account/i, 'users'],
-  [/sync|device/i, 'smartphone'],
-  [/backup|uptime|health/i, 'shield'],
-  [/blocked|protected|unaccounted|compliance|risk/i, 'blocked'],
-  [/permit|quota|licen|expir/i, 'file'],
-  [/tree|survey|felled|approval/i, 'tree'],
-  [/trip|transit|vehicle|discrepanc|deliver/i, 'truck'],
-  [/yield|output|input|processing|downtime|reject|machine|order.*progress/i, 'factory'],
-  [/revenue|sales|receivable|payable|overdue|cash|margin|cost|stock value|payable/i, 'wallet'],
-  [/quotation|order|purchase|complaint|credit/i, 'cart'],
-  [/log|stock|inventory|low-stock/i, 'box'],
-];
-
-function kpiIcon(label: string): IconName {
-  return KPI_ICONS.find(([re]) => re.test(label))?.[1] ?? 'chart';
-}
+/** Picks an icon from the meaning of a KPI label (Option B stat-card icon tile), shared with StatTiles. */
+const kpiIcon = (label: string): IconName => iconFor(label);
 
 /** "1,240 m³" → ["1,240", "m³"]; values without a unit stay whole. */
 function splitUnit(value: string): [string, string | null] {
