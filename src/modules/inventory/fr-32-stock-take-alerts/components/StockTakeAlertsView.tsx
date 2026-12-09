@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useId, useRef, useState, type FormEvent } from 'react';
@@ -26,6 +27,8 @@ import { STOCK_TAKE_STATUS_TONE } from './status';
 import styles from './StockTakeAlertsView.module.css';
 
 const AREA: Area = 'inventory';
+const MOBILE_PAGE_SIZE = 5;
+const DESKTOP_PAGE_SIZE = 10;
 
 type ActiveModal =
   | { kind: 'reconcile'; record: StockTakeRecord }
@@ -66,6 +69,10 @@ export function StockTakeAlertsView() {
   const [modal, setModal] = useState<ActiveModal>(null);
   const [feedbackMsg, setFeedbackMsg] = useState('');
 
+  // Responsive pagination state
+  const [isMobile, setIsMobile] = useState(false);
+  const [paginationState, setPaginationState] = useState({ page: 1, key: '' });
+
   // Searchable Session Dropdown state
   const [sessionDropdownOpen, setSessionDropdownOpen] = useState(false);
   const [sessionSearchText, setSessionSearchText] = useState('');
@@ -85,6 +92,14 @@ export function StockTakeAlertsView() {
   const poFormId = useId();
   const [poQuantity, setPoQuantity] = useState('15.00');
   const [poSupplier, setPoSupplier] = useState('State Timber Corporation');
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 768px)');
+    const syncViewport = () => setIsMobile(media.matches);
+    syncViewport();
+    media.addEventListener('change', syncViewport);
+    return () => media.removeEventListener('change', syncViewport);
+  }, []);
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
@@ -120,6 +135,71 @@ export function StockTakeAlertsView() {
     activeTab === 'ALERTS'
       ? records.filter((r) => r.status === 'LOW_STOCK' || r.status === 'VARIANCE')
       : records;
+
+  // Keep pagination on page 1 whenever filters, tab, or viewport mode changes.
+  const paginationKey = JSON.stringify([
+    activeTab,
+    sessionFilter,
+    locationFilter,
+    speciesFilter,
+    statusFilter,
+    isMobile,
+  ]);
+  const currentPage = paginationState.key === paginationKey ? paginationState.page : 1;
+
+  const pageSize = isMobile ? MOBILE_PAGE_SIZE : DESKTOP_PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(displayedRecords.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedRecords = displayedRecords.slice(startIndex, startIndex + pageSize);
+
+  const renderRowAction = (row: StockTakeRecord) => {
+    if (row.status === 'VARIANCE') {
+      return (
+        <Button
+          variant="secondary"
+          size="sm"
+          className={styles.actionBtn}
+          onClick={() => setModal({ kind: 'reconcile', record: row })}
+        >
+          {canApprove ? t('stockTake.action.reconcile') : t('stockTake.action.view')}
+        </Button>
+      );
+    }
+
+    if (row.status === 'LOW_STOCK') {
+      return (
+        <Button
+          variant="secondary"
+          size="sm"
+          className={styles.actionBtn}
+          onClick={() => {
+            if (canCreate) {
+              setPoQuantity(
+                Math.max(5, row.minThresholdM3 * 1.5 - row.physicalVolumeM3).toFixed(2)
+              );
+              setModal({ kind: 'createPo', record: row });
+            } else {
+              setModal({ kind: 'reconcile', record: row });
+            }
+          }}
+        >
+          {canCreate ? t('stockTake.action.createPo') : t('stockTake.action.view')}
+        </Button>
+      );
+    }
+
+    return (
+      <Button
+        variant="secondary"
+        size="sm"
+        className={styles.viewActionBtn}
+        onClick={() => setModal({ kind: 'reconcile', record: row })}
+      >
+        {t('stockTake.action.view')}
+      </Button>
+    );
+  };
 
   const handleExportCsv = () => {
     const headers = [
@@ -449,91 +529,156 @@ export function StockTakeAlertsView() {
         {loading && <p className={styles.emptyText}>{t('common.loading')}</p>}
         {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
         {!loading && !error && (
-          <DataTable caption={t('stockTake.title')} minWidth={1040}>
-              <thead>
-                <tr>
-                  <th scope="col">{t('stockTake.col.itemCode')}</th>
-                  <th scope="col">{t('stockTake.col.speciesSize')}</th>
-                  <th scope="col">{t('stockTake.col.grade')}</th>
-                  <th scope="col">{t('stockTake.col.location')}</th>
-                  <th scope="col" className={tableStyles.num}>{t('stockTake.col.systemVol')}</th>
-                  <th scope="col" className={tableStyles.num}>{t('stockTake.col.physicalVol')}</th>
-                  <th scope="col" className={tableStyles.num}>{t('stockTake.col.variance')}</th>
-                  <th scope="col">{t('stockTake.col.threshold')}</th>
-                  <th scope="col">{t('stockTake.col.status')}</th>
-                  <th scope="col">{t('stockTake.col.action')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {displayedRecords.map((row) => (
-                  <tr key={row.id}>
-                    <td className={tableStyles.mono}>{row.itemCode}</td>
-                    <td>{row.speciesAndSize}</td>
-                    <td className={styles.nowrap}>{row.grade}</td>
-                    <td className={styles.nowrap}>{row.location}</td>
-                    <td className={tableStyles.num}>{row.systemVolumeM3.toFixed(2)}</td>
-                    <td className={tableStyles.num}>{row.physicalVolumeM3.toFixed(2)}</td>
-                    <td className={tableStyles.num}>{row.varianceM3.toFixed(2)}</td>
-                    <td className={styles.nowrap}>Min: {row.minThresholdM3.toFixed(2)}</td>
-                    <td className={styles.nowrap}>
-                      <Badge tone={STOCK_TAKE_STATUS_TONE[row.status]}>
-                        {t(`stockTake.status.${row.status}`)}
-                      </Badge>
-                    </td>
-                    <td className={styles.nowrap}>
-                      {row.status === 'VARIANCE' && (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          className={styles.actionBtn}
-                          onClick={() => setModal({ kind: 'reconcile', record: row })}
-                        >
-                          {canApprove
-                            ? t('stockTake.action.reconcile')
-                            : t('stockTake.action.view')}
-                        </Button>
-                      )}
-                      {row.status === 'LOW_STOCK' && (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          className={styles.actionBtn}
-                          onClick={() => {
-                            if (canCreate) {
-                              setPoQuantity(
-                                Math.max(5, row.minThresholdM3 * 1.5 - row.physicalVolumeM3).toFixed(
-                                  2
-                                )
-                              );
-                              setModal({ kind: 'createPo', record: row });
-                            } else {
-                              setModal({ kind: 'reconcile', record: row });
-                            }
-                          }}
-                        >
-                          {canCreate
-                            ? t('stockTake.action.createPo')
-                            : t('stockTake.action.view')}
-                        </Button>
-                      )}
-                      {(row.status === 'MATCHED' || row.status === 'PENDING_APPROVAL') && (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          className={styles.viewActionBtn}
-                          onClick={() => setModal({ kind: 'reconcile', record: row })}
-                        >
-                          {t('stockTake.action.view')}
-                        </Button>
-                      )}
-                    </td>
+          <>
+            {/* Desktop Table View */}
+            <div className={styles.tableScroll}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('stockTake.col.itemCode')}</th>
+                    <th scope="col">{t('stockTake.col.speciesSize')}</th>
+                    <th scope="col">{t('stockTake.col.grade')}</th>
+                    <th scope="col">{t('stockTake.col.location')}</th>
+                    <th scope="col">{t('stockTake.col.systemVol')}</th>
+                    <th scope="col">{t('stockTake.col.physicalVol')}</th>
+                    <th scope="col">{t('stockTake.col.variance')}</th>
+                    <th scope="col">{t('stockTake.col.threshold')}</th>
+                    <th scope="col">{t('stockTake.col.status')}</th>
+                    <th scope="col">{t('stockTake.col.action')}</th>
                   </tr>
-                ))}
-              </tbody>
-          </DataTable>
+                </thead>
+                <tbody>
+                  {paginatedRecords.map((row) => (
+                    <tr key={row.id}>
+                      <td className={styles.monoCode}>{row.itemCode}</td>
+                      <td>{row.speciesAndSize}</td>
+                      <td className={styles.nowrap}>{row.grade}</td>
+                      <td className={styles.nowrap}>{row.location}</td>
+                      <td className={styles.monoCode}>{row.systemVolumeM3.toFixed(2)}</td>
+                      <td className={styles.monoCode}>{row.physicalVolumeM3.toFixed(2)}</td>
+                      <td className={styles.monoCode}>{row.varianceM3.toFixed(2)}</td>
+                      <td className={styles.nowrap}>Min: {row.minThresholdM3.toFixed(2)}</td>
+                      <td className={styles.nowrap}>
+                        <Badge tone={STOCK_TAKE_STATUS_TONE[row.status]}>
+                          {t(`stockTake.status.${row.status}`)}
+                        </Badge>
+                      </td>
+                      <td className={styles.nowrap}>{renderRowAction(row)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card List View (5 items per page, no horizontal scroll) */}
+            <div className={styles.mobileCardList}>
+              {paginatedRecords.map((row) => (
+                <article key={row.id} className={styles.mobileItemCard}>
+                  <div className={styles.mobileCardHeader}>
+                    <span className={styles.mobileCardEyebrow}>{t('stockTake.col.speciesSize')}</span>
+                    <div className={styles.mobileCardTitle}>{row.speciesAndSize}</div>
+                    <div className={styles.mobileCardSubCode}>{row.itemCode}</div>
+                  </div>
+
+                  <div className={styles.mobileCardGrid}>
+                    <div className={styles.mobileField}>
+                      <span className={styles.mobileFieldLabel}>{t('stockTake.col.location')}</span>
+                      <span className={styles.mobileFieldValue}>{row.location}</span>
+                    </div>
+                    <div className={styles.mobileField}>
+                      <span className={styles.mobileFieldLabel}>{t('stockTake.col.grade')}</span>
+                      <span className={styles.mobileFieldValue}>{row.grade}</span>
+                    </div>
+                    <div className={styles.mobileField}>
+                      <span className={styles.mobileFieldLabel}>{t('stockTake.col.systemVol')}</span>
+                      <span className={styles.mobileFieldMono}>
+                        {row.systemVolumeM3.toFixed(2)} m³
+                      </span>
+                    </div>
+                    <div className={styles.mobileField}>
+                      <span className={styles.mobileFieldLabel}>
+                        {t('stockTake.col.physicalVol')}
+                      </span>
+                      <span className={styles.mobileFieldMono}>
+                        {row.physicalVolumeM3.toFixed(2)} m³
+                      </span>
+                    </div>
+                    <div className={styles.mobileField}>
+                      <span className={styles.mobileFieldLabel}>{t('stockTake.col.variance')}</span>
+                      <span className={styles.mobileFieldMono}>
+                        {row.varianceM3.toFixed(2)} m³
+                      </span>
+                    </div>
+                    <div className={styles.mobileField}>
+                      <span className={styles.mobileFieldLabel}>{t('stockTake.col.threshold')}</span>
+                      <span className={styles.mobileFieldMono}>
+                        Min: {row.minThresholdM3.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className={styles.mobileField}>
+                      <span className={styles.mobileFieldLabel}>{t('stockTake.col.status')}</span>
+                      <div>
+                        <Badge tone={STOCK_TAKE_STATUS_TONE[row.status]}>
+                          {t(`stockTake.status.${row.status}`)}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className={styles.mobileField}>
+                      <span className={styles.mobileFieldLabel}>{t('stockTake.field.countedBy')}</span>
+                      <span className={styles.mobileFieldValue}>{row.countedBy}</span>
+                    </div>
+                  </div>
+
+                  <div className={styles.mobileCardAction}>
+                    <span className={styles.mobileFieldLabel}>{t('stockTake.col.action')}</span>
+                    <div>{renderRowAction(row)}</div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
         )}
 
-        <p className={styles.policyNote}>{t('stockTake.policyNote')}</p>
+        <div className={styles.tableFooter}>
+          <span>
+            {t('stockTake.footer.showing', {
+              count: paginatedRecords.length,
+              total: displayedRecords.length,
+            })}
+          </span>
+          <div className={styles.pagination}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={safePage <= 1}
+              onClick={() =>
+                setPaginationState({ page: Math.max(1, safePage - 1), key: paginationKey })
+              }
+            >
+              {t('stockTake.footer.prev')}
+            </Button>
+            {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+              <Button
+                key={pageNum}
+                variant={pageNum === safePage ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() => setPaginationState({ page: pageNum, key: paginationKey })}
+              >
+                {pageNum}
+              </Button>
+            ))}
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={safePage >= totalPages}
+              onClick={() =>
+                setPaginationState({ page: Math.min(totalPages, safePage + 1), key: paginationKey })
+              }
+            >
+              {t('stockTake.footer.next')}
+            </Button>
+          </div>
+        </div>
       </div>
 
       <ReconcileDrawer
