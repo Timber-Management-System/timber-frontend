@@ -36,11 +36,11 @@
   white-space: nowrap;
 }
 
-.table tbody tr:hover td {
+.table tbody tr:hover > * {
   background: var(--tt-surface-subtle);
 }
 
-.table tfoot td {
+.table tfoot > tr > * {
   background: var(--tt-surface-header);
   color: var(--tt-text-primary);
   font-weight: 700;
@@ -97,11 +97,11 @@
 }
 
 /* A left edge marks rows that need attention (not colour alone: the status badge says why). */
-.rowCrit td:first-child {
+.rowCrit > :first-child {
   box-shadow: inset 4px 0 0 var(--crit-solid);
 }
 
-.rowWarn td:first-child {
+.rowWarn > :first-child {
   box-shadow: inset 4px 0 0 var(--warn-solid);
 }
 
@@ -160,7 +160,7 @@
     box-shadow: var(--shadow-card);
   }
 
-  .cards .table td {
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th) {
     display: block;
     min-width: 0;
     padding: 0;
@@ -172,12 +172,12 @@
     overflow-wrap: anywhere;
   }
 
-  .cards .table tbody tr:hover td,
-  .cards .table tfoot td {
+  .cards .table tbody tr:hover > *,
+  .cards .table tfoot > tr > * {
     background: none;
   }
 
-  .cards .table td::before {
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th)::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 4px;
@@ -190,40 +190,40 @@
     text-transform: uppercase;
   }
 
-  .cards .table td[data-label='']::before,
-  .cards .table td[colspan]::before {
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th)[data-label='']::before,
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th)[colspan]::before {
     content: none;
   }
 
   /* The first cell names the record: it spans the card and reads a little stronger. */
-  .cards .table td:first-child {
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th):first-child {
     grid-column: 1 / -1;
     font-weight: 600;
   }
 
   /* .full: a cell that should span the whole card too (long names, notes). */
-  .cards .table td.full,
-  .cards .table td[colspan] {
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th).full,
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th)[colspan] {
     grid-column: 1 / -1;
   }
 
-  .cards .table td.num {
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th).num {
     text-align: left;
   }
 
-  .cards .table td.actions {
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th).actions {
     width: auto;
     text-align: left;
   }
 
-  .cards .table td.actions > * {
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th).actions > * {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 4px;
   }
 
-  .cards .table .rowCrit td:first-child,
-  .cards .table .rowWarn td:first-child {
+  .cards .table .rowCrit > :first-child,
+  .cards .table .rowWarn > :first-child {
     box-shadow: none;
   }
 
