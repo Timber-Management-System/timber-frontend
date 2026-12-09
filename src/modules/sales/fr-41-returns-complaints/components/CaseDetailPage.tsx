@@ -19,6 +19,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { DetailList } from '@/shared/components/ui/DetailList';
 import { Icon } from '@/shared/components/ui/Icon';
 import { Stepper } from '@/shared/components/ui/Stepper';
@@ -170,31 +171,28 @@ function CaseDetail({ caseId }: { caseId: string }) {
             />
             <p className={styles.quote}>{c.description}</p>
             {c.items.length > 0 && (
-              <div className={styles.lines}>
-                <table className={styles.linesTable}>
-                  <caption className="sr-only">{t('returns.detail.items')}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('returns.field.item')}</th>
-                      <th scope="col" className={styles.num}>
-                        {t('returns.field.returning')}
-                      </th>
-                      <th scope="col" className={styles.num}>
-                        {t('returns.field.value')}
-                      </th>
+              <DataTable caption={t('returns.detail.items')} minWidth={420} pageSize={false}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('returns.field.item')}</th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('returns.field.returning')}
+                    </th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('returns.field.value')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.items.map((i) => (
+                    <tr key={i.description}>
+                      <td>{i.description}</td>
+                      <td className={tableStyles.num}>{formatM3(i.quantityM3, locale)}</td>
+                      <td className={tableStyles.num}>{lkr(i.quantityM3 * i.unitPrice)}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {c.items.map((i) => (
-                      <tr key={i.description}>
-                        <td>{i.description}</td>
-                        <td className={styles.num}>{formatM3(i.quantityM3, locale)}</td>
-                        <td className={styles.num}>{lkr(i.quantityM3 * i.unitPrice)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </DataTable>
             )}
           </section>
 
