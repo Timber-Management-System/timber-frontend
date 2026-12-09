@@ -1,4 +1,6 @@
-# CI pipeline - runs on every Pull Request into main.
+# CI pipeline - runs on every Pull Request into main, and on every push to main.
+# On a push to main it ends with "Deploy to Vercel" (.github/workflows/deploy-vercel.yml),
+# which only runs when "Lint & Build" passed. Setup: docs/deployment/vercel.md
 # The job names below ("Lint & Build", "Dependency Review") are the
 # required status checks in the main branch ruleset. Don't rename them
 # without updating the ruleset.
@@ -18,9 +20,11 @@ on:
 permissions:
   contents: read
 
+# Pull requests: a new push cancels the older run. main: runs are never cancelled, so a
+# deploy is never stopped half-way; a newer merge waits and deploys after it.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -111,3 +115,11 @@ jobs:
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
+
+  # Only for a push to main (a merged pull request), and only after Lint & Build passed.
+  # The Vercel token is used only inside deploy-vercel.yml, in the "production" environment.
+  deploy:
+    name: Deploy to Vercel
+    needs: [build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-vercel.yml

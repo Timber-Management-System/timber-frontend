@@ -18,16 +18,16 @@ This repo is **only the frontend**. Business rules, quota checks and calculation
 
 ## 🛠 Tech Stack
 
-| Technology                           | Used for                                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| **Next.js 16** (App Router)          | Pages, routing, layouts                                                                                      |
-| **React 19**                         | UI                                                                                                           |
-| **TypeScript 5**                     | Type safety                                                                                                  |
-| **CSS Modules + design tokens**      | Styling (responsive, phone → desktop). See [Design System](#-design-system---colours-fonts-buttons-sidebar). |
-| **PWA** (service worker + IndexedDB) | Offline field mode with later sync                                                                           |
-| ESLint 9 + Prettier                  | Code quality and formatting                                                                                  |
-| **GitHub Actions**                   | CI: lint, type check, build, Dependency Review, Repo safety scan, CodeQL                                     |
-| **Vercel**                           | Hosting (preview per PR, production from `main`)                                                             |
+| Technology                           | Used for                                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| **Next.js 16** (App Router)          | Pages, routing, layouts                                                                                                |
+| **React 19**                         | UI                                                                                                                     |
+| **TypeScript 5**                     | Type safety                                                                                                            |
+| **CSS Modules + design tokens**      | Styling (responsive, phone → desktop). See [Design System](#-design-system---colours-fonts-buttons-sidebar).           |
+| **PWA** (service worker + IndexedDB) | Offline field mode with later sync                                                                                     |
+| ESLint 9 + Prettier                  | Code quality and formatting                                                                                            |
+| **GitHub Actions**                   | CI: lint, type check, build, Dependency Review, Repo safety scan, CodeQL                                               |
+| **Vercel**                           | Hosting: `main` goes live automatically after CI passes. Setup: [docs/deployment/vercel.md](docs/deployment/vercel.md) |
 
 ---
 
@@ -430,7 +430,7 @@ To cancel and go back: `git merge --abort`.
 
 This repo is public so it can deploy on Vercel. Anyone can see the code, so:
 
-1. **No secrets in code.** Real values go in `.env.local` (local) or Vercel settings (deployed). Never put a secret in a `NEXT_PUBLIC_` variable, because those are sent to the browser.
+1. **No secrets in code.** Real values go in `.env.local` (local) or GitHub repository variables (deployed, see [docs/deployment/vercel.md](docs/deployment/vercel.md)). Never put a secret in a `NEXT_PUBLIC_` variable, because those are sent to the browser.
 2. **Don't add npm packages without admin approval.** Check the exact spelling, weekly downloads, age and maintainer first. Fake look-alike names are common malware.
 3. **Don't edit `.npmrc`** (it blocks install scripts, which is where most npm malware runs) **or `.github/`.**
 4. **Use `npm ci`** after pulling. It installs exactly what `package-lock.json` says.
