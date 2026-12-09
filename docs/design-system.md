@@ -121,19 +121,19 @@ where to look: **PageHeader → StatTiles → Tabs (if any) → FilterBar → Da
 How these pages should behave (urgent rows first, status words, roles, wording, mobile) is in
 [`docs/ux-guidelines.md`](ux-guidelines.md).
 
-| Component                                   | Use for                                                       | Example                                                                                                             |
-| ------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `PageBody`, `Stack`, `SplitLayout` (layout) | Standard page padding / section spacing / main + side panel   | `<PageBody><PageHeader …/>…</PageBody>`                                                                             |
-| `StatTiles`                                 | Summary numbers at the top; a tile can filter the list        | `<StatTiles label={t('ui.summary')} tiles={[{ id: 'overdue', label, value: 3, tone: 'crit', onClick }]} />`         |
-| `Tabs`                                      | In-page tabs (`LinkTabs` is for tabs that are separate pages) | `<Tabs label={t('ui.tabs')} tabs={[{ id: 'open', label, count: 4 }]} value={tab} onChange={setTab} />`              |
-| `FilterBar`                                 | Search + filters that apply at once, "Clear filters", count   | `<FilterBar search={{ label, value: q, onChange: setQ }} summary={t('ui.showing', { count, total })}>…</FilterBar>` |
-| `DataTable`, `tableStyles`                  | The list table; `num`, `mono`, `ref`, `actions`, `rowCrit`    | `<DataTable caption={…}><thead>…</thead><tbody>…</tbody></DataTable>`                                               |
-| `EmptyState`                                | Empty list or no filter match, with the next step             | `<EmptyState title={t('ui.noMatch')} text={t('ui.noMatchHint')} />`                                                 |
-| `Meter`                                     | Quota / credit / utilisation bar (number always shown)        | `<Meter value={80} label={…} warnAt={80} critAt={100} />`                                                           |
-| `DetailList`                                | Label / value pairs in a details popup or side panel          | `<DetailList items={[{ label: t('x.permit'), value: 'FP-2026-001' }]} />`                                           |
-| `PrintButton`, `PrintSheet` (WR-07)         | Invoices, credit notes, statements, report print / PDF        | `<PrintButton label={t('ui.printOrPdf')} /><PrintSheet title={…}>…</PrintSheet>`                                    |
-| `PdfDocument` (WR-07)                       | Download a ready-to-print A4 PDF (delivery note, tags)        | `await new PdfDocument({ title }).heading(…).fields(…).table(…).download('DN-2026-088')`                            |
-| `Pagination`                                | Pager for card grids (DataTable has its own)                  | `<Pagination page={p} pageSize={12} total={n} onPage={setP} />`                                                     |
+| Component                                   | Use for                                                            | Example                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `PageBody`, `Stack`, `SplitLayout` (layout) | Standard page padding / section spacing / main + side panel        | `<PageBody><PageHeader …/>…</PageBody>`                                                                             |
+| `StatTiles`                                 | Summary numbers at the top; a tile can filter the list             | `<StatTiles label={t('ui.summary')} tiles={[{ id: 'overdue', label, value: 3, tone: 'crit', onClick }]} />`         |
+| `Tabs`                                      | In-page tabs (`LinkTabs` is for tabs that are separate pages)      | `<Tabs label={t('ui.tabs')} tabs={[{ id: 'open', label, count: 4 }]} value={tab} onChange={setTab} />`              |
+| `FilterBar`                                 | Search + filters that apply at once, "Clear filters", count        | `<FilterBar search={{ label, value: q, onChange: setQ }} summary={t('ui.showing', { count, total })}>…</FilterBar>` |
+| `DataTable`, `tableStyles`                  | The list table; `num`, `mono`, `ref`, `link`, `actions`, `rowCrit` | `<DataTable caption={…}><thead>…</thead><tbody>…</tbody></DataTable>`                                               |
+| `EmptyState`                                | Empty list or no filter match, with the next step                  | `<EmptyState title={t('ui.noMatch')} text={t('ui.noMatchHint')} />`                                                 |
+| `Meter`                                     | Quota / credit / utilisation bar (number always shown)             | `<Meter value={80} label={…} warnAt={80} critAt={100} />`                                                           |
+| `DetailList`                                | Label / value pairs in a details popup or side panel               | `<DetailList items={[{ label: t('x.permit'), value: 'FP-2026-001' }]} />`                                           |
+| `PrintButton`, `PrintSheet` (WR-07)         | Invoices, credit notes, statements, report print / PDF             | `<PrintButton label={t('ui.printOrPdf')} /><PrintSheet title={…}>…</PrintSheet>`                                    |
+| `PdfDocument` (WR-07)                       | Download a ready-to-print A4 PDF (delivery note, tags)             | `await new PdfDocument({ title }).heading(…).fields(…).table(…).download('DN-2026-088')`                            |
+| `Pagination`                                | Pager for card grids (DataTable has its own)                       | `<Pagination page={p} pageSize={12} total={n} onPage={setP} />`                                                     |
 
 **What the shared list parts do for you (don't rebuild these in a module):**
 

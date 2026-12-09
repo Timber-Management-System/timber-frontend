@@ -13,6 +13,8 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Icon } from '@/shared/components/ui/Icon';
 import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
 import { SelectField } from '@/shared/components/ui/SelectField';
@@ -43,20 +45,13 @@ export function SpeciesListPage() {
   const canEdit = usePermission('users-settings', 'U');
   const { items, loading, error, replace } = useSpeciesList();
   const [filters, setFilters] = useState<SpeciesFilters>(NO_FILTERS);
-  const [page, setPage] = useState(1);
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState('');
 
   const rows = filterSpecies(items, filters);
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-  const visible = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const from = rows.length === 0 ? 0 : (current - 1) * PAGE_SIZE + 1;
-  const to = Math.min(current * PAGE_SIZE, rows.length);
 
   const change = (next: Partial<SpeciesFilters>) => {
     setFilters((f) => ({ ...f, ...next }));
-    setPage(1);
   };
   const close = () => setPopup(null);
   const done = (species: Species, text: string) => {
@@ -145,86 +140,67 @@ export function SpeciesListPage() {
         />
       </div>
 
-      <div className={styles.card}>
-        {loading && <p className={styles.muted}>{t('common.loading')}</p>}
-        {error && <Callout tone="crit">{t('common.loadError')}</Callout>}
-        {!loading && !error && rows.length === 0 && (
-          <p className={styles.muted}>
-            {t(items.length === 0 ? 'masterData.species.none' : 'masterData.species.empty')}
-          </p>
-        )}
-        {!loading && !error && rows.length > 0 && (
-          <>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('masterData.species.col.code')}</th>
-                    <th scope="col">{t('masterData.species.col.name')}</th>
-                    <th scope="col">{t('masterData.species.col.group')}</th>
-                    <th scope="col">{t('masterData.species.col.protection')}</th>
-                    <th scope="col">{t('masterData.species.col.status')}</th>
-                    <th scope="col">{t('masterData.species.col.updated')}</th>
-                    <th scope="col">
-                      <span className="sr-only">{t('common.actions')}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((s) => (
-                    <tr key={s.code} className={s.active ? undefined : styles.inactive}>
-                      <td>
-                        <Link href={`/audit-admin/master-data/species/${s.code}`} className={styles.code}>
-                          {s.code}
-                        </Link>
-                      </td>
-                      <td>
-                        <span className={styles.name}>{s.nameEn}</span>
-                        {s.scientificName && <span className={styles.sci}>{s.scientificName}</span>}
-                      </td>
-                      <td>{t(tradeGroupKey(s.tradeGroup))}</td>
-                      <td>
-                        {s.protectedSpecies ? <Badge tone="warn">{t('masterData.species.protected')}</Badge> : '—'}
-                      </td>
-                      <td>
-                        <Badge tone={s.active ? 'ok' : 'neutral'}>
-                          {t(s.active ? 'masterData.species.active' : 'masterData.species.inactive')}
-                        </Badge>
-                      </td>
-                      <td>{formatDate(s.updatedAt, locale)}</td>
-                      <td className={styles.actions}>
-                        <RowMenu label={t('common.moreActions', { name: s.code })} items={actionsFor(s)} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className={styles.pager}>
-              <span>{t('masterData.species.showing', { from, to, total: rows.length })}</span>
-              <nav className={styles.pages} aria-label={t('common.pagination')}>
-                <Button variant="ghost" size="sm" disabled={current <= 1} onClick={() => setPage(current - 1)}>
-                  ‹ {t('common.prev')}
-                </Button>
-                {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                  <Button
-                    key={p}
-                    variant={p === current ? 'secondary' : 'ghost'}
-                    size="sm"
-                    aria-current={p === current ? 'page' : undefined}
-                    onClick={() => setPage(p)}
+      {error && <Callout tone="crit">{t('common.loadError')}</Callout>}
+      {!error && (
+        <DataTable
+          caption={t('masterData.species.title')}
+          minWidth={860}
+          pageSize={PAGE_SIZE}
+          empty={
+            <EmptyState
+              icon="leaf"
+              title={
+                loading
+                  ? t('common.loading')
+                  : t(items.length === 0 ? 'masterData.species.none' : 'masterData.species.empty')
+              }
+            />
+          }
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t('masterData.species.col.code')}</th>
+              <th scope="col">{t('masterData.species.col.name')}</th>
+              <th scope="col">{t('masterData.species.col.group')}</th>
+              <th scope="col">{t('masterData.species.col.protection')}</th>
+              <th scope="col">{t('masterData.species.col.status')}</th>
+              <th scope="col">{t('masterData.species.col.updated')}</th>
+              <th scope="col">
+                <span className="sr-only">{t('common.actions')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <tr key={s.code} className={s.active ? undefined : styles.inactive}>
+                <td>
+                  <Link
+                    href={`/audit-admin/master-data/species/${s.code}`}
+                    className={tableStyles.ref}
                   >
-                    {p}
-                  </Button>
-                ))}
-                <Button variant="ghost" size="sm" disabled={current >= pages} onClick={() => setPage(current + 1)}>
-                  {t('common.next')} ›
-                </Button>
-              </nav>
-            </div>
-          </>
-        )}
-      </div>
+                    {s.code}
+                  </Link>
+                </td>
+                <td>
+                  <span className={styles.name}>{s.nameEn}</span>
+                  {s.scientificName && <span className={styles.sci}>{s.scientificName}</span>}
+                </td>
+                <td>{t(tradeGroupKey(s.tradeGroup))}</td>
+                <td>{s.protectedSpecies ? <Badge tone="warn">{t('masterData.species.protected')}</Badge> : '—'}</td>
+                <td>
+                  <Badge tone={s.active ? 'ok' : 'neutral'}>
+                    {t(s.active ? 'masterData.species.active' : 'masterData.species.inactive')}
+                  </Badge>
+                </td>
+                <td>{formatDate(s.updatedAt, locale)}</td>
+                <td className={tableStyles.actions}>
+                  <RowMenu label={t('common.moreActions', { name: s.code })} items={actionsFor(s)} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
 
       {popup?.kind === 'add' && (
         <SpeciesFormDialog

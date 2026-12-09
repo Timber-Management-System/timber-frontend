@@ -10,6 +10,8 @@ import {
 import type { AgeBucketId, StockItem, StorageZone } from '../types';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Icon } from '@/shared/components/ui/Icon';
 import styles from './StorageLocationsPage.module.css';
 
@@ -586,70 +588,68 @@ export function StorageLocationsPage() {
             </div>
           </div>
 
-          <div className={styles.tableWrapper}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Item / Log ID</th>
-                  <th>Rack / Bay</th>
-                  <th>Type</th>
-                  <th>Species</th>
-                  <th>Grade &amp; Size</th>
-                  <th className={styles.alignRight}>Volume (m³)</th>
-                  <th className={styles.alignRight}>Age</th>
-                  <th>Status</th>
-                  <th className={styles.alignRight}>Traceability</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredItems.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className={styles.emptyTableCell}>
-                      No logs or stock items match your selected bay or filters in{' '}
-                      {selectedZone.name}.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredItems.map((item) => {
-                    const itemBracket = getAgeBracket(item.ageDays);
-                    const itemMeta = AGE_BRACKET_META[itemBracket];
-                    return (
-                      <tr key={item.id}>
-                        <td className={`${styles.locationNameCell} ${styles.numberCell}`}>
-                          {item.itemCode}
-                        </td>
-                        <td>{item.subBay ?? 'General'}</td>
-                        <td>{item.type}</td>
-                        <td className={styles.speciesCell}>{item.species}</td>
-                        <td className={styles.numberCell}>
-                          {item.grade !== '—' && item.grade !== 'N/A'
-                            ? `Gr ${item.grade} · ${item.size}`
-                            : item.size}
-                        </td>
-                        <td className={`${styles.numberCell} ${styles.alignRight}`}>
-                          {item.quantityM3.toFixed(3)}
-                        </td>
-                        <td className={styles.alignRight}>
-                          <Badge tone={itemMeta.badgeTone}>{item.ageDays}d</Badge>
-                        </td>
-                        <td>
-                          <Badge tone={getStatusTone(item.status)}>{item.status}</Badge>
-                        </td>
-                        <td className={styles.alignRight}>
-                          <Link
-                            href={`/reports/inventory-ageing/${encodeURIComponent(item.id)}`}
-                            className={styles.traceLink}
-                          >
-                            Traceability →
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption={`Stock in ${selectedZone.name}`}
+            minWidth={980}
+            empty={
+              <EmptyState
+                icon="search"
+                title={`No logs or stock items match your selected bay or filters in ${selectedZone.name}.`}
+              />
+            }
+          >
+            <thead>
+              <tr>
+                <th scope="col">Item / Log ID</th>
+                <th scope="col">Rack / Bay</th>
+                <th scope="col">Type</th>
+                <th scope="col">Species</th>
+                <th scope="col">Grade &amp; Size</th>
+                <th scope="col" className={tableStyles.num}>Volume (m³)</th>
+                <th scope="col" className={tableStyles.num}>Age</th>
+                <th scope="col">Status</th>
+                <th scope="col" className={tableStyles.actions}>Traceability</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredItems.map((item) => {
+                  const itemBracket = getAgeBracket(item.ageDays);
+                  const itemMeta = AGE_BRACKET_META[itemBracket];
+                  return (
+                    <tr key={item.id}>
+                      <td className={tableStyles.mono}>
+                        {item.itemCode}
+                      </td>
+                      <td>{item.subBay ?? 'General'}</td>
+                      <td>{item.type}</td>
+                      <td className={tableStyles.strong}>{item.species}</td>
+                      <td>
+                        {item.grade !== '—' && item.grade !== 'N/A'
+                          ? `Gr ${item.grade} · ${item.size}`
+                          : item.size}
+                      </td>
+                      <td className={tableStyles.num}>
+                        {item.quantityM3.toFixed(3)}
+                      </td>
+                      <td className={tableStyles.num}>
+                        <Badge tone={itemMeta.badgeTone}>{item.ageDays}d</Badge>
+                      </td>
+                      <td>
+                        <Badge tone={getStatusTone(item.status)}>{item.status}</Badge>
+                      </td>
+                      <td className={tableStyles.actions}>
+                        <Link
+                          href={`/reports/inventory-ageing/${encodeURIComponent(item.id)}`}
+                          className={styles.traceLink}
+                        >
+                          Traceability →
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </DataTable>
         </div>
       </section>
     </div>

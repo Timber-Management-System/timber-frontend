@@ -9,6 +9,7 @@ import { useState } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { DetailList } from '@/shared/components/ui/DetailList';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { SelectField } from '@/shared/components/ui/SelectField';
@@ -156,55 +157,52 @@ export function CreateInvoiceDialog({
                 ]}
               />
               {customer.onHold && <Callout tone="crit">{t('rules.br08.onHold')}</Callout>}
-              <div className={styles.lines}>
-                <table className={styles.linesTable}>
-                  <caption className="sr-only">{t('invoicing.lines')}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('invoicing.field.item')}</th>
-                      <th scope="col" className={styles.num}>
-                        {t('invoicing.field.qty')}
-                      </th>
-                      <th scope="col" className={styles.num}>
-                        {t('invoicing.field.unitPrice')}
-                      </th>
-                      <th scope="col" className={styles.num}>
-                        {t('invoicing.field.amount')}
-                      </th>
+              <DataTable caption={t('invoicing.lines')} minWidth={480} pageSize={false}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('invoicing.field.item')}</th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('invoicing.field.qty')}
+                    </th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('invoicing.field.unitPrice')}
+                    </th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('invoicing.field.amount')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lines.map((l) => (
+                    <tr key={l.description}>
+                      <td>{l.description}</td>
+                      <td className={tableStyles.num}>{l.quantityM3} m³</td>
+                      <td className={tableStyles.num}>{lkr(l.unitPrice)}</td>
+                      <td className={tableStyles.num}>{lkr(roundLkr(l.quantityM3 * l.unitPrice))}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {lines.map((l) => (
-                      <tr key={l.description}>
-                        <td>{l.description}</td>
-                        <td className={styles.num}>{l.quantityM3} m³</td>
-                        <td className={styles.num}>{lkr(l.unitPrice)}</td>
-                        <td className={styles.num}>{lkr(roundLkr(l.quantityM3 * l.unitPrice))}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <th scope="row" colSpan={3}>
-                        {t('invoicing.subtotal')}
-                      </th>
-                      <td className={styles.num}>{lkr(totals.subtotal)}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row" colSpan={3}>
-                        {t('invoicing.vat', { rate: VAT_RATE })}
-                      </th>
-                      <td className={styles.num}>{lkr(totals.tax)}</td>
-                    </tr>
-                    <tr className={styles.totalRow}>
-                      <th scope="row" colSpan={3}>
-                        {t('invoicing.field.total')}
-                      </th>
-                      <td className={styles.num}>{lkr(totals.total)}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row" colSpan={3}>
+                      {t('invoicing.subtotal')}
+                    </th>
+                    <td className={tableStyles.num}>{lkr(totals.subtotal)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" colSpan={3}>
+                      {t('invoicing.vat', { rate: VAT_RATE })}
+                    </th>
+                    <td className={tableStyles.num}>{lkr(totals.tax)}</td>
+                  </tr>
+                  <tr className={styles.totalRow}>
+                    <th scope="row" colSpan={3}>
+                      {t('invoicing.field.total')}
+                    </th>
+                    <td className={tableStyles.num}>{lkr(totals.total)}</td>
+                  </tr>
+                </tfoot>
+              </DataTable>
               <p className={styles.muted}>{t('invoicing.vatHint')}</p>
             </>
           )}

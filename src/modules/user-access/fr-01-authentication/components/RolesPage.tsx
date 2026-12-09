@@ -6,6 +6,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { ACTIONS, AREAS, type Action, type Area, type PermissionSet } from '@/shared/lib/auth/permissions';
 import type { RoleKey } from '@/shared/lib/auth/roles';
@@ -144,48 +145,45 @@ export function RolesPage() {
           >
             {saved && !dirty && <Callout tone="ok">{t('roles.saved')}</Callout>}
             {selected.id === 'CUSTOMER' && <Callout tone="info">{t('roles.customerNote')}</Callout>}
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <caption className="sr-only">{t('roles.matrixTitle', { role: name(selected) })}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('roles.area')}</th>
-                    {ACTIONS.map((a) => (
-                      <th key={a} scope="col" className={styles.center}>
-                        {t(`roles.actions.${a}`)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {AREAS.map((area) => (
-                    <tr key={area}>
-                      <th scope="row">{t(`areas.${area}`)}</th>
-                      {ACTIONS.map((action) => {
-                        const isDelete = action === 'D';
-                        const checked = !isDelete && Boolean(permissions[area]?.includes(action));
-                        return (
-                          <td key={action} className={styles.center}>
-                            <input
-                              type="checkbox"
-                              className={styles.check}
-                              checked={checked}
-                              disabled={!canEdit || isDelete || saving}
-                              title={isDelete ? t('roles.deleteOff') : undefined}
-                              aria-label={`${t(`areas.${area}`)} – ${t(`roles.actions.${action}`)}`}
-                              onChange={() => {
-                                setSaved(false);
-                                setDraft(toggle(permissions, area, action));
-                              }}
-                            />
-                          </td>
-                        );
-                      })}
-                    </tr>
+            <DataTable caption={t('roles.matrixTitle', { role: name(selected) })} minWidth={560} pageSize={false}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('roles.area')}</th>
+                  {ACTIONS.map((a) => (
+                    <th key={a} scope="col" className={styles.center}>
+                      {t(`roles.actions.${a}`)}
+                    </th>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </tr>
+              </thead>
+              <tbody>
+                {AREAS.map((area) => (
+                  <tr key={area}>
+                    <th scope="row">{t(`areas.${area}`)}</th>
+                    {ACTIONS.map((action) => {
+                      const isDelete = action === 'D';
+                      const checked = !isDelete && Boolean(permissions[area]?.includes(action));
+                      return (
+                        <td key={action} className={styles.center}>
+                          <input
+                            type="checkbox"
+                            className={styles.check}
+                            checked={checked}
+                            disabled={!canEdit || isDelete || saving}
+                            title={isDelete ? t('roles.deleteOff') : undefined}
+                            aria-label={`${t(`areas.${area}`)} – ${t(`roles.actions.${action}`)}`}
+                            onChange={() => {
+                              setSaved(false);
+                              setDraft(toggle(permissions, area, action));
+                            }}
+                          />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
             <p className={styles.note}>{t('roles.deleteNote')}</p>
           </Card>
         </div>

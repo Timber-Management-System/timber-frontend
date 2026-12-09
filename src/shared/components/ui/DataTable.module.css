@@ -71,9 +71,12 @@
 .actions {
   width: 56px;
   text-align: right;
+  /* Two or three row buttons stay side by side; the column grows to fit them. */
+  white-space: nowrap;
 }
 
-.ref {
+.ref,
+.link {
   padding: 2px 0;
   border: 0;
   background: none;
@@ -86,14 +89,23 @@
   cursor: pointer;
 }
 
-.ref:hover {
+.ref:hover,
+.link:hover {
   text-decoration-thickness: 2px;
 }
 
-.ref:focus-visible {
+.ref:focus-visible,
+.link:focus-visible {
   border-radius: 4px;
   outline: 2px solid var(--tt-green-400);
   outline-offset: 2px;
+}
+
+/* .link: a name (not a code) that opens the record, in the body font and free to wrap. */
+.link {
+  font-family: inherit;
+  text-align: left;
+  white-space: normal;
 }
 
 /* A left edge marks rows that need attention (not colour alone: the status badge says why). */
@@ -231,6 +243,28 @@
     display: inline-flex;
     flex-wrap: wrap;
     gap: 4px;
+  }
+
+  /* A totals line (label across the columns, one amount) under the cards: "Subtotal  LKR 500,000.00". */
+  .cards .table tr[data-sum] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: -4px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .cards .table tr[data-sum] > :last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .cards .table tr[data-sum] > :last-child::before {
+    content: none;
   }
 
   .cards .table .rowCrit > :first-child,

@@ -1,4 +1,5 @@
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { useText } from '../hooks/useText';
 import { BACKUP_TYPES, type BackupPage, type BackupRecord, type BackupType } from '../types/backupConfig';
 import { StatusBadge, TypeBadge } from './BackupBadge';
@@ -75,13 +76,12 @@ export function BackupHistory({
           <p>{t(`${P}emptyText`)}</p>
         </div>
       ) : (
-        <div className={`${styles.scroll} ${isRefreshing ? styles.refreshing : ''}`}>
-          <table className={styles.table}>
-            <caption className={styles.srOnly}>{t(`${P}caption`)}</caption>
+        <div className={isRefreshing ? styles.refreshing : undefined}>
+          <DataTable caption={t(`${P}caption`)} minWidth={900} pageSize={false}>
             <thead>
               <tr>
                 {COLUMNS.map((column) => (
-                  <th key={column} scope="col">
+                  <th key={column} scope="col" className={column === 'actions' ? tableStyles.actions : undefined}>
                     {t(`${P}col.${column}`)}
                   </th>
                 ))}
@@ -103,9 +103,7 @@ export function BackupHistory({
 
                     return (
                       <tr key={backup.id}>
-                        <td className={styles.nowrap}>
-                          <span className="tabular-id">{backup.code}</span>
-                        </td>
+                        <td className={tableStyles.mono}>{backup.code}</td>
                         <td className={styles.nowrap}>{formatDateTime(backup.createdAt)}</td>
                         <td>
                           <TypeBadge type={backup.type} />
@@ -115,7 +113,7 @@ export function BackupHistory({
                           <StatusBadge status={backup.status} />
                         </td>
                         <td className={styles.muted}>{backup.createdBy ?? t(`${P}system`)}</td>
-                        <td>
+                        <td className={tableStyles.actions}>
                           <div className={styles.actions}>
                             {usable ? (
                               <a
@@ -149,7 +147,7 @@ export function BackupHistory({
                     );
                   })}
             </tbody>
-          </table>
+          </DataTable>
         </div>
       )}
 

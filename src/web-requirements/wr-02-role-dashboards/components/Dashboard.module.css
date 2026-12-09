@@ -630,51 +630,8 @@
 }
 
 /* ---------- Tables ---------- */
-.tableWrap {
-  position: relative; /* keeps hidden (sr-only) labels inside the scroll box, so phones don't get a wide page */
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  min-width: 420px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.table th,
-.table td {
-  padding: 12px 18px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  font-size: var(--text-sm);
-}
-
-.table th {
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-.table tbody tr:hover td {
-  background: var(--tt-surface-subtle);
-}
-
-.table td:first-child {
-  color: var(--tt-text-primary);
-  font-weight: 600;
-}
 
 /* Option B: a critical row is tinted and marked on the left */
-.rowCrit td {
-  background: var(--tt-crit-50);
-}
-
-.rowCrit td:first-child {
-  box-shadow: inset 3px 0 0 var(--tt-crit-600);
-}
 
 .mono {
   font-family: var(--font-mono);

@@ -7,6 +7,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -265,39 +266,37 @@ function SessionsCard({ devices, onSignedOut }: { devices: DeviceSession[]; onSi
   }
 
   return (
-    <Card title={t('profile.sessions')} flush>
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">{t('profile.device')}</th>
-              <th scope="col">{t('profile.location')}</th>
-              <th scope="col">{t('profile.lastActive')}</th>
-              <th scope="col">
-                <span className="sr-only">{t('common.actions')}</span>
-              </th>
+    <Card title={t('profile.sessions')}>
+      <DataTable caption={t('profile.sessions')} minWidth={520} pageSize={false}>
+        <thead>
+          <tr>
+            <th scope="col">{t('profile.device')}</th>
+            <th scope="col">{t('profile.location')}</th>
+            <th scope="col">{t('profile.lastActive')}</th>
+            <th scope="col" className={tableStyles.actions}>
+              {t('common.actions')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {devices.map((d) => (
+            <tr key={d.id}>
+              <td className={tableStyles.strong}>{d.device}</td>
+              <td>{d.location}</td>
+              <td>{t(`profile.when.${d.lastActive}`)}</td>
+              <td className={tableStyles.actions}>
+                {d.current ? (
+                  <span className={styles.muted}>{t('profile.thisDevice')}</span>
+                ) : (
+                  <Button variant="ghost" size="sm" loading={busy === d.id} onClick={() => signOut(d.id)}>
+                    {t('auth.signOut')}
+                  </Button>
+                )}
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {devices.map((d) => (
-              <tr key={d.id}>
-                <td>{d.device}</td>
-                <td>{d.location}</td>
-                <td>{t(`profile.when.${d.lastActive}`)}</td>
-                <td className={styles.right}>
-                  {d.current ? (
-                    <span className={styles.muted}>{t('profile.thisDevice')}</span>
-                  ) : (
-                    <Button variant="ghost" size="sm" loading={busy === d.id} onClick={() => signOut(d.id)}>
-                      {t('auth.signOut')}
-                    </Button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </DataTable>
     </Card>
   );
 }

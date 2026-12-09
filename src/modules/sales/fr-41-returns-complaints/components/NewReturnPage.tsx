@@ -14,6 +14,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextAreaField } from '@/shared/components/ui/TextAreaField';
@@ -152,40 +153,39 @@ export function NewReturnPage() {
           {!invoice ? (
             <p className={styles.muted}>{t('returns.return.pickInvoiceFirst')}</p>
           ) : (
-            <div className={styles.lines}>
-              <table className={styles.linesTable}>
-                <caption className="sr-only">{t('returns.return.step2')}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('returns.field.item')}</th>
-                    <th scope="col" className={styles.num}>
-                      {t('returns.field.invoiced')}
-                    </th>
-                    <th scope="col" className={styles.num}>
-                      {t('returns.field.returning')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {invoice.lines.map((l) => {
-                    const ticked = picked[l.description] !== undefined;
-                    return (
-                      <tr key={l.description}>
-                        <td>
-                          <Checkbox
-                            label={l.description}
-                            description={`${l.species} · ${t('returns.grade', { grade: l.grade })}`}
-                            checked={ticked}
-                            onChange={(e) => {
-                              const next = { ...picked };
-                              if (e.target.checked) next[l.description] = String(l.quantityM3);
-                              else delete next[l.description];
-                              setPicked(next);
-                            }}
-                          />
-                        </td>
-                        <td className={styles.num}>{formatM3(l.quantityM3, locale)}</td>
-                        <td className={styles.num}>
+            <DataTable caption={t('returns.return.step2')} minWidth={480} pageSize={false}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('returns.field.item')}</th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('returns.field.invoiced')}
+                  </th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('returns.field.returning')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {invoice.lines.map((l) => {
+                  const ticked = picked[l.description] !== undefined;
+                  return (
+                    <tr key={l.description}>
+                      <td>
+                        <Checkbox
+                          label={l.description}
+                          description={`${l.species} · ${t('returns.grade', { grade: l.grade })}`}
+                          checked={ticked}
+                          onChange={(e) => {
+                            const next = { ...picked };
+                            if (e.target.checked) next[l.description] = String(l.quantityM3);
+                            else delete next[l.description];
+                            setPicked(next);
+                          }}
+                        />
+                      </td>
+                      <td className={tableStyles.num}>{formatM3(l.quantityM3, locale)}</td>
+                      <td className={tableStyles.num}>
+                        <span className={styles.qtyWithUnit}>
                           <input
                             className={styles.amountInput}
                             inputMode="decimal"
@@ -193,15 +193,15 @@ export function NewReturnPage() {
                             value={picked[l.description] ?? ''}
                             disabled={!ticked}
                             onChange={(e) => setPicked({ ...picked, [l.description]: e.target.value })}
-                          />{' '}
+                          />
                           m³
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </DataTable>
           )}
           {errors.items && (
             <p className={styles.fieldError} role="alert">
