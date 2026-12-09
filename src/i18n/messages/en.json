@@ -2912,7 +2912,7 @@
     "openHistory": "Open the delivery log",
     "andMore": "and {count} more",
     "never": "Not run yet",
-    "ruleNote": "Schedules are paused, not deleted, so their delivery history is kept (BR-09). Scheduled files are produced and emailed by the server; Export now builds a CSV in your browser from the data you can see.",
+    "ruleNote": "Schedules are paused, not deleted, so their delivery history is kept (BR-09). Scheduled files are produced and emailed by the server; Export now builds a PDF or CSV in your browser from the data you can see.",
     "tabs": {
       "schedules": "Schedules",
       "history": "Delivery log"
@@ -3017,11 +3017,12 @@
     "now": {
       "action": "Export now",
       "title": "Export a report",
-      "text": "Download the report as a spreadsheet file.",
+      "text": "Download the report as an A4 PDF ready to print, or as a CSV spreadsheet.",
       "download": "Download CSV",
+      "downloadPdf": "Download PDF",
       "snapshot": "This report is exported as it stands today ({date}).",
       "range": "{from} to {to}",
-      "formatNote": "CSV opens in Excel. For a PDF, open the report and use Print / save as PDF.",
+      "formatNote": "The PDF is an A4 page with print margins: print it at 100 % (actual size). CSV opens in Excel.",
       "doneMsg": "Downloaded {file} (rows: {rows}).",
       "failed": "The export could not be made. Please try again."
     },
@@ -3102,6 +3103,14 @@
       "RECIPIENT_REQUIRED": "Add at least one email address.",
       "TOO_MANY_RECIPIENTS": "Send to 10 addresses or fewer; use a group mailbox for more.",
       "NOT_FOUND": "This schedule no longer exists. Refresh the page."
+    },
+    "pdf": {
+      "period": "Period",
+      "asOf": "As of",
+      "exportedBy": "Exported by",
+      "exportedOn": "Exported on",
+      "rows": "Rows",
+      "empty": "There are no records for this period."
     }
   },
   "stockTake": {
