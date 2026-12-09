@@ -9,66 +9,6 @@
   transition: opacity 0.15s;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 18px 16px;
-  background: var(--tt-surface-card);
-  border: 1px solid var(--tt-border-default);
-  border-left: 4px solid var(--warn-solid); 
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.label {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--tt-text-primary);
-}
-
-.chip {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-control);
-}
-
-.ok {
-  color: var(--ok-fg);
-  background: var(--ok-bg);
-}
-
-.warn {
-  color: var(--warn-icon);
-  background: var(--warn-soft);
-}
-
-.value {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 2rem; 
-  font-weight: 800;
-  line-height: 1.15;
-  color: var(--tt-text-primary);
-}
-
 .skeleton {
   display: inline-block;
   width: 56px;
