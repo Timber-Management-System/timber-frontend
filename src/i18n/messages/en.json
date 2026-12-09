@@ -5424,5 +5424,96 @@
       "reason": "Write a reason of at least {min} characters.",
       "range": "The 'from' date is after the 'to' date."
     }
+  },
+  "productionOutput": {
+    "title": "Production output",
+    "titleFor": "Record output: {id}",
+    "description": "What the processing order produced from its logs. Yield and wastage are worked out for you (BR-14).",
+    "order": "Processing order",
+    "orderOption": "{id} · {date} · {logs} logs",
+    "noOrders": "No processing orders with logs yet. Start one in Processing orders (FR-25).",
+    "status": {
+      "draft": "Draft",
+      "saved": "Saved"
+    },
+    "input": {
+      "title": "Input logs (from FR-24 / FR-25, read-only)",
+      "logs": "Log IDs",
+      "species": "Species",
+      "volume": "Input volume",
+      "method": "Volume method",
+      "bark": "Bark basis",
+      "operator": "Operator · line",
+      "machine": "Machine (FR-27)"
+    },
+    "method": {
+      "smalian": "Smalian",
+      "huber": "Huber"
+    },
+    "bark": {
+      "under-bark": "Under bark",
+      "over-bark": "Over bark"
+    },
+    "lines": {
+      "title": "Sawn output",
+      "add": "Add line",
+      "empty": "No output lines yet.",
+      "emptyHint": "Add the first sawn output line for this order.",
+      "species": "Species",
+      "grade": "Grade",
+      "size": "Size (T × W × L)",
+      "pieces": "Pieces",
+      "volume": "Volume m³",
+      "sizePlaceholder": "25 × 150 × 2400 mm",
+      "speciesN": "Species, line {n}",
+      "gradeN": "Grade, line {n}",
+      "sizeN": "Size, line {n}",
+      "piecesN": "Pieces, line {n}",
+      "volumeN": "Volume in m³, line {n}",
+      "remove": "Remove line {n}"
+    },
+    "wastage": {
+      "title": "Wastage",
+      "sawdust": "Sawdust / kerf",
+      "slabsEdgings": "Slabs and edgings",
+      "trimmings": "Trimmings and offcuts",
+      "defects": "Defects (rot, voids)",
+      "volumeOf": "{name} in m³",
+      "byProduct": "By-product (sold or kept)"
+    },
+    "summary": {
+      "title": "Summary (calculated)",
+      "input": "Input",
+      "output": "Output",
+      "yield": "Yield",
+      "wastage": "Wastage",
+      "waiting": "The checks appear once output and wastage are entered.",
+      "ok": "Yield + wastage = 100 %. Wastage lines add up to input − output ({wastage} m³)."
+    },
+    "save": "Save output",
+    "saveDraft": "Save draft",
+    "reopen": "Re-open for correction",
+    "history": "History",
+    "action": {
+      "SAVED": "Saved by {name}",
+      "REOPENED": "Re-opened by {name}"
+    },
+    "reason": "Reason",
+    "reasonHint": "At least {min} characters. Kept in the history.",
+    "confirmReopen": {
+      "title": "Re-open {id}?",
+      "text": "The output becomes a draft again so it can be corrected. Your reason is kept in its history."
+    },
+    "done": {
+      "draft": "Draft saved.",
+      "saved": "Output saved. Stock updated for {count} timber products.",
+      "reopened": "{id} is open for correction."
+    },
+    "error": {
+      "outputExceeds": "Output ({output} m³) is more than the input logs ({input} m³). Reduce the output before saving (BR-14).",
+      "notBalanced": "Wastage ({wastage} m³) must equal input − output ({expected} m³), so that output + wastage = input ({input} m³).",
+      "save": "The output could not be saved. Fix the highlighted lines and try again."
+    },
+    "rules": "Rules: BR-13 one volume method · BR-14 yield + wastage = 100 %, in m³ · BR-15 one bark basis · BR-09 corrections are logged."
   }
 }
