@@ -152,6 +152,8 @@ export interface CaseInspection {
   notes: string;
   inspectedBy: string;
   inspectedAt: string;
+  /** FR-31 movement that put the accepted timber back into stock (restock, or re-grade once approved). */
+  stockMovementId?: string;
 }
 
 export interface CaseResolution {

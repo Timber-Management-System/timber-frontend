@@ -243,6 +243,16 @@ function CaseDetail({ caseId }: { caseId: string }) {
                     label: t('returns.inspection.by'),
                     value: `${c.inspection.inspectedBy} · ${formatDate(toCompanyDate(c.inspection.inspectedAt), locale)}`,
                   },
+                  {
+                    label: t('returns.stock.label'),
+                    value: c.inspection.stockMovementId ? (
+                      <Link href="/inventory/stock-movements">
+                        {t('returns.stock.posted', { id: c.inspection.stockMovementId })}
+                      </Link>
+                    ) : (
+                      t(`returns.stock.${c.inspection.condition}`)
+                    ),
+                  },
                 ]}
               />
               {c.inspection.notes && <p className={styles.quote}>{c.inspection.notes}</p>}

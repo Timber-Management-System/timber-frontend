@@ -1661,6 +1661,13 @@
       "SELF_APPROVAL": "You proposed this fix, so someone else must approve it (BR-07).",
       "NOT_AN_APPROVER": "Your role can't approve this (BR-07).",
       "NOT_FOUND": "Not found. Refresh the page."
+    },
+    "stock": {
+      "label": "Stock",
+      "posted": "Back in stock in the returns bay ({id})",
+      "RESTOCK": "Goes back into stock when saved",
+      "REGRADE": "Goes back into stock as grade C once approved",
+      "WRITE_OFF": "Written off: does not go back into stock"
     }
   },
   "permitDocs": {
