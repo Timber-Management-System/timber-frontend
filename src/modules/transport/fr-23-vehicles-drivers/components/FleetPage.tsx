@@ -7,6 +7,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -87,8 +88,6 @@ export function FleetPage() {
 
   const [drvQuery, setDrvQuery] = useState('');
   const [drvStatus, setDrvStatus] = useState<DriverStatusFilter>('ALL');
-  const [drvPage, setDrvPage] = useState(1);
-  const [drvPageSize, setDrvPageSize] = useState(5);
 
   const [logQuery, setLogQuery] = useState('');
   const [logVehicleId, setLogVehicleId] = useState('');
@@ -131,12 +130,6 @@ export function FleetPage() {
       return true;
     });
   }, [drivers, drvQuery, drvStatus, vehicleById]);
-
-  const drvTotalPages = Math.max(1, Math.ceil(filteredDrivers.length / drvPageSize));
-  const safeDrvPage = Math.min(drvPage, drvTotalPages);
-  const pagedDrivers = filteredDrivers.slice((safeDrvPage - 1) * drvPageSize, safeDrvPage * drvPageSize);
-  const drvFrom = filteredDrivers.length === 0 ? 0 : (safeDrvPage - 1) * drvPageSize + 1;
-  const drvTo = Math.min(safeDrvPage * drvPageSize, filteredDrivers.length);
 
   const filteredMaintLogs = useMemo(() => {
     const q = logQuery.trim().toLowerCase();
@@ -574,7 +567,6 @@ export function FleetPage() {
                 value={drvQuery}
                 onChange={(e) => {
                   setDrvQuery(e.target.value);
-                  setDrvPage(1);
                 }}
               />
             </div>
@@ -583,7 +575,6 @@ export function FleetPage() {
               value={drvStatus}
               onChange={(e) => {
                 setDrvStatus(e.target.value as DriverStatusFilter);
-                setDrvPage(1);
               }}
               options={[
                 { value: 'ALL', label: t('fr23.filter.allStatuses') },
@@ -624,175 +615,104 @@ export function FleetPage() {
       {/* TAB 1: VEHICLES (Wireframe D1) */}
       {tab === 'VEHICLES' && (
         <>
-          <div className={styles.tableCard}>
-            {loading ? (
-              <p className={styles.emptyState}>{t('common.loading')}</p>
-            ) : filteredVehicles.length === 0 ? (
-              <p className={styles.emptyState}>{t('fr23.filter.emptyVehicles')}</p>
-            ) : (
-              <>
-                <div className={styles.desktopTableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">{t('fr23.col.regNo')}</th>
-                        <th scope="col">{t('fr23.col.typeCapacity')}</th>
-                        <th scope="col">{t('fr23.col.assignedDriver')}</th>
-                        <th scope="col">{t('fr23.col.revInsExpiry')}</th>
-                        <th scope="col">{t('fr23.col.serviceDue')}</th>
-                        <th scope="col" className={styles.num}>
-                          {t('fr23.col.fuelMonth')}
-                        </th>
-                        <th scope="col" className={styles.actionCol}>
-                          {t('fr23.col.actions')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredVehicles.map((v) => {
-                        const drv = v.assignedDriverId ? driverById.get(v.assignedDriverId) : undefined;
-                        const comp = evaluateVehicleCompliance(v);
-                        const compLbl = complianceLabelArgs(comp.state, comp.daysRemaining);
-                        const overdue = isVehicleServiceOverdue(v);
-                        const approaching = isVehicleServiceDue(v);
-                        const fuelTotal = fuelCostByVehicle.get(v.id) ?? 0;
+          {loading || filteredVehicles.length === 0 ? (
+            <div className={styles.tableCard}>
+              <p className={styles.emptyState}>{loading ? t('common.loading') : t('fr23.filter.emptyVehicles')}</p>
+            </div>
+          ) : (
+            <DataTable caption={t('fr23.tabs.vehicles')} minWidth={960}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('fr23.col.regNo')}</th>
+                  <th scope="col">{t('fr23.col.typeCapacity')}</th>
+                  <th scope="col">{t('fr23.col.assignedDriver')}</th>
+                  <th scope="col">{t('fr23.col.revInsExpiry')}</th>
+                  <th scope="col">{t('fr23.col.serviceDue')}</th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('fr23.col.fuelMonth')}
+                  </th>
+                  <th scope="col" className={tableStyles.actions}>
+                    {t('fr23.col.actions')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredVehicles.map((v) => {
+                  const drv = v.assignedDriverId ? driverById.get(v.assignedDriverId) : undefined;
+                  const comp = evaluateVehicleCompliance(v);
+                  const compLbl = complianceLabelArgs(comp.state, comp.daysRemaining);
+                  const overdue = isVehicleServiceOverdue(v);
+                  const approaching = isVehicleServiceDue(v);
+                  const fuelTotal = fuelCostByVehicle.get(v.id) ?? 0;
 
-                        return (
-                          <tr key={v.id}>
-                            <th scope="row">
-                              <button
-                                type="button"
-                                className={styles.refBtn}
-                                onClick={() =>
-                                  setModal({
-                                    kind: 'details',
-                                    target: { kind: 'VEHICLE', vehicle: v },
-                                  })
-                                }
-                              >
-                                {v.regNo}
-                              </button>
-                            </th>
-                            <td>
-                              <div className={styles.cellStack}>
-                                <strong>{t(`fr23.vehicleType.${v.vehicleType}`)}</strong>
-                                <span className={styles.subText}>{v.capacityLabel}</span>
-                              </div>
-                            </td>
-                            <td>
-                              {drv ? (
-                                <div className={styles.cellStack}>
-                                  <span>{drv.fullName}</span>
-                                  <span className={styles.monoSub}>{drv.licenceNo}</span>
-                                </div>
-                              ) : (
-                                <span className={styles.mutedItalic}>{t('fr23.col.unassigned')}</span>
-                              )}
-                            </td>
-                            <td>
-                              <div className={styles.expiryCell}>
-                                <span>{formatDate(comp.earliestDate, locale)}</span>
-                                <Badge tone={COMPLIANCE_TONE[comp.state]}>{t(compLbl.key, compLbl.params)}</Badge>
-                              </div>
-                            </td>
-                            <td>
-                              {v.status === 'IN_WORKSHOP' ? (
-                                <div className={styles.expiryCell}>
-                                  <Badge tone="crit">{t('fr23.vehicleStatus.IN_WORKSHOP')}</Badge>
-                                  <span className={styles.subText}>
-                                    {overdue
-                                      ? t('fr23.col.serviceOverdue')
-                                      : `${v.currentOdometerKm.toLocaleString()} km`}
-                                  </span>
-                                </div>
-                              ) : (
-                                <div className={styles.cellStack}>
-                                  <span className={styles.mono}>
-                                    {t('fr23.col.serviceDueKm', {
-                                      current: v.currentOdometerKm.toLocaleString(),
-                                      due: v.nextServiceDueKm.toLocaleString(),
-                                    })}
-                                  </span>
-                                  {(overdue || approaching) && (
-                                    <span className={styles.warnSub}>
-                                      {overdue ? t('fr23.col.serviceOverdue') : t('fr23.col.serviceApproaching')}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                            </td>
-                            <td className={styles.num}>{formatLkr(fuelTotal)}</td>
-                            <td className={styles.actionCol}>
-                              <div className={styles.inlineActions}>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() =>
-                                    setModal({
-                                      kind: 'details',
-                                      target: { kind: 'VEHICLE', vehicle: v },
-                                    })
-                                  }
-                                >
-                                  {t('fr23.actions.viewDetails')}
-                                </Button>
-                                {canEdit && (
-                                  <Button
-                                    variant={v.status === 'IN_WORKSHOP' ? 'danger' : 'secondary'}
-                                    size="sm"
-                                    onClick={() =>
-                                      setModal({
-                                        kind: 'cost',
-                                        mode: v.status === 'IN_WORKSHOP' ? 'MAINTENANCE' : 'FUEL',
-                                        vehicleId: v.id,
-                                      })
-                                    }
-                                  >
-                                    {v.status === 'IN_WORKSHOP' ? t('fr23.actions.service') : t('fr23.actions.logFuel')}
-                                  </Button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Mobile cards */}
-                <div className={styles.mobileCardList}>
-                  {filteredVehicles.map((v) => {
-                    const drv = v.assignedDriverId ? driverById.get(v.assignedDriverId) : undefined;
-                    const comp = evaluateVehicleCompliance(v);
-                    const compLbl = complianceLabelArgs(comp.state, comp.daysRemaining);
-                    const fuelTotal = fuelCostByVehicle.get(v.id) ?? 0;
-
-                    return (
-                      <article key={v.id} className={styles.mobileCard}>
-                        <div className={styles.mobileCardTop}>
-                          <strong className={styles.mono}>{v.regNo}</strong>
+                  return (
+                    <tr key={v.id}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          className={tableStyles.ref}
+                          onClick={() =>
+                            setModal({
+                              kind: 'details',
+                              target: { kind: 'VEHICLE', vehicle: v },
+                            })
+                          }
+                        >
+                          {v.regNo}
+                        </button>
+                      </th>
+                      <td>
+                        <div className={styles.cellStack}>
+                          <strong>{t(`fr23.vehicleType.${v.vehicleType}`)}</strong>
+                          <span className={styles.subText}>{v.capacityLabel}</span>
+                        </div>
+                      </td>
+                      <td>
+                        {drv ? (
+                          <div className={styles.cellStack}>
+                            <span>{drv.fullName}</span>
+                            <span className={styles.monoSub}>{drv.licenceNo}</span>
+                          </div>
+                        ) : (
+                          <span className={styles.mutedItalic}>{t('fr23.col.unassigned')}</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className={styles.expiryCell}>
+                          <span>{formatDate(comp.earliestDate, locale)}</span>
                           <Badge tone={COMPLIANCE_TONE[comp.state]}>{t(compLbl.key, compLbl.params)}</Badge>
                         </div>
-                        <div className={styles.cellStack}>
-                          <span>
-                            {t(`fr23.vehicleType.${v.vehicleType}`)} · {v.capacityLabel}
-                          </span>
-                          <span className={styles.subText}>
-                            {drv ? `${drv.fullName} · ${drv.licenceNo}` : t('fr23.col.unassigned')}
-                          </span>
-                        </div>
-                        <div className={styles.mobileMetaBox}>
-                          <span>
-                            {v.currentOdometerKm.toLocaleString()} / {v.nextServiceDueKm.toLocaleString()} km
-                          </span>
-                          <strong className={styles.mono}>{formatLkr(fuelTotal)}</strong>
-                        </div>
-                        <div className={styles.mobileCardActions}>
+                      </td>
+                      <td>
+                        {v.status === 'IN_WORKSHOP' ? (
+                          <div className={styles.expiryCell}>
+                            <Badge tone="crit">{t('fr23.vehicleStatus.IN_WORKSHOP')}</Badge>
+                            <span className={styles.subText}>
+                              {overdue ? t('fr23.col.serviceOverdue') : `${v.currentOdometerKm.toLocaleString()} km`}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className={styles.cellStack}>
+                            <span className={styles.mono}>
+                              {t('fr23.col.serviceDueKm', {
+                                current: v.currentOdometerKm.toLocaleString(),
+                                due: v.nextServiceDueKm.toLocaleString(),
+                              })}
+                            </span>
+                            {(overdue || approaching) && (
+                              <span className={styles.warnSub}>
+                                {overdue ? t('fr23.col.serviceOverdue') : t('fr23.col.serviceApproaching')}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                      <td className={tableStyles.num}>{formatLkr(fuelTotal)}</td>
+                      <td className={tableStyles.actions}>
+                        <div className={styles.inlineActions}>
                           <Button
-                            variant="secondary"
+                            variant="ghost"
                             size="sm"
-                            fullWidth
                             onClick={() =>
                               setModal({
                                 kind: 'details',
@@ -804,8 +724,8 @@ export function FleetPage() {
                           </Button>
                           {canEdit && (
                             <Button
+                              variant={v.status === 'IN_WORKSHOP' ? 'danger' : 'secondary'}
                               size="sm"
-                              fullWidth
                               onClick={() =>
                                 setModal({
                                   kind: 'cost',
@@ -818,13 +738,13 @@ export function FleetPage() {
                             </Button>
                           )}
                         </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </DataTable>
+          )}
 
           {/* Bottom 2-column cards: Recent Fuel Log + Expiry Alerts */}
           <div className={styles.bottomSplit}>
@@ -844,41 +764,39 @@ export function FleetPage() {
                 )
               }
             >
-              <div className={styles.tableWrap}>
-                <table className={styles.innerTable}>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('fr23.recentFuel.col.date')}</th>
-                      <th scope="col">{t('fr23.recentFuel.col.vehicle')}</th>
-                      <th scope="col">{t('fr23.recentFuel.col.tripRef')}</th>
-                      <th scope="col" className={styles.num}>
-                        {t('fr23.recentFuel.col.liters')}
-                      </th>
-                      <th scope="col" className={styles.num}>
-                        {t('fr23.recentFuel.col.cost')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {fuelLogs.slice(0, 5).map((f) => {
-                      const veh = vehicleById.get(f.vehicleId);
-                      return (
-                        <tr
-                          key={f.id}
-                          className={styles.clickableRow}
-                          onClick={() => setModal({ kind: 'details', target: { kind: 'FUEL', record: f } })}
-                        >
-                          <td>{formatDate(f.date, locale)}</td>
-                          <td className={styles.mono}>{veh?.regNo ?? f.vehicleId}</td>
-                          <td className={styles.mono}>{f.tripRef ?? 'YARD'}</td>
-                          <td className={styles.num}>{f.liters} L</td>
-                          <td className={styles.num}>{formatLkr(f.totalCostLkr)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable caption={t('fr23.recentFuel.title')} minWidth={560}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('fr23.recentFuel.col.date')}</th>
+                    <th scope="col">{t('fr23.recentFuel.col.vehicle')}</th>
+                    <th scope="col">{t('fr23.recentFuel.col.tripRef')}</th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('fr23.recentFuel.col.liters')}
+                    </th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('fr23.recentFuel.col.cost')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fuelLogs.slice(0, 5).map((f) => {
+                    const veh = vehicleById.get(f.vehicleId);
+                    return (
+                      <tr
+                        key={f.id}
+                        className={styles.clickableRow}
+                        onClick={() => setModal({ kind: 'details', target: { kind: 'FUEL', record: f } })}
+                      >
+                        <td>{formatDate(f.date, locale)}</td>
+                        <td className={styles.mono}>{veh?.regNo ?? f.vehicleId}</td>
+                        <td className={styles.mono}>{f.tripRef ?? 'YARD'}</td>
+                        <td className={tableStyles.num}>{f.liters} L</td>
+                        <td className={tableStyles.num}>{formatLkr(f.totalCostLkr)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </DataTable>
             </Card>
 
             <Card
@@ -991,173 +909,74 @@ export function FleetPage() {
             {filteredDrivers.length === 0 ? (
               <p className={styles.emptyState}>{t('fr23.filter.emptyDrivers')}</p>
             ) : (
-              <>
-                <div className={styles.desktopTableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">{t('fr23.drivers.col.idName')}</th>
-                        <th scope="col">{t('fr23.drivers.col.licence')}</th>
-                        <th scope="col">{t('fr23.drivers.col.expiry')}</th>
-                        <th scope="col">{t('fr23.drivers.col.vehicle')}</th>
-                        <th scope="col">{t('fr23.drivers.col.status')}</th>
-                        <th scope="col" className={styles.actionCol}>
-                          {t('fr23.col.actions')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {pagedDrivers.map((d) => {
-                        const veh = d.assignedVehicleId ? vehicleById.get(d.assignedVehicleId) : undefined;
-                        const comp = evaluateDriverCompliance(d);
-                        const lbl = complianceLabelArgs(comp.state, comp.daysRemaining);
-
-                        return (
-                          <tr key={d.id}>
-                            <th scope="row">
-                              <div className={styles.cellStack}>
-                                <span className={styles.mono}>{d.driverCode}</span>
-                                <span>{d.fullName}</span>
-                              </div>
-                            </th>
-                            <td>
-                              <div className={styles.cellStack}>
-                                <span className={styles.mono}>{d.licenceNo}</span>
-                                <span className={styles.subText}>{t(`fr23.licenceClass.${d.licenceClass}`)}</span>
-                              </div>
-                            </td>
-                            <td>{formatDate(d.licenceExpiry, locale)}</td>
-                            <td>
-                              {veh ? (
-                                <div className={styles.cellStack}>
-                                  <strong className={styles.mono}>{veh.regNo}</strong>
-                                  <span className={styles.subText}>
-                                    {veh.capacityLabel} · {veh.depotLocation}
-                                  </span>
-                                </div>
-                              ) : (
-                                <div className={styles.cellStack}>
-                                  <span className={styles.mutedItalic}>{t('fr23.col.unassigned')}</span>
-                                  <span className={styles.subText}>{t('fr23.drivers.availablePool')}</span>
-                                </div>
-                              )}
-                            </td>
-                            <td>
-                              <Badge tone={COMPLIANCE_TONE[comp.state]}>{t(lbl.key, lbl.params)}</Badge>
-                            </td>
-                            <td className={styles.actionCol}>
-                              {canEdit && (
-                                <Button
-                                  variant="secondary"
-                                  size="sm"
-                                  onClick={() => setModal({ kind: 'driver', driver: d })}
-                                >
-                                  {t('fr23.actions.editRenew')}
-                                </Button>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Mobile Driver Cards */}
-                <div className={styles.mobileCardList}>
-                  {pagedDrivers.map((d) => {
+              <DataTable caption={t('fr23.drivers.sectionTitle')} minWidth={820}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('fr23.drivers.col.idName')}</th>
+                    <th scope="col">{t('fr23.drivers.col.licence')}</th>
+                    <th scope="col">{t('fr23.drivers.col.expiry')}</th>
+                    <th scope="col">{t('fr23.drivers.col.vehicle')}</th>
+                    <th scope="col">{t('fr23.drivers.col.status')}</th>
+                    <th scope="col" className={tableStyles.actions}>
+                      {t('fr23.col.actions')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredDrivers.map((d) => {
                     const veh = d.assignedVehicleId ? vehicleById.get(d.assignedVehicleId) : undefined;
                     const comp = evaluateDriverCompliance(d);
                     const lbl = complianceLabelArgs(comp.state, comp.daysRemaining);
 
                     return (
-                      <article key={d.id} className={styles.mobileCard}>
-                        <div className={styles.mobileCardTop}>
-                          <strong>
-                            {d.driverCode} · {d.fullName}
-                          </strong>
+                      <tr key={d.id}>
+                        <th scope="row">
+                          <div className={styles.cellStack}>
+                            <span className={styles.mono}>{d.driverCode}</span>
+                            <span>{d.fullName}</span>
+                          </div>
+                        </th>
+                        <td>
+                          <div className={styles.cellStack}>
+                            <span className={styles.mono}>{d.licenceNo}</span>
+                            <span className={styles.subText}>{t(`fr23.licenceClass.${d.licenceClass}`)}</span>
+                          </div>
+                        </td>
+                        <td>{formatDate(d.licenceExpiry, locale)}</td>
+                        <td>
+                          {veh ? (
+                            <div className={styles.cellStack}>
+                              <strong className={styles.mono}>{veh.regNo}</strong>
+                              <span className={styles.subText}>
+                                {veh.capacityLabel} · {veh.depotLocation}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className={styles.cellStack}>
+                              <span className={styles.mutedItalic}>{t('fr23.col.unassigned')}</span>
+                              <span className={styles.subText}>{t('fr23.drivers.availablePool')}</span>
+                            </div>
+                          )}
+                        </td>
+                        <td>
                           <Badge tone={COMPLIANCE_TONE[comp.state]}>{t(lbl.key, lbl.params)}</Badge>
-                        </div>
-                        <div className={styles.cellStack}>
-                          <span className={styles.mono}>
-                            {d.licenceNo} · {t(`fr23.licenceClass.${d.licenceClass}`)}
-                          </span>
-                          <span className={styles.subText}>
-                            {t('fr23.drivers.col.expiry')}: {formatDate(d.licenceExpiry, locale)}
-                          </span>
-                          <span className={styles.subText}>{veh ? veh.regNo : t('fr23.col.unassigned')}</span>
-                        </div>
-                        {canEdit && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            fullWidth
-                            onClick={() => setModal({ kind: 'driver', driver: d })}
-                          >
-                            {t('fr23.actions.editRenew')}
-                          </Button>
-                        )}
-                      </article>
+                        </td>
+                        <td className={tableStyles.actions}>
+                          {canEdit && (
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setModal({ kind: 'driver', driver: d })}
+                            >
+                              {t('fr23.actions.editRenew')}
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
                     );
                   })}
-                </div>
-
-                <div className={styles.pager}>
-                  <span>
-                    {t('fr23.drivers.showing', {
-                      from: drvFrom,
-                      to: drvTo,
-                      total: filteredDrivers.length,
-                    })}
-                  </span>
-                  <div className={styles.pagerRight}>
-                    <label className={styles.rowsPerPage}>
-                      <span>{t('fr23.drivers.rowsPerPage')}</span>
-                      <select
-                        value={drvPageSize}
-                        onChange={(e) => {
-                          setDrvPageSize(Number(e.target.value));
-                          setDrvPage(1);
-                        }}
-                        className={styles.pageSizeSelect}
-                      >
-                        <option value={5}>5</option>
-                        <option value={10}>10</option>
-                        <option value={20}>20</option>
-                      </select>
-                    </label>
-                    <nav className={styles.pageBtns} aria-label={t('common.pagination')}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={safeDrvPage <= 1}
-                        onClick={() => setDrvPage((p) => Math.max(1, p - 1))}
-                      >
-                        {t('common.prev')}
-                      </Button>
-                      {Array.from({ length: drvTotalPages }, (_, i) => i + 1).map((p) => (
-                        <Button
-                          key={p}
-                          variant={p === safeDrvPage ? 'primary' : 'ghost'}
-                          size="sm"
-                          aria-current={p === safeDrvPage ? 'page' : undefined}
-                          onClick={() => setDrvPage(p)}
-                        >
-                          {p}
-                        </Button>
-                      ))}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={safeDrvPage >= drvTotalPages}
-                        onClick={() => setDrvPage((p) => Math.min(drvTotalPages, p + 1))}
-                      >
-                        {t('common.next')}
-                      </Button>
-                    </nav>
-                  </div>
-                </div>
-              </>
+                </tbody>
+              </DataTable>
             )}
           </Card>
 
@@ -1177,74 +996,72 @@ export function FleetPage() {
               </Button>
             }
           >
-            <div className={styles.tableWrap}>
-              <table className={styles.innerTable}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('fr23.expense.col.date')}</th>
-                    <th scope="col">{t('fr23.expense.col.vehicleDriver')}</th>
-                    <th scope="col">{t('fr23.expense.col.category')}</th>
-                    <th scope="col">{t('fr23.expense.col.details')}</th>
-                    <th scope="col" className={styles.num}>
-                      {t('fr23.expense.col.cost')}
-                    </th>
-                    <th scope="col">{t('fr23.expense.col.status')}</th>
-                    <th scope="col" className={styles.actionCol}>
-                      {t('fr23.col.actions')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {combinedExpenses.map((row) => {
-                    const veh = vehicleById.get(row.vehicleId);
-                    const drv = row.driverId ? driverById.get(row.driverId) : undefined;
-                    return (
-                      <tr key={row.id}>
-                        <td>{formatDate(row.date, locale)}</td>
-                        <td>
-                          <div className={styles.cellStack}>
-                            <strong className={styles.mono}>{veh?.regNo ?? row.vehicleId}</strong>
-                            <span className={styles.subText}>{drv?.fullName ?? '—'}</span>
-                          </div>
-                        </td>
-                        <td>
-                          <Badge tone={row.kind === 'FUEL' ? 'neutral' : 'warn'}>
-                            {t(`fr23.expense.cat.${row.kind}`)}
-                          </Badge>
-                        </td>
-                        <td>
-                          <div className={styles.cellStack}>
-                            <span>{row.summary}</span>
-                            <span className={styles.subText}>{row.detail}</span>
-                          </div>
-                        </td>
-                        <td className={styles.num}>{formatLkr(row.costLkr)}</td>
-                        <td>
-                          <Badge tone="ok">{t('fr23.expense.verified')}</Badge>
-                        </td>
-                        <td className={styles.actionCol}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              setModal({
-                                kind: 'details',
-                                target:
-                                  row.kind === 'FUEL'
-                                    ? { kind: 'FUEL', record: row.fuelRecord }
-                                    : { kind: 'MAINTENANCE', record: row.maintRecord },
-                              })
-                            }
-                          >
-                            {row.kind === 'FUEL' ? t('fr23.actions.viewReceipt') : t('fr23.actions.viewInvoice')}
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <DataTable caption={t('fr23.expense.title')} minWidth={900}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('fr23.expense.col.date')}</th>
+                  <th scope="col">{t('fr23.expense.col.vehicleDriver')}</th>
+                  <th scope="col">{t('fr23.expense.col.category')}</th>
+                  <th scope="col">{t('fr23.expense.col.details')}</th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('fr23.expense.col.cost')}
+                  </th>
+                  <th scope="col">{t('fr23.expense.col.status')}</th>
+                  <th scope="col" className={tableStyles.actions}>
+                    {t('fr23.col.actions')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {combinedExpenses.map((row) => {
+                  const veh = vehicleById.get(row.vehicleId);
+                  const drv = row.driverId ? driverById.get(row.driverId) : undefined;
+                  return (
+                    <tr key={row.id}>
+                      <td>{formatDate(row.date, locale)}</td>
+                      <td>
+                        <div className={styles.cellStack}>
+                          <strong className={styles.mono}>{veh?.regNo ?? row.vehicleId}</strong>
+                          <span className={styles.subText}>{drv?.fullName ?? '—'}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <Badge tone={row.kind === 'FUEL' ? 'neutral' : 'warn'}>
+                          {t(`fr23.expense.cat.${row.kind}`)}
+                        </Badge>
+                      </td>
+                      <td>
+                        <div className={styles.cellStack}>
+                          <span>{row.summary}</span>
+                          <span className={styles.subText}>{row.detail}</span>
+                        </div>
+                      </td>
+                      <td className={tableStyles.num}>{formatLkr(row.costLkr)}</td>
+                      <td>
+                        <Badge tone="ok">{t('fr23.expense.verified')}</Badge>
+                      </td>
+                      <td className={tableStyles.actions}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setModal({
+                              kind: 'details',
+                              target:
+                                row.kind === 'FUEL'
+                                  ? { kind: 'FUEL', record: row.fuelRecord }
+                                  : { kind: 'MAINTENANCE', record: row.maintRecord },
+                            })
+                          }
+                        >
+                          {row.kind === 'FUEL' ? t('fr23.actions.viewReceipt') : t('fr23.actions.viewInvoice')}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </DataTable>
           </Card>
         </div>
       )}
@@ -1269,85 +1086,80 @@ export function FleetPage() {
           {filteredMaintLogs.length === 0 ? (
             <p className={styles.emptyState}>{t('fr23.filter.emptyLogs')}</p>
           ) : (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('fr23.expense.col.date')}</th>
-                    <th scope="col">{t('fr23.recentFuel.col.vehicle')}</th>
-                    <th scope="col">{t('fr23.maint.col.type')}</th>
-                    <th scope="col">{t('fr23.maint.col.odometer')}</th>
-                    <th scope="col">{t('fr23.maint.col.invoice')}</th>
-                    <th scope="col" className={styles.num}>
-                      {t('fr23.maint.col.cost')}
-                    </th>
-                    <th scope="col">{t('fr23.expense.col.status')}</th>
-                    <th scope="col" className={styles.actionCol}>
-                      {t('fr23.col.actions')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredMaintLogs.map((m) => {
-                    const veh = vehicleById.get(m.vehicleId);
-                    const pct =
-                      m.nextServiceDueKm > 0
-                        ? Math.min(
-                            100,
-                            Math.round(((veh?.currentOdometerKm ?? m.odometerKm) / m.nextServiceDueKm) * 100),
-                          )
-                        : 0;
-                    return (
-                      <tr key={m.id}>
-                        <td>{formatDate(m.date, locale)}</td>
-                        <td className={styles.mono}>{veh?.regNo ?? m.vehicleId}</td>
-                        <td>
-                          <div className={styles.cellStack}>
-                            <strong>{t(`fr23.serviceType.${m.serviceType}`)}</strong>
-                            <span className={styles.subText}>{m.description}</span>
+            <DataTable caption={t('fr23.tabs.maintenance')} minWidth={960}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('fr23.expense.col.date')}</th>
+                  <th scope="col">{t('fr23.recentFuel.col.vehicle')}</th>
+                  <th scope="col">{t('fr23.maint.col.type')}</th>
+                  <th scope="col">{t('fr23.maint.col.odometer')}</th>
+                  <th scope="col">{t('fr23.maint.col.invoice')}</th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('fr23.maint.col.cost')}
+                  </th>
+                  <th scope="col">{t('fr23.expense.col.status')}</th>
+                  <th scope="col" className={tableStyles.actions}>
+                    {t('fr23.col.actions')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredMaintLogs.map((m) => {
+                  const veh = vehicleById.get(m.vehicleId);
+                  const pct =
+                    m.nextServiceDueKm > 0
+                      ? Math.min(100, Math.round(((veh?.currentOdometerKm ?? m.odometerKm) / m.nextServiceDueKm) * 100))
+                      : 0;
+                  return (
+                    <tr key={m.id}>
+                      <td>{formatDate(m.date, locale)}</td>
+                      <td className={styles.mono}>{veh?.regNo ?? m.vehicleId}</td>
+                      <td>
+                        <div className={styles.cellStack}>
+                          <strong>{t(`fr23.serviceType.${m.serviceType}`)}</strong>
+                          <span className={styles.subText}>{m.description}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className={styles.progressCell}>
+                          <span className={styles.monoSub}>
+                            {(veh?.currentOdometerKm ?? m.odometerKm).toLocaleString()} /{' '}
+                            {m.nextServiceDueKm.toLocaleString()} km
+                          </span>
+                          <div className={styles.progressTrack} aria-hidden="true">
+                            <div
+                              className={[styles.progressFill, pct >= 95 && styles.progressWarn]
+                                .filter(Boolean)
+                                .join(' ')}
+                              style={{ width: `${pct}%` }}
+                            />
                           </div>
-                        </td>
-                        <td>
-                          <div className={styles.progressCell}>
-                            <span className={styles.monoSub}>
-                              {(veh?.currentOdometerKm ?? m.odometerKm).toLocaleString()} /{' '}
-                              {m.nextServiceDueKm.toLocaleString()} km
-                            </span>
-                            <div className={styles.progressTrack} aria-hidden="true">
-                              <div
-                                className={[styles.progressFill, pct >= 95 && styles.progressWarn]
-                                  .filter(Boolean)
-                                  .join(' ')}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                        <td>{m.workshopInvoiceNo}</td>
-                        <td className={styles.num}>{formatLkr(m.costLkr)}</td>
-                        <td>
-                          <Badge tone="ok">{t('fr23.expense.verified')}</Badge>
-                        </td>
-                        <td className={styles.actionCol}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              setModal({
-                                kind: 'details',
-                                target: { kind: 'MAINTENANCE', record: m },
-                              })
-                            }
-                          >
-                            {t('fr23.actions.viewInvoice')}
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </td>
+                      <td>{m.workshopInvoiceNo}</td>
+                      <td className={tableStyles.num}>{formatLkr(m.costLkr)}</td>
+                      <td>
+                        <Badge tone="ok">{t('fr23.expense.verified')}</Badge>
+                      </td>
+                      <td className={tableStyles.actions}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setModal({
+                              kind: 'details',
+                              target: { kind: 'MAINTENANCE', record: m },
+                            })
+                          }
+                        >
+                          {t('fr23.actions.viewInvoice')}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </DataTable>
           )}
         </Card>
       )}
@@ -1372,69 +1184,67 @@ export function FleetPage() {
           {filteredFuelLogs.length === 0 ? (
             <p className={styles.emptyState}>{t('fr23.filter.emptyLogs')}</p>
           ) : (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('fr23.recentFuel.col.date')}</th>
-                    <th scope="col">{t('fr23.expense.col.vehicleDriver')}</th>
-                    <th scope="col">{t('fr23.recentFuel.col.tripRef')}</th>
-                    <th scope="col" className={styles.num}>
-                      {t('fr23.fuel.col.odometer')}
-                    </th>
-                    <th scope="col" className={styles.num}>
-                      {t('fr23.recentFuel.col.liters')}
-                    </th>
-                    <th scope="col" className={styles.num}>
-                      {t('fr23.fuel.col.unitPrice')}
-                    </th>
-                    <th scope="col" className={styles.num}>
-                      {t('fr23.fuel.col.efficiency')}
-                    </th>
-                    <th scope="col" className={styles.num}>
-                      {t('fr23.recentFuel.col.cost')}
-                    </th>
-                    <th scope="col">{t('fr23.fuel.col.station')}</th>
-                    <th scope="col" className={styles.actionCol}>
-                      {t('fr23.col.actions')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredFuelLogs.map((f) => {
-                    const veh = vehicleById.get(f.vehicleId);
-                    const drv = f.driverId ? driverById.get(f.driverId) : undefined;
-                    return (
-                      <tr key={f.id}>
-                        <td>{formatDate(f.date, locale)}</td>
-                        <td>
-                          <div className={styles.cellStack}>
-                            <strong className={styles.mono}>{veh?.regNo ?? f.vehicleId}</strong>
-                            <span className={styles.subText}>{drv?.fullName ?? '—'}</span>
-                          </div>
-                        </td>
-                        <td className={styles.mono}>{f.tripRef ?? 'YARD'}</td>
-                        <td className={styles.num}>{f.odometerKm.toLocaleString()} km</td>
-                        <td className={styles.num}>{f.liters} L</td>
-                        <td className={styles.num}>{formatLkr(f.unitPriceLkr)}</td>
-                        <td className={styles.num}>{f.efficiencyKmPerL > 0 ? `${f.efficiencyKmPerL} km/L` : '—'}</td>
-                        <td className={styles.num}>{formatLkr(f.totalCostLkr)}</td>
-                        <td>{f.stationNotes}</td>
-                        <td className={styles.actionCol}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setModal({ kind: 'details', target: { kind: 'FUEL', record: f } })}
-                          >
-                            {t('fr23.actions.viewReceipt')}
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <DataTable caption={t('fr23.tabs.fuel')} minWidth={1100}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('fr23.recentFuel.col.date')}</th>
+                  <th scope="col">{t('fr23.expense.col.vehicleDriver')}</th>
+                  <th scope="col">{t('fr23.recentFuel.col.tripRef')}</th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('fr23.fuel.col.odometer')}
+                  </th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('fr23.recentFuel.col.liters')}
+                  </th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('fr23.fuel.col.unitPrice')}
+                  </th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('fr23.fuel.col.efficiency')}
+                  </th>
+                  <th scope="col" className={tableStyles.num}>
+                    {t('fr23.recentFuel.col.cost')}
+                  </th>
+                  <th scope="col">{t('fr23.fuel.col.station')}</th>
+                  <th scope="col" className={tableStyles.actions}>
+                    {t('fr23.col.actions')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredFuelLogs.map((f) => {
+                  const veh = vehicleById.get(f.vehicleId);
+                  const drv = f.driverId ? driverById.get(f.driverId) : undefined;
+                  return (
+                    <tr key={f.id}>
+                      <td>{formatDate(f.date, locale)}</td>
+                      <td>
+                        <div className={styles.cellStack}>
+                          <strong className={styles.mono}>{veh?.regNo ?? f.vehicleId}</strong>
+                          <span className={styles.subText}>{drv?.fullName ?? '—'}</span>
+                        </div>
+                      </td>
+                      <td className={styles.mono}>{f.tripRef ?? 'YARD'}</td>
+                      <td className={tableStyles.num}>{f.odometerKm.toLocaleString()} km</td>
+                      <td className={tableStyles.num}>{f.liters} L</td>
+                      <td className={tableStyles.num}>{formatLkr(f.unitPriceLkr)}</td>
+                      <td className={tableStyles.num}>{f.efficiencyKmPerL > 0 ? `${f.efficiencyKmPerL} km/L` : '—'}</td>
+                      <td className={tableStyles.num}>{formatLkr(f.totalCostLkr)}</td>
+                      <td>{f.stationNotes}</td>
+                      <td className={tableStyles.actions}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setModal({ kind: 'details', target: { kind: 'FUEL', record: f } })}
+                        >
+                          {t('fr23.actions.viewReceipt')}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </DataTable>
           )}
         </Card>
       )}
