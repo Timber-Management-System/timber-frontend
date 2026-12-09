@@ -1,6 +1,6 @@
 'use client';
 
-/** FR-43 Export Sales - orders table card, mobile card list, and CSV export helper. */
+/** FR-43 Export Sales - orders table card, mobile card list, and CSV / PDF export helpers. */
 import { useState } from 'react';
 
 import { Badge } from '@/shared/components/ui/Badge';
@@ -8,7 +8,9 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Icon } from '@/shared/components/ui/Icon';
 import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import { companyToday } from '@/shared/lib/dates';
 import { formatDate } from '@/shared/lib/format';
+import { PdfDocument } from '@/web-requirements/wr-07-printing';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { ExportSaleItem } from '../../types/export-sales.types';
@@ -66,6 +68,44 @@ export function downloadExportSalesCsv(items: ExportSaleItem[], t: ReturnType<ty
   link.download = 'export-sales.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Downloads the currently filtered export orders as an A4 PDF (WR-07 PdfDocument), for sharing
+ * or filing. Same rows as the CSV; the columns are the ones that fit a printed page.
+ */
+export async function downloadExportSalesPdf(
+  items: ExportSaleItem[],
+  t: ReturnType<typeof useT>,
+  locale: string,
+): Promise<void> {
+  const today = companyToday();
+  const title = t('exportSales.title');
+  const pdf = new PdfDocument({ title, footer: `TimberTrack · ${title} · ${formatDate(today, locale)}` });
+  pdf.heading(title, formatDate(today, locale), t('exportSales.pdf.subtitle', { count: items.length }));
+  pdf.table(
+    [
+      { label: t('exportSales.field.reference'), width: 0.13 },
+      { label: t('exportSales.field.customerName') },
+      { label: t('exportSales.field.destinationCountry'), width: 0.11 },
+      { label: t('exportSales.field.speciesGrade'), width: 0.13 },
+      { label: t('exportSales.field.volumeM3'), width: 0.08, align: 'right' },
+      { label: t('exportSales.field.contractValue'), width: 0.13, align: 'right' },
+      { label: t('exportSales.field.orderStatus'), width: 0.11 },
+      { label: t('exportSales.field.documentStatus'), width: 0.11 },
+    ],
+    items.map((item) => [
+      item.reference,
+      item.customerName,
+      item.destinationCountry,
+      item.speciesGrade,
+      item.volumeM3 === null || item.volumeM3 === undefined ? '' : String(item.volumeM3),
+      item.totalValue === null || item.totalValue === undefined ? '' : formatMoney(item.totalValue, item.currency),
+      t(orderStatusKey(item.orderStatus)),
+      t(docStatusKey(item.documentStatus)),
+    ]),
+  );
+  await pdf.download(`export-sales-${today}`);
 }
 
 export function ExportSalesTable({

@@ -20,7 +20,7 @@ import { Icon } from '@/shared/components/ui/Icon';
 import type { RowMenuItem } from '@/shared/components/ui/RowMenu';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
-import { useT } from '@/web-requirements/wr-08-multi-language';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { decideExportSale, dispatchExportSale } from '../api/export-sales.api';
 import { useExportSales } from '../hooks/useExportSales';
@@ -36,7 +36,7 @@ import { ExportSaleDetailsDialog } from './ExportSaleDetailsDialog';
 import { ExportSaleFormDialog } from './ExportSaleFormDialog';
 import styles from './ExportSalesPage.module.css';
 import { ExportSalesStats, matchesQuickFilter, type QuickFilter } from './list/ExportSalesStats';
-import { ExportSalesTable, downloadExportSalesCsv } from './list/ExportSalesTable';
+import { ExportSalesTable, downloadExportSalesCsv, downloadExportSalesPdf } from './list/ExportSalesTable';
 import { canEditOrderDetails, isReadyForDispatchRelease } from './revision';
 import { getRoleAlert, isCancellable, isDecidable, isDispatchable, orderStatusKey } from './status';
 
@@ -63,6 +63,8 @@ type Popup =
 
 export function ExportSalesPage() {
   const t = useT();
+  const locale = useLocale();
+  const [pdfState, setPdfState] = useState<'idle' | 'busy' | 'failed'>('idle');
   const { items, loading, error, replace } = useExportSales();
   const canCreate = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
@@ -309,7 +311,24 @@ export function ExportSalesPage() {
         >
           {t('exportSales.exportCsv')}
         </Button>
+
+        <Button
+          variant="secondary"
+          leftIcon={<Icon name="download" />}
+          onClick={() => {
+            setPdfState('busy');
+            downloadExportSalesPdf(filtered, t, locale).then(
+              () => setPdfState('idle'),
+              () => setPdfState('failed'),
+            );
+          }}
+          disabled={filtered.length === 0 || pdfState === 'busy'}
+        >
+          {pdfState === 'busy' ? t('ui.preparingPdf') : t('ui.downloadPdf')}
+        </Button>
       </div>
+
+      {pdfState === 'failed' && <Callout tone="crit">{t('ui.pdfFailed')}</Callout>}
 
       <ExportSalesTable
         items={filtered}
