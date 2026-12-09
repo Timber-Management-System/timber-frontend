@@ -1,4 +1,5 @@
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 
 import type { InspectionRecord } from '../types';
@@ -56,13 +57,11 @@ export function InspectionTable({
   onInspect,
 }: InspectionTableProps) {
   return (
-    <div className={styles.tableScroll} role="region" aria-label="Inspection records" tabIndex={0}>
-      <table className={styles.table}>
-        <caption className={styles.srOnly}>Quality inspection records</caption>
+    <DataTable caption="Quality inspection records" minWidth={960}>
         <thead>
           <tr>
             {COLUMNS.map((column) => (
-              <th key={column} scope="col" className={NUMERIC_COLUMNS.has(column) ? styles.numeric : undefined}>
+              <th key={column} scope="col" className={NUMERIC_COLUMNS.has(column) ? tableStyles.num : undefined}>
                 {column}
               </th>
             ))}
@@ -118,10 +117,10 @@ export function InspectionTable({
                   <span className={styles.timberName}>{record.timber.species || '—'}</span>
                   <span className={styles.timberType}>{record.timber.timberType || '—'}</span>
                 </td>
-                <td className={styles.numeric}>
+                <td className={tableStyles.num}>
                   {record.timber.quantity > 0 ? formatQuantity(record.timber.quantity) : '—'}
                 </td>
-                <td className={styles.numeric}>
+                <td className={tableStyles.num}>
                   {record.timber.volume > 0 ? formatVolume(record.timber.volume) : '—'}
                 </td>
                 <td>
@@ -163,7 +162,6 @@ export function InspectionTable({
               </tr>
             ))}
         </tbody>
-      </table>
-    </div>
+    </DataTable>
   );
 }
