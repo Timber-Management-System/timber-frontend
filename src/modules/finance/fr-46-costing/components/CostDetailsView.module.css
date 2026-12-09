@@ -29,7 +29,7 @@
   min-height: 150px;
   padding: 23px;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--tt-border-default);
   border-radius: 14px;
   transition:
     transform 0.25s ease,
@@ -43,17 +43,12 @@
   left: 0;
   width: 4px;
   height: 100%;
-  background: var(--text-primary);
+  background: var(--tt-text-primary);
   opacity: 0.7;
 }
 
-.summaryCard:hover {
-  transform: translateY(-4px);
-  border-color: var(--text-secondary);
-}
-
 .summaryLabel {
-  color: var(--text-secondary);
+  color: var(--tt-text-secondary);
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.4px;
@@ -62,7 +57,7 @@
 }
 
 .summaryValue {
-  color: var(--text-primary);
+  color: var(--tt-text-primary);
   font-size: clamp(20px, 2vw, 26px);
   font-weight: 800;
   letter-spacing: -0.7px;
@@ -71,7 +66,7 @@
 }
 
 .summaryNote {
-  color: var(--text-muted);
+  color: var(--tt-text-muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -79,61 +74,6 @@
 /* ==============================
    COST RECORD TABLE
 ============================== */
-
-.tableWrapper {
-  width: 100%;
-  overflow-x: auto;
-  border-radius: 9px;
-  scrollbar-width: thin;
-}
-
-.table {
-  width: 100%;
-  min-width: 1050px;
-  border-collapse: collapse;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table th {
-  padding: 15px;
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  border-bottom: 1px solid var(--border);
-}
-
-.table td {
-  padding: 16px 15px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-primary);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.table tbody tr {
-  transition: background 0.2s ease;
-}
-
-.table tbody tr:hover {
-  background: var(--surface-subtle);
-}
-
-.logId {
-  font-family: var(--font-mono);
-  font-weight: 650;
-}
-
-.totalCost {
-  font-weight: 750;
-}
 
 /* ==============================
    RECORD INFORMATION
@@ -151,18 +91,13 @@
   gap: 13px;
   min-width: 0;
   padding: 18px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--tt-border-default);
   border-radius: 10px;
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
+  background: var(--tt-surface-subtle);
+  color: var(--tt-text-secondary);
   transition:
     transform 0.25s ease,
     border-color 0.25s ease;
-}
-
-.infoItem:hover {
-  transform: translateY(-3px);
-  border-color: var(--text-secondary);
 }
 
 .infoItem svg {
@@ -177,13 +112,13 @@
 }
 
 .infoItem span {
-  color: var(--text-muted);
+  color: var(--tt-text-muted);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .infoItem strong {
-  color: var(--text-primary);
+  color: var(--tt-text-primary);
   font-size: 15px;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -198,9 +133,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 13px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--tt-border-default);
   border-radius: 10px;
-  color: var(--text-secondary);
+  color: var(--tt-text-secondary);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -245,10 +180,7 @@
     padding: 19px;
   }
 
-  .table th,
-  .table td {
-    padding: 13px 12px;
-  }
+  
 
   .infoItem {
     padding: 15px;
@@ -261,15 +193,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .summaryCard,
-  .table tbody tr,
-  .infoItem {
+.infoItem {
     transition: none;
   }
 
-  .summaryCard:hover,
-  .infoItem:hover {
-    transform: none;
-  }
+  
 }
 
 @media (max-width: 760px) {

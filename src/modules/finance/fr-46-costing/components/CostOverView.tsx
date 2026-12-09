@@ -1,10 +1,10 @@
-
 'use client';
 
 import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Icon } from '@/shared/components/ui/Icon';
 
@@ -14,11 +14,7 @@ import { IndividualLogCostDetailsView } from './IndividualLogCostDetailsView';
 
 import styles from './CostOverView.module.css';
 
-type CostScreen =
-  | 'overview'
-  | 'breakdown'
-  | 'details'
-  | 'individual';
+type CostScreen = 'overview' | 'breakdown' | 'details' | 'individual';
 
 const summary = [
   {
@@ -101,11 +97,9 @@ const recentCosts = [
 ];
 
 export function CostOverviewView() {
-  const [activeScreen, setActiveScreen] =
-    useState<CostScreen>('overview');
+  const [activeScreen, setActiveScreen] = useState<CostScreen>('overview');
 
-  const [selectedLogId, setSelectedLogId] =
-    useState('LOG-1024');
+  const [selectedLogId, setSelectedLogId] = useState('LOG-1024');
 
   const openIndividualDetails = (logId: string) => {
     setSelectedLogId(logId);
@@ -133,40 +127,26 @@ export function CostOverviewView() {
                     <Icon name={item.icon} size={21} />
                   </span>
 
-                  <span className={styles.summaryLabel}>
-                    {item.label}
-                  </span>
+                  <span className={styles.summaryLabel}>{item.label}</span>
                 </div>
 
-                <h2 className={styles.summaryValue}>
-                  {item.value}
-                </h2>
+                <h2 className={styles.summaryValue}>{item.value}</h2>
 
-                <p className={styles.summaryNote}>
-                  {item.note}
-                </p>
+                <p className={styles.summaryNote}>{item.note}</p>
               </Card>
             ))}
           </section>
 
-          <Card
-            title="Production Cost Summary"
-            subtitle="Overall production cost distribution"
-          >
+          <Card title="Production Cost Summary" subtitle="Overall production cost distribution">
             <div className={styles.costSummary}>
               <div className={styles.summaryMetric}>
                 <span>Total Timber Volume</span>
                 <strong>100.2 m³</strong>
-                <small className={styles.metricNote}>
-                  Total recorded production volume
-                </small>
+                <small className={styles.metricNote}>Total recorded production volume</small>
               </div>
 
               {costBreakdown.map((item) => (
-                <div
-                  className={styles.summaryMetric}
-                  key={item.label}
-                >
+                <div className={styles.summaryMetric} key={item.label}>
                   <div className={styles.distributionInfo}>
                     <span>{item.label}</span>
                     <strong>{item.value}</strong>
@@ -184,95 +164,66 @@ export function CostOverviewView() {
                     />
                   </div>
 
-                  <span className={styles.distributionPercent}>
-                    {item.percentage}% of total production cost
-                  </span>
+                  <span className={styles.distributionPercent}>{item.percentage}% of total production cost</span>
                 </div>
               ))}
             </div>
 
             <div className={styles.sectionAction}>
-              <button
-                type="button"
-                className={styles.actionButton}
-                onClick={() => setActiveScreen('breakdown')}
-              >
+              <button type="button" className={styles.actionButton} onClick={() => setActiveScreen('breakdown')}>
                 View Cost Breakdown
               </button>
             </div>
           </Card>
 
-          <Card
-            title="Recent Log Costs"
-            subtitle="Latest individual log cost records"
-          >
-            <div className={styles.tableWrapper}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Log ID</th>
-                    <th>Species</th>
-                    <th>Location</th>
-                    <th>Volume</th>
-                    <th>Total Cost</th>
-                    <th>Status</th>
-                    <th>Action</th>
+          <Card title="Recent Log Costs" subtitle="Latest individual log cost records">
+            <DataTable caption="Recent Log Costs" minWidth={820}>
+              <thead>
+                <tr>
+                  <th scope="col">Log ID</th>
+                  <th scope="col">Species</th>
+                  <th scope="col">Location</th>
+                  <th scope="col" className={tableStyles.num}>
+                    Volume
+                  </th>
+                  <th scope="col" className={tableStyles.num}>
+                    Total Cost
+                  </th>
+                  <th scope="col">Status</th>
+                  <th scope="col" className={tableStyles.actions}>
+                    Action
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {recentCosts.map((item) => (
+                  <tr key={item.id}>
+                    <td className={tableStyles.mono}>{item.id}</td>
+
+                    <td>{item.species}</td>
+                    <td>{item.location}</td>
+                    <td className={tableStyles.num}>{item.volume}</td>
+
+                    <td className={`${tableStyles.num} ${tableStyles.strong}`}>{item.cost}</td>
+
+                    <td>
+                      <Badge tone={item.status === 'Completed' ? 'ok' : 'warn'}>{item.status}</Badge>
+                    </td>
+
+                    <td className={tableStyles.actions}>
+                      <button type="button" className={styles.rowAction} onClick={() => openIndividualDetails(item.id)}>
+                        View Details
+                      </button>
+                    </td>
                   </tr>
-                </thead>
-
-                <tbody>
-                  {recentCosts.map((item) => (
-                    <tr key={item.id}>
-                      <td className={styles.logId}>
-                        {item.id}
-                      </td>
-
-                      <td>{item.species}</td>
-                      <td>{item.location}</td>
-                      <td>{item.volume}</td>
-
-                      <td className={styles.costValue}>
-                        {item.cost}
-                      </td>
-
-                      <td>
-                        <Badge
-                          tone={
-                            item.status === 'Completed'
-                              ? 'ok'
-                              : 'warn'
-                          }
-                        >
-                          {item.status}
-                        </Badge>
-                      </td>
-
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.rowAction}
-                          onClick={() =>
-                            openIndividualDetails(item.id)
-                          }
-                        >
-                          View Details
-                         
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </DataTable>
 
             <div className={styles.sectionAction}>
-              <button
-                type="button"
-                className={styles.actionButton}
-                onClick={() => setActiveScreen('details')}
-              >
+              <button type="button" className={styles.actionButton} onClick={() => setActiveScreen('details')}>
                 View All Cost Details
-
               </button>
             </div>
           </Card>
@@ -281,9 +232,8 @@ export function CostOverviewView() {
             <Icon name="info" size={17} />
 
             <span>
-              The figures displayed are sample data for the current
-              interface. Live costing data will be connected through
-              the backend API.
+              The figures displayed are sample data for the current interface. Live costing data will be connected
+              through the backend API.
             </span>
           </div>
         </>
@@ -294,11 +244,7 @@ export function CostOverviewView() {
           <CostBreakdownView />
 
           <div className={styles.backAction}>
-            <button
-              type="button"
-              className={styles.actionButton}
-              onClick={goToOverview}
-            >
+            <button type="button" className={styles.actionButton} onClick={goToOverview}>
               <Icon name="arrowLeft" size={16} />
               Back to Cost Overview
             </button>
@@ -311,11 +257,7 @@ export function CostOverviewView() {
           <CostDetailsView />
 
           <div className={styles.backAction}>
-            <button
-              type="button"
-              className={styles.actionButton}
-              onClick={goToOverview}
-            >
+            <button type="button" className={styles.actionButton} onClick={goToOverview}>
               <Icon name="arrowLeft" size={16} />
               Back to Cost Overview
             </button>
@@ -325,16 +267,10 @@ export function CostOverviewView() {
 
       {activeScreen === 'individual' && (
         <>
-          <IndividualLogCostDetailsView
-            selectedLogId={selectedLogId}
-          />
+          <IndividualLogCostDetailsView selectedLogId={selectedLogId} />
 
           <div className={styles.backAction}>
-            <button
-              type="button"
-              className={styles.actionButton}
-              onClick={goToOverview}
-            >
+            <button type="button" className={styles.actionButton} onClick={goToOverview}>
               <Icon name="arrowLeft" size={16} />
               Back to Cost Overview
             </button>
