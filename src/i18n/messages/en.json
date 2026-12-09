@@ -319,6 +319,20 @@
     "submitIncomplete": "Cannot submit yet: complete all required order, ETD, and valuation fields via Edit first.",
     "clearFilters": "Clear filters",
     "exportCsv": "Export CSV",
+    "exportPdf": "Export PDF",
+    "pdfBrand": "TimberTrack",
+    "pdfBrandSubtitle": "Sustainable Timber & Export Management System",
+    "pdfReportTitle": "Export sales register",
+    "pdfReportSubtitle": "International timber orders, BR-12 document clearance, and dispatch status",
+    "pdfComplianceStamp": "BR-12 Export Compliance",
+    "pdfGeneratedAt": "Generated: {date}",
+    "pdfRowCount": "Orders: {count}",
+    "pdfFilteredScope": "Filtered view",
+    "pdfAllOrdersScope": "All orders",
+    "pdfScheduleCol": "Schedule",
+    "pdfTotalsLabel": "Active totals (excl. cancelled)",
+    "pdfFooterNote": "TimberTrack Official Record · FR-43 Export Sales (BR-12)",
+    "pdfEmptyValue": "-",
     "statsLabel": "Export sales summary",
     "lifecycleAria": "Export order lifecycle",
     "documentsHeading": "Export documents",
@@ -471,7 +485,7 @@
     "alertTransportReady": "Cleared and ready for dispatch: {refs}.",
     "alertShowOrders": "Show orders",
     "paginationAria": "Export sales table pagination",
-    "paginationShowing": "Showing {from}–{to} of {total} orders",
+    "paginationShowing": "Showing {from}-{to} of {total} orders",
     "paginationPage": "Page {current} of {total}",
     "paginationPrev": "Previous",
     "paginationNext": "Next",
@@ -523,9 +537,6 @@
       "volumeRange": "Volume must be between 0.01 and 10,000 m³.",
       "valueRange": "Contract value must be between 1 and 100,000,000.",
       "noteTooLong": "Note must be {max} characters or fewer."
-    },
-    "pdf": {
-      "subtitle": "{count} export orders, as filtered on screen"
     }
   },
   "masterData": {
@@ -3173,6 +3184,12 @@
       "reconcile": "Reconcile",
       "createPo": "Create PO",
       "view": "View"
+    },
+    "footer": {
+      "showing": "Showing 1–{count} of {total} inventory items | Inventory Policy: Stock levels cannot go negative",
+      "rowsPerPage": "Rows per page: 10",
+      "prev": "Prev",
+      "next": "Next"
     },
     "dialog": {
       "eyebrow": "Inventory Control",

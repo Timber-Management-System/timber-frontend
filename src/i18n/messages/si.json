@@ -1403,6 +1403,12 @@
       "createPo": "ඇණවුමක්",
       "view": "බලන්න"
     },
+    "footer": {
+      "showing": "තොග අයිතම {total} න් 1–{count} පෙන්වයි | තොග ප්‍රතිපත්තිය: තොග සෘණ විය නොහැක",
+      "rowsPerPage": "පිටුවකට පේළි: 10",
+      "prev": "පෙර",
+      "next": "ඊළඟ"
+    },
     "dialog": {
       "eyebrow": "තොග පාලනය",
       "reconcileTitle": "තොග වෙනස සැසඳීම",
@@ -4569,6 +4575,20 @@
     "submitIncomplete": "තවම ඉදිරිපත් කළ නොහැක: පළමුව සංස්කරණය හරහා අවශ්‍ය සියලු ඇණවුම්, ETD සහ තක්සේරු ක්ෂේත්‍ර සම්පූර්ණ කරන්න.",
     "clearFilters": "පෙරහන් ඉවත් කරන්න",
     "exportCsv": "CSV අපනයනය",
+    "exportPdf": "PDF ලෙස ගන්න",
+    "pdfBrand": "TimberTrack",
+    "pdfBrandSubtitle": "තිරසාර දැව සහ අපනයන කළමනාකරණ පද්ධතිය",
+    "pdfReportTitle": "අපනයන විකුණුම් ලේඛනය",
+    "pdfReportSubtitle": "ජාත්‍යන්තර දැව ඇණවුම්, BR-12 ලේඛන අනුමැතිය සහ යැවීමේ තත්ත්වය",
+    "pdfComplianceStamp": "BR-12 අපනයන අනුකූලතාව",
+    "pdfGeneratedAt": "උත්පාදනය කළේ: {date}",
+    "pdfRowCount": "ඇණවුම්: {count}",
+    "pdfFilteredScope": "පෙරහන් කළ දසුන",
+    "pdfAllOrdersScope": "සියලු ඇණවුම්",
+    "pdfScheduleCol": "කාලසටහන",
+    "pdfTotalsLabel": "සක්‍රිය එකතුව (අවලංගු කළ ඒවා හැර)",
+    "pdfFooterNote": "TimberTrack නිල වාර්තාව · FR-43 අපනයන විකුණුම් (BR-12)",
+    "pdfEmptyValue": "-",
     "statsLabel": "අපනයන විකුණුම් සාරාංශය",
     "lifecycleAria": "අපනයන ඇණවුමේ ජීවන චක්‍රය",
     "documentsHeading": "අපනයන ලේඛන",
@@ -4721,7 +4741,7 @@
     "alertTransportReady": "නිෂ්කාශනය වී යැවීමට සූදානම්: {refs}.",
     "alertShowOrders": "ඇණවුම් පෙන්වන්න",
     "paginationAria": "අපනයන විකුණුම් වගුවේ පිටු",
-    "paginationShowing": "ඇණවුම් {total}න් {from}–{to} පෙන්වයි",
+    "paginationShowing": "ඇණවුම් {total}න් {from}-{to} පෙන්වයි",
     "paginationPage": "පිටුව {total}න් {current}",
     "paginationPrev": "පෙර",
     "paginationNext": "ඊළඟ",
@@ -4773,9 +4793,6 @@
       "volumeRange": "පරිමාව m³ 0.01 සහ 10,000 අතර විය යුතුය.",
       "valueRange": "ගිවිසුම් වටිනාකම 1 සහ 100,000,000 අතර විය යුතුය.",
       "noteTooLong": "සටහන අක්ෂර {max}ක් හෝ ඊට අඩු විය යුතුය."
-    },
-    "pdf": {
-      "subtitle": "තිරයේ පෙරහන් කළ පරිදි අපනයන ඇණවුම් {count}"
     }
   },
   "exports": {
