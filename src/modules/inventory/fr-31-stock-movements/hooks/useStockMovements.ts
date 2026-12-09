@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { getMovements, getStockLines } from '../api/movementsApi';
+import { useSession } from '@/shared/lib/auth/SessionProvider';
+
+import { getMovements, getStockLines, readMovements, readStockLines, saveLedger } from '../api/movementsApi';
 import { copy } from '../copy';
 import {
   applyMovement,
@@ -18,8 +20,6 @@ import { fmt } from '../utils';
 export type RecordResult = { ok: true } | { ok: false; errors?: MovementErrors; blocked?: Violation };
 type Notice = { message: string; tone: 'ok' | 'warn' | 'critical' };
 
-const USER = 'Admin Manager'; // later: the signed-in user (FR-01)
-
 /**
  * Movement ledger for FR-31.
  * BR-05 blocks anything that would make stock negative (the attempt is logged), BR-07 sends adjust and scrap for approval,
@@ -27,9 +27,34 @@ const USER = 'Admin Manager'; // later: the signed-in user (FR-01)
  * Backend integration: replace the three actions with API calls; the backend enforces the same rules.
  */
 export function useStockMovements() {
-  const [items, setItems] = useState<StockLine[]>(getStockLines);
-  const [movements, setMovements] = useState<StockMovement[]>(getMovements);
+  const { user } = useSession();
+  const USER = user?.fullName ?? '';
+  const [items, setItemsState] = useState<StockLine[]>(getStockLines);
+  const [movements, setMovementsState] = useState<StockMovement[]>(getMovements);
   const [notice, setNotice] = useState<Notice | null>(null);
+
+  // The ledger is shared (FR-41 posts returns to it): read the stored copy once in the browser.
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setItemsState(readStockLines());
+      setMovementsState(readMovements());
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Every change is saved, so it is still there after a reload and other pages see it.
+  const setItems = (next: StockLine[]) => {
+    setItemsState(next);
+    saveLedger(next, readMovements());
+  };
+  const setMovements = (next: StockMovement[]) => {
+    setMovementsState(next);
+    saveLedger(readStockLines(), next);
+  };
 
   const notify = (message: string, tone: Notice['tone'] = 'ok') => {
     setNotice({ message, tone });
