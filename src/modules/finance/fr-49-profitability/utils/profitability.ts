@@ -10,13 +10,14 @@ import {
   type LedgerCreditNote,
   type LedgerInvoice,
 } from '../../../../shared/types/sales-ledger.ts';
+import { PERIODS, periodRange, type Period } from '../../../../shared/lib/period.ts';
+
+export { PERIODS, type Period };
 
 export type CostPart = 'TIMBER' | 'FELLING' | 'TRANSPORT' | 'SAWMILL' | 'OVERHEAD';
 export const COST_PARTS: CostPart[] = ['TIMBER', 'FELLING', 'TRANSPORT', 'SAWMILL', 'OVERHEAD'];
 
 export type Dimension = 'site' | 'product' | 'customer';
-export type Period = 'MONTH' | 'QUARTER' | 'YEAR';
-export const PERIODS: Period[] = ['MONTH', 'QUARTER', 'YEAR'];
 
 /** Approved cost per m³ (LKR) of timber from one site and species, split by where the money goes. */
 export interface CostRate {
@@ -160,14 +161,10 @@ export function marginTone(pct: number, s: MarginSettings): MarginTone {
 
 /** First day of the period that ends today (company dates, yyyy-MM-dd). */
 export function periodStart(period: Period, today: string): string {
-  const [y, m] = today.split('-').map(Number);
-  if (period === 'MONTH') return `${y}-${String(m).padStart(2, '0')}-01`;
-  if (period === 'YEAR') return `${y}-01-01`;
-  const start = new Date(Date.UTC(y, m - 1 - 2, 1));
-  return start.toISOString().slice(0, 10);
+  return periodRange(period, today).from;
 }
 
 export function inPeriod(lines: ProfitLine[], period: Period, today: string): ProfitLine[] {
-  const from = periodStart(period, today);
-  return lines.filter((l) => l.issueDate >= from && l.issueDate <= today);
+  const { from, to } = periodRange(period, today);
+  return lines.filter((l) => l.issueDate >= from && l.issueDate <= to);
 }

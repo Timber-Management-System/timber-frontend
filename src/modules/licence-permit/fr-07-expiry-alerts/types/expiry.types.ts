@@ -12,6 +12,8 @@ export interface ExpiringDocument {
   /** Number shown to users, e.g. "FP-2026-001". */
   reference: string;
   kind: ExpiryDocumentKind;
+  /** Id of the record in the module that owns it (FR-04 licence, FR-05 / FR-08 permit), for "Open record". */
+  sourceId?: string;
   holder: string;
   issuedOn: string;
   /** Last day the document is valid. */

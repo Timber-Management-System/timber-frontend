@@ -29,7 +29,7 @@ export const INITIAL_RECORDS: StockTakeRecord[] = [
     variancePercent: 0.0,
     minThresholdM3: 10.0,
     status: 'LOW_STOCK',
-    countedBy: 'N. Fernando',
+    countedBy: 'Dilini Fernando',
     countedAt: '13 Nov 2026',
   },
   {
@@ -45,7 +45,7 @@ export const INITIAL_RECORDS: StockTakeRecord[] = [
     variancePercent: -4.29,
     minThresholdM3: 10.0,
     status: 'VARIANCE',
-    countedBy: 'N. Fernando',
+    countedBy: 'Dilini Fernando',
     countedAt: '13 Nov 2026',
   },
   {
@@ -61,7 +61,7 @@ export const INITIAL_RECORDS: StockTakeRecord[] = [
     variancePercent: 0.0,
     minThresholdM3: 5.0,
     status: 'MATCHED',
-    countedBy: 'N. Fernando',
+    countedBy: 'Dilini Fernando',
     countedAt: '13 Nov 2026',
   },
   {
@@ -77,7 +77,7 @@ export const INITIAL_RECORDS: StockTakeRecord[] = [
     variancePercent: 0.0,
     minThresholdM3: 8.0,
     status: 'LOW_STOCK',
-    countedBy: 'N. Fernando',
+    countedBy: 'Dilini Fernando',
     countedAt: '13 Nov 2026',
   },
   {
@@ -93,7 +93,7 @@ export const INITIAL_RECORDS: StockTakeRecord[] = [
     variancePercent: -5.6,
     minThresholdM3: 5.0,
     status: 'PENDING_APPROVAL',
-    countedBy: 'N. Fernando',
+    countedBy: 'Dilini Fernando',
     countedAt: '13 Nov 2026',
   },
   {
@@ -109,7 +109,7 @@ export const INITIAL_RECORDS: StockTakeRecord[] = [
     variancePercent: 0.0,
     minThresholdM3: 4.0,
     status: 'MATCHED',
-    countedBy: 'N. Fernando',
+    countedBy: 'Dilini Fernando',
     countedAt: '13 Nov 2026',
   },
 ];

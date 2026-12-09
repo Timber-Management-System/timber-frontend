@@ -9,7 +9,7 @@ import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { companyToday } from '@/shared/lib/dates';
-import { useLocale } from '@/web-requirements/wr-08-multi-language';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { describeQuotaError, recordFelling } from '../api/quota.api';
 import {
@@ -41,6 +41,7 @@ const newKey = () => crypto.randomUUID();
  * time it opens so the form and the idempotency key start clean.
  */
 export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, onRecorded, onStale }: Props) {
+  const t = useT();
   const locale = useLocale();
   const session = useSession();
   const today = companyToday();
@@ -111,10 +112,13 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
     }
   };
 
-  const shown = (key: keyof FellingFormValues) => (touched || values[key] !== '' ? errors[key] : undefined);
+  const shown = (key: keyof FellingFormValues) => {
+    const error = touched || values[key] !== '' ? errors[key] : undefined;
+    return error ? t(error) : undefined;
+  };
   const permitOptions = permits.map((p) => ({
     value: p.id,
-    label: `${p.reference} · ${p.siteName}${p.status === 'ACTIVE' ? '' : ' (not active)'}`,
+    label: `${p.reference} · ${p.siteName}${p.status === 'ACTIVE' ? '' : ` (${t('quota.notActive')})`}`,
   }));
 
   return (
@@ -124,18 +128,18 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
       dismissible={!submitting}
       closeOnEscape={!submitting}
       size="md"
-      eyebrow="Felling quota"
-      title="Record felling entry"
-      description="The quota is checked as you type. The server checks it again when you submit."
+      eyebrow={t('quota.title')}
+      title={t('quota.dialog.title')}
+      description={t('quota.dialog.description')}
+      footerStart={
+        <Button variant="ghost" onClick={onClose} disabled={submitting}>
+          {t('common.cancel')}
+        </Button>
+      }
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            Cancel
-          </Button>
-          <Button onClick={submit} disabled={!canSubmit || submitting} loading={submitting}>
-            Submit felling record
-          </Button>
-        </>
+        <Button onClick={submit} disabled={!canSubmit || submitting} loading={submitting}>
+          {t('quota.dialog.submit')}
+        </Button>
       }
     >
       <form
@@ -152,21 +156,18 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
               tone="crit"
               title={
                 failure.code === 'QUOTA_EXCEEDED' || failure.code === 'QUOTA_EXHAUSTED'
-                  ? 'Exceedance limit triggered'
-                  : 'Entry not saved'
+                  ? t('quota.dialog.exceeded')
+                  : t('quota.dialog.notSaved')
               }
             >
-              {failure.message}
+              {t(`quota.failure.${failure.code}`)}
               {failure.availableM3 !== undefined && (
                 <>
                   {' '}
-                  Available quota: <strong>{formatM3(failure.availableM3, locale)} m³</strong>
-                  {failure.requestedM3 !== undefined && (
-                    <>
-                      , requested: <strong>{formatM3(failure.requestedM3, locale)} m³</strong>
-                    </>
-                  )}
-                  .
+                  {t('quota.dialog.availableRequested', {
+                    available: `${formatM3(failure.availableM3, locale)} m³`,
+                    requested: failure.requestedM3 !== undefined ? `${formatM3(failure.requestedM3, locale)} m³` : '—',
+                  })}
                 </>
               )}
             </Callout>
@@ -175,25 +176,25 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
 
         <SelectField
           className={styles.full}
-          label="Felling permit"
+          label={t('quota.dialog.permit')}
           required
-          placeholder="Select a permit"
+          placeholder={t('common.select')}
           options={permitOptions}
           value={values.permitId}
           error={shown('permitId')}
           onChange={(e) => update({ permitId: e.target.value })}
         />
         <SelectField
-          label="Timber species"
+          label={t('quota.dialog.species')}
           required
-          placeholder="Select species"
+          placeholder={t('common.select')}
           options={(permit?.species ?? []).map((s) => ({ value: s, label: s }))}
           value={values.species}
           error={shown('species')}
           onChange={(e) => update({ species: e.target.value })}
         />
         <TextField
-          label="Felling date"
+          label={t('quota.col.date')}
           type="date"
           required
           max={today}
@@ -202,7 +203,7 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
           onChange={(e) => update({ fellingDate: e.target.value })}
         />
         <TextField
-          label="Log count (pieces)"
+          label={t('quota.dialog.logs')}
           required
           inputMode="numeric"
           value={values.logCount}
@@ -210,7 +211,7 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
           onChange={(e) => update({ logCount: e.target.value })}
         />
         <TextField
-          label="Volume to fell (m³)"
+          label={t('quota.dialog.volume')}
           required
           inputMode="decimal"
           value={values.volumeM3}
@@ -219,10 +220,10 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
         />
         <TextField
           className={styles.full}
-          label="Field officer"
+          label={t('quota.dialog.officer')}
           value={session?.user?.fullName ?? ''}
           readOnly
-          hint="Taken from your sign-in."
+          hint={t('quota.dialog.officerHint')}
         />
 
         {permit && (
@@ -230,20 +231,20 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
             {preview.state === 'allowed' && (
               <div className={`${styles.preview} ${styles.previewOk}`} role="status">
                 <p className={styles.previewTitle}>
-                  <span>Live quota projection</span>
-                  <span>Within allowance</span>
+                  <span>{t('quota.dialog.projection')}</span>
+                  <span>{t('quota.dialog.within')}</span>
                 </p>
                 <div className={styles.figures}>
                   <div className={styles.figure}>
-                    <span>Available</span>
+                    <span>{t('quota.dialog.available')}</span>
                     <strong>{formatM3(preview.availableM3, locale)} m³</strong>
                   </div>
                   <div className={styles.figure}>
-                    <span>Requested</span>
+                    <span>{t('quota.dialog.requested')}</span>
                     <strong>{formatM3(preview.requestedM3, locale)} m³</strong>
                   </div>
                   <div className={`${styles.figure} ${styles.figureOk}`}>
-                    <span>Remaining after entry</span>
+                    <span>{t('quota.dialog.after')}</span>
                     <strong>{formatM3(preview.afterM3, locale)} m³</strong>
                   </div>
                 </div>
@@ -251,22 +252,22 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
             )}
             {preview.state === 'blocked' && (
               <div className={`${styles.preview} ${styles.previewBad}`}>
-                <Callout tone="crit" title="Exceedance limit triggered">
+                <Callout tone="crit" title={t('quota.dialog.exceeded')}>
                   {preview.exhausted
-                    ? 'This permit has no quota left. Felling record cannot be submitted.'
-                    : `Exceeds available quota by ${formatM3(preview.deficitM3, locale)} m³. Felling record cannot be submitted.`}
+                    ? t('quota.dialog.noneLeft')
+                    : t('quota.dialog.over', { deficit: `${formatM3(preview.deficitM3, locale)} m³` })}
                 </Callout>
                 <div className={styles.figures}>
                   <div className={styles.figure}>
-                    <span>Available</span>
+                    <span>{t('quota.dialog.available')}</span>
                     <strong>{formatM3(preview.availableM3, locale)} m³</strong>
                   </div>
                   <div className={styles.figure}>
-                    <span>Requested</span>
+                    <span>{t('quota.dialog.requested')}</span>
                     <strong>{formatM3(preview.requestedM3, locale)} m³</strong>
                   </div>
                   <div className={`${styles.figure} ${styles.figureBad}`}>
-                    <span>Deficit</span>
+                    <span>{t('quota.dialog.deficit')}</span>
                     <strong>−{formatM3(preview.deficitM3, locale)} m³</strong>
                   </div>
                 </div>
@@ -278,17 +279,17 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
                       variant="secondary"
                       onClick={() => update({ volumeM3: String(preview.availableM3) })}
                     >
-                      Use maximum available ({formatM3(preview.availableM3, locale)} m³)
+                      {t('quota.dialog.useMax', { volume: `${formatM3(preview.availableM3, locale)} m³` })}
                     </Button>
                   )}
-                  <span>Reduce the volume, or ask a Compliance Officer to amend the permit quota.</span>
+                  <span>{t('quota.dialog.reduce')}</span>
                 </div>
               </div>
             )}
             {preview.state === 'idle' && (
               <div className={styles.preview} role="status">
                 <p className={styles.previewTitle}>
-                  <span>Quota available on this permit</span>
+                  <span>{t('quota.dialog.availableOnPermit')}</span>
                 </p>
                 <div className={styles.figure}>
                   <strong>{formatM3(Math.max(0, permit.allocatedM3 - permit.usedM3), locale)} m³</strong>

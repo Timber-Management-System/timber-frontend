@@ -1,5 +1,5 @@
 .body {
-  padding: 24px 28px 36px;
+  padding: 14px 28px 36px;
 }
 
 .narrow {
@@ -46,7 +46,7 @@
 
 @media (max-width: 760px) {
   .body {
-    padding: 18px 14px 28px;
+    padding: 12px 14px 28px;
   }
 }
 

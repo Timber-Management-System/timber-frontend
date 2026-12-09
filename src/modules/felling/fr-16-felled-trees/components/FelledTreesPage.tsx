@@ -1,391 +1,424 @@
 'use client';
 
-import { useState } from 'react';
-import { useT } from '@/web-requirements/wr-08-multi-language';
+/**
+ * FR-16 · Felled trees. One record per tree cut down: which approved tree (FR-11/12), on which lot
+ * and permit, by which team and coordinator, its measured size and volume (taken from the FR-06
+ * quota), and who recorded it. Correct with a reason or void; never delete (BR-09).
+ * The open record and the form are in the address (?record=…, ?form=new|<id>, &workOrder=…) so the
+ * browser Back button closes them and FR-15 can open the form for a work order.
+ */
 import { useRouter } from 'next/navigation';
-import { FelledTreeForm } from './FelledTreeForm';
-import { Button } from '@/shared/components/ui/Button';
-import { Icon } from '@/shared/components/ui/Icon';
-import { createFelledTree } from '../api/felled-trees.api';
-import type { FelledTreeCreateInput } from '../types/felled-trees.types';
-import { FelledTreeDetails } from './FelledTreeDetails';
-import type { FelledTree } from '../types/felled-trees.types';
+import { useMemo, useState } from 'react';
 
-import { useFelledTrees } from '../hooks/useFelledTrees';
-import { updateFelledTree } from '../api/felled-trees.api';
-import { usePermission } from '@/shared/lib/auth/SessionProvider';
-import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import { FELLING_TEAMS } from '@/modules/felling/fr-15-work-orders';
+import { PageBody } from '@/shared/components/layout/PageBody';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
+import { Icon } from '@/shared/components/ui/Icon';
+import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { TextField } from '@/shared/components/ui/TextField';
+import { useUrlParam } from '@/shared/hooks/useUrlParam';
+import type { Area } from '@/shared/lib/auth/permissions';
+import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
+import { downloadCsv } from '@/shared/lib/csv';
+import { formatDate, formatDateTime } from '@/shared/lib/format';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import styles from './FelledTreesPage.module.css';
+import { voidFelledTree } from '../api/felled-trees.api';
+import { useFelledTrees } from '../hooks/useFelledTrees';
+import { REASON_MIN } from '../schemas/felled-trees.schema';
+import type { FelledTree, FelledTreeStatus } from '../types/felled-trees.types';
+
+import { FelledTreeDetailsDialog } from './FelledTreeDetailsDialog';
+import { FelledTreeFormDialog } from './FelledTreeFormDialog';
+import styles from './FelledTrees.module.css';
+import { FELLED_STATUSES, m3, STATUS_ICON, STATUS_TONE } from './status';
+
+const AREA: Area = 'trees-felling';
 
 export function FelledTreesPage() {
   const t = useT();
-  const [showAddForm, setShowAddForm] = useState(false);
+  const locale = useLocale();
   const router = useRouter();
-  const [selectedRecord, setSelectedRecord] =
-  useState<FelledTree | null>(null);
-  const [editingRecord, setEditingRecord] =
-  useState<FelledTree | null>(null);
-  const { items, loading, error, setItems } = useFelledTrees();
-  const canCreate = usePermission('trees-felling', 'C');
-  const canEdit = usePermission('trees-felling', 'U');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [siteLocation, setSiteLocation] = useState('');
-  const [treeId, setTreeId] = useState('');
-  const [status, setStatus] = useState('');
-  const [recordId, setRecordId] = useState('');
+  const { user } = useSession();
+  const canCreate = usePermission(AREA, 'C');
+  const canEdit = usePermission(AREA, 'U');
+  const { items, loading, error, reload } = useFelledTrees();
 
-  // Store applied filter values.
-  const [appliedFilters, setAppliedFilters] = useState({
-    dateFrom: '',
-    dateTo: '',
-    siteLocation: '',
-    treeId: '',
-    status: '',
-    recordId: '',
-  });
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<FelledTreeStatus | ''>('');
+  const [site, setSite] = useState('');
+  const [team, setTeam] = useState('');
+  const [species, setSpecies] = useState('');
+  const [coordinator, setCoordinator] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [message, setMessage] = useState('');
+  const [voiding, setVoiding] = useState<FelledTree | null>(null);
+  const [openId, setOpenId] = useUrlParam('record');
+  const [form, setForm] = useUrlParam('form');
+  const [workOrder] = useUrlParam('workOrder');
 
+  const options = useMemo(() => {
+    const unique = (list: string[]) => [...new Set(list.filter(Boolean))].sort();
+    return {
+      sites: unique(items.map((r) => r.siteLot)),
+      species: unique(items.map((r) => r.species)),
+      coordinators: unique(items.map((r) => r.coordinator)),
+    };
+  }, [items]);
 
-  // Store date validation error.
-  const [filterError, setFilterError] = useState('');
-
-  // Save a new record and update the list
-  async function handleCreateRecord(values: FelledTreeCreateInput) {
-    const newRecord = await createFelledTree(values);
-
-    setItems((previous) => [...previous, newRecord]);
-
-    handleReset();
-    setShowAddForm(false);
-  }
-
-  // Update the selected record
-  async function handleUpdateRecord(values: FelledTreeCreateInput) {
-    if (!editingRecord) return;
-
-    const updatedRecord = await updateFelledTree(
-      editingRecord.id,
-      values,
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter(
+      (r) =>
+        (!q ||
+          `${r.recordId} ${r.treeId} ${r.species} ${r.siteLot} ${r.permitId} ${r.workOrderRef ?? ''} ${r.fellingTeam} ${r.coordinator} ${r.recordedBy}`
+            .toLowerCase()
+            .includes(q)) &&
+        (!status || r.status === status) &&
+        (!site || r.siteLot === site) &&
+        (!team || r.teamId === team) &&
+        (!species || r.species === species) &&
+        (!coordinator || r.coordinator === coordinator) &&
+        (!from || r.fellingDate >= from) &&
+        (!to || r.fellingDate <= to),
     );
+  }, [items, search, status, site, team, species, coordinator, from, to]);
 
-    if (!updatedRecord) {
-      throw new Error('Record not found.');
-    }
-
-    setItems((previous) =>
-      previous.map((item) =>
-        item.id === updatedRecord.id ? updatedRecord : item,
-      ),
-    );
-
-    setSelectedRecord(updatedRecord);
-    setEditingRecord(null);
-  }
-
-  // Validate and apply selected filters.
-  function handleSearch() {
-    if (dateFrom && dateTo && dateFrom > dateTo) {
-      setFilterError(t('felledTrees.dateError'));
-      return;
-    }
-
-    setFilterError('');
-
-    setAppliedFilters({
-      dateFrom,
-      dateTo,
-      siteLocation: siteLocation.trim(),
-      treeId: treeId.trim(),
-      status,
-      recordId: recordId.trim(),
-    });
-  }
-
-  // Clear all filter values.
-  function handleReset() {
-    setDateFrom('');
-    setDateTo('');
-    setSiteLocation('');
-    setTreeId('');
+  const activeCount = [status, site, team, species, coordinator, from, to].filter(Boolean).length;
+  const filtered = activeCount > 0 || search.trim() !== '';
+  const rangeError = from && to && from > to ? t('workOrders.error.range') : undefined;
+  function clearFilters() {
+    setSearch('');
     setStatus('');
-    setRecordId('');
-    setFilterError('');
-
-    setAppliedFilters({
-      dateFrom: '',
-      dateTo: '',
-      siteLocation: '',
-      treeId: '',
-      status: '',
-      recordId: '',
-    });
+    setSite('');
+    setTeam('');
+    setSpecies('');
+    setCoordinator('');
+    setFrom('');
+    setTo('');
   }
 
-  // Filter records using the applied filter values.
-  const filteredItems = items.filter((item) => {
-    return (
-      (!appliedFilters.dateFrom ||
-        item.fellingDate >= appliedFilters.dateFrom) &&
-      (!appliedFilters.dateTo ||
-        item.fellingDate <= appliedFilters.dateTo) &&
-      (!appliedFilters.siteLocation ||
-        item.siteLocation.toLowerCase().includes(
-          appliedFilters.siteLocation.toLowerCase()
-        )) &&
-      (!appliedFilters.treeId ||
-        item.treeId.toLowerCase().includes(
-          appliedFilters.treeId.toLowerCase()
-        )) &&
-      (!appliedFilters.status ||
-        item.status === appliedFilters.status) &&
-      (!appliedFilters.recordId ||
-        item.recordId.toLowerCase().includes(
-          appliedFilters.recordId.toLowerCase()
-        ))
-    );
-  });
-    function actionsFor(item: FelledTree): RowMenuItem[] {
-    const actions: RowMenuItem[] = [
-      {
-        label: t('felledTrees.view'),
-        icon: 'eye',
-        onSelect: () => setSelectedRecord(item),
-      },
-    ];
+  const live = items.filter((r) => r.status !== 'VOIDED');
+  const totalVolume = live.reduce((sum, r) => sum + r.volumeM3, 0);
+  const shownVolume = rows.filter((r) => r.status !== 'VOIDED').reduce((sum, r) => sum + r.volumeM3, 0);
+  const count = (st: FelledTreeStatus) => items.filter((r) => r.status === st).length;
+  const openRecord = openId ? items.find((r) => r.id === openId) : undefined;
+  const editRecord = form && form !== 'new' ? items.find((r) => r.id === form) : undefined;
+  const me = user?.fullName ?? '';
+  // FR-17: a tree still waiting for its logs opens the "Tag logs" form for it; otherwise its logs.
+  const logsHref = (r: FelledTree) =>
+    `/felling/log-tags?tree=${encodeURIComponent(r.treeId)}${r.status === 'PENDING_LOGS' ? '&tag=new' : ''}`;
 
+  function actionsFor(r: FelledTree): RowMenuItem[] {
+    const actions: RowMenuItem[] = [{ label: t('common.view'), icon: 'eye', onSelect: () => setOpenId(r.id) }];
+    if (r.status === 'VOIDED') return actions;
+    if (canEdit) actions.push({ label: t('felledTrees.correct'), icon: 'edit', onSelect: () => setForm(r.id) });
+    actions.push({ label: t('felledTrees.manageLogs'), icon: 'box', onSelect: () => router.push(logsHref(r)) });
     if (canEdit) {
-      actions.push({
-        label: t('felledTrees.editAction'),
-        icon: 'edit',
-        onSelect: () => setEditingRecord(item),
-      });
+      actions.push({ label: t('felledTrees.void'), icon: 'blocked', danger: true, onSelect: () => setVoiding(r) });
     }
-
     return actions;
   }
 
-return (
-  <section className={styles.page} aria-labelledby="felled-trees-title">
-      <header className={styles.head}>
-        <div>
-          <p className={styles.kicker}>FR-16</p>
-          <h1 id="felled-trees-title" className={styles.title}>
-            {t('felledTrees.title')}
-          </h1>
-        </div>
+  function exportCsv() {
+    const file = downloadCsv(
+      'felled-trees',
+      [
+        t('felledTrees.col.record'),
+        t('felledTrees.field.fellingDate'),
+        t('felledTrees.field.tree'),
+        t('felledTrees.col.species'),
+        t('felledTrees.field.siteLot'),
+        t('felledTrees.col.permit'),
+        t('felledTrees.field.workOrder'),
+        t('felledTrees.field.team'),
+        t('felledTrees.field.coordinator'),
+        t('felledTrees.field.length'),
+        t('felledTrees.field.diameter'),
+        t('felledTrees.col.volume'),
+        t('felledTrees.field.logs'),
+        t('felledTrees.col.status'),
+        t('felledTrees.col.recordedBy'),
+        t('felledTrees.col.recordedAt'),
+      ],
+      rows.map((r) => [
+        r.recordId,
+        r.fellingDate,
+        r.treeId,
+        r.species,
+        r.siteLot,
+        r.permitId,
+        r.workOrderRef ?? '',
+        r.fellingTeam,
+        r.coordinator,
+        r.actualLength,
+        r.actualDiameter,
+        r.volumeM3,
+        r.logCount,
+        t(`felledTrees.status.${r.status}`),
+        r.recordedBy,
+        formatDateTime(r.recordedAt, locale),
+      ]),
+    );
+    setMessage(t('ui.downloaded', { file }));
+  }
 
-        {canCreate && (
+  return (
+    <PageBody>
+      <PageHeader
+        title={t('felledTrees.title')}
+        description={t('felledTrees.intro')}
+        actions={
+          canCreate && (
+            <Button leftIcon={<Icon name="plus" />} onClick={() => setForm('new')}>
+              {t('felledTrees.add')}
+            </Button>
+          )
+        }
+      />
+
+      <div aria-live="polite" className={styles.message}>
+        {message && <Callout tone="ok">{message}</Callout>}
+      </div>
+
+      <StatTiles
+        label={t('felledTrees.tilesLabel')}
+        tiles={[
+          {
+            id: 'all',
+            label: t('felledTrees.tile.all'),
+            value: live.length,
+            icon: 'axe',
+            hint: t('felledTrees.tile.allHint', { volume: m3(totalVolume) }),
+            active: status === '',
+            onClick: () => setStatus(''),
+          },
+          ...FELLED_STATUSES.map((st) => ({
+            id: st,
+            label: t(`felledTrees.status.${st}`),
+            value: count(st),
+            icon: STATUS_ICON[st],
+            tone: st === 'PENDING_LOGS' ? ('warn' as const) : st === 'LOGGED' ? ('ok' as const) : undefined,
+            hint: t(`felledTrees.tile.${st}`),
+            active: status === st,
+            onClick: () => setStatus(status === st ? '' : st),
+          })),
+        ]}
+      />
+
+      <FilterBar
+        search={{
+          label: t('common.search'),
+          value: search,
+          onChange: setSearch,
+          placeholder: t('felledTrees.searchPlaceholder'),
+        }}
+        activeCount={activeCount}
+        onClear={filtered ? clearFilters : undefined}
+        summary={t('felledTrees.showing', {
+          count: rows.length,
+          total: items.length,
+          volume: m3(shownVolume),
+        })}
+        actions={
           <Button
-          leftIcon={<Icon name="plus" />}
-          onClick={() => setShowAddForm(true)}
+            variant="secondary"
+            leftIcon={<Icon name="download" />}
+            onClick={exportCsv}
+            disabled={rows.length === 0}
           >
-            {t('felledTrees.add')}
+            {t('ui.exportCsv')}
           </Button>
-        )}
-      </header>
-
-      <div className={styles.filterCard}>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            handleSearch();
-          }}
-  >
-      <div className={styles.filterGrid}>
-        <label className={styles.filterField}>
-          {t('felledTrees.dateFrom')}
-          <input
-            type="date"
-            value={dateFrom}
-            onChange={(event) => setDateFrom(event.target.value)}
-          />
-        </label>
-
-        <label className={styles.filterField}>
-          {t('felledTrees.dateTo')}
-          <input
-            type="date"
-            value={dateTo}
-            onChange={(event) => setDateTo(event.target.value)}
-          />
-        </label>
-
-        <label className={styles.filterField}>
-          {t('felledTrees.siteLocation')}
-          <input
-            type="text"
-            placeholder={t("felledTrees.sitePlaceholder")}
-            value={siteLocation}
-            onChange={(event) => setSiteLocation(event.target.value)}
-          />
-        </label>
-
-        <label className={styles.filterField}>
-          {t('felledTrees.treeId')}
-          <input
-            type="text"
-            placeholder={t("felledTrees.treePlaceholder")}
-            value={treeId}
-            onChange={(event) => setTreeId(event.target.value)}
-          />
-        </label>
-
-        <label className={styles.filterField}>
-          {t('felledTrees.status')}
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="">{t('felledTrees.allStatuses')}</option>
-            <option value="PENDING">{t('felledTrees.pending')}</option>
-            <option value="COMPLETED">{t('felledTrees.completed')}</option>
-          </select>
-        </label>
-
-        <label className={styles.filterField}>
-          {t('felledTrees.recordId')}
-          <input
-            type="text"
-            placeholder={t("felledTrees.recordPlaceholder")}
-            value={recordId}
-            onChange={(event) => setRecordId(event.target.value)}
-          />
-        </label>
-      </div>
-
-    {filterError && (
-      <p className={styles.filterError} role="alert">
-        {filterError}
-      </p>
-    )}
-
-    <div className={styles.filterActions}>
-      <Button
-        type="submit"
-        variant="secondary"
-        leftIcon={<Icon name="search" />}
+        }
       >
-        {t('felledTrees.search')}
-      </Button>
+        <SelectField
+          label={t('felledTrees.col.status')}
+          value={status}
+          onChange={(e) => setStatus(e.target.value as FelledTreeStatus | '')}
+          placeholder={t('common.all')}
+          options={FELLED_STATUSES.map((st) => ({ value: st, label: t(`felledTrees.status.${st}`) }))}
+        />
+        <SelectField
+          label={t('felledTrees.field.siteLot')}
+          value={site}
+          onChange={(e) => setSite(e.target.value)}
+          placeholder={t('common.all')}
+          options={options.sites.map((s) => ({ value: s, label: s }))}
+        />
+        <SelectField
+          label={t('felledTrees.col.species')}
+          value={species}
+          onChange={(e) => setSpecies(e.target.value)}
+          placeholder={t('common.all')}
+          options={options.species.map((s) => ({ value: s, label: s }))}
+        />
+        <SelectField
+          label={t('felledTrees.field.team')}
+          value={team}
+          onChange={(e) => setTeam(e.target.value)}
+          placeholder={t('common.all')}
+          options={FELLING_TEAMS.map((x) => ({ value: x.id, label: x.name }))}
+        />
+        <SelectField
+          label={t('felledTrees.field.coordinator')}
+          value={coordinator}
+          onChange={(e) => setCoordinator(e.target.value)}
+          placeholder={t('common.all')}
+          options={options.coordinators.map((n) => ({ value: n, label: n }))}
+        />
+        <TextField
+          label={t('felledTrees.filter.from')}
+          type="date"
+          value={from}
+          onChange={(e) => setFrom(e.target.value)}
+        />
+        <TextField
+          label={t('felledTrees.filter.to')}
+          type="date"
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          error={rangeError}
+        />
+      </FilterBar>
 
-      <Button
-        variant="secondary"
-        onClick={handleReset}
-      >
-        {t('felledTrees.reset')}
-      </Button>
-    </div>
-  </form>
-</div>
+      {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
 
-      <div className={styles.card}>
-        {loading && <p className={styles.muted}>{t('felledTrees.loading')}</p>}
-
-        {Boolean(error) && (
-          <p role="alert">{t('felledTrees.loadError')}</p>
-        )}
-
-        {!loading && !error && (
-          <>
-            <div className={styles.tableWrapper}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t("felledTrees.number")}</th>
-                    <th scope="col">{t("felledTrees.recordId")}</th>
-                    <th scope="col">{t("felledTrees.fellingDate")}</th>
-                    <th scope="col">{t("felledTrees.siteLocation")}</th>
-                    <th scope="col">{t("felledTrees.treeId")}</th>
-                    <th scope="col">{t("felledTrees.actualDimensions")}</th>
-                    <th scope="col">{t("felledTrees.fellingTeam")}</th>
-                    <th scope="col">{t("felledTrees.status")}</th>
-                    <th scope="col">{t("felledTrees.actions")}</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {filteredItems.map((item, index) => (
-                    <tr key={item.id}>
-                      <td>{index + 1}</td>
-
-                      <td className={styles.ref}>
-                        {item.recordId}
-                      </td>
-
-                      <td>{item.fellingDate}</td>
-                      <td>{item.siteLocation}</td>
-
-                      <td className={styles.ref}>
-                        {item.treeId}
-                      </td>
-
-                      <td>
-                        {item.actualLength} m / {item.actualDiameter} cm
-                      </td>
-
-                      <td>{item.fellingTeam}</td>
-
-                      <td>
-                        <Badge tone={item.status === 'COMPLETED' ? 'ok' : 'warn'}>
-                          {item.status === 'COMPLETED' ? t('felledTrees.completed') : t('felledTrees.pending')}
-                        </Badge>
-                      </td>
-
-                      <td>
-                        <RowMenu
-                          label={`${t("felledTrees.actionsFor")} ${item.recordId}`}
-                          items={actionsFor(item)}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-
-                  {filteredItems.length === 0 && (
-                    <tr>
-                      <td colSpan={9}>{t('felledTrees.noRecords')}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <p className={styles.muted}>
-              {t('felledTrees.totalRecords')} {filteredItems.length}
-            </p>
-          </>
-        )}
-      </div>
-
-      {selectedRecord && !editingRecord && (
-        <FelledTreeDetails
-          record={selectedRecord}
-          onBack={() => setSelectedRecord(null)}
-          onEdit={canEdit ? () => setEditingRecord(selectedRecord) : undefined}
-          onManageLogs={() =>
-            router.push(
-           `/felling/log-tags?treeId=${encodeURIComponent(selectedRecord.treeId)}&permitId=${encodeURIComponent(selectedRecord.permitId)}`
-           )
+      {loading ? (
+        <p className={styles.loading}>{t('common.loading')}</p>
+      ) : (
+        <DataTable
+          caption={t('felledTrees.title')}
+          minWidth={980}
+          empty={
+            <EmptyState
+              icon="axe"
+              title={filtered ? t('ui.noMatch') : t('felledTrees.empty')}
+              text={filtered ? t('ui.noMatchHint') : t('felledTrees.emptyHint')}
+              action={
+                filtered ? (
+                  <Button variant="secondary" onClick={clearFilters}>
+                    {t('ui.clearFilters')}
+                  </Button>
+                ) : undefined
+              }
+            />
           }
-        />
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t('felledTrees.col.record')}</th>
+              <th scope="col">{t('felledTrees.field.tree')}</th>
+              <th scope="col">{t('felledTrees.field.siteLot')}</th>
+              <th scope="col">{t('felledTrees.field.team')}</th>
+              <th scope="col" className={tableStyles.num}>
+                {t('felledTrees.col.size')}
+              </th>
+              <th scope="col">{t('felledTrees.col.recordedBy')}</th>
+              <th scope="col">{t('felledTrees.col.status')}</th>
+              <th scope="col" className={tableStyles.actions}>
+                <span className="sr-only">{t('common.actions')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className={r.status === 'VOIDED' ? styles.rowVoided : undefined}>
+                <td>
+                  <button type="button" className={tableStyles.ref} onClick={() => setOpenId(r.id)}>
+                    {r.recordId}
+                  </button>
+                  <span className={tableStyles.sub}>{formatDate(r.fellingDate, locale)}</span>
+                </td>
+                <td>
+                  <span className={tableStyles.mono}>{r.treeId}</span>
+                  <span className={tableStyles.sub}>{r.species}</span>
+                </td>
+                <td>
+                  {r.siteLot}
+                  <span className={[tableStyles.sub, tableStyles.mono].join(' ')}>
+                    {r.permitId}
+                    {r.workOrderRef && ` · ${r.workOrderRef}`}
+                  </span>
+                </td>
+                <td>
+                  {r.fellingTeam}
+                  <span className={tableStyles.sub}>{t('felledTrees.coordinatorIs', { name: r.coordinator })}</span>
+                </td>
+                <td className={tableStyles.num}>
+                  {t('felledTrees.sizeValue', { length: r.actualLength, diameter: r.actualDiameter })}
+                  <span className={tableStyles.sub}>{t('felledTrees.volumeValue', { volume: m3(r.volumeM3) })}</span>
+                </td>
+                <td>
+                  {r.recordedBy}
+                  <span className={tableStyles.sub}>{formatDateTime(r.recordedAt, locale)}</span>
+                </td>
+                <td>
+                  <Badge tone={STATUS_TONE[r.status]}>{t(`felledTrees.status.${r.status}`)}</Badge>
+                </td>
+                <td className={tableStyles.actions}>
+                  <RowMenu label={t('common.moreActions', { name: r.recordId })} items={actionsFor(r)} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
       )}
 
-      {canEdit && editingRecord && (
-        <FelledTreeForm
-          mode="edit"
-          initialValues={editingRecord}
-          onSubmit={handleUpdateRecord}
-          onCancel={() => setEditingRecord(null)}
+      {!loading && (form === 'new' || (editRecord && editRecord.status !== 'VOIDED')) && (
+        <FelledTreeFormDialog
+          record={editRecord}
+          initialWorkOrderId={workOrder ?? undefined}
+          onClose={() => setForm(null)}
+          onSaved={(saved, created) => {
+            reload();
+            setMessage(
+              t(created ? 'felledTrees.done.created' : 'felledTrees.done.corrected', {
+                id: saved.recordId,
+                tree: saved.treeId,
+              }),
+            );
+          }}
         />
       )}
-      {canCreate && showAddForm && (
-        <FelledTreeForm
-          mode="add"
-          onSubmit={handleCreateRecord}
-          onCancel={() => setShowAddForm(false)}
+      {openRecord && !form && (
+        <FelledTreeDetailsDialog
+          record={openRecord}
+          onClose={() => setOpenId(null)}
+          onCorrect={canEdit && openRecord.status !== 'VOIDED' ? () => setForm(openRecord.id) : undefined}
+          onLogs={() => router.push(logsHref(openRecord))}
         />
       )}
-    </section>
+      <ConfirmDialog
+        open={voiding !== null}
+        onClose={() => setVoiding(null)}
+        onConfirm={async (reason) => {
+          if (!voiding) return;
+          if (reason.trim().length < REASON_MIN) throw new Error('REASON');
+          const saved = await voidFelledTree(voiding.id, reason, me);
+          reload();
+          setMessage(t('felledTrees.done.voided', { id: saved.recordId, tree: saved.treeId }));
+        }}
+        title={voiding ? t('felledTrees.confirmVoid.title', { id: voiding.recordId }) : ''}
+        description={voiding ? t('felledTrees.confirmVoid.text', { tree: voiding.treeId }) : undefined}
+        confirmLabel={t('felledTrees.void')}
+        tone="danger"
+        reason={{
+          label: t('felledTrees.field.reason'),
+          required: true,
+          hint: t('felledTrees.form.reasonHint', { min: REASON_MIN }),
+        }}
+        errorText={t('felledTrees.error.reason', { min: REASON_MIN })}
+      />
+    </PageBody>
   );
 }

@@ -1,27 +1,66 @@
 /**
- * Temporary frontend types for FR-17.
- * Update these types when the backend DTO is confirmed.
+ * FR-17 · Log IDs and QR tags: each felled tree (FR-16) is cross-cut into logs; every log gets a
+ * unique ID (BR-03) printed on a QR tag that stays with it through transport, the yard and the
+ * sawmill. Field names are the frontend's proposal until the backend publishes its DTO.
  */
+export type LogTagStatus = 'ACTIVE' | 'VOIDED';
 
-export type QRStatus = 'GENERATED' | 'PENDING';
+export type LogTagAction = 'TAGGED' | 'PRINTED' | 'CORRECTED' | 'VOIDED';
 
-export interface LogRecord {
+export interface LogTagEvent {
+  action: LogTagAction;
+  by: string;
+  /** ISO date-time. */
+  at: string;
+  note?: string;
+  /** Corrections: i18n key of the field, old and new value. */
+  changes?: { key: string; from: string; to: string }[];
+}
+
+export interface LogTag {
   id: string;
+  /** Unique log ID on the QR tag, e.g. "LOG-2026-0101" (BR-03). */
   logId: string;
+  /** FR-16 felled tree record. */
+  felledRecordId: string;
+  felledRef: string;
   treeId: string;
+  species: string;
   permitId: string;
+  siteLot: string;
+  /** This is log `sequence` of `ofLogs` cut from the tree. */
+  sequence: number;
+  ofLogs: number;
+  /** Metres. */
   length: number;
+  /** Centimetres, mid-length. */
   diameter: number;
-  qrStatus: QRStatus;
-  remarks?: string;
+  /** m³ (BR-13). */
+  volumeM3: number;
+  remarks: string;
+  status: LogTagStatus;
+  /** How many times the tag was printed (0 = not printed yet). */
+  printCount: number;
+  lastPrintedAt?: string;
+  createdBy: string;
+  /** ISO date-time. */
+  createdAt: string;
+  history: LogTagEvent[];
 }
 
-export interface LogRecordCreateInput {
-  treeId: string;
-  permitId: string;
-  length: number;
-  diameter: number;
-  remarks?: string;
+/** One log in the "Tag logs" form, as typed. */
+export interface LogPieceValues {
+  length: string;
+  diameter: string;
 }
 
-export type LogRecordUpdateInput = LogRecordCreateInput;
+export interface TagLogsFormValues {
+  felledRecordId: string;
+  pieces: LogPieceValues[];
+  remarks: string;
+}
+
+export interface LogPiece {
+  length: number;
+  diameter: number;
+}

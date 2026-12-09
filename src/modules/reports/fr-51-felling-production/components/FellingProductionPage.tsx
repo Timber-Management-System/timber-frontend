@@ -25,18 +25,12 @@ import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 import { loadFellingProduction, type FellingProductionData } from '../api/felling-production.api';
 import { checkRun, fellingGroups, inRange, WASTAGE_KINDS, yieldGroup, yieldGroups, yieldTone } from '../utils/report';
 
+import { PeriodSelect } from '@/shared/components/ui/PeriodSelect';
+import { periodRange, type Period } from '@/shared/lib/period';
+
 import styles from './FellingProduction.module.css';
 
-type Period = 'MONTH' | 'QUARTER' | 'YEAR';
-const PERIODS: Period[] = ['MONTH', 'QUARTER', 'YEAR'];
 type Tab = 'yield' | 'felling' | 'runs';
-
-function periodStart(period: Period, today: string): string {
-  const [y, m] = today.split('-').map(Number);
-  if (period === 'MONTH') return `${y}-${String(m).padStart(2, '0')}-01`;
-  if (period === 'YEAR') return `${y}-01-01`;
-  return new Date(Date.UTC(y, m - 3, 1)).toISOString().slice(0, 10);
-}
 
 export function FellingProductionPage() {
   const t = useT();
@@ -59,14 +53,14 @@ export function FellingProductionPage() {
     };
   }, []);
 
-  const from = periodStart(period, today);
+  const { from, to } = periodRange(period, today);
   const m3 = (n: number, dp = 2) => `${formatNumber(n, locale, dp)} m³`;
   const pct = (n: number) => `${formatNumber(n, locale, 1)} %`;
   const settings = data?.settings ?? { method: 'SMALIAN', yieldTargetPct: 50, yieldLowPct: 42 };
   const tone = (p: number): BadgeTone => yieldTone(p, settings.yieldTargetPct, settings.yieldLowPct);
 
-  const felling = data ? inRange(data.felling, from, today) : [];
-  const checked = data ? inRange(data.runs, from, today).map(checkRun) : [];
+  const felling = data ? inRange(data.felling, from, to) : [];
+  const checked = data ? inRange(data.runs, from, to).map(checkRun) : [];
   const counted = checked.filter((c) => c.check.ok).map((c) => c.run);
   const excluded = checked.filter((c) => !c.check.ok);
   const all = yieldGroup('all', counted);
@@ -92,13 +86,7 @@ export function FellingProductionPage() {
       />
 
       <div className={styles.toolbar}>
-        <SelectField
-          label={t('fellingReport.period.label')}
-          value={period}
-          onChange={(e) => setPeriod(e.target.value as Period)}
-          options={PERIODS.map((p) => ({ value: p, label: t(`fellingReport.period.${p}`) }))}
-          hint={t('fellingReport.period.range', { from: formatDate(from, locale), to: formatDate(today, locale) })}
-        />
+        <PeriodSelect value={period} onChange={setPeriod} today={today} />
         <p className={styles.basis}>
           {t('fellingReport.basisNote', {
             method: t(`fellingReport.method.${settings.method}`),

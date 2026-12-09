@@ -104,6 +104,7 @@ export function recordFellingEntry(
         remainingAfterM3: available,
         status: 'BLOCKED',
         blockedReason: message,
+        blockedCode: quota.code,
         recordedBy: context.officer,
         recordedAt: context.now.toISOString(),
       };

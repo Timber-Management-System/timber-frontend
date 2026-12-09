@@ -1,127 +1,4 @@
 {
-  "speciesPage": {
-    "title": "Protected Species",
-    "description": "Manage the species that are flagged as protected or restricted.",
-    "banner": "Protected species cannot be selected for felling or approved. The system blocks them automatically.",
-    "add": "Add Species",
-    "searchLabel": "Search species or scientific name",
-    "allStatuses": "All statuses",
-    "eyebrow": "Sites & Trees",
-    "addTitle": "Add species",
-    "editTitle": "Edit {name}",
-    "formDescription": "Enter the species details and who protects it.",
-    "addSubmit": "Add species",
-    "selectStatus": "Select a status",
-    "selectAuthority": "Select an authority",
-    "addedMsg": "{name} was added to the list.",
-    "updatedMsg": "{name} was updated.",
-    "showing": "Showing {from}–{to} of {total} species",
-    "section": {
-      "details": "Species details",
-      "protection": "Protection"
-    },
-    "field": {
-      "name": "Species name",
-      "scientificName": "Scientific name",
-      "status": "Status",
-      "authority": "Authority / Source"
-    },
-    "col": {
-      "name": "Species",
-      "scientificName": "Scientific name",
-      "status": "Status",
-      "authority": "Authority / Source",
-      "treesFlagged": "Trees flagged",
-      "updatedAt": "Last updated"
-    },
-    "status": {
-      "protected": "Protected",
-      "restricted": "Restricted"
-    },
-    "authority": {
-      "forest": "Forest Dept.",
-      "wildlife": "Wildlife Dept.",
-      "other": "Other"
-    },
-    "error": {
-      "duplicate": "This species is already on the list.",
-      "notFound": "This species was not found."
-    }
-  },
-
-  "treeApprovalPage": {
-    "title": "Tree Approval",
-    "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",
-    "filter": {
-      "lot": "Site / Lot",
-      "species": "Species",
-      "status": "Status",
-      "treeCode": "Tree ID",
-      "allLots": "All sites",
-      "allSpecies": "All species",
-      "allStatuses": "All statuses",
-      "search": "Search",
-      "reset": "Reset"
-    },
-    "col": {
-      "treeCode": "Tree ID",
-      "species": "Species",
-      "lot": "Site / Lot",
-      "girth": "Girth (cm)",
-      "volume": "Volume (m³)",
-      "status": "Status",
-      "surveyedBy": "Surveyed by",
-      "details": "Details"
-    },
-    "status": {
-      "pending": "Pending",
-      "approved": "Approved",
-      "rejected": "Rejected",
-      "protected": "Protected"
-    },
-    "approveTitle": "Approve {ref}?",
-    "approveText": "The tree will be marked for felling and the permit quota will be used.",
-    "rejectTitle": "Reject {ref}?",
-    "rejectText": "Tell the survey team why, so they can fix it and send it again.",
-    "approvedMsg": "{ref} was approved.",
-    "rejectedMsg": "{ref} was rejected.",
-    "showing": "Showing {count} trees",
-    "review": {
-      "title": "Tree Review",
-      "photo": "Tree photo",
-      "reviewBtn": "Review",
-      "species": "Species",
-      "siteLot": "Site / Lot",
-      "gps": "GPS",
-      "girthHeight": "Girth / Height",
-      "volume": "Est. volume",
-      "surveyedBy": "Surveyed by",
-      "permit": "Permit",
-      "quotaLeft": "Quota left",
-      "currentStatus": "Current status",
-      "protectedTitle": "Protected species",
-      "protectedText": "{species} cannot be approved or selected for felling.",
-      "protectedHint": "If this flag is wrong, contact the Compliance Officer.",
-      "checksTitle": "Approval checks",
-      "check": {
-        "notProtected": "Species is not protected",
-        "validPermit": "Valid permit: {permit} (valid until {date})",
-        "quotaEnough": "Quota enough: {left} m³ left, tree needs {needs} m³",
-        "surveyComplete": "Tree survey complete",
-        "photoGps": "Photo and GPS recorded"
-      },
-      "reason": "Reason / note (required for Reject)",
-      "approveDisabled": "Approve is disabled because a check failed. You can still reject this tree."
-    },
-    "error": {
-      "notFound": "This tree was not found.",
-      "notPending": "Only trees waiting for approval can be approved or rejected.",
-      "protected": "Protected species cannot be approved for felling (BR-02).",
-      "permit": "The permit is not valid, so this tree cannot be approved (BR-06).",
-      "quota": "The permit quota is not enough for this tree (BR-01).",
-      "reasonRequired": "A reason is required to reject a tree."
-    }
-  },
   "common": {
     "actions": "Actions",
     "all": "All",
@@ -243,11 +120,33 @@
     "tabs": "Sections",
     "lkr": "LKR {amount}",
     "generatedOn": "Generated on {date}",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "pagination": "Pages",
+    "rangeOf": "Showing {from}–{to} of {total}",
+    "rowsPerPage": "Rows per page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageN": "Page {page}",
+    "period": {
+      "label": "Period",
+      "range": "{from} to {to}",
+      "MONTH": "This month",
+      "QUARTER": "Last 3 months",
+      "YEAR": "This year",
+      "LAST_YEAR": "Last year"
+    },
+    "downloaded": "Downloaded {file}",
+    "downloadPdf": "Download PDF",
+    "preparingPdf": "Preparing PDF…",
+    "pdfFailed": "The PDF could not be created. Try again, or use Print instead.",
+    "exportCsv": "Export CSV",
+    "close": "Close"
   },
   "map": {
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "directions": "Get directions",
+    "directionsTo": "Get directions to {name} (opens Google Maps in a new tab)"
   },
   "validation": {
     "required": "This field is required.",
@@ -310,7 +209,9 @@
     },
     "portal-account": {
       "label": "My account"
-    }
+    },
+    "home": "Home",
+    "breadcrumb": "Breadcrumb"
   },
   "areas": {
     "users-settings": "Users & settings",
@@ -1760,6 +1661,13 @@
       "SELF_APPROVAL": "You proposed this fix, so someone else must approve it (BR-07).",
       "NOT_AN_APPROVER": "Your role can't approve this (BR-07).",
       "NOT_FOUND": "Not found. Refresh the page."
+    },
+    "stock": {
+      "label": "Stock",
+      "posted": "Back in stock in the returns bay ({id})",
+      "RESTOCK": "Goes back into stock when saved",
+      "REGRADE": "Goes back into stock as grade C once approved",
+      "WRITE_OFF": "Written off: does not go back into stock"
     }
   },
   "permitDocs": {
@@ -1958,17 +1866,31 @@
       "auditPack": "Export Audit Pack (JSON)",
       "slaFilter": "{n} Overdue (>48h SLA)",
       "slaOverdue": "SLA > 48h",
-      "readinessTitle": "Permit Compliance Readiness",
-      "readinessStats": "{compliant} of {total} permits have verified scans",
+      "readinessTitle": "Permit compliance readiness",
+      "readinessStats": "{compliant} of {total} ready",
       "showMatrix": "Show matrix",
       "hideMatrix": "Hide matrix",
       "docCounts": "{verified} verified · {pending} pending",
       "readiness": {
-        "COMPLIANT": "Compliant",
-        "PENDING": "Pending",
-        "MISSING": "Missing Scan",
-        "EXPIRED": "Expired (BR-06)"
-      }
+        "COMPLIANT": "Ready",
+        "PENDING": "Waiting for verification",
+        "MISSING": "No scan uploaded",
+        "EXPIRED": "Expired"
+      },
+      "readinessText": "Checks every licence and permit for a verified scan of the signed document. A permit is ready for an inspection or audit only when its signed copy has been checked and verified here.",
+      "readinessFilter": "Show permits by readiness",
+      "readinessShow": {
+        "ACTION": "Needs action",
+        "ALL": "All"
+      },
+      "readinessAllGood": "Every licence and permit in this group has a verified scan.",
+      "readinessHint": {
+        "COMPLIANT": "A verified scan is on file.",
+        "PENDING": "A scan is uploaded; a second officer must verify it.",
+        "MISSING": "Upload the signed copy so it can be verified.",
+        "EXPIRED": "Renew it before new documents can be added (BR-06)."
+      },
+      "slaLabel": "Review time"
     }
   },
   "portal": {
@@ -2338,33 +2260,6 @@
       "deductions": "Deductions"
     }
   },
-  "replanting": {
-    "form": {
-      "eyebrow": "Replanting Records",
-      "addTitle": "Add Replanting Record",
-      "editTitle": "Edit Replanting Record",
-      "description": "Enter the replanting record information.",
-      "sectionTitle": "Planting Information",
-      "sectionDescription": "Provide the details of the planting activity.",
-      "saveError": "Could not save the replanting record. Please try again."
-    },
-    "details": {
-      "title": "Replanting Record Details",
-      "description": "View the details of this replanting record.",
-      "sectionTitle": "Planting Information"
-    },
-    "fields": {
-      "recordId": "Record ID",
-      "plantingDate": "Planting Date",
-      "site": "Site",
-      "species": "Tree Species",
-      "treeCount": "Number of Trees",
-      "treeCountPlaceholder": "Enter number of trees",
-      "responsibleTeam": "Responsible Team",
-      "responsibleTeamPlaceholder": "Enter responsible team",
-      "status": "Status"
-    }
-  },
   "profit": {
     "breadcrumb": "Finance",
     "title": "Profitability",
@@ -2686,6 +2581,18 @@
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
       "longitude": "Longitude must be between -180 and 180."
+    },
+    "intro": "Every site and lot the company may fell in, with its felling permit (FR-05) and location. Select a lot for details or directions.",
+    "tilesLabel": "Sites and lots by status",
+    "empty": "No sites or lots registered yet",
+    "tile": {
+      "all": "All lots",
+      "allHint": "{trees} trees surveyed",
+      "hint": {
+        "ACTIVE": "Surveyed and workable",
+        "SURVEY_PENDING": "Trees not surveyed yet",
+        "QUOTA_USED": "Permit quota used up"
+      }
     }
   },
   "fellingReport": {
@@ -2783,7 +2690,11 @@
       "surveyed": "Trees surveyed",
       "volume": "Est. volume",
       "awaiting": "Awaiting approval",
-      "protected": "Protected (blocked)"
+      "protected": "Protected (blocked)",
+      "volumeHint": "{volume} m³ estimated",
+      "awaitingHint": "Waiting in the approval queue",
+      "approvedHint": "Ready to fell",
+      "protectedHint": "Can never be felled (BR-02)"
     },
     "col": {
       "treeId": "Tree ID",
@@ -2792,7 +2703,8 @@
       "volume": "Est. vol (m³)",
       "gps": "GPS",
       "surveyedBy": "Surveyed by",
-      "status": "Status"
+      "status": "Status",
+      "surveyedOn": "Surveyed on"
     },
     "field": {
       "siteLot": "Site / lot",
@@ -2860,6 +2772,20 @@
       "siteHint": "{site}: {count} surveyed trees. Pins are coloured by approval status; select a pin to see the tree.",
       "allHint": "{count} sites with surveyed trees. Select a site to zoom in and see its trees.",
       "allSites": "All sites"
+    },
+    "intro": "Every tree measured on a lot, with its location. Trees wait for approval before they can be felled; protected species are blocked (BR-02).",
+    "searchPlaceholder": "Tree number, lot, species, surveyor…",
+    "empty": "No trees surveyed yet",
+    "printTag": "Download tree tag (PDF)",
+    "printTags": "Tree tags ({count})",
+    "tag": {
+      "species": "{species} · {status}",
+      "size": "Girth {girth} cm · {height} m · ~{volume} m³"
+    },
+    "pdf": {
+      "title": "Tree tags",
+      "subtitle": "{count} tags · {company} · print on A4, cut along the dashed lines and fix each tag to its tree.",
+      "done": "Tree tags PDF downloaded ({count} tags)."
     }
   },
   "traceAudit": {
@@ -2969,58 +2895,6 @@
       "INVALID_RECIPIENT": "Enter the recipient's name and a valid email address.",
       "INVALID_EXPIRY": "A link can be valid for at most 30 days.",
       "NOT_FOUND": "This link no longer exists. Refresh the page."
-    }
-  },
-  "treeApproval": {
-    "title": "Tree approval queue",
-    "description": "{count} trees are waiting for a decision.",
-    "col": {
-      "tree": "Tree",
-      "species": "Species",
-      "lot": "Lot",
-      "volume": "Volume (m³)",
-      "permit": "Permit",
-      "status": "Status"
-    },
-    "reasonLabel": "Reason",
-    "approved": "{tree} was approved for felling.",
-    "rejected": "{tree} was rejected.",
-    "rejectTitle": "Reject {tree}",
-    "rejectDescription": "Tell the surveyor why this tree cannot be felled. The reason is kept in the audit log.",
-    "errors": {
-      "NOT_FOUND": "That tree could not be found.",
-      "PROTECTED_SPECIES": "{tree} cannot be approved: its species is protected (BR-02).",
-      "QUOTA_EXCEEDED": "{tree} cannot be approved: it would exceed the permit quota (BR-01).",
-      "REASON_REQUIRED": "Enter a reason.",
-      "FAILED": "Could not complete the action. Please try again."
-    }
-  },
-  "protectedSpecies": {
-    "eyebrow": "Trees and felling",
-    "title": "Protected species",
-    "description": "Species that cannot be approved for felling (BR-02). Species are never deleted: deactivate them with a reason.",
-    "add": "Add species",
-    "addTitle": "Add protected species",
-    "added": "{name} was added to the protected list.",
-    "name": "Species name",
-    "reason": "Why it is protected",
-    "reasonHint": "For example: endangered, restricted by forest law.",
-    "status": "Status",
-    "protected": "Protected",
-    "inactive": "Not protected",
-    "deactivate": "Deactivate",
-    "reactivate": "Reactivate",
-    "deactivateTitle": "Deactivate {name}",
-    "deactivateDescription": "Trees of this species can be approved for felling again. The reason is kept in the audit log.",
-    "deactivated": "{name} is no longer protected.",
-    "reactivated": "{name} is protected again.",
-    "deactivatedBecause": "Deactivated: {reason}",
-    "errors": {
-      "NAME_REQUIRED": "Enter the species name.",
-      "DUPLICATE": "This species is already on the list.",
-      "REASON_REQUIRED": "Enter a reason.",
-      "NOT_FOUND": "That species could not be found.",
-      "FAILED": "Could not save. Please try again."
     }
   },
   "exports": {
@@ -3434,7 +3308,7 @@
       "queryRequired": "Enter a Log ID, QR Tag, Batch ID, or Permit number to trace."
     }
   },
-    "backupConfig": {
+  "backupConfig": {
     "title": "Backup & configuration",
     "subtitle": "Protect the system’s data and manage company-wide settings.",
     "tabs": {
@@ -3918,66 +3792,6 @@
       "actionError": "Could not reach the server. Try again when you are online."
     }
   },
-  "felledTrees": {
-    "title": "Felled Trees",
-    "add": "Add Felled Tree",
-    "edit": "Edit Felled Tree",
-    "eyebrow": "Felling Operations",
-    "description": "Enter and review the felling record details.",
-    "close": "Close",
-    "cancel": "Cancel",
-    "back": "Back",
-    "continue": "Continue",
-    "saveRecord": "Save Record",
-    "saveChanges": "Save Changes",
-    "search": "Search",
-    "reset": "Reset",
-    "dateFrom": "Felling Date From",
-    "dateTo": "Felling Date To",
-    "siteLocation": "Site / Location",
-    "sitePlaceholder": "Enter site or location",
-    "treeId": "Tree ID",
-    "treePlaceholder": "e.g. TREE-001",
-    "status": "Status",
-    "allStatuses": "All statuses",
-    "pending": "Pending",
-    "completed": "Completed",
-    "recordId": "Record ID",
-    "recordPlaceholder": "e.g. FR-001",
-    "dateError": "From date cannot be later than To date.",
-    "loading": "Loading records...",
-    "loadError": "Could not load felled tree records.",
-    "number": "#",
-    "fellingDate": "Felling Date",
-    "actualDimensions": "Actual Dimensions",
-    "fellingTeam": "Felling Team",
-    "actions": "Actions",
-    "noRecords": "No felled tree records found.",
-    "totalRecords": "Total records:",
-    "view": "View",
-    "editAction": "Edit",
-    "actionsFor": "Actions for",
-    "recordInformation": "Record Information",
-    "fellingDetails": "Felling Details",
-    "review": "Review",
-    "formProgress": "Form progress",
-    "stepCompleted": "Completed",
-    "required": "This field is required.",
-    "positiveNumber": "Enter a number greater than zero.",
-    "submitError": "Unable to save the record. Please try again.",
-    "permitId": "Permit ID",
-    "fellingStatus": "Felling Status",
-    "actualLength": "Actual Length (m)",
-    "actualDiameter": "Actual Diameter (cm)",
-    "remarksOptional": "Remarks (Optional)",
-    "reviewRecord": "Review Record",
-    "reviewDescription": "Check the details before saving.",
-    "remarks": "Remarks",
-    "detailsTitle": "Felled Tree Details",
-    "manageLogs": "Manage Logs",
-    "editRecord": "Edit Record",
-    "noRemarks": "No remarks provided."
-  },
   "accountingExport": {
     "breadcrumbModule": "Finance & Costing",
     "breadcrumbPage": "Accounting integration",
@@ -4082,7 +3896,6 @@
       "editAria": "Edit account mapping {item}",
       "paginationAria": "Account mapping pagination",
       "reactivatedMsg": "Mapping {code} reactivated."
-      
     },
     "history": {
       "title": "Export history",
@@ -4431,6 +4244,1143 @@
       "dateRange": "\"From\" must be on or before \"To\".",
       "shiftTooLong": "A shift cannot be longer than {max} hours.",
       "injuredCount": "An injury needs at least 1 person injured."
+    }
+  },
+  "licences": {
+    "title": "Company licences",
+    "description": "The licences the company trades, saws and transports timber under: when each one expires, its documents, and every renewal or correction.",
+    "readOnly": "You can view licences. Adding, renewing or correcting them is done by the compliance officer.",
+    "searchHint": "Licence number, authority or remark",
+    "allStatuses": "All statuses",
+    "allTypes": "All types",
+    "allAuthorities": "All authorities",
+    "attention": "Needs action ({count})",
+    "actionsFor": "Actions for {number}",
+    "empty": "No licences yet",
+    "emptyHint": "Add the company's first licence with \"Add licence\".",
+    "noDocuments": "No documents uploaded yet. Upload the signed licence so auditors can see it.",
+    "uploadHint": "PDF, JPG or PNG, up to 5 MB.",
+    "uploaded": "{file} uploaded.",
+    "docMeta": "{size} KB · uploaded by {by} on {date}",
+    "changeBy": "{by} · {date}",
+    "changeLine": "{field}: {from} → {to}",
+    "br06Expired": "This licence has expired. Felling permits and transport under it are blocked until it is renewed (BR-06).",
+    "renewSoon": "This licence expires within 30 days. Start the renewal now so work is not blocked (BR-06).",
+    "ruleNote": "BR-06: an expired licence blocks new felling permits and timber transport under it. BR-09: licences are never deleted; corrections and renewals keep the old values with a reason, shown under History.",
+    "kpi": {
+      "total": "All licences",
+      "totalHint": "Every licence on record",
+      "active": "Valid",
+      "activeHint": "More than 30 days left",
+      "soon": "Expiring soon",
+      "soonHint": "Within 30 days: renew now",
+      "expired": "Expired",
+      "expiredHint": "Work under it is blocked"
+    },
+    "col": {
+      "licence": "Licence",
+      "status": "Status",
+      "documents": "Documents"
+    },
+    "field": {
+      "number": "Licence number",
+      "numberHint": "As printed on the licence, e.g. LIC-2026-001",
+      "type": "Licence type",
+      "authority": "Issuing authority",
+      "issued": "Issue date",
+      "expires": "Expiry date",
+      "newIssue": "New issue date",
+      "newExpiry": "New expiry date",
+      "remarks": "Remarks",
+      "reason": "Reason for the correction",
+      "renewReason": "Renewal note",
+      "reasonHint": "At least {min} characters. Saved in the history (BR-09).",
+      "updated": "Last change"
+    },
+    "type": {
+      "TIMBER_DEALER": "Timber dealer licence",
+      "SAWMILL": "Sawmill operation licence",
+      "TRANSPORT": "Timber transport licence",
+      "ENVIRONMENTAL": "Environmental protection licence",
+      "TRADE": "Trade licence"
+    },
+    "status": {
+      "active": "Valid",
+      "expiring-soon": "Expiring soon",
+      "expired": "Expired"
+    },
+    "days": {
+      "left": "Days left: {days}",
+      "today": "Expires today",
+      "ago": "Expired {days} days ago"
+    },
+    "tab": {
+      "details": "Details",
+      "documents": "Documents",
+      "history": "History"
+    },
+    "change": {
+      "CREATED": "Added",
+      "CORRECTED": "Corrected",
+      "RENEWED": "Renewed",
+      "DOCUMENT": "Document uploaded"
+    },
+    "action": {
+      "add": "Add licence",
+      "renew": "Record renewal",
+      "correct": "Correct details",
+      "upload": "Upload document"
+    },
+    "form": {
+      "title": {
+        "new": "Add a company licence",
+        "correct": "Correct {number}",
+        "renew": "Record the renewal of {number}"
+      },
+      "description": {
+        "new": "Enter the licence exactly as the authority issued it.",
+        "correct": "Fix a mistake in this licence. The old values and your reason are kept in its history.",
+        "renew": "Enter the new dates from the renewed licence. The old dates stay in its history."
+      },
+      "submit": {
+        "new": "Add licence",
+        "correct": "Save correction",
+        "renew": "Save renewal"
+      },
+      "renewNow": "The current licence is valid until {date}."
+    },
+    "saved": {
+      "new": "Licence {number} added.",
+      "correct": "Licence {number} corrected. The change is in its history.",
+      "renew": "Renewal of {number} saved."
+    },
+    "error": {
+      "numberRequired": "Enter the licence number.",
+      "numberFormat": "Use letters, numbers, - or / only (3 to 30 characters).",
+      "duplicate": "A licence with this number already exists.",
+      "typeRequired": "Choose the licence type.",
+      "authorityRequired": "Enter the authority that issued the licence.",
+      "issueRequired": "Enter the issue date.",
+      "expiryRequired": "Enter the expiry date.",
+      "dateInvalid": "Enter a real date.",
+      "expiryBeforeIssue": "The expiry date must be after the issue date.",
+      "remarksLong": "Keep remarks under 500 characters.",
+      "reason": "Give a reason of at least {min} characters.",
+      "renewalNotLater": "The new expiry date must be later than the current one.",
+      "noChanges": "Nothing was changed.",
+      "notFound": "This licence no longer exists. Refresh the page.",
+      "fileType": "Upload a PDF, JPG or PNG file.",
+      "fileEmpty": "This file is empty.",
+      "fileSize": "The file is larger than 5 MB.",
+      "saveFailed": "The licence could not be saved. Try again."
+    }
+  },
+  "quota": {
+    "title": "Felling quota tracking",
+    "description": "How much of each felling permit's quota is used and how much is left. Felling above what is left is blocked (BR-01).",
+    "permit": "Permit",
+    "record": "Record felling entry",
+    "recordFirst": "Record the first felling entry",
+    "notActive": "not active",
+    "validUntil": "Valid until {date}",
+    "noPermission": "Only the field team and forestry supervisors can record felling.",
+    "expiredShort": "This permit is not active.",
+    "exhaustedShort": "No quota is left on this permit.",
+    "loadFailed": "Could not load the latest quota",
+    "loadFailedText": "What you see may be out of date.",
+    "noPermits": "No felling permits yet",
+    "noPermitsHint": "Quota is tracked per felling permit. Add a permit under Felling permits first.",
+    "expiredTitle": "Permit not active",
+    "expiredOn": "{permit} expired on {date}. New felling entries are blocked (BR-06).",
+    "inactive": "{permit} is not active. New felling entries are blocked.",
+    "exhaustedTitle": "Quota used up",
+    "exhaustedText": "No quota is left on {permit}. Recording is blocked until the quota is amended under Felling permits.",
+    "almostTitle": "Quota almost used",
+    "almostText": "Only {remaining} ({percent}%) is left on {permit}.",
+    "expiresSoonTitle": "Permit expires soon (days left: {days})",
+    "expiresSoonText": "{permit} is valid until {date}. Plan the remaining felling or ask for an extension.",
+    "kpi": {
+      "permit": "Permit",
+      "allocated": "Quota allowed",
+      "allocatedHint": "Total the permit allows",
+      "used": "Quota used",
+      "usedHint": "{percent}% used · approved entries: {count}",
+      "remaining": "Quota left"
+    },
+    "entriesTitle": "Felling recorded against this permit",
+    "entriesText": "Approved and blocked entries, newest first. Entries are never edited or deleted (BR-09).",
+    "searchHint": "Entry number, species or site",
+    "allStatuses": "All entries ({count})",
+    "noEntries": "Nothing felled yet: {remaining} available",
+    "noEntriesHint": "Record the first felling entry to start tracking this permit.",
+    "logs": "Logs: {count}",
+    "saved": "Felling entry {entry} recorded. {remaining} of quota is left.",
+    "ruleNote": "BR-01: felling can never go above the permit's remaining quota; the server checks again when you submit. BR-06: an expired permit blocks new entries. BR-09: entries are never edited or deleted.",
+    "col": {
+      "entry": "Entry",
+      "date": "Felling date",
+      "site": "Site",
+      "species": "Species",
+      "logs": "Logs",
+      "volume": "Volume (m³)",
+      "after": "Left after (m³)",
+      "status": "Status"
+    },
+    "status": {
+      "APPROVED": "Approved",
+      "BLOCKED": "Blocked"
+    },
+    "dialog": {
+      "title": "Record felling entry",
+      "description": "The quota is checked as you type. The server checks it again when you submit.",
+      "submit": "Submit felling record",
+      "exceeded": "Above the quota left",
+      "notSaved": "Entry not saved",
+      "availableRequested": "Available: {available}, requested: {requested}.",
+      "permit": "Felling permit",
+      "species": "Timber species",
+      "logs": "Number of logs",
+      "volume": "Volume to fell (m³)",
+      "officer": "Recorded by",
+      "officerHint": "Taken from your sign-in.",
+      "projection": "Quota after this entry",
+      "within": "Within the quota",
+      "available": "Available",
+      "requested": "Requested",
+      "after": "Left after this entry",
+      "noneLeft": "This permit has no quota left. The entry cannot be submitted.",
+      "over": "This is {deficit} more than the quota left. The entry cannot be submitted.",
+      "deficit": "Over by",
+      "useMax": "Use the most allowed ({volume})",
+      "reduce": "Reduce the volume, or ask the compliance officer to amend the permit quota.",
+      "availableOnPermit": "Quota left on this permit"
+    },
+    "failure": {
+      "QUOTA_EXCEEDED": "The volume is more than the quota left on this permit (BR-01).",
+      "QUOTA_EXHAUSTED": "This permit has no quota left (BR-01).",
+      "QUOTA_CHANGED": "The quota changed while you were typing. Check the new balance and try again.",
+      "PERMIT_NOT_ACTIVE": "This permit is not active.",
+      "DOCUMENT_EXPIRED": "The permit or licence has expired (BR-06).",
+      "INVALID_INPUT": "Some details are not valid. Check the form.",
+      "UNKNOWN": "Could not reach the server. Check your connection and try again."
+    },
+    "error": {
+      "permit": "Choose a felling permit.",
+      "permitInactive": "This permit is not active. Felling cannot be recorded.",
+      "species": "Choose the timber species.",
+      "speciesNotOnPermit": "This species is not on the chosen permit.",
+      "date": "Enter the felling date.",
+      "dateFuture": "The felling date cannot be in the future.",
+      "dateOutside": "The permit was not valid on this date.",
+      "logs": "Enter a whole number of logs (1 or more).",
+      "logsHigh": "That number of logs looks wrong. Check and try again.",
+      "volume": "Enter the volume to fell.",
+      "volumeNumber": "Enter a number, for example 12.5.",
+      "volumePositive": "The volume must be more than zero.",
+      "volumeDecimals": "Use at most 3 decimal places."
+    },
+    "viewsLabel": "Quota views",
+    "tab": {
+      "permit": "Quota by permit",
+      "blocked": "Blocked attempts"
+    },
+    "blocked": {
+      "title": "Blocked felling attempts",
+      "text": "Felling entries the system refused because the permit did not have enough quota left (BR-01). They are kept as a record and never count towards the quota.",
+      "searchHint": "Entry, permit, site, species or person",
+      "period": "Period",
+      "none": "No blocked attempts",
+      "noneHint": "Nobody has tried to fell more than a permit allows.",
+      "col": {
+        "when": "Date",
+        "left": "Quota left (m³)",
+        "reason": "Why it was blocked",
+        "by": "Recorded by"
+      }
+    }
+  },
+  "expiry": {
+    "title": "Licence & permit expiry alerts",
+    "description": "Every licence and permit that runs out within 30 days, most urgent first. Alerts are raised 30, 14 and 7 days before expiry, and once on expiry.",
+    "refresh": "Refresh",
+    "loadFailed": "Could not load the latest alerts",
+    "loadFailedText": "What you see may be out of date.",
+    "viewsLabel": "Expiry views",
+    "tab": {
+      "board": "Expiring documents",
+      "history": "Alert history"
+    },
+    "search": "Search",
+    "searchHint": "Reference or holder",
+    "allTypes": "All types",
+    "allBands": "Any time left",
+    "allAlerts": "All alerts",
+    "band": {
+      "7": "7 days or less",
+      "14": "8 to 14 days",
+      "30": "15 to 30 days",
+      "EXPIRED": "Expired"
+    },
+    "bandHint": {
+      "7": "Critical: renew this week",
+      "14": "Urgent: start the renewal",
+      "30": "Coming up: plan the renewal",
+      "EXPIRED": "Renew now: work that needs them is blocked"
+    },
+    "kpi": {
+      "toAcknowledge": "Alerts to acknowledge",
+      "monitored": "{n} active documents checked every day"
+    },
+    "kind": {
+      "COMPANY_LICENCE": "Company licence",
+      "FELLING_PERMIT": "Felling permit",
+      "TRANSPORT_PERMIT": "Transport permit"
+    },
+    "threshold": {
+      "7": "7-day warning",
+      "14": "14-day warning",
+      "30": "30-day notice",
+      "EXPIRED": "Expired"
+    },
+    "severity": {
+      "notice": "Notice (30 days)",
+      "urgent": "Urgent (14 days)",
+      "critical": "Critical (7 days)",
+      "expired": "Expired"
+    },
+    "notification": {
+      "SENT": "Sent",
+      "PENDING": "Waiting to send",
+      "FAILED": "Not delivered"
+    },
+    "days": {
+      "leftOne": "1 day left",
+      "leftMany": "{n} days left",
+      "today": "Expires today",
+      "expiredOne": "Expired 1 day ago",
+      "expiredMany": "Expired {n} days ago"
+    },
+    "ack": {
+      "needed": "Needs acknowledgement",
+      "done": "Acknowledged",
+      "none": "No alert yet",
+      "byShort": "Seen by {name}",
+      "by": "{name} on {date}"
+    },
+    "acknowledge": "Acknowledge",
+    "details": "Details",
+    "openRecord": "Open record",
+    "openRecordFor": "Open the record for {ref}",
+    "ackFailedTitle": "Could not save the acknowledgement",
+    "ackFailed": "Nothing was changed. Try again.",
+    "meterLabel": "Time left before {ref} expires",
+    "expiresOn": "Expires {date}",
+    "emptyTitle": "Nothing is expiring in the next 30 days",
+    "emptyText": "Every active licence and permit is valid for more than 30 days.",
+    "noHistoryTitle": "No alerts yet",
+    "noHistoryText": "Alerts appear here once a document comes within 30 days of expiry.",
+    "ruleNote": "Expiry dates come straight from the licence, felling permit and transport permit records, so every page shows the same date. Acknowledging an alert records who has seen it; it does not renew the document.",
+    "col": {
+      "reference": "Reference",
+      "document": "Document",
+      "type": "Type",
+      "holder": "Holder or site",
+      "issued": "Issued",
+      "expires": "Expires",
+      "daysLeft": "Time left",
+      "alert": "Alert",
+      "band": "Time left",
+      "threshold": "Alert",
+      "generated": "Raised",
+      "notification": "Notification",
+      "acknowledged": "Acknowledged",
+      "by": "Acknowledged by"
+    },
+    "dialog": {
+      "eyebrow": "Expiry alert",
+      "expiredText": "This document has expired. Work that depends on it is blocked until it is renewed.",
+      "renewText": "Renew {ref} before {date} so that no work is blocked."
+    }
+  },
+  "transportPermit": {
+    "title": "Transport permits",
+    "description": "Every load of timber travels under an active transport permit and a delivery note (BR-04). Expired or rejected permits cannot be used (BR-06).",
+    "record": "Record transport permit",
+    "searchHint": "Permit, delivery note, vehicle or driver",
+    "deliveryNote": "Delivery note",
+    "dispatch": "Dispatch trip",
+    "dispatchNext": "Dispatch next trip",
+    "adjust": "Record a correction",
+    "adjustText": "An issued permit is never edited or deleted (BR-09). Enter the corrected volume and the reason; both are added to the permit's history.",
+    "adjustVolume": "Corrected volume (m³)",
+    "adjustReasonHint": "Say what was wrong and how you checked it.",
+    "adjustSave": "Save correction",
+    "approveTitle": "Approve {ref}?",
+    "approveText": "The permit becomes active and the load can be dispatched.",
+    "rejectTitle": "Reject {ref}?",
+    "rejectText": "Tell the team why, so they can fix it and send it again.",
+    "optional": "Optional",
+    "detailEyebrow": "Transport permit",
+    "blockedTitle": "This permit cannot be used",
+    "blockedText": "This permit is {status}. Dispatch and timber movement under it are blocked (BR-06).",
+    "expiringText": "It expires at the end of {date}. Finish the trip or renew the permit before then.",
+    "hoursLeft": "{n} h left",
+    "driverIs": "Driver: {name}",
+    "logsCount": "{n} QR-tagged logs",
+    "tripsDone": "{n} of {total} trips",
+    "tripsLabel": "Trips dispatched under {ref}",
+    "history": "History",
+    "historyText": "Every change is kept. Nothing is deleted (BR-09).",
+    "emptyTitle": "No transport permits yet",
+    "emptyText": "Record the first transport permit to move timber from a felling site.",
+    "ruleNote": "A transport permit uses quota from its felling permit, so the volume cannot be more than that permit has left (BR-01). The delivery note downloads as a PDF to carry with the load.",
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING": "Waiting for approval",
+      "ACTIVE": "Active",
+      "IN_TRANSIT": "In transit",
+      "EXPIRED": "Expired",
+      "REJECTED": "Rejected"
+    },
+    "scope": {
+      "PER_TRIP": "Per trip",
+      "PER_CONSIGNMENT": "Per consignment"
+    },
+    "kpi": {
+      "active": "Active permits",
+      "activeHint": "{trip} per trip · {batch} per consignment",
+      "pending": "Waiting for approval",
+      "pendingHint": "Approve or reject them",
+      "expiring": "Expiring within 48 hours",
+      "expiringHint": "Finish trips or renew",
+      "volume": "Volume on active permits",
+      "volumeHint": "{n} QR-tagged logs",
+      "blocked": "Expired or rejected",
+      "blockedHint": "Cannot move timber"
+    },
+    "col": {
+      "permit": "Transport permit",
+      "deliveryNote": "Delivery note",
+      "scope": "Scope",
+      "trip": "Trip or consignment",
+      "parent": "Felling permit",
+      "vehicle": "Vehicle and route",
+      "driver": "Driver",
+      "volume": "Volume (m³)",
+      "logs": "QR-tagged logs",
+      "status": "Status",
+      "issued": "Issued",
+      "expires": "Valid until",
+      "validity": "Valid",
+      "document": "Signed document",
+      "decision": "Decision note",
+      "updated": "Last updated"
+    },
+    "msg": {
+      "approved": "{ref} is approved and active.",
+      "rejected": "{ref} was rejected.",
+      "dispatched": "{ref} ({trip}) is on its way.",
+      "dispatchedBatch": "Trip {n} of {total} under {ref} is on its way.",
+      "draftSaved": "Draft {ref} saved.",
+      "created": "{ref} saved ({status}) with delivery note {dn}.",
+      "updated": "{ref} updated.",
+      "adjusted": "Correction saved on {ref}."
+    },
+    "error": {
+      "required": "Fill in this field.",
+      "deliveryNote": "Every load needs a delivery note number (BR-04).",
+      "trips": "A consignment needs at least 2 trips.",
+      "volume": "Enter a volume greater than 0.",
+      "quota": "{permit} has only {n} m³ left (BR-01).",
+      "expiry": "Choose the date the permit is valid until.",
+      "expiryPast": "The date cannot be in the past.",
+      "duplicate": "A transport permit with this number already exists.",
+      "reason": "Write at least {n} characters."
+    },
+    "form": {
+      "step1": "Permit",
+      "step2": "Load",
+      "step3": "Check",
+      "editTitle": "Edit {ref}",
+      "description": "Record a transport permit for one trip, or for a consignment moved in several trips, against an active felling permit.",
+      "scopeTitle": "How the timber moves",
+      "perTripHint": "One vehicle, one trip",
+      "perBatchHint": "One permit for several scheduled trips",
+      "refTitle": "Permit and quota",
+      "quotaLeft": "{left} m³ left of {total} m³",
+      "tripRef": "Trip number",
+      "batchRef": "Consignment number",
+      "trips": "Number of trips",
+      "tripsHint": "How many vehicle trips this permit covers.",
+      "tripsCount": "{n} trips",
+      "logsTitle": "Logs on this load",
+      "logsText": "Pick the QR-tagged logs from the felling permit; the volume is added up for you. Or type the volume.",
+      "logsAvailable": "Logs under {permit} ({n} picked)",
+      "selectAll": "Pick all",
+      "logsAuto": "Picked later from the felling permit",
+      "detailsTitle": "Volume, vehicle and validity",
+      "volumeHint": "{permit} has {n} m³ left.",
+      "driver": "Driver (optional)",
+      "document": "Signed permit document",
+      "documentHint": "PDF, PNG or JPEG",
+      "chooseFile": "Choose file",
+      "replaceFile": "Replace",
+      "removeFile": "Remove {name}",
+      "reviewTitle": "Check and save",
+      "reviewText": "Check the details before you save.",
+      "issueNow": "I have checked the quota: issue the permit as active now",
+      "issue": "Issue permit",
+      "submit": "Send for approval"
+    },
+    "pdf": {
+      "title": "Transport permit and delivery note",
+      "subtitle": "Carry this with the load. Show it at forest checkpoints and at the sawmill.",
+      "company": "TimberTrack",
+      "printed": "Printed",
+      "logs": "Logs on this load",
+      "logId": "Log",
+      "species": "Species",
+      "length": "Length (m)",
+      "diameter": "Diameter (cm)",
+      "total": "Total",
+      "note": "Volumes are Smalian under-bark (BR-15). Every log carries a QR tag that links it to the felling permit (BR-03).",
+      "signCompliance": "Compliance officer",
+      "signDriver": "Driver",
+      "signCheckpoint": "Checkpoint or sawmill stamp"
+    }
+  },
+  "workOrders": {
+    "module": "Felling & Logs",
+    "title": "Felling work orders",
+    "intro": "Plan which team fells which lot and when, and who coordinates the work. Start, complete or cancel each order as the work goes.",
+    "new": "New work order",
+    "searchPlaceholder": "Work order, lot, permit, team, person…",
+    "tilesLabel": "Work orders by status",
+    "empty": "No work orders yet",
+    "late": "start date passed",
+    "leaderIs": "Leader: {name}",
+    "addedByShort": "Added by {name}",
+    "start": "Start work",
+    "complete": "Mark completed",
+    "cancel": "Cancel order",
+    "status": {
+      "PLANNED": "Planned",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "tile": {
+      "PLANNED": "Waiting to start",
+      "IN_PROGRESS": "Teams at work now",
+      "COMPLETED": "Work finished",
+      "CANCELLED": "Stopped, with a reason"
+    },
+    "col": {
+      "workOrder": "Work order",
+      "permit": "Permit",
+      "leader": "Team leader",
+      "addedBy": "Added by",
+      "trees": "Trees",
+      "status": "Status"
+    },
+    "field": {
+      "siteLot": "Site / lot",
+      "scheduledDate": "Start date",
+      "team": "Felling team",
+      "coordinator": "Coordinator",
+      "targetTrees": "Trees to fell",
+      "equipment": "Equipment",
+      "notes": "Notes"
+    },
+    "filter": {
+      "from": "Start date from",
+      "to": "Start date to"
+    },
+    "section": {
+      "where": "Where and when",
+      "who": "Team and coordinator",
+      "equipment": "Equipment and notes",
+      "details": "Work order",
+      "history": "History"
+    },
+    "form": {
+      "newTitle": "New felling work order",
+      "editTitle": "Edit {id}",
+      "description": "Choose the lot, the felling team and the person who coordinates the work.",
+      "save": "Save work order",
+      "permitHint": "Felling permit: {permit}",
+      "teamHint": "Leader {leader} · {members} people",
+      "coordinatorHint": "The supervisor who plans the work and answers for it.",
+      "notesHint": "Access, safety or timing notes for the team",
+      "addedBy": "Added by {name}"
+    },
+    "equipment": {
+      "Chainsaw": "Chainsaw",
+      "Skidder": "Skidder",
+      "Log loader": "Log loader",
+      "Winch": "Winch",
+      "Tractor and trailer": "Tractor and trailer"
+    },
+    "action": {
+      "CREATED": "Added by {name}",
+      "UPDATED": "Changed by {name}",
+      "STARTED": "Work started by {name}",
+      "COMPLETED": "Completed by {name}",
+      "CANCELLED": "Cancelled by {name}"
+    },
+    "confirm": {
+      "start": {
+        "title": "Start {id}?",
+        "text": "The team starts felling at {site}."
+      },
+      "complete": {
+        "title": "Complete {id}?",
+        "text": "Felling at {site} is finished. Record each felled tree in Felled trees."
+      },
+      "cancel": {
+        "title": "Cancel {id}?",
+        "text": "The order for {site} stops and stays on record with your reason."
+      }
+    },
+    "done": {
+      "created": "{id} added.",
+      "updated": "{id} saved.",
+      "start": "{id} started.",
+      "complete": "{id} completed.",
+      "cancel": "{id} cancelled."
+    },
+    "error": {
+      "pastDate": "A new work order cannot start in the past.",
+      "equipment": "Choose at least one piece of equipment.",
+      "target": "Enter a whole number from 1 to 500.",
+      "range": "The end date is before the start date."
+    },
+    "recordFelled": "Record felled tree"
+  },
+  "felledTrees": {
+    "module": "Felling & Logs",
+    "title": "Felled trees",
+    "intro": "One record per tree cut down: the approved tree, its lot and permit, the team and coordinator, its measured size and who recorded it. The volume is taken from the permit quota.",
+    "add": "Record felled tree",
+    "searchPlaceholder": "Record, tree, lot, permit, work order, person…",
+    "tilesLabel": "Felled trees by status",
+    "empty": "No felled trees recorded yet",
+    "emptyHint": "Record each tree as it is cut down.",
+    "showing": "Showing {count} of {total} · {volume} m³",
+    "coordinatorIs": "Coordinator: {name}",
+    "sizeValue": "{length} m × {diameter} cm",
+    "volumeValue": "{volume} m³",
+    "correct": "Correct",
+    "void": "Void record",
+    "manageLogs": "Log tags",
+    "status": {
+      "PENDING_LOGS": "Awaiting log tags",
+      "LOGGED": "Logs tagged",
+      "VOIDED": "Voided"
+    },
+    "tile": {
+      "all": "Trees felled",
+      "allHint": "{volume} m³ in total",
+      "PENDING_LOGS": "Logs still to tag (FR-17)",
+      "LOGGED": "Ready to transport",
+      "VOIDED": "Recorded by mistake, kept on record"
+    },
+    "col": {
+      "record": "Record",
+      "species": "Species",
+      "permit": "Permit",
+      "size": "Length × diameter",
+      "volume": "Volume (m³)",
+      "recordedBy": "Recorded by",
+      "recordedAt": "Recorded on",
+      "status": "Status",
+      "quotaEntries": "Quota entries (FR-06)"
+    },
+    "field": {
+      "workOrder": "Work order",
+      "siteLot": "Site / lot",
+      "tree": "Tree",
+      "fellingDate": "Felling date",
+      "team": "Felling team",
+      "coordinator": "Coordinator",
+      "length": "Length (m)",
+      "diameter": "Diameter (cm)",
+      "logs": "Logs",
+      "remarks": "Remarks",
+      "reason": "Reason for the change"
+    },
+    "filter": {
+      "from": "Felled from",
+      "to": "Felled to"
+    },
+    "section": {
+      "tree": "Tree",
+      "who": "When and who",
+      "measure": "Measurements",
+      "history": "History"
+    },
+    "form": {
+      "newTitle": "Record a felled tree",
+      "correctTitle": "Correct {id}",
+      "description": "Pick the approved tree that was cut down and enter its measured size. The volume is taken from the lot's permit quota.",
+      "correctDescription": "Fix a mistake. The old values stay in the history with your reason (BR-09).",
+      "save": "Record felled tree",
+      "saveCorrection": "Save correction",
+      "noWorkOrder": "No work order",
+      "workOrderHint": "Choosing a work order fills in the lot, team and coordinator.",
+      "permitHint": "Felling permit: {permit}",
+      "pickLotFirst": "Choose the lot first",
+      "noTrees": "No approved trees left on this lot",
+      "treeOption": "{id} · {species} · girth {girth} cm · {height} m",
+      "treeHint": "Only trees approved in the approval queue are listed. Protected species can never be felled (BR-02).",
+      "treeLocked": "To change the tree, void this record and record the right tree.",
+      "surveyed": "Surveyed as {species}, estimated {volume} m³, by {by}.",
+      "diameterHint": "Measured at the middle of the stem.",
+      "logsHint": "Suggested from the length (4 m logs).",
+      "volume": "{volume} m³",
+      "quotaPickLot": "Choose the lot to see the permit quota.",
+      "quotaUnknown": "Quota for {permit} is not available.",
+      "quotaUses": "Uses {needed} m³ of {permit} ({left} m³ left).",
+      "quotaExtra": "Takes {needed} m³ more from {permit} ({left} m³ left).",
+      "quotaShort": "Needs {needed} m³ but {permit} has only {left} m³ left. Saving will be refused (BR-01).",
+      "reasonHint": "At least {min} characters. Kept in the history.",
+      "recordedBy": "Recorded by {name}"
+    },
+    "view": {
+      "description": "{tree} at {site}",
+      "quotaEarlier": "Counted in the permit's earlier quota total"
+    },
+    "action": {
+      "RECORDED": "Recorded by {name}",
+      "CORRECTED": "Corrected by {name}",
+      "VOIDED": "Voided by {name}",
+      "LOGGED": "Logs tagged by {name}"
+    },
+    "quota": {
+      "taken": "{volume} m³ taken from {permit} ({entry}); {left} m³ left.",
+      "extra": "{volume} m³ more taken from the quota ({entry}); {left} m³ left.",
+      "notReturned": "{volume} m³ stays counted on the permit until the compliance officer adjusts the quota.",
+      "leftNow": "{volume} m³ left on the permit now."
+    },
+    "confirmVoid": {
+      "title": "Void {id}?",
+      "text": "Use this only if {tree} was recorded by mistake. The record stays in the list as voided and the tree can be recorded again."
+    },
+    "done": {
+      "created": "{id} recorded: {tree} felled.",
+      "corrected": "{id} corrected.",
+      "voided": "{id} voided. {tree} can be recorded again."
+    },
+    "failure": {
+      "NOT_FOUND": "This record no longer exists. Reload the page.",
+      "VOIDED": "A voided record cannot be changed.",
+      "TREE_NOT_FOUND": "This tree is not in the tree survey.",
+      "TREE_PROTECTED": "This is a protected species and cannot be felled (BR-02).",
+      "TREE_NOT_APPROVED": "This tree has not been approved for felling yet.",
+      "TREE_ALREADY_FELLED": "This tree has already been recorded as felled.",
+      "NO_PERMIT": "This lot has no active felling permit, so the felling cannot be recorded."
+    },
+    "error": {
+      "future": "The felling date cannot be in the future.",
+      "length": "Enter a length between 0 and 60 m.",
+      "diameter": "Enter a diameter between 0 and 400 cm.",
+      "logs": "Enter a whole number of logs from 1 to 30.",
+      "reason": "Give a reason of at least {min} characters."
+    }
+  },
+  "logTags": {
+    "module": "Felling & Logs",
+    "title": "Log IDs & QR tags",
+    "intro": "Each felled tree is cut into logs. Every log gets its own ID on a QR tag that stays with it through transport, the yard and the sawmill (BR-03).",
+    "tagLogs": "Tag logs",
+    "searchPlaceholder": "Log ID, tree, felled record, permit, lot…",
+    "tilesLabel": "Log tags at a glance",
+    "empty": "No logs tagged yet",
+    "emptyHint": "Tag the logs of a felled tree to create their IDs and QR tags.",
+    "nOf": "Log {n} of {of}",
+    "printed": "Printed",
+    "notPrinted": "Not printed",
+    "printedTimes": "Printed {count}× · last {when}",
+    "viewTag": "View tag",
+    "downloadTag": "Download tag (PDF)",
+    "downloadTreeTags": "Download all tags of {tree}",
+    "downloadShown": "Download tags ({count})",
+    "correct": "Correct size",
+    "correctTitle": "Correct the log size",
+    "void": "Void log",
+    "status": {
+      "ACTIVE": "Active",
+      "VOIDED": "Voided"
+    },
+    "tile": {
+      "logs": "Logs tagged",
+      "logsHint": "{volume} m³ in total",
+      "toPrint": "Tags to print",
+      "toPrintHint": "Tagged but not printed yet",
+      "awaiting": "Trees waiting for tags",
+      "awaitingHint": "Felled trees with no log tags yet. Select to tag.",
+      "awaitingRead": "Felled trees with no log tags yet",
+      "voidedHint": "Tagged by mistake, kept on record"
+    },
+    "col": {
+      "log": "Log ID",
+      "tree": "Tree",
+      "species": "Species",
+      "permit": "Permit",
+      "site": "Site / lot",
+      "size": "Length × diameter",
+      "volume": "Volume (m³)",
+      "tag": "QR tag",
+      "status": "Status",
+      "taggedBy": "Tagged by"
+    },
+    "field": {
+      "felledTree": "Felled tree",
+      "count": "Number of logs",
+      "length": "Length (m)",
+      "diameter": "Diameter (cm)",
+      "remarks": "Remarks"
+    },
+    "section": {
+      "tree": "Felled tree",
+      "logs": "Logs",
+      "tag": "QR tag",
+      "details": "Details"
+    },
+    "form": {
+      "title": "Tag logs",
+      "description": "Choose the felled tree, then check the length and diameter of each log. Each log gets a unique ID and a QR tag.",
+      "save": "Save and download {count} tags",
+      "noTrees": "Every felled tree is already tagged",
+      "treeOption": "{record} · {tree} · {species} · {length} m × {diameter} cm",
+      "treeHint": "Felled trees from the Felled trees list that have no log tags yet.",
+      "treeFacts": "{site} · permit {permit} · {team}",
+      "countHint": "The stem is split evenly; change each log if it was cut differently.",
+      "pieceLength": "Log {n} length (m)",
+      "pieceDiameter": "Log {n} diameter (cm)",
+      "total": "Logs add up to {length} m of the {stem} m stem · {volume} m³",
+      "taggedBy": "Tagged by {name}"
+    },
+    "tag": {
+      "tree": "{tree} · {species} · log {n}/{of}",
+      "size": "{length} m × {diameter} cm · {volume} m³",
+      "permit": "Permit {permit} · {record}"
+    },
+    "pdf": {
+      "title": "Log tags",
+      "subtitle": "{count} tags · {company} · print on A4, cut along the dashed lines and fix one tag to each log."
+    },
+    "view": {
+      "description": "{tree} · log {n} of {of}"
+    },
+    "action": {
+      "TAGGED": "Tagged by {name}",
+      "PRINTED": "Tag printed by {name}",
+      "CORRECTED": "Size corrected by {name}",
+      "VOIDED": "Voided by {name}"
+    },
+    "confirmVoid": {
+      "title": "Void {id}?",
+      "text": "Use this only if the log was tagged by mistake. It stays in the list as voided and its ID is never used again."
+    },
+    "done": {
+      "tagged": "{count} logs tagged for {tree}, starting at {first}. The tags PDF is downloading.",
+      "printed": "Tags PDF downloaded ({count} tags).",
+      "corrected": "{id} corrected.",
+      "voided": "{id} voided."
+    },
+    "failure": {
+      "NOT_FOUND": "This record no longer exists. Reload the page.",
+      "VOIDED": "A voided log cannot be changed.",
+      "TREE_VOIDED": "This felled tree record was voided.",
+      "ALREADY_TAGGED": "The logs of this tree are already tagged.",
+      "NOT_TRACEABLE": "A log would lose its link to the tree or permit (BR-03)."
+    },
+    "error": {
+      "noLogs": "Add at least one log.",
+      "tooMany": "A tree can be cut into at most 30 logs.",
+      "length": "Enter a length from 0.5 to 20 m.",
+      "diameter": "Enter a diameter from 1 to 400 cm.",
+      "totalLength": "The logs add up to {total} m, longer than the {stem} m stem."
+    }
+  },
+  "treeApprovalPage": {
+    "title": "Tree approval",
+    "description": "Check each surveyed tree against its permit, quota and the protected list, then approve it for felling or send it back. Only approved trees can be felled.",
+    "readOnly": "You can see the queue, but approving needs the Forestry Supervisor role.",
+    "tilesLabel": "Trees by approval status",
+    "tile": {
+      "PENDING": "{count} pass every check",
+      "APPROVED": "Ready for felling",
+      "REJECTED": "Sent back to the survey team",
+      "PROTECTED": "Can never be approved (BR-02)",
+      "FELLED": "Felled (FR-16)"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "PROTECTED": "Protected",
+      "FELLED": "Felled"
+    },
+    "searchPlaceholder": "Tree ID, species, lot, permit or surveyor",
+    "showing": "Showing {count} of {total} trees",
+    "empty": "No trees to review",
+    "emptyHint": "Trees appear here when the survey team records them (FR-11).",
+    "startReview": "Review pending ({count})",
+    "reopen": "Re-open",
+    "checksPassed": "All {count} passed",
+    "checksFailed": "{count} failed",
+    "sizeValue": "{girth} cm · {height} m",
+    "filter": {
+      "ready": "Pending, all checks pass",
+      "failing": "Pending, a check fails"
+    },
+    "col": {
+      "treeCode": "Tree ID",
+      "species": "Species",
+      "lot": "Site / Lot",
+      "permit": "Permit",
+      "volume": "Est. volume",
+      "size": "Girth · Height",
+      "surveyedBy": "Surveyed by",
+      "surveyedOn": "Surveyed on",
+      "status": "Status",
+      "checks": "Checks",
+      "decidedBy": "Last decision",
+      "note": "Reason / note"
+    },
+    "review": {
+      "title": "Tree review",
+      "description": "{species} · {lot}",
+      "position": "{index} of {total}",
+      "reviewBtn": "Review",
+      "girth": "Girth",
+      "height": "Height",
+      "quotaLeft": "Quota free on the permit",
+      "photo": "Photo",
+      "notes": "Survey notes",
+      "map": "Where {ref} stands",
+      "protectedTitle": "Protected species.",
+      "protectedText": "{species} can never be approved or felled. If the species is wrong, ask the survey team to correct the tree record.",
+      "restrictedText": "{species} is a restricted species: it may be felled only with a permit that names it.",
+      "checksTitle": "Approval checks",
+      "approveDisabled": "Approve stays off until every check passes. You can still reject the tree with a reason.",
+      "surveyTitle": "Survey",
+      "historyTitle": "Decisions",
+      "noHistory": "No decision yet."
+    },
+    "check": {
+      "notProtected": "{species} is not a protected species",
+      "validPermit": "Permit {permit} is active and valid until {date}",
+      "speciesOnPermit": "The permit allows {species} (allowed: {allowed})",
+      "quotaEnough": "Quota is enough: {left} m³ free after approved trees, this tree needs {needs} m³",
+      "surveyComplete": "Girth, height and volume are recorded",
+      "photoGps": "Photo and GPS point are recorded",
+      "independentReviewer": "Approved by someone other than the surveyor ({name})"
+    },
+    "action": {
+      "APPROVED": "Approved by {name}",
+      "REJECTED": "Rejected by {name}",
+      "REOPENED": "Re-opened by {name}"
+    },
+    "confirm": {
+      "approveTitle": "Approve {ref} for felling?",
+      "approveText": "The tree can then be felled under {permit}. Its {volume} is held from the permit quota until it is felled.",
+      "rejectTitle": "Reject {ref}?",
+      "rejectText": "The survey team sees your reason and can correct the tree and send it again.",
+      "reopenTitle": "Re-open {ref}?",
+      "reopenText": "The tree goes back to the queue to be decided again. The earlier decision stays in its history."
+    },
+    "field": {
+      "note": "Note (optional)",
+      "reason": "Reason",
+      "reasonHint": "At least {min} characters. Kept in the tree's history."
+    },
+    "done": {
+      "approve": "{ref} was approved for felling.",
+      "reject": "{ref} was rejected.",
+      "reopen": "{ref} is back in the queue."
+    },
+    "error": {
+      "NOT_FOUND": "This tree was not found. Refresh the page.",
+      "NOT_PENDING": "Someone has already decided this tree. Refresh the page.",
+      "NOT_DECIDED": "Only approved or rejected trees that are not felled can be re-opened.",
+      "CHECKS": "A check failed, so the tree was not approved. Open it to see which one.",
+      "REASON": "Write a reason of at least {min} characters.",
+      "SAVE": "The decision could not be saved. Try again."
+    }
+  },
+  "speciesPage": {
+    "title": "Protected species",
+    "description": "The species list the survey and the approval checks use (BR-02). Protected species can never be felled; restricted ones only under a permit that names them.",
+    "banner": "Changes here apply at once: a tree of a protected species cannot be approved or felled, and trees already approved are checked again when they are felled.",
+    "add": "Add species",
+    "searchLabel": "Species, scientific name or reference",
+    "eyebrow": "Site & Trees",
+    "addTitle": "Add species",
+    "editTitle": "Edit {name}",
+    "formDescription": "Who protects the species, and the rule it comes from.",
+    "addSubmit": "Add species",
+    "selectStatus": "Select a status",
+    "selectAuthority": "Select an authority",
+    "addedMsg": "{name} was added to the list.",
+    "updatedMsg": "{name} was updated.",
+    "showing": "Showing {count} of {total} species",
+    "empty": "No species on the list yet",
+    "tilesLabel": "Species by listing",
+    "statusChangeWarn": "{count} surveyed trees are of this species. Their approval checks change as soon as you save.",
+    "tile": {
+      "PROTECTED": "Never felled",
+      "RESTRICTED": "Only with a named permit",
+      "DELISTED": "No longer restricted",
+      "trees": "Trees of listed species",
+      "treesHint": "From the tree survey (FR-11)"
+    },
+    "effect": {
+      "PROTECTED": "Trees of this species can never be approved or felled.",
+      "RESTRICTED": "Trees of this species can be felled only under a permit that names the species.",
+      "DELISTED": "Kept for the record; the species is no longer checked."
+    },
+    "section": {
+      "details": "Species details",
+      "protection": "Protection",
+      "history": "Changes"
+    },
+    "field": {
+      "name": "Species name",
+      "nameHint": "The common name used in the survey, e.g. Ebony.",
+      "scientificName": "Scientific name",
+      "status": "Listing",
+      "authority": "Authority / source",
+      "reference": "Rule reference",
+      "referenceHint": "Gazette, ordinance section or circular number.",
+      "reason": "Reason for the change",
+      "reasonHint": "At least {min} characters. Kept in the species history."
+    },
+    "col": {
+      "name": "Species",
+      "scientificName": "Scientific name",
+      "status": "Listing",
+      "authority": "Authority / source",
+      "treesFlagged": "Surveyed trees",
+      "updatedAt": "Last changed",
+      "updatedBy": "Changed by"
+    },
+    "status": {
+      "PROTECTED": "Protected",
+      "RESTRICTED": "Restricted",
+      "DELISTED": "Delisted"
+    },
+    "authority": {
+      "FOREST": "Forest Dept.",
+      "WILDLIFE": "Wildlife Dept.",
+      "OTHER": "Other"
+    },
+    "action": {
+      "ADDED": "Added by {name}",
+      "UPDATED": "Changed by {name}"
+    },
+    "error": {
+      "duplicate": "This species is already on the list.",
+      "notFound": "This species was not found.",
+      "reason": "Write a reason of at least {min} characters."
+    }
+  },
+  "replanting": {
+    "module": "Replanting",
+    "title": "Replanting",
+    "description": "Planting jobs on each lot after felling: what was planted, by which team, and how many seedlings survive.",
+    "add": "Add replanting job",
+    "cancel": "Cancel job",
+    "recordSurvival": "Update / survival check",
+    "tilesLabel": "Replanting summary",
+    "tile": {
+      "planted": "Seedlings planted",
+      "plantedHint": "Trees felled so far: {felled}",
+      "survival": "Survival",
+      "survivalHint": "From {count} checked jobs",
+      "PLANNED": "Coming up",
+      "IN_PROGRESS": "Being planted now"
+    },
+    "searchPlaceholder": "Record, lot, species, team or supervisor",
+    "showing": "Showing {count} of {total} jobs · {trees} seedlings",
+    "empty": "No replanting jobs yet",
+    "emptyHint": "Add a job when a lot is ready for planting.",
+    "felledHere": "{count} felled on lot",
+    "felledOnLot": "Trees felled on this lot (FR-16)",
+    "supervisorIs": "Supervisor: {name}",
+    "notChecked": "Not checked",
+    "status": {
+      "PLANNED": "Planned",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "section": {
+      "planting": "Planting",
+      "survival": "Survival check",
+      "reason": "Reason for the change",
+      "history": "History"
+    },
+    "fields": {
+      "recordId": "Record",
+      "plantingDate": "Planting date",
+      "site": "Site / lot",
+      "species": "Species",
+      "treeCount": "Seedlings",
+      "survivingCount": "Seedlings alive",
+      "lastCheckDate": "Checked on",
+      "responsibleTeam": "Team",
+      "supervisor": "Supervisor",
+      "notes": "Notes",
+      "status": "Status",
+      "reason": "Reason"
+    },
+    "col": {
+      "survival": "Survival",
+      "addedBy": "Added by"
+    },
+    "filter": {
+      "from": "Planted from",
+      "to": "Planted to"
+    },
+    "form": {
+      "addTitle": "Add replanting job",
+      "editTitle": "Update {id}",
+      "description": "Planned jobs can be moved; finished jobs get a survival check.",
+      "lotHint": "{felled} trees felled on this lot; {planted} seedlings already planted or planned.",
+      "dateHint": "The planned date, or the day it was done.",
+      "teamHint": "Team leader: {leader}",
+      "survivalHint": "Count the living seedlings once the job is completed.",
+      "reasonHint": "At least {min} characters. Kept in the record's history.",
+      "addedBy": "Added by {name}",
+      "saveError": "The job could not be saved. Try again."
+    },
+    "action": {
+      "CREATED": "Added by {name}",
+      "UPDATED": "Updated by {name}",
+      "CANCELLED": "Cancelled by {name}"
+    },
+    "confirmCancel": {
+      "title": "Cancel {id}?",
+      "text": "The job stays on the list as cancelled, with your reason."
+    },
+    "done": {
+      "created": "{id} was added.",
+      "updated": "{id} was updated.",
+      "cancelled": "{id} was cancelled."
+    },
+    "error": {
+      "treeCount": "Enter a whole number from 1 to {max}.",
+      "futureDone": "A job in progress or completed cannot be in the future.",
+      "pastPlanned": "A planned job cannot start in the past.",
+      "survivalOnlyCompleted": "Record survival once the job is completed.",
+      "surviving": "Cannot be more than the seedlings planted.",
+      "futureCheck": "The check date cannot be in the future.",
+      "checkBeforePlanting": "The check cannot be before planting.",
+      "reason": "Write a reason of at least {min} characters.",
+      "range": "The 'from' date is after the 'to' date."
     }
   }
 }

@@ -129,8 +129,8 @@ export const DASHBOARDS: Record<DashboardId, Dashboard> = {
         rows: [
           ['09:12', 'K. Perera (Field)', 'Felling recorded', 'TREE-025 / LOG-001'],
           ['09:40', 'S. Silva (Transport)', 'Trip dispatched', 'TRP-014'],
-          ['10:05', 'N. Fernando (Yard)', 'Logs received via QR scan', 'TRP-014'],
-          ['10:30', 'A. Jayasinghe (Sales)', 'Stock reserved 20 m³ Teak', 'SO-118'],
+          ['10:05', 'Dilini Fernando (Yard)', 'Logs received via QR scan', 'TRP-014'],
+          ['10:30', 'Amali Jayasinghe (Sales)', 'Stock reserved 20 m³ Teak', 'SO-118'],
         ],
       },
       SPECIES,

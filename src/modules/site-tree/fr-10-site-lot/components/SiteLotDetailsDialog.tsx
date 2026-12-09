@@ -11,7 +11,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
-import { OsmMap } from '@/web-requirements/wr-06-map-view';
+import { DirectionsLink, OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { SiteLot } from '../types/site-lot.types';
@@ -63,7 +63,12 @@ export function SiteLotDetailsDialog({
           {t('common.close')}
         </Button>
       }
-      footer={onEdit && <Button onClick={onEdit}>{t('siteLot.view.edit')}</Button>}
+      footer={
+        <>
+          <DirectionsLink latitude={site.latitude} longitude={site.longitude} name={siteLotName(site)} />
+          {onEdit && <Button onClick={onEdit}>{t('siteLot.view.edit')}</Button>}
+        </>
+      }
     >
       <FormSection number="01" title={t('siteLot.section.details')} columns={1}>
         <dl className={styles.details}>

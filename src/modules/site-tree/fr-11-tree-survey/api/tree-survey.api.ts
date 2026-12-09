@@ -10,12 +10,14 @@ import type { SurveyTree, SurveyTreeInput, TreeStatus, TreeSurveyFilters } from 
 
 /** TODO: confirm the path with the backend contract (docs/api/). */
 const ENDPOINT = '/site-tree/trees';
-const MOCK_KEY = 'site-tree.fr11.trees.v2';
+const MOCK_KEY = 'site-tree.fr11.trees.v3';
 
 /** TODO: load species and the protected list from master data (FR-57) / FR-13 when they are ready. */
 export const SPECIES: { name: string; protected?: boolean }[] = [
   { name: 'Teak' },
   { name: 'Mahogany' },
+  { name: 'Hora' },
+  { name: 'Nadun' },
   { name: 'Jak' },
   { name: 'Eucalyptus' },
   { name: 'Ebony (Kaluwara)', protected: true },
@@ -49,7 +51,7 @@ function tree(
   longitude: number,
   surveyedBy: string,
   status: TreeStatus,
-  site: { id: string; name: string } = { id: '1', name: 'Site A / Lot 4' },
+  site: { id: string; name: string } = { id: '4', name: 'Kegalle Block B / Lot 4' },
   photo = 'photo.jpg',
 ): SurveyTree {
   return {
@@ -71,14 +73,59 @@ function tree(
   };
 }
 
-/** Sample sites (same ids and places as the FR-10 sample data) with how many sample trees to scatter on each. */
+/**
+ * Sample sites: the FR-10 sample lots (same ids, names, places and tree counts), each with the
+ * species its FR-05 permit allows, so the survey, the approvals and the felling records agree.
+ */
 const SAMPLE_SITES = [
-  { id: '1', name: 'Site A / Lot 4', latitude: 7.0447, longitude: 80.2551, trees: 0 },
-  { id: '2', name: 'Site A / Lot 6', latitude: 7.0461, longitude: 80.2603, trees: 7 },
-  { id: '3', name: 'Site B / Lot 1', latitude: 6.6233, longitude: 80.5422, trees: 8 },
-  { id: '5', name: 'Site D / Lot 3', latitude: 7.1502, longitude: 80.7712, trees: 6 },
-  { id: '6', name: 'Site E / Lot 1', latitude: 6.3012, longitude: 80.3234, trees: 6 },
-  { id: '7', name: 'Site F / Lot 5', latitude: 7.3331, longitude: 80.3008, trees: 5 },
+  {
+    id: '1',
+    name: 'Ratnapura South Lot A / Lot 1',
+    latitude: 6.6828,
+    longitude: 80.3992,
+    trees: 64,
+    species: ['Teak'],
+  },
+  {
+    id: '2',
+    name: 'Ratnapura South Lot A / Lot 2',
+    latitude: 6.6871,
+    longitude: 80.4057,
+    trees: 22,
+    species: ['Teak'],
+  },
+  {
+    id: '3',
+    name: 'Kalutara Ridge Block 2 / Lot 1',
+    latitude: 6.7156,
+    longitude: 80.0624,
+    trees: 31,
+    species: ['Mahogany'],
+  },
+  {
+    id: '4',
+    name: 'Kegalle Block B / Lot 4',
+    latitude: 7.0447,
+    longitude: 80.2551,
+    trees: 41,
+    species: ['Hora', 'Teak'],
+  },
+  {
+    id: '5',
+    name: 'Kegalle Block B / Lot 6',
+    latitude: 7.0461,
+    longitude: 80.2603,
+    trees: 18,
+    species: ['Hora', 'Teak'],
+  },
+  {
+    id: '7',
+    name: 'Galle Forest Fringe / Lot 2',
+    latitude: 6.3012,
+    longitude: 80.3234,
+    trees: 12,
+    species: ['Mahogany'],
+  },
 ];
 
 /** A small repeatable "random" generator, so the sample trees are the same on every load. */
@@ -100,35 +147,46 @@ const SAMPLE_STATUSES: TreeStatus[] = [
   'REJECTED',
   'FELLED',
 ];
-const SAMPLE_SURVEYORS = ['K. Perera', 'A. Silva', 'N. Fernando'];
+/** Demo users who survey trees: the field team and the forestry supervisor. */
+const SAMPLE_SURVEYORS = ['Kasun Silva', 'Asela Silva'];
 
 function seed(): SurveyTree[] {
+  const site = { id: '4', name: 'Kegalle Block B / Lot 4' };
   const trees = [
-    tree('1', 'TREE-025', 'Teak', 148, 18.5, 7.0441, 80.2549, 'K. Perera', 'FELLED'),
-    tree('2', 'TREE-031', 'Teak', 176, 21, 7.0443, 80.2553, 'K. Perera', 'APPROVED'),
-    tree('3', 'TREE-032', 'Mahogany', 132, 16, 7.0449, 80.2556, 'A. Silva', 'PENDING_APPROVAL'),
-    tree('4', 'TREE-033', 'Ebony (Kaluwara)', 95, 12, 7.0452, 80.2551, 'A. Silva', 'PROTECTED'),
-    tree('5', 'TREE-034', 'Teak', 120, 15.5, 7.0447, 80.2559, 'A. Silva', 'REJECTED'),
+    tree('1', 'TREE-025', 'Teak', 148, 18.5, 7.0441, 80.2549, 'Kasun Silva', 'FELLED', site),
+    tree('2', 'TREE-031', 'Teak', 176, 21, 7.0443, 80.2553, 'Kasun Silva', 'APPROVED', site),
+    tree('3', 'TREE-032', 'Hora', 132, 16, 7.0449, 80.2556, 'Asela Silva', 'PENDING_APPROVAL', site),
+    tree('4', 'TREE-033', 'Ebony (Kaluwara)', 95, 12, 7.0452, 80.2551, 'Asela Silva', 'PROTECTED', site),
+    tree('5', 'TREE-034', 'Teak', 120, 15.5, 7.0447, 80.2559, 'Asela Silva', 'REJECTED', site),
   ];
-  // Random-looking sample trees spread around each of the other sample sites (about 300 m across).
+  // Repeatable sample trees spread around each sample lot (about 300 m across). Most are the
+  // permit's species; now and then a protected tree stands among them (BR-02).
   const random = sampleRandom(2026);
-  for (const site of SAMPLE_SITES) {
-    for (let i = 0; i < site.trees; i++) {
+  const protectedSpecies = SPECIES.filter((sp) => sp.protected).map((sp) => sp.name);
+  for (const lot of SAMPLE_SITES) {
+    const count = lot.id === '4' ? lot.trees - 5 : lot.trees;
+    for (let i = 0; i < count; i++) {
       const n = trees.length + 1;
-      const species = SPECIES[Math.floor(random() * SPECIES.length)];
-      const status = species.protected ? 'PROTECTED' : SAMPLE_STATUSES[Math.floor(random() * SAMPLE_STATUSES.length)];
+      const roll = random();
+      const species =
+        roll < 0.06
+          ? protectedSpecies[Math.floor(random() * protectedSpecies.length)]
+          : lot.species[Math.floor(random() * lot.species.length)];
+      const status = isProtected(species)
+        ? 'PROTECTED'
+        : SAMPLE_STATUSES[Math.floor(random() * SAMPLE_STATUSES.length)];
       trees.push(
         tree(
           String(n),
           `TREE-${String(n + 25).padStart(3, '0')}`,
-          species.name,
+          species,
           Math.round(80 + random() * 110),
           Math.round((10 + random() * 14) * 2) / 2,
-          Number((site.latitude + (random() - 0.5) * 0.006).toFixed(6)),
-          Number((site.longitude + (random() - 0.5) * 0.006).toFixed(6)),
+          Number((lot.latitude + (random() - 0.5) * 0.006).toFixed(6)),
+          Number((lot.longitude + (random() - 0.5) * 0.006).toFixed(6)),
           SAMPLE_SURVEYORS[Math.floor(random() * SAMPLE_SURVEYORS.length)],
           status,
-          { id: site.id, name: site.name },
+          { id: lot.id, name: lot.name },
         ),
       );
     }
@@ -189,6 +247,25 @@ export async function updateTree(id: string, input: SurveyTreeInput): Promise<Su
     volume: estimateVolume(input.girth, input.height),
     status: statusFor(input.species),
   };
+  writeMock(
+    MOCK_KEY,
+    all.map((t) => (t.id === id ? updated : t)),
+  );
+  return updated;
+}
+
+/**
+ * FR-16 marks a tree felled when its felling is recorded (and back to approved when that record is
+ * voided). Only the status changes; the survey record itself is never altered (BR-09).
+ * PROPOSED endpoint: PATCH /site-tree/trees/{id}/status – confirm with the backend contract.
+ */
+export async function setTreeStatus(id: string, status: TreeStatus): Promise<SurveyTree> {
+  if (!USE_MOCK_API) return api.patch<SurveyTree>(`${ENDPOINT}/${id}/status`, { status });
+  await mockDelay();
+  const all = readMock(MOCK_KEY, seed);
+  const current = all.find((t) => t.id === id);
+  if (!current) throw new Error('NOT_FOUND');
+  const updated: SurveyTree = { ...current, status };
   writeMock(
     MOCK_KEY,
     all.map((t) => (t.id === id ? updated : t)),

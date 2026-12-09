@@ -1,10 +1,15 @@
+'use client';
+
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { useBreadcrumbExtra } from './Breadcrumbs';
 import styles from './PageHeader.module.css';
 
 /**
- * Top of every page (wireframes): breadcrumb, title, action buttons.
+ * Top of every page (wireframes): title, one-sentence description, action buttons.
+ * Inside the app the breadcrumb line is drawn by the shell from the menu (Home / Section / Page);
+ * `breadcrumb` levels after the first two (e.g. a record's name) are added to it.
  *   <PageHeader breadcrumb={[{ label: t('nav.admin') }, { label: t('users.title') }]} title={t('users.title')}
  *     actions={<Button>{t('users.add')}</Button>} />
  */
@@ -24,10 +29,11 @@ export function PageHeader({
   description?: ReactNode;
   actions?: ReactNode;
 }) {
+  const shellDrawsCrumbs = useBreadcrumbExtra(breadcrumb);
   return (
     <header className={styles.header}>
       <div className={styles.text}>
-        {breadcrumb && breadcrumb.length > 0 && (
+        {!shellDrawsCrumbs && breadcrumb && breadcrumb.length > 0 && (
           <nav aria-label="Breadcrumb">
             <ol className={styles.crumbs}>
               {breadcrumb.map((c, i) => (

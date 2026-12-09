@@ -177,7 +177,7 @@ const EN: Dictionary = {
   'fr22.dialog.arr.selectTrip': 'Select Arriving Trip',
   'fr22.dialog.arr.selectTripPlaceholder': 'Choose an in-transit trip…',
   'fr22.dialog.arr.receiver': 'Sawmill Receiver / Yard Supervisor',
-  'fr22.dialog.arr.receiverPlaceholder': 'e.g. N. Fernando (Yard Sup)',
+  'fr22.dialog.arr.receiverPlaceholder': 'e.g. Dilini Fernando (Yard Manager)',
   'fr22.dialog.arr.odometer': 'Odometer Reading (km, optional)',
   'fr22.dialog.arr.odometerPlaceholder': 'e.g. 142860',
   'fr22.dialog.arr.odometerError': 'Enter a valid non-negative odometer reading.',

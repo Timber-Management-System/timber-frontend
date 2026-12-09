@@ -4,7 +4,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 10,
     createdAt: '2026-11-12T05:12:18Z',
-    userName: 'S. Silva',
+    userName: 'Nimal Perera',
     userRole: 'Compliance Officer',
     ipAddress: '192.168.1.24',
     module: 'Permits',
@@ -22,7 +22,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 9,
     createdAt: '2026-11-12T04:35:02Z',
-    userName: 'A. Jayasinghe',
+    userName: 'Amali Jayasinghe',
     userRole: 'Sales Officer',
     ipAddress: '192.168.1.31',
     module: 'Sales',
@@ -36,7 +36,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 8,
     createdAt: '2026-11-12T04:10:44Z',
-    userName: 'Admin',
+    userName: 'System Admin',
     userRole: 'Administrator',
     ipAddress: '192.168.1.2',
     module: 'Users',
@@ -50,7 +50,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 7,
     createdAt: '2026-11-12T03:42:10Z',
-    userName: 'K. Perera',
+    userName: 'Kasun Silva',
     userRole: 'Field Team',
     ipAddress: '10.0.0.15',
     module: 'Felling',
@@ -64,7 +64,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 6,
     createdAt: '2026-11-11T10:50:31Z',
-    userName: 'N. Fernando',
+    userName: 'Dilini Fernando',
     userRole: 'Yard Manager',
     ipAddress: '192.168.1.40',
     module: 'Inventory',
@@ -78,7 +78,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 5,
     createdAt: '2026-11-11T08:33:09Z',
-    userName: 'Admin',
+    userName: 'System Admin',
     userRole: 'Administrator',
     ipAddress: '192.168.1.2',
     module: 'Users',
@@ -92,7 +92,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 4,
     createdAt: '2026-11-11T06:00:27Z',
-    userName: 'S. Silva',
+    userName: 'Nimal Perera',
     userRole: 'Compliance Officer',
     ipAddress: '192.168.1.24',
     module: 'Permits',
@@ -106,7 +106,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 3,
     createdAt: '2026-11-11T03:25:50Z',
-    userName: 'Admin',
+    userName: 'System Admin',
     userRole: 'Administrator',
     ipAddress: '192.168.1.2',
     module: 'System',
@@ -120,7 +120,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 2,
     createdAt: '2026-11-11T03:01:12Z',
-    userName: 'Admin',
+    userName: 'System Admin',
     userRole: 'Administrator',
     ipAddress: '192.168.1.2',
     module: 'Users',
@@ -134,7 +134,7 @@ export const MOCK_AUDIT_ENTRIES: AuditEntry[] = [
   {
     id: 1,
     createdAt: '2026-11-10T12:18:44Z',
-    userName: 'N. Fernando',
+    userName: 'Dilini Fernando',
     userRole: 'Yard Manager',
     ipAddress: '192.168.1.40',
     module: 'Production',

@@ -1,123 +1,213 @@
+/**
+ * FR-12 · Tree approval – backend calls. The queue is not a copy: it reads the FR-11 survey, the FR-10
+ * lot of each tree, the lot's permit from FR-06 and the FR-13 protected list, so a decision here is
+ * what FR-15 / FR-16 see (only APPROVED trees can be felled) and what the dashboards count.
+ *
+ * Approving runs every check in ../schemas/approval-checks.ts again; a failed check stops it.
+ * Decisions are never deleted (BR-09): a rejected tree, or an approved tree that is not felled yet,
+ * can be re-opened with a reason and decided again. Every step is kept in the tree's history.
+ *
+ * PROPOSED endpoints (not in docs/api yet – confirm with the backend team):
+ *   GET  /site-tree/tree-approvals                 the joined queue below
+ *   POST /site-tree/trees/{id}/approve  { note }
+ *   POST /site-tree/trees/{id}/reject   { reason }
+ *   POST /site-tree/trees/{id}/reopen   { reason }
+ */
+import { listQuotaPermits } from '@/modules/licence-permit/fr-06-quota-tracking';
+import { listAllSiteLots } from '@/modules/site-tree/fr-10-site-lot';
+import { listAllTrees, setTreeStatus, type SurveyTree, type TreeStatus } from '@/modules/site-tree/fr-11-tree-survey';
+import { getSpecies } from '@/modules/site-tree/fr-13-protected-species';
+import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { addDays, companyToday } from '@/shared/lib/dates';
+import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
+
+import { allPassed, approvalChecks, freeQuota, reasonOk, speciesMatches } from '../schemas/approval-checks';
 import type {
-  ApprovalCheck,
+  ApprovalAction,
+  ApprovalCheckKey,
+  ApprovalEvent,
+  ApprovalStatus,
+  PermitSnapshot,
   Tree,
-  TreeFilters,
-  TreeRecord,
 } from '../types/tree';
 
-// TEMPORARY mock data. Replace with real backend calls later.
-const PROTECTED_SPECIES = ['Ebony', 'Satinwood', 'Calamander'];
+const ENDPOINT = '/site-tree/tree-approvals';
+const MOCK_KEY = 'site-tree.fr12.approval-history.v1';
 
-const PERMITS: Record<string, { validUntil: string; quotaM3: number }> = {
-  'PER-010': { validUntil: '2027-03-31', quotaM3: 30 },
-  'PER-011': { validUntil: '2027-03-31', quotaM3: 45 },
-  'PER-012': { validUntil: '2027-06-30', quotaM3: 20 },
-  'PER-013': { validUntil: '2027-03-31', quotaM3: 10 },
+export class ApprovalError extends Error {
+  constructor(
+    readonly code: 'NOT_FOUND' | 'NOT_PENDING' | 'NOT_DECIDED' | 'CHECKS' | 'REASON',
+    readonly failed: ApprovalCheckKey[] = [],
+  ) {
+    super(code);
+  }
+}
+
+const STATUS: Record<TreeStatus, ApprovalStatus> = {
+  PENDING_APPROVAL: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  PROTECTED: 'PROTECTED',
+  FELLED: 'FELLED',
 };
 
-const records: TreeRecord[] = [
-  { id: 1, treeCode: 'TREE-025', species: 'Teak', lot: 'Lot A-3', site: 'Site 02', gps: '6.9271 N, 79.8612 E', girthCm: 145, heightM: 18, volumeM3: 2.1, status: 'PENDING', surveyedBy: 'K. Perera', permitId: 'PER-010', surveyComplete: true, hasPhotoAndGps: true },
-  { id: 2, treeCode: 'TREE-026', species: 'Mahogany', lot: 'Lot A-3', site: 'Site 02', gps: '6.9271 N, 79.8612 E', girthCm: 132, heightM: 18, volumeM3: 1.85, status: 'PENDING', surveyedBy: 'N. Fernando', permitId: 'PER-011', surveyComplete: true, hasPhotoAndGps: true },
-  { id: 3, treeCode: 'TREE-027', species: 'Ebony', lot: 'Lot B-1', site: 'Site 03', gps: '6.9102 N, 79.8499 E', girthCm: 160, heightM: 20, volumeM3: 2.4, status: 'PENDING', surveyedBy: 'K. Perera', permitId: 'PER-013', surveyComplete: true, hasPhotoAndGps: true },
-  { id: 4, treeCode: 'TREE-028', species: 'Jak', lot: 'Lot B-2', site: 'Site 03', gps: '6.9120 N, 79.8510 E', girthCm: 120, heightM: 15, volumeM3: 1.2, status: 'APPROVED', surveyedBy: 'S. Silva', permitId: 'PER-012', surveyComplete: true, hasPhotoAndGps: true },
-  { id: 5, treeCode: 'TREE-029', species: 'Mahogany', lot: 'Lot C-1', site: 'Site 04', gps: '6.9300 N, 79.8700 E', girthCm: 110, heightM: 14, volumeM3: 1.05, status: 'REJECTED', surveyedBy: 'N. Fernando', permitId: 'PER-011', surveyComplete: true, hasPhotoAndGps: false, rejectReason: 'Photo missing' },
+type History = Record<string, ApprovalEvent[]>;
+
+const SAMPLE_REASONS = [
+  'Photo does not show the full crown; please retake it.',
+  'GPS point falls outside the lot boundary.',
+  'Girth looks wrong for the height; measure the tree again.',
 ];
 
-function today(): string {
-  const d = new Date();
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
-    .map((n) => String(n).padStart(2, '0'))
-    .join('-');
+/** Sample history for the trees the FR-11 sample data already shows as decided. */
+function sampleHistory(trees: SurveyTree[]): History {
+  const history: History = {};
+  trees.forEach((tree, i) => {
+    const day = addDays(tree.surveyedAt.slice(0, 10), 2);
+    const at = `${day}T10:${String(10 + (i % 40)).padStart(2, '0')}:00+05:30`;
+    if (tree.status === 'APPROVED' || tree.status === 'FELLED') {
+      history[tree.id] = [{ action: 'APPROVED', by: 'Asela Silva', at, note: '' }];
+    } else if (tree.status === 'REJECTED') {
+      history[tree.id] = [
+        { action: 'REJECTED', by: 'Asela Silva', at, note: SAMPLE_REASONS[i % SAMPLE_REASONS.length] },
+      ];
+    }
+  });
+  return history;
 }
 
-function toTree(record: TreeRecord): Tree {
-  const permit = PERMITS[record.permitId];
-  const used = records
-    .filter((r) => r.permitId === record.permitId && r.status === 'APPROVED')
-    .reduce((sum, r) => sum + r.volumeM3, 0);
-
-  return {
-    ...record,
-    isProtected: PROTECTED_SPECIES.includes(record.species),
-    permitValidUntil: permit?.validUntil ?? '',
-    quotaLeftM3: Math.round(((permit?.quotaM3 ?? 0) - used) * 100) / 100,
-  };
+async function readHistory(trees: SurveyTree[]): Promise<History> {
+  const stored = readMock<History | null>(MOCK_KEY, () => null);
+  if (stored) return stored;
+  const sample = sampleHistory(trees);
+  writeMock(MOCK_KEY, sample);
+  return sample;
 }
 
-/** The checks shown in the review panel. BR-01 (permit, quota) and BR-02 (protected). */
-export function getApprovalChecks(tree: Tree): ApprovalCheck[] {
-  return [
-    { key: 'notProtected', passed: !tree.isProtected, values: { species: tree.species } },
-    {
-      key: 'validPermit',
-      passed: tree.permitValidUntil !== '' && tree.permitValidUntil >= today(),
-      values: { permit: tree.permitId, date: tree.permitValidUntil },
-    },
-    {
-      key: 'quotaEnough',
-      passed: tree.quotaLeftM3 >= tree.volumeM3,
-      values: { left: tree.quotaLeftM3, needs: tree.volumeM3 },
-    },
-    { key: 'surveyComplete', passed: tree.surveyComplete },
-    { key: 'photoGps', passed: tree.hasPhotoAndGps },
-  ];
+async function buildQueue(): Promise<Tree[]> {
+  const [trees, lots, permits, species] = await Promise.all([
+    listAllTrees(),
+    listAllSiteLots(),
+    listQuotaPermits(),
+    getSpecies(),
+  ]);
+  const history = await readHistory(trees);
+  const protectedList = species.filter((s) => s.status === 'PROTECTED').map((s) => s.name);
+  const restrictedList = species.filter((s) => s.status === 'RESTRICTED').map((s) => s.name);
+  const lotById = new Map(lots.map((l) => [l.id, l]));
+  const permitByRef = new Map(permits.map((p) => [p.reference, p]));
+
+  // Volume already promised on each permit: approved trees that are not felled yet.
+  const committed = new Map<string, number>();
+  for (const tree of trees) {
+    if (tree.status !== 'APPROVED') continue;
+    const ref = lotById.get(tree.siteLotId)?.permit ?? '';
+    committed.set(ref, (committed.get(ref) ?? 0) + tree.volume);
+  }
+
+  return trees.map((tree): Tree => {
+    const permitId = lotById.get(tree.siteLotId)?.permit ?? '';
+    const p = permitByRef.get(permitId);
+    const permit: PermitSnapshot | null = p
+      ? {
+          reference: p.reference,
+          status: p.status,
+          validUntil: p.validUntil,
+          species: p.species,
+          allocatedM3: p.allocatedM3,
+          usedM3: p.usedM3,
+        }
+      : null;
+    // A tree that is approved already counts in "committed"; take it out so its own row reads right.
+    const committedM3 = (committed.get(permitId) ?? 0) - (tree.status === 'APPROVED' ? tree.volume : 0);
+    return {
+      id: tree.id,
+      treeCode: tree.treeId,
+      species: tree.species,
+      siteLotId: tree.siteLotId,
+      lot: tree.siteLot,
+      latitude: tree.latitude,
+      longitude: tree.longitude,
+      girthCm: tree.girth,
+      heightM: tree.height,
+      volumeM3: tree.volume,
+      photo: tree.photo,
+      notes: tree.notes,
+      surveyedBy: tree.surveyedBy,
+      surveyedAt: tree.surveyedAt,
+      status: STATUS[tree.status],
+      permitId,
+      permit,
+      committedM3: Math.round(committedM3 * 1000) / 1000,
+      quotaLeftM3: Math.max(0, freeQuota(permit, committedM3)),
+      isProtected: tree.status === 'PROTECTED' || speciesMatches(tree.species, protectedList),
+      isRestricted: speciesMatches(tree.species, restrictedList),
+      history: history[tree.id] ?? [],
+    };
+  });
 }
 
-export async function getTrees(filters: Partial<TreeFilters> = {}): Promise<Tree[]> {
-  const code = (filters.treeCode ?? '').trim().toLowerCase();
-
-  return records
-    .map(toTree)
-    .filter((t) => !filters.lot || t.lot === filters.lot)
-    .filter((t) => !filters.species || t.species === filters.species)
-    .filter((t) => {
-      if (!filters.status) return true;
-      if (filters.status === 'PROTECTED') return t.isProtected;
-      return t.status === filters.status;
-    })
-    .filter((t) => !code || t.treeCode.toLowerCase().includes(code));
+/** The whole queue, pending trees first, then newest survey first. */
+export async function getTrees(): Promise<Tree[]> {
+  if (!USE_MOCK_API) return api.get<Tree[]>(ENDPOINT);
+  await mockDelay();
+  const order: ApprovalStatus[] = ['PENDING', 'PROTECTED', 'APPROVED', 'REJECTED', 'FELLED'];
+  return (await buildQueue()).sort(
+    (a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.surveyedAt.localeCompare(a.surveyedAt),
+  );
 }
 
-function findRecord(id: number): TreeRecord {
-  const record = records.find((r) => r.id === id);
-  if (!record) {
-    throw new Error('treeApprovalPage.error.notFound');
-  }
-  return record;
+/** The checks for one tree, as the given approver would see them. */
+export function getApprovalChecks(tree: Tree, approver?: string) {
+  return approvalChecks({ ...tree, today: companyToday(), approver });
 }
 
-export async function approveTree(id: number): Promise<Tree> {
-  const record = findRecord(id);
-  if (record.status !== 'PENDING') {
-    throw new Error('treeApprovalPage.error.notPending');
-  }
-
-  const tree = toTree(record);
-  if (tree.isProtected) {
-    throw new Error('treeApprovalPage.error.protected'); // BR-02
-  }
-  const permitOk = tree.permitValidUntil !== '' && tree.permitValidUntil >= today();
-  if (!permitOk) {
-    throw new Error('treeApprovalPage.error.permit'); // BR-06
-  }
-  if (tree.quotaLeftM3 < tree.volumeM3) {
-    throw new Error('treeApprovalPage.error.quota'); // BR-01
-  }
-
-  record.status = 'APPROVED';
-  return toTree(record);
+async function findTree(id: string): Promise<Tree> {
+  const tree = (await buildQueue()).find((t) => t.id === id);
+  if (!tree) throw new ApprovalError('NOT_FOUND');
+  return tree;
 }
 
-export async function rejectTree(id: number, reason: string): Promise<Tree> {
-  const record = findRecord(id);
-  if (record.status !== 'PENDING') {
-    throw new Error('treeApprovalPage.error.notPending');
-  }
-  if (!reason.trim()) {
-    throw new Error('treeApprovalPage.error.reasonRequired');
-  }
+async function decide(tree: Tree, status: TreeStatus, action: ApprovalAction, by: string, note: string) {
+  await setTreeStatus(tree.id, status);
+  const all = readMock<History>(MOCK_KEY, () => ({}));
+  const event: ApprovalEvent = { action, by, at: new Date().toISOString(), note: note.trim() };
+  writeMock(MOCK_KEY, { ...all, [tree.id]: [...(all[tree.id] ?? []), event] });
+}
 
-  record.status = 'REJECTED';
-  record.rejectReason = reason.trim();
-  return toTree(record);
+export async function approveTree(id: string, by: string, note = ''): Promise<Tree> {
+  if (!USE_MOCK_API) return api.post<Tree>(`/site-tree/trees/${id}/approve`, { note });
+  await mockDelay();
+  const tree = await findTree(id);
+  if (tree.status !== 'PENDING') throw new ApprovalError('NOT_PENDING');
+  const checks = getApprovalChecks(tree, by);
+  if (!allPassed(checks)) {
+    throw new ApprovalError(
+      'CHECKS',
+      checks.filter((c) => !c.passed).map((c) => c.key),
+    );
+  }
+  await decide(tree, 'APPROVED', 'APPROVED', by, note);
+  return findTree(id);
+}
+
+export async function rejectTree(id: string, reason: string, by: string): Promise<Tree> {
+  if (!USE_MOCK_API) return api.post<Tree>(`/site-tree/trees/${id}/reject`, { reason });
+  await mockDelay();
+  if (!reasonOk(reason)) throw new ApprovalError('REASON');
+  const tree = await findTree(id);
+  if (tree.status !== 'PENDING') throw new ApprovalError('NOT_PENDING');
+  await decide(tree, 'REJECTED', 'REJECTED', by, reason);
+  return findTree(id);
+}
+
+/** Back to the queue: a rejected tree, or an approved tree that has not been felled. */
+export async function reopenTree(id: string, reason: string, by: string): Promise<Tree> {
+  if (!USE_MOCK_API) return api.post<Tree>(`/site-tree/trees/${id}/reopen`, { reason });
+  await mockDelay();
+  if (!reasonOk(reason)) throw new ApprovalError('REASON');
+  const tree = await findTree(id);
+  if (tree.status !== 'APPROVED' && tree.status !== 'REJECTED') throw new ApprovalError('NOT_DECIDED');
+  await decide(tree, 'PENDING_APPROVAL', 'REOPENED', by, reason);
+  return findTree(id);
 }
