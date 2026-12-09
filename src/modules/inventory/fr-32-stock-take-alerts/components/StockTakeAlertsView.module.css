@@ -1,4 +1,5 @@
-.container {
+
+ .container {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -316,6 +317,108 @@
   vertical-align: middle;
 }
 
+/* Mobile Stacked Card List */
+.mobileCardList {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .tableScroll {
+    display: none;
+  }
+
+  .mobileCardList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 0.875rem;
+  }
+}
+
+.mobileItemCard {
+  background: var(--tt-surface-base);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-item);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mobileCardHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.mobileCardEyebrow {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tt-text-muted);
+}
+
+.mobileCardTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+.mobileCardSubCode {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--tt-text-secondary);
+}
+
+.mobileCardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 0.85rem;
+}
+
+.mobileField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.mobileFieldLabel {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--tt-text-muted);
+}
+
+.mobileFieldValue {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--tt-text-primary);
+  word-break: break-word;
+}
+
+.mobileFieldMono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+.mobileCardAction {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--tt-divider);
+}
+
 .nowrap {
   white-space: nowrap;
 }
@@ -351,6 +454,7 @@
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   background: var(--tt-surface-card);
+  border-top: 1px solid var(--tt-divider);
   font-size: var(--text-xs);
   color: var(--tt-text-muted);
 }
@@ -435,3 +539,4 @@
   border-bottom: none;
   padding-bottom: 0;
 }
+
