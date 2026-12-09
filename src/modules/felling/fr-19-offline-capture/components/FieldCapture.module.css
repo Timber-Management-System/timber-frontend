@@ -423,6 +423,7 @@
 .stat span {
   color: var(--tt-text-muted);
   font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .stat strong {
@@ -661,10 +662,13 @@
   display: none;
 }
 
+/* Four tabs share 390 px; Sinhala and Tamil labels wrap to two lines instead of widening the page. */
 .bottomTab {
   flex: 1;
-  padding: 12px 2px;
-  white-space: nowrap;
+  min-width: 0;
+  padding: 10px 2px;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
   color: var(--tt-text-secondary);
   font-size: var(--text-sm);
   text-align: center;

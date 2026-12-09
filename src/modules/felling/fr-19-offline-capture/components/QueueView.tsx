@@ -3,9 +3,10 @@
 import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
-import { Button } from '@/shared/components/ui/Button';
+import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
@@ -103,9 +104,24 @@ export function QueueView() {
         ))}
       </div>
 
-      {!loaded || queued.length === 0 ? (
+      {!loaded ? (
         <div className={styles.tableCard}>
-          <p className={styles.muted}>{t(loaded ? 'offlineCapture.queue.empty' : 'common.loading')}</p>
+          <p className={styles.muted}>{t('common.loading')}</p>
+        </div>
+      ) : queued.length === 0 ? (
+        <div className={styles.tableCard}>
+          <EmptyState
+            icon="check"
+            title={t('offlineCapture.queue.empty')}
+            text={t('offlineCapture.queue.emptyHint')}
+            action={
+              canCreate && (
+                <ViewLink view="capture" className={buttonClassName({ variant: 'secondary' })}>
+                  {t('offlineCapture.queue.emptyAction')}
+                </ViewLink>
+              )
+            }
+          />
         </div>
       ) : (
         <DataTable caption={t('offlineCapture.queue.tableLabel')} minWidth={820}>
