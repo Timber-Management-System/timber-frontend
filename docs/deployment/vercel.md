@@ -186,6 +186,7 @@ The project follows the same rules as `ci.yml`.
 **The Vercel token**
 
 - It is stored only in the `production` environment, which only `main` can use.
+- `ci.yml` calls `deploy-vercel.yml` with `secrets: inherit`. GitHub hands a called workflow only the secrets its caller passes on, the environment's token included. Without that line, the automatic deploy finds no token, though a manual run does.
 - The build job, the only one that runs project code and dependencies, has no secrets.
 - The deploy job, which has the token, never checks out or runs project code.
 
