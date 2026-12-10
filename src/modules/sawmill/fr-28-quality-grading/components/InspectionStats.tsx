@@ -1,6 +1,9 @@
+
 import type { InspectionStats as InspectionStatsData } from '../types';
 import { formatVolume } from '../utils/inspection-helpers';
 import { Glyph, type GlyphName } from './InspectionIcons';
+
+import { StatCard, type StatCardTone } from '@/shared/components/ui/StatCard';
 
 import styles from '../styles/quality-grading.module.css';
 
@@ -13,11 +16,11 @@ interface Card {
   tone: 'warn' | 'info' | 'ok' | 'crit';
 }
 
-const TONE_CLASS = {
-  warn: styles.toneWarn,
-  info: styles.toneInfo,
-  ok: styles.toneOk,
-  crit: styles.toneCrit,
+const STAT_CARD_TONE: Record<Card['tone'], StatCardTone> = {
+  warn: 'warning',
+  info: 'info',
+  ok: 'success',
+  crit: 'danger',
 };
 
 function buildCards(stats: InspectionStatsData): Card[] {
@@ -58,20 +61,28 @@ function buildCards(stats: InspectionStatsData): Card[] {
 }
 
 /** The four KPI cards. Demonstration figures plus whatever was submitted in this session. */
-export function InspectionStats({ stats, loading }: { stats: InspectionStatsData; loading: boolean }) {
+export function InspectionStats({
+  stats,
+  loading,
+}: {
+  stats: InspectionStatsData;
+  loading: boolean;
+}) {
   return (
-    <section className={styles.stats} aria-label="Inspection statistics" aria-busy={loading || undefined}>
+    <section
+      className={styles.stats}
+      aria-label="Inspection statistics"
+      aria-busy={loading || undefined}
+    >
       {buildCards(stats).map((card) => (
-        <article key={card.key} className={`${styles.statCard} ${TONE_CLASS[card.tone]}`}>
-          <div className={styles.statHead}>
-            <h2 className={styles.statTitle}>{card.title}</h2>
-            <span className={styles.statIcon}>
-              <Glyph name={card.icon} size={16} />
-            </span>
-          </div>
-          <p className={styles.statValue}>{loading ? '–' : card.value}</p>
-          <p className={styles.statCaption}>{loading ? 'Loading…' : card.caption}</p>
-        </article>
+        <StatCard
+          key={card.key}
+          title={card.title}
+          value={loading ? '–' : card.value}
+          icon={<Glyph name={card.icon} size={16} />}
+          subtitle={loading ? 'Loading…' : card.caption}
+          tone={STAT_CARD_TONE[card.tone]}
+        />
       ))}
     </section>
   );
