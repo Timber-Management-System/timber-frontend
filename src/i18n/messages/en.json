@@ -731,7 +731,9 @@
       "expiring": "Expiring in 30 days",
       "blocked": "Blocked",
       "blockedHint": "Expired, suspended or quota used up",
-      "pending": "Waiting for approval"
+      "pending": "Waiting for approval",
+      "activeUsed": "Quota felled on active permits",
+      "activeLeft": "{volume} m³ left to fell"
     },
     "status": {
       "DRAFT": "Draft",
@@ -4034,7 +4036,9 @@
       "all": "All",
       "selectPlaceholder": "Select…",
       "dateFrom": "From",
-      "dateTo": "To"
+      "dateTo": "To",
+      "unitHours": "h",
+      "unitLitres": "L"
     },
     "workflow": {
       "statuses": {
@@ -4081,7 +4085,7 @@
       "noMatchText": "Change or clear the filters to see more records.",
       "summary": {
         "hours": "Machine hours",
-        "fuel": "Fuel used (L)",
+        "fuel": "Fuel used",
         "pending": "Awaiting approval",
         "breakdowns": "Breakdowns"
       },
