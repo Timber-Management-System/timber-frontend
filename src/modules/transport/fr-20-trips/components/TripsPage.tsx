@@ -8,6 +8,7 @@ import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
@@ -31,7 +32,12 @@ const STATUS_TONE: Record<TripStatus, BadgeTone> = {
 
 const STATUSES: TripStatus[] = ['PLANNED', 'IN_TRANSIT', 'DISCREPANCY', 'DELIVERED'];
 
-const NO_FILTERS: TripListFilters = { query: '', status: 'ALL', origin: 'ALL', dateRange: 'ALL' };
+const NO_FILTERS: TripListFilters = {
+  query: '',
+  status: 'ALL',
+  origin: 'ALL',
+  dateRange: 'ALL',
+};
 
 export function TripsPage() {
   const t = useFr20T();
@@ -56,11 +62,35 @@ export function TripsPage() {
   }
 
   const kpiItems = [
-    { label: t('fr20.kpi.inTransit'), value: String(kpis.inTransit) },
-    { label: t('fr20.kpi.delivered'), value: String(kpis.deliveredThisMonth) },
-    { label: t('fr20.kpi.discrepancies'), value: String(kpis.discrepancies) },
-    { label: t('fr20.kpi.logsInTransit'), value: String(kpis.logsInTransit) },
-  ];
+    {
+      id: 'in-transit',
+      label: t('fr20.kpi.inTransit'),
+      value: String(kpis.inTransit),
+      icon: <Icon name="truck" size={18} />,
+      tone: 'info',
+    },
+    {
+      id: 'delivered',
+      label: t('fr20.kpi.delivered'),
+      value: String(kpis.deliveredThisMonth),
+      icon: <Icon name="check" size={18} />,
+      tone: 'success',
+    },
+    {
+      id: 'discrepancies',
+      label: t('fr20.kpi.discrepancies'),
+      value: String(kpis.discrepancies),
+      icon: <Icon name="info" size={18} />,
+      tone: 'danger',
+    },
+    {
+      id: 'logs-in-transit',
+      label: t('fr20.kpi.logsInTransit'),
+      value: String(kpis.logsInTransit),
+      icon: <Icon name="box" size={18} />,
+      tone: 'neutral',
+    },
+  ] as const;
 
   return (
     <div className={styles.page}>
@@ -84,11 +114,8 @@ export function TripsPage() {
       {error ? <Callout tone="crit">{t('common.loadError')}</Callout> : null}
 
       <div className={styles.kpiGrid}>
-        {kpiItems.map((k) => (
-          <div key={k.label} className={styles.kpiCard}>
-            <div className={styles.kpiLabel}>{k.label}</div>
-            <div className={styles.kpiValue}>{k.value}</div>
-          </div>
+        {kpiItems.map((kpi) => (
+          <StatCard key={kpi.id} title={kpi.label} value={kpi.value} icon={kpi.icon} tone={kpi.tone} />
         ))}
       </div>
 
@@ -99,21 +126,30 @@ export function TripsPage() {
           value={draft.query}
           onChange={(e) => setDraft({ ...draft, query: e.target.value })}
         />
+
         <SelectField
           label={t('fr20.filter.status')}
           value={draft.status}
           onChange={(e) => setDraft({ ...draft, status: e.target.value as TripListFilters['status'] })}
           options={[
             { value: 'ALL', label: t('fr20.filter.allStatuses') },
-            ...STATUSES.map((s) => ({ value: s, label: t(`fr20.status.${s}`) })),
+            ...STATUSES.map((s) => ({
+              value: s,
+              label: t(`fr20.status.${s}`),
+            })),
           ]}
         />
+
         <SelectField
           label={t('fr20.filter.origin')}
           value={draft.origin}
           onChange={(e) => setDraft({ ...draft, origin: e.target.value })}
-          options={[{ value: 'ALL', label: t('fr20.filter.allOrigins') }, ...origins.map((o) => ({ value: o, label: o }))]}
+          options={[
+            { value: 'ALL', label: t('fr20.filter.allOrigins') },
+            ...origins.map((o) => ({ value: o, label: o })),
+          ]}
         />
+
         <SelectField
           label={t('fr20.filter.date')}
           value={draft.dateRange}
@@ -124,6 +160,7 @@ export function TripsPage() {
             { value: 'THIS_MONTH', label: t('fr20.filter.thisMonth') },
           ]}
         />
+
         <Button onClick={apply}>{t('common.apply')}</Button>
       </div>
 
@@ -150,15 +187,18 @@ export function TripsPage() {
                     <th>{t('fr20.col.actions')}</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {view.items.map((trip) => {
                     const loaded = trip.logs.length;
+
                     const logsText =
                       loaded === 0
                         ? '—'
                         : trip.receivedCount !== undefined && trip.receivedCount !== loaded
                           ? `${loaded} / ${trip.receivedCount}`
                           : String(loaded);
+
                     return (
                       <tr key={trip.id}>
                         <td className={styles.tripCode}>{trip.tripCode}</td>
@@ -193,12 +233,21 @@ export function TripsPage() {
                 </tbody>
               </table>
             </div>
+
             <div className={styles.footer}>
-              <span>{t('fr20.showing', { from: view.from, to: view.to, total: view.total })}</span>
+              <span>
+                {t('fr20.showing', {
+                  from: view.from,
+                  to: view.to,
+                  total: view.total,
+                })}
+              </span>
+
               <nav className={styles.pager} aria-label={t('common.pagination')}>
                 <Button size="sm" variant="secondary" disabled={view.page <= 1} onClick={() => setPage(view.page - 1)}>
                   {t('common.prev')}
                 </Button>
+
                 {Array.from({ length: view.pageCount }, (_, i) => i + 1).map((p) => (
                   <Button
                     key={p}
@@ -210,6 +259,7 @@ export function TripsPage() {
                     {p}
                   </Button>
                 ))}
+
                 <Button
                   size="sm"
                   variant="secondary"
