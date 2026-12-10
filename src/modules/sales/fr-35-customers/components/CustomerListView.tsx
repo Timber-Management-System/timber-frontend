@@ -7,6 +7,7 @@ import { Badge } from "@/shared/components/ui/Badge";
 import { Button, buttonClassName } from "@/shared/components/ui/Button";
 import { SelectField, type SelectOption } from "@/shared/components/ui/SelectField";
 import { TextField } from "@/shared/components/ui/TextField";
+import { StatCard } from "@/shared/components/ui/StatCard";
 
 import "./CustomerListView.css";
 
@@ -152,23 +153,30 @@ export function CustomerListView({
 
   useEffect(() => {
     let active = true;
+
     const load = async (): Promise<CustomerRecord[]> => {
       try {
         const res = await fetch(CUSTOMERS_API, { cache: "no-store" });
+
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
+
         const data: unknown = await res.json();
+
         return Array.isArray(data) ? (data as CustomerRecord[]) : [];
       } catch {
         return MOCK_CUSTOMERS;
       }
     };
+
     void load().then((list) => {
       if (!active) return;
+
       setCustomers(list);
       setLoading(false);
     });
+
     return () => {
       active = false;
     };
@@ -178,12 +186,14 @@ export function CustomerListView({
     return customers.map((c, index) => {
       const fallbackCode = `CUS-${String(index + 1).padStart(3, "0")}`;
       const idVal = c.id ?? c.customerId ?? fallbackCode;
+
       const codeVal =
         c.customerCode ||
         c.code ||
         (typeof idVal === "string" && idVal.startsWith("CUS-")
           ? idVal
           : fallbackCode);
+
       const statusText = (c.status || "Active").toLowerCase();
 
       return {
@@ -200,17 +210,21 @@ export function CustomerListView({
 
   const stats = useMemo(() => {
     const total = normalizedCustomers.length;
+
     const active = normalizedCustomers.filter(
       (c) => c._status === "Active"
     ).length;
+
     const credit = normalizedCustomers.filter(
       (c) => c._creditLimit > 0
     ).length;
+
     return { total, active, credit };
   }, [normalizedCustomers]);
 
   const filteredCustomers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+
     return normalizedCustomers.filter((c) => {
       const matchesSearch =
         !q ||
@@ -230,10 +244,14 @@ export function CustomerListView({
     });
   }, [normalizedCustomers, searchQuery, selectedType, selectedStatus]);
 
-  const visibleCount = Math.min(filteredCustomers.length, VISIBLE_ROW_LIMIT);
+  const visibleCount = Math.min(
+    filteredCustomers.length,
+    VISIBLE_ROW_LIMIT
+  );
 
   const formatCredit = (amount: number) => {
     if (!amount || Number(amount) <= 0) return "-";
+
     return `$${Number(amount).toLocaleString()}`;
   };
 
@@ -263,12 +281,17 @@ export function CustomerListView({
       )
       .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
+
     a.href = url;
     a.download = "customer-list.csv";
     a.click();
+
     URL.revokeObjectURL(url);
   };
 
@@ -286,6 +309,7 @@ export function CustomerListView({
           <Button type="button" variant="secondary" onClick={handleExportDoc}>
             Export Doc
           </Button>
+
           <Link
             href={`${basePath}/new`}
             className={buttonClassName({ variant: "primary" })}
@@ -296,24 +320,31 @@ export function CustomerListView({
         </div>
       </div>
 
+      {/* Customer Summary Cards */}
       <div className="kpi-grid">
-        <div className="kpi-card">
-          <span className="kpi-label">Total Customers</span>
-          <span className="kpi-value">{stats.total}</span>
-          <span className="kpi-sub">All registered customers</span>
-        </div>
+        <StatCard
+          title="Total Customers"
+          value={stats.total}
+          icon={<span aria-hidden="true">#</span>}
+          subtitle="All registered customers"
+          tone="neutral"
+        />
 
-        <div className="kpi-card">
-          <span className="kpi-label">Active Customers</span>
-          <span className="kpi-value">{stats.active}</span>
-          <span className="kpi-sub">Currently active accounts</span>
-        </div>
+        <StatCard
+          title="Active Customers"
+          value={stats.active}
+          icon={<span aria-hidden="true">✓</span>}
+          subtitle="Currently active accounts"
+          tone="success"
+        />
 
-        <div className="kpi-card">
-          <span className="kpi-label">Credit Customers</span>
-          <span className="kpi-value">{stats.credit}</span>
-          <span className="kpi-sub">Customers with credit terms</span>
-        </div>
+        <StatCard
+          title="Credit Customers"
+          value={stats.credit}
+          icon={<span aria-hidden="true">¤</span>}
+          subtitle="Customers with credit terms"
+          tone="info"
+        />
       </div>
 
       <div className="filter-card">
@@ -354,6 +385,7 @@ export function CustomerListView({
               <th>Action</th>
             </tr>
           </thead>
+
           <tbody>
             {loading ? (
               <tr>
@@ -381,11 +413,17 @@ export function CustomerListView({
                     <td>{customer._type}</td>
                     <td>{customer._phone}</td>
                     <td>{formatCredit(customer._creditLimit)}</td>
+
                     <td>
-                      <Badge tone={customer._status === "Active" ? "ok" : "crit"}>
+                      <Badge
+                        tone={
+                          customer._status === "Active" ? "ok" : "crit"
+                        }
+                      >
                         {customer._status}
                       </Badge>
                     </td>
+
                     <td>
                       <Link
                         href={detailHref}
