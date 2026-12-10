@@ -14,6 +14,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatCard, type StatCardProps } from '@/shared/components/ui/StatCard';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { OsmMap, type MapMarker } from '@/web-requirements/wr-06-map-view';
@@ -149,11 +150,32 @@ export function TreeSurveyPage() {
     t('treeSurvey.col.status'),
   ];
 
-  const cards: [string, string | number][] = [
-    [t('treeSurvey.cards.surveyed'), totals.surveyed],
-    [t('treeSurvey.cards.volume'), `${totals.volume} m³`],
-    [t('treeSurvey.cards.awaiting'), totals.awaiting],
-    [t('treeSurvey.cards.protected'), totals.protected],
+  const cards: StatCardProps[] = [
+    {
+      title: t('treeSurvey.cards.surveyed'),
+      value: loading ? '…' : totals.surveyed,
+      icon: <Icon name="tree" />,
+      tone: 'primary',
+    },
+    {
+      title: t('treeSurvey.cards.volume'),
+      value: loading ? '…' : totals.volume,
+      unit: loading ? undefined : 'm³',
+      icon: <Icon name="box" />,
+      tone: 'info',
+    },
+    {
+      title: t('treeSurvey.cards.awaiting'),
+      value: loading ? '…' : totals.awaiting,
+      icon: <Icon name="clock" />,
+      tone: 'warning',
+    },
+    {
+      title: t('treeSurvey.cards.protected'),
+      value: loading ? '…' : totals.protected,
+      icon: <Icon name="shield" />,
+      tone: 'success',
+    },
   ];
 
   return (
@@ -185,11 +207,8 @@ export function TreeSurveyPage() {
       </div>
 
       <section className={styles.cards} aria-label={t('treeSurvey.cards.label')} aria-busy={loading}>
-        {cards.map(([label, value]) => (
-          <div key={label} className={styles.statCard}>
-            <span className={styles.statLabel}>{label}</span>
-            <strong className={styles.statValue}>{loading ? '…' : value}</strong>
-          </div>
+        {cards.map((card) => (
+          <StatCard key={card.title} {...card} />
         ))}
       </section>
 
