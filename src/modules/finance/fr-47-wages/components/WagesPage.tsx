@@ -95,7 +95,8 @@ export function WagesPage() {
 
   if (!canSee) {
     return (
-      <PageBody narrow>
+      <PageBody>
+        <PageHeader title={t('wages.title')} />
         <EmptyState icon="lock" title={t('wages.private.title')} text={t('wages.private.text')} />
       </PageBody>
     );

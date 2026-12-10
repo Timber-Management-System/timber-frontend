@@ -78,7 +78,8 @@ export function SalesReceivablesPage() {
 
   if (!canSee) {
     return (
-      <PageBody narrow>
+      <PageBody>
+        <PageHeader title={t('salesReport.title')} />
         <EmptyState icon="lock" title={t('salesReport.private.title')} text={t('salesReport.private.text')} />
       </PageBody>
     );

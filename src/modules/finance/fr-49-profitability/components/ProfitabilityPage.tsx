@@ -71,7 +71,8 @@ export function ProfitabilityPage() {
 
   if (!canSee) {
     return (
-      <PageBody narrow>
+      <PageBody>
+        <PageHeader title={t('profit.title')} />
         <EmptyState icon="lock" title={t('profit.private.title')} text={t('profit.private.text')} />
       </PageBody>
     );
