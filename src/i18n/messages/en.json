@@ -793,7 +793,8 @@
     },
     "volumeMethod": {
       "SMALIAN": "Smalian (from master data)",
-      "HUBER": "Huber (from master data)"
+      "HUBER": "Huber (from master data)",
+      "NEWTON": "Newton (from master data)"
     },
     "step": {
       "details": "Permit details",
@@ -6361,5 +6362,60 @@
       "reasonRequired": "A reason is required (BR-07)."
     },
     "kicker": "Inventory"
+  },
+  "volumeSettings": {
+    "title": "Volume & calculation settings",
+    "description": "The one log volume method, units and bark basis every module uses (BR-13).",
+    "saved": "Settings saved. Every module uses them from now on.",
+    "locked": "Locked since {date}, when the first log was recorded: the method, bark basis and diameter unit can no longer change, so all figures stay comparable (BR-13).",
+    "unlocked": "These settings lock when the first log is recorded, so all figures stay comparable (BR-13). Check them before felling starts.",
+    "lockedField": "Locked: logs already use this setting.",
+    "readOnly": "You can view these settings. Only an administrator can change them.",
+    "error": {
+      "locked": "The method, bark basis and diameter unit are locked because logs already exist."
+    },
+    "method": {
+      "title": "Log volume method",
+      "label": "Method",
+      "SMALIAN": "Smalian – (A small + A large) ÷ 2 × L",
+      "HUBER": "Huber – A mid × L",
+      "NEWTON": "Newton – (A small + 4 A mid + A large) ÷ 6 × L"
+    },
+    "bark": {
+      "label": "Bark basis",
+      "UNDER_BARK": "Under-bark",
+      "OVER_BARK": "Over-bark"
+    },
+    "volumeUnit": {
+      "label": "Volume unit",
+      "M3": "m³",
+      "M3_CFT": "m³ (also show cubic feet)"
+    },
+    "diameterUnit": {
+      "label": "Diameter unit",
+      "CM": "cm",
+      "M": "m",
+      "IN": "inch"
+    },
+    "yield": {
+      "title": "Yield & wastage",
+      "label": "Sold by-products count as",
+      "BY_PRODUCT": "By-product (not wastage)",
+      "WASTAGE": "Wastage"
+    },
+    "test": {
+      "title": "Test calculation",
+      "description": "Try the formulas on one log. Nothing is saved.",
+      "length": "Length (m)",
+      "small": "Ø small ({unit})",
+      "large": "Ø large ({unit})",
+      "SMALIAN": "Smalian",
+      "HUBER": "Huber (Ø mid {mid})",
+      "NEWTON": "Newton",
+      "inUse": "In use",
+      "invalid": "Enter a length and both diameters greater than zero."
+    },
+    "note": "Proposal section 11: the method, unit and bark basis are agreed in Phase 0 discovery with the yard / mill manager and the accountant.",
+    "lastChange": "Last changed {date} by {name} · agreed by {approver}"
   }
 }

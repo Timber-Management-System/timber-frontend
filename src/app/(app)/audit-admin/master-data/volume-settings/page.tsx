@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { VolumeSettingsPage } from '@/modules/audit-admin/fr-57-master-data';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Volume & calculation settings"
-      requirement="BR-13"
-      codeFolder="src/business-rules/br-13-volume-method"
-    />
-  );
+  return <VolumeSettingsPage />;
 }
