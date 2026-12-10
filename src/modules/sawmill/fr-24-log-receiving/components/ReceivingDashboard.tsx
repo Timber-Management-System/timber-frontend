@@ -1,55 +1,76 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+/**
+ * FR-24 Log receipts: deliveries arriving at the yard, with the standard page layout
+ * (PageHeader, StatTiles, FilterBar, DataTable) used by every other list screen.
+ */
+import { useEffect, useMemo, useState } from 'react';
 
 import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
-import { Icon } from '@/shared/components/ui/Icon';
+import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
-import { Badge } from '@/shared/components/ui/Badge';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
-import { useTranslateOr } from '@/web-requirements/wr-08-multi-language';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
+import { Icon } from '@/shared/components/ui/Icon';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
+import { getTrips, resetDemo } from '../api/receivingApi';
 import type { Trip } from '../types/log-receiving.types';
 
-import {
-  getTrips,
-  resetDemo,
-} from '../api/receivingApi';
-
-import { ReceivingFormDialog } from './ReceiveLogs';
 import ReceiptModal from './ReceiptModal';
+import { ReceivingFormDialog } from './ReceiveLogs';
 
-import styles from './receiving.module.css';
+type TripStatus = Trip['status'];
+
+const STATUSES: TripStatus[] = ['Pending', 'In Progress', 'Completed'];
+
+/** Translation key for each status (the stored values are the backend's). */
+const STATUS_KEY: Record<TripStatus, string> = {
+  Pending: 'pending',
+  'In Progress': 'inProgress',
+  Completed: 'completed',
+};
+
+const STATUS_TONE: Record<TripStatus, BadgeTone> = {
+  Pending: 'neutral',
+  'In Progress': 'warn',
+  Completed: 'ok',
+};
 
 export default function Dashboard() {
-  const tOr = useTranslateOr();
+  const t = useT();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [editing, setEditing] = useState<Trip | null>(null);
-
-  const [selectedReceipt, setSelectedReceipt] =
-    useState<Trip | null>(null);
+  const [selectedReceipt, setSelectedReceipt] = useState<Trip | null>(null);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<TripStatus | ''>('');
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setTrips(getTrips());
-    }, 0);
-
+    // Mock data lives in the browser, so it is read after the first render.
+    const timer = window.setTimeout(() => setTrips(getTrips()), 0);
     return () => window.clearTimeout(timer);
   }, []);
 
-  const counts = {
-    pending: trips.filter(
-      (trip) => trip.status === 'Pending'
-    ).length,
+  const count = (s: TripStatus) => trips.filter((trip) => trip.status === s).length;
+  const statusLabel = (s: TripStatus) => t(`logReceiving.status.${STATUS_KEY[s]}`);
 
-    progress: trips.filter(
-      (trip) => trip.status === 'In Progress'
-    ).length,
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return trips.filter(
+      (trip) =>
+        (!status || trip.status === status) &&
+        (!q || [trip.id, trip.origin, trip.vehicle].some((v) => v.toLowerCase().includes(q))),
+    );
+  }, [trips, query, status]);
 
-    completed: trips.filter(
-      (trip) => trip.status === 'Completed'
-    ).length,
+  const showStatus = (s: TripStatus) => setStatus((current) => (current === s ? '' : s));
+  const clearFilters = () => {
+    setQuery('');
+    setStatus('');
   };
 
   function closeReceivingDialog() {
@@ -64,165 +85,146 @@ export default function Dashboard() {
     setSelectedReceipt(null);
   }
 
+  const open = (trip: Trip) => (trip.status === 'Completed' ? setSelectedReceipt(trip) : setEditing(trip));
+  const actionLabel = (trip: Trip) =>
+    t(
+      trip.status === 'Completed'
+        ? 'logReceiving.viewReceipt'
+        : trip.status === 'In Progress'
+          ? 'logReceiving.continue'
+          : 'logReceiving.start',
+    );
+
   return (
     <PageBody>
       <PageHeader
-        title={tOr('nav.sawmill.log-receiving.label', 'Log receipts')}
-        description={tOr(
-          'logReceiving.description',
-          'Track arriving deliveries, verify logs and complete yard receipts.',
-        )}
+        title={t('logReceiving.title')}
+        description={t('logReceiving.description')}
         actions={
-          <Button variant="secondary" onClick={reset}>
-            {tOr('logReceiving.resetDemo', 'Reset demo data')}
+          <Button variant="secondary" leftIcon={<Icon name="refresh" />} onClick={reset}>
+            {t('logReceiving.resetDemo')}
           </Button>
         }
       />
 
-      <div className={styles.content}>
-        {/* Dashboard Statistics */}
+      <StatTiles
+        label={t('ui.summary')}
+        tiles={[
+          {
+            id: 'pending',
+            label: t('logReceiving.stats.pending'),
+            value: count('Pending'),
+            unit: t('logReceiving.trips'),
+            hint: t('logReceiving.stats.pendingHint'),
+            icon: 'truck',
+            tone: count('Pending') ? 'warn' : 'neutral',
+            onClick: () => showStatus('Pending'),
+            active: status === 'Pending',
+          },
+          {
+            id: 'progress',
+            label: t('logReceiving.stats.inProgress'),
+            value: count('In Progress'),
+            unit: t('logReceiving.trips'),
+            hint: t('logReceiving.stats.inProgressHint'),
+            icon: 'clock',
+            tone: 'neutral',
+            onClick: () => showStatus('In Progress'),
+            active: status === 'In Progress',
+          },
+          {
+            id: 'completed',
+            label: t('logReceiving.stats.completed'),
+            value: count('Completed'),
+            unit: t('logReceiving.trips'),
+            hint: t('logReceiving.stats.completedHint'),
+            icon: 'check',
+            tone: 'ok',
+            onClick: () => showStatus('Completed'),
+            active: status === 'Completed',
+          },
+        ]}
+      />
 
-        <section className={styles.stats}>
-          <div className={styles.stat}>
-            <span className={styles['stat-icon']}>
-              <Icon name="truck" size={22} />
-            </span>
-
-            <p>Pending Deliveries</p>
-            <strong>{counts.pending}</strong>
-          </div>
-
-          <div className={styles.stat}>
-            <span className={styles['stat-icon']}>
-              <Icon name="calendar" size={22} />
-            </span>
-
-            <p>In Progress</p>
-            <strong>{counts.progress}</strong>
-          </div>
-
-          <div className={styles.stat}>
-            <span className={styles['stat-icon']}>
-              <Icon name="check" size={22} />
-            </span>
-
-            <p>Completed</p>
-            <strong>{counts.completed}</strong>
-          </div>
-        </section>
-
-        {/* Incoming Deliveries */}
-
-        <section className={styles.panel}>
-          <div className={styles['panel-heading']}>
-            <div>
-              <h2>Incoming Deliveries</h2>
-
-              <p className={styles.muted}>
-                Select a trip to start or continue receiving.
-              </p>
-            </div>
-
-            <span className={styles['count-chip']}>
-              {trips.length} trips
-            </span>
-          </div>
-
-          <DataTable caption={tOr('nav.sawmill.log-receiving.label', 'Log receipts')} minWidth={680}>
-              <thead>
-                <tr>
-                  <th scope="col">Trip No.</th>
-                  <th scope="col">Origin</th>
-                  <th scope="col">Vehicle</th>
-                  <th scope="col">Expected</th>
-                  <th scope="col">Received</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {trips.map((trip) => (
-                  <tr key={trip.id}>
-                    <td className={tableStyles.mono}>
-                      {trip.id}
-                    </td>
-
-                    <td>{trip.origin}</td>
-                    <td>{trip.vehicle}</td>
-                    <td>{trip.logIds.length} logs</td>
-                    <td>{trip.received.length} logs</td>
-
-                    <td>
-                      <Badge
-                        tone={
-                          trip.status === 'Completed'
-                            ? 'ok'
-                            : trip.status === 'In Progress'
-                              ? 'warn'
-                              : 'neutral'
-                        }
-                      >
-                        {trip.status}
-                      </Badge>
-                    </td>
-
-                    <td className={tableStyles.actions}>
-                      <button
-                        type="button"
-                        className={`${styles['table-action']} ${styles.receiptAction}`}
-                        onClick={() => {
-                          if (trip.status === 'Completed') {
-                            setSelectedReceipt(trip);
-                          } else {
-                            setEditing(trip);
-                          }
-                        }}
-                      >
-                        {trip.status === 'Completed'
-                          ? 'View Receipt'
-                          : trip.status === 'In Progress'
-                            ? 'Continue'
-                            : 'Start Receiving'}
-
-                        <Icon
-                          name="chevronRight"
-                          size={15}
-                        />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-          </DataTable>
-        </section>
-
-        <p className={styles.hint}>
-          <Icon name="box" size={16} />
-
-          Sample trip and log data are stored in your
-          browser for this prototype.
-        </p>
-      </div>
-
-      {/* Start or Edit Receipt Dialog */}
-
-      {editing && (
-        <ReceivingFormDialog
-          key={editing.id}
-          trip={editing}
-          onClose={closeReceivingDialog}
+      <FilterBar
+        search={{
+          label: t('common.search'),
+          value: query,
+          onChange: setQuery,
+          placeholder: t('logReceiving.searchPlaceholder'),
+        }}
+        activeCount={status ? 1 : 0}
+        onClear={status || query ? clearFilters : undefined}
+        summary={t('ui.showing', { count: rows.length, total: trips.length })}
+      >
+        <SelectField
+          label={t('logReceiving.cols.status')}
+          value={status}
+          onChange={(e) => setStatus(e.target.value as TripStatus | '')}
+          options={[
+            { value: '', label: t('logReceiving.allStatuses') },
+            ...STATUSES.map((s) => ({ value: s, label: statusLabel(s) })),
+          ]}
         />
-      )}
+      </FilterBar>
 
-      {/* View Completed Receipt Dialog */}
+      <DataTable
+        caption={t('logReceiving.tableTitle')}
+        minWidth={760}
+        empty={
+          <EmptyState
+            icon="truck"
+            title={trips.length ? t('ui.noMatch') : t('logReceiving.empty')}
+            text={trips.length ? t('ui.noMatchHint') : t('logReceiving.emptyHint')}
+          />
+        }
+      >
+        <thead>
+          <tr>
+            <th scope="col">{t('logReceiving.cols.trip')}</th>
+            <th scope="col">{t('logReceiving.cols.origin')}</th>
+            <th scope="col">{t('logReceiving.cols.vehicle')}</th>
+            <th scope="col" className={tableStyles.num}>
+              {t('logReceiving.cols.expected')}
+            </th>
+            <th scope="col" className={tableStyles.num}>
+              {t('logReceiving.cols.received')}
+            </th>
+            <th scope="col">{t('logReceiving.cols.status')}</th>
+            <th scope="col" className={tableStyles.actions}>
+              <span className="sr-only">{t('logReceiving.cols.actions')}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((trip) => (
+            <tr key={trip.id}>
+              <td className={tableStyles.mono}>{trip.id}</td>
+              <td>{trip.origin}</td>
+              <td className={tableStyles.mono}>{trip.vehicle}</td>
+              <td className={tableStyles.num}>{t('logReceiving.logCount', { count: trip.logIds.length })}</td>
+              <td className={tableStyles.num}>{t('logReceiving.logCount', { count: trip.received.length })}</td>
+              <td>
+                <Badge tone={STATUS_TONE[trip.status]}>{statusLabel(trip.status)}</Badge>
+              </td>
+              <td className={tableStyles.actions}>
+                <Button
+                  size="sm"
+                  variant={trip.status === 'Completed' ? 'ghost' : 'secondary'}
+                  onClick={() => open(trip)}
+                  aria-label={`${actionLabel(trip)} ${trip.id}`}
+                >
+                  {actionLabel(trip)}
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </DataTable>
 
-      {selectedReceipt && (
-        <ReceiptModal
-          trip={selectedReceipt}
-          onClose={() => setSelectedReceipt(null)}
-        />
-      )}
+      {editing && <ReceivingFormDialog key={editing.id} trip={editing} onClose={closeReceivingDialog} />}
+
+      {selectedReceipt && <ReceiptModal trip={selectedReceipt} onClose={() => setSelectedReceipt(null)} />}
     </PageBody>
   );
 }
