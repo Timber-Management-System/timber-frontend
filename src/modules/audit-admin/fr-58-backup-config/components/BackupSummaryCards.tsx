@@ -1,92 +1,64 @@
-import type { ReactNode } from 'react';
-import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { StatTiles, type StatTile } from '@/shared/components/ui/StatTiles';
 import { useText } from '../hooks/useText';
 import type { BackupSummary } from '../types/backupConfig';
 import { StatusBadge } from './BackupBadge';
-import styles from './BackupSummaryCards.module.css';
 import { formatBytes, formatDate, formatDateTime } from './format';
 
-const P = 'backupConfig.backups.cards.'; 
+const P = 'backupConfig.backups.cards.';
 
 interface BackupSummaryCardsProps {
   summary: BackupSummary | null;
   isLoading: boolean;
 }
 
-interface Card {
-  key: string;
-  label: string;
-  icon: IconName;
-  tone: 'ok' | 'warn';
-  value: ReactNode;
-  sub?: ReactNode;
-}
-
+/** Backup status in the shared StatTiles; storage used shows as a bar (the shared Meter). */
 export function BackupSummaryCards({ summary, isLoading }: BackupSummaryCardsProps) {
   const t = useText();
-  const placeholder = isLoading ? <span className={styles.skeleton} /> : '-';
-  const usedPercent =
-    summary && summary.storageLimitBytes > 0 ? (summary.storageUsedBytes / summary.storageLimitBytes) * 100 : 0;
+  const placeholder = isLoading ? '…' : '-';
+  const failed = summary?.lastBackupStatus === 'FAILED';
 
-  const cards: Card[] = [
+  const tiles: StatTile[] = [
     {
-      key: 'last',
-      label: t(`${P}last`),
+      id: 'last',
       icon: 'check',
-      tone: 'ok',
+      label: t(`${P}last`),
+      tone: summary?.lastBackupStatus ? (failed ? 'crit' : 'ok') : 'neutral',
       value: summary ? (summary.lastBackupAt ? formatDateTime(summary.lastBackupAt) : t(`${P}noneYet`)) : placeholder,
-      sub: summary?.lastBackupStatus && <StatusBadge status={summary.lastBackupStatus} />,
+      hint: summary?.lastBackupStatus && <StatusBadge status={summary.lastBackupStatus} />,
     },
     {
-      key: 'next',
-      label: t(`${P}next`),
+      id: 'next',
       icon: 'calendar',
-      tone: 'warn',
-      value: summary ? (summary.nextBackupAt ? formatDateTime(summary.nextBackupAt) : t(`${P}scheduleOff`)) : placeholder,
+      label: t(`${P}next`),
+      value: summary
+        ? summary.nextBackupAt
+          ? formatDateTime(summary.nextBackupAt)
+          : t(`${P}scheduleOff`)
+        : placeholder,
     },
     {
-      key: 'retention',
-      label: t(`${P}retention`),
+      id: 'retention',
       icon: 'shield',
-      tone: 'ok',
+      label: t(`${P}retention`),
       value: summary ? t(`${P}retentionDays`, { days: summary.retentionDays }) : placeholder,
-      sub: summary?.oldestBackupAt && t(`${P}oldestKept`, { date: formatDate(summary.oldestBackupAt) }),
+      hint: summary?.oldestBackupAt && t(`${P}oldestKept`, { date: formatDate(summary.oldestBackupAt) }),
     },
     {
-      key: 'storage',
-      label: t(`${P}storage`),
+      id: 'storage',
       icon: 'box',
-      tone: 'warn',
+      label: t(`${P}storage`),
       value: summary ? formatBytes(summary.storageUsedBytes) : placeholder,
-      sub: summary && (
-        <>
-          {t(`${P}storageOf`, { limit: formatBytes(summary.storageLimitBytes) })}
-          <span className={styles.bar} aria-hidden="true">
-            <span className={styles.fill} style={{ width: `${Math.min(100, usedPercent)}%` }} />
-          </span>
-        </>
-      ),
+      hint: summary && t(`${P}storageOf`, { limit: formatBytes(summary.storageLimitBytes) }),
+      progress:
+        summary && summary.storageLimitBytes > 0
+          ? { value: summary.storageUsedBytes, max: summary.storageLimitBytes, label: t(`${P}storage`) }
+          : undefined,
     },
   ];
 
   return (
-    <section
-      className={`${styles.grid} ${isLoading && summary ? styles.refreshing : ''}`}
-      aria-label={t('backupConfig.backups.overview')}
-      aria-busy={isLoading}
-    >
-      {cards.map(({ key, label, icon, tone, value, sub }) => (
-        <article key={key} className={styles.card}>
-          <div className={styles.top}>
-            <h2 className={styles.label}>{label}</h2>
-            <span className={`${styles.chip} ${styles[tone]}`} aria-hidden="true">
-              <Icon name={icon} size={18} />
-            </span>
-          </div>
-          <p className={styles.value}>{value}</p>
-          {sub ? <div className={styles.sub}>{sub}</div> : null}
-        </article>
-      ))}
-    </section>
+    <div aria-busy={isLoading}>
+      <StatTiles label={t('backupConfig.backups.overview')} tiles={tiles} />
+    </div>
   );
 }

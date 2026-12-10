@@ -1409,7 +1409,8 @@
       "LAST_ADMIN": "This is the last active administrator. Add another administrator first.",
       "PASSWORD_POLICY": "The password does not meet all the rules.",
       "UNKNOWN": "Something went wrong. Please try again."
-    }
+    },
+    "mfaOf": "of {total} users"
   },
   "returns": {
     "breadcrumb": "Customers & sales",

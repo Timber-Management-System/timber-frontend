@@ -6,40 +6,10 @@
   margin-bottom: 16px;
 }
 
-.filters {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 12px;
-  align-items: end;
-  margin-bottom: 16px;
-}
-
-.apply {
-  height: 42px;
-}
-
-
-/* The shared table, then the server pager under it. */
+/* The shared table, then the shared pager under it (the server pages this list). */
 .listBlock {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 4px;
-  color: var(--tt-text-muted);
-  font-size: var(--text-sm);
-}
-
-.pages {
-  display: flex;
-  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -97,22 +67,11 @@
   text-align: right;
 }
 
-@media (max-width: 1100px) {
-  .filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .apply {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 760px) {
   .page {
     padding: 18px 14px 28px;
   }
 
-  .filters,
   .formGrid {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 
 import { AdminTabs, useRoleLabeller, useRoles } from '@/modules/user-access/fr-01-authentication';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -9,10 +9,12 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { Icon } from '@/shared/components/ui/Icon';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
+import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { Pagination } from '@/shared/components/ui/Pagination';
 import { RowMenu } from '@/shared/components/ui/RowMenu';
 import { SelectField } from '@/shared/components/ui/SelectField';
-import { TextField } from '@/shared/components/ui/TextField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { formatLastSeen } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
@@ -27,6 +29,8 @@ import styles from './UsersPage.module.css';
 import { UserStatusDialog } from './UserStatusDialog';
 
 const PAGE_SIZE = 10;
+/** Typing waits this long before the list reloads, so the backend is not asked on every key. */
+const SEARCH_DELAY_MS = 250;
 const STATUS_TONE: Record<UserStatus, BadgeTone> = { ACTIVE: 'ok', LOCKED: 'warn', DEACTIVATED: 'crit' };
 const NO_FILTERS = { search: '', role: '', status: '', siteTeam: '' } as const;
 
@@ -41,27 +45,62 @@ export function UsersPage() {
   const canEdit = usePermission('users-settings', 'U');
   const { roles } = useRoles();
 
-  const [draft, setDraft] = useState<Omit<UserFilters, 'page' | 'pageSize'>>({ ...NO_FILTERS });
+  const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<UserFilters>({ ...NO_FILTERS, page: 1, pageSize: PAGE_SIZE });
   const { data, loading, error, reload } = useUsers(filters);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  // Everyone, unfiltered, for the summary tiles; reloaded after each change.
+  const [everyone, setEveryone] = useState<User[]>([]);
+  const [version, setVersion] = useState(0);
 
-  const pages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
-  const from = data.total === 0 ? 0 : (filters.page - 1) * PAGE_SIZE + 1;
-  const to = Math.min(filters.page * PAGE_SIZE, data.total);
+  useEffect(() => {
+    let active = true;
+    listAllUsers({ ...NO_FILTERS })
+      .then((all) => active && setEveryone(all))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [version]);
 
-  function apply(e: FormEvent) {
-    e.preventDefault();
-    setFilters({ ...draft, page: 1, pageSize: PAGE_SIZE });
+  // Filters apply as they change (no Apply button); the search waits for a pause in typing.
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setFilters((f) => (f.search === search ? f : { ...f, search, page: 1 })),
+      SEARCH_DELAY_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  function setFilter(patch: Partial<Omit<UserFilters, 'page' | 'pageSize'>>) {
+    setFilters((f) => ({ ...f, ...patch, page: 1 }));
+  }
+
+  const setCount = [filters.role, filters.status, filters.siteTeam].filter(Boolean).length;
+  function clear() {
+    setSearch('');
+    setFilters((f) => ({ ...f, ...NO_FILTERS, page: 1 }));
   }
 
   function finish(text: string) {
     setDialog(null);
     setMessage(text);
     reload();
+    setVersion((v) => v + 1);
   }
+
+  const count = (status: UserStatus) => everyone.filter((u) => u.status === status).length;
+  const statusTile = (status: UserStatus, tone: 'ok' | 'warn' | 'neutral', icon: IconName) => ({
+    id: status.toLowerCase(),
+    icon,
+    label: t(`users.status.${status}`),
+    value: count(status),
+    tone: count(status) > 0 ? tone : ('neutral' as const),
+    active: filters.status === status,
+    onClick: () => setFilter({ status: filters.status === status ? '' : status }),
+  });
 
   async function exportCsv() {
     setExporting(true);
@@ -121,25 +160,44 @@ export function UsersPage() {
         </div>
       )}
 
-      <form className={styles.filters} onSubmit={apply} role="search">
-        <TextField
-          label={t('common.search')}
-          icon="search"
-          placeholder={t('users.searchPlaceholder')}
-          value={draft.search}
-          onChange={(e) => setDraft({ ...draft, search: e.target.value })}
-        />
+      <StatTiles
+        label={t('users.title')}
+        tiles={[
+          statusTile('ACTIVE', 'ok', 'check'),
+          statusTile('LOCKED', 'warn', 'lock'),
+          statusTile('DEACTIVATED', 'neutral', 'blocked'),
+          {
+            id: 'mfa',
+            icon: 'shield',
+            label: t('users.col.mfa'),
+            value: everyone.filter((u) => u.mfaEnabled).length,
+            hint: t('users.mfaOf', { total: everyone.length }),
+          },
+        ]}
+      />
+
+      <FilterBar
+        search={{
+          label: t('common.search'),
+          value: search,
+          onChange: setSearch,
+          placeholder: t('users.searchPlaceholder'),
+        }}
+        activeCount={setCount}
+        onClear={setCount || search ? clear : undefined}
+        clearLabel={t('ui.clearFilters')}
+      >
         <SelectField
           label={t('users.col.role')}
-          value={draft.role}
-          onChange={(e) => setDraft({ ...draft, role: e.target.value as UserFilters['role'] })}
+          value={filters.role}
+          onChange={(e) => setFilter({ role: e.target.value as UserFilters['role'] })}
           placeholder={t('common.all')}
           options={roleOptions}
         />
         <SelectField
           label={t('users.col.status')}
-          value={draft.status}
-          onChange={(e) => setDraft({ ...draft, status: e.target.value as UserFilters['status'] })}
+          value={filters.status}
+          onChange={(e) => setFilter({ status: e.target.value as UserFilters['status'] })}
           placeholder={t('common.all')}
           options={(['ACTIVE', 'LOCKED', 'DEACTIVATED'] as const).map((s) => ({
             value: s,
@@ -148,15 +206,12 @@ export function UsersPage() {
         />
         <SelectField
           label={t('users.col.siteTeam')}
-          value={draft.siteTeam}
-          onChange={(e) => setDraft({ ...draft, siteTeam: e.target.value })}
+          value={filters.siteTeam}
+          onChange={(e) => setFilter({ siteTeam: e.target.value })}
           placeholder={t('common.all')}
           options={data.siteTeams.map((s) => ({ value: s, label: s }))}
         />
-        <Button type="submit" className={styles.apply}>
-          {t('common.apply')}
-        </Button>
-      </form>
+      </FilterBar>
 
       {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
 
@@ -198,7 +253,7 @@ export function UsersPage() {
                       })
                     : t('users.neverSignedIn')}
                 </td>
-                <td>{u.mfaEnabled ? t('common.on') : '–'}</td>
+                <td>{u.mfaEnabled ? t('common.on') : t('common.off')}</td>
                 <td>
                   <Badge tone={STATUS_TONE[u.status]}>{t(`users.status.${u.status}`)}</Badge>
                 </td>
@@ -238,38 +293,16 @@ export function UsersPage() {
           </tbody>
         </DataTable>
 
-        <div className={styles.pager}>
-          <span>{t('users.showing', { from, to, total: data.total })}</span>
-          <nav className={styles.pages} aria-label={t('common.pagination')}>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={filters.page <= 1}
-              onClick={() => setFilters({ ...filters, page: filters.page - 1 })}
-            >
-              ‹ {t('common.prev')}
-            </Button>
-            {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-              <Button
-                key={p}
-                variant={p === filters.page ? 'secondary' : 'ghost'}
-                size="sm"
-                aria-current={p === filters.page ? 'page' : undefined}
-                onClick={() => setFilters({ ...filters, page: p })}
-              >
-                {p}
-              </Button>
-            ))}
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={filters.page >= pages}
-              onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
-            >
-              {t('common.next')} ›
-            </Button>
-          </nav>
-        </div>
+        {data.total > 0 && (
+          <Pagination
+            page={filters.page}
+            pageSize={filters.pageSize}
+            total={data.total}
+            label={t('users.title')}
+            onPage={(page) => setFilters((f) => ({ ...f, page }))}
+            onPageSize={(pageSize) => setFilters((f) => ({ ...f, pageSize, page: 1 }))}
+          />
+        )}
       </div>
 
       {dialog?.kind === 'form' && (

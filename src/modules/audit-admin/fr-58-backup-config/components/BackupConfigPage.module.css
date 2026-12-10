@@ -2,56 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr); 
   gap: 28px;
-  margin: 32px 36px 40px;
-}
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-}
-
-.titleGroup {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.titleIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  color: var(--ok-fg);
-  background: var(--ok-bg);
-  border-radius: var(--radius-panel);
-}
-
-.titleIcon svg {
-  width: 52%;
-  height: 52%;
-}
-
-.title {
-  margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.subtitle {
-  margin: 8px 0 0;
-  font-size: var(--text-md);
-  color: var(--tt-text-muted);
-}
-
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  padding: 24px 28px 36px;
 }
 
 .error {
@@ -81,7 +32,7 @@
 @media (max-width: 760px) {
   .view {
     gap: 20px;
-    margin: 20px 16px 28px;
+    padding: 18px 14px 28px;
   }
 
   .panel,
@@ -89,12 +40,4 @@
     gap: 20px;
   }
 
-  .titleGroup {
-    gap: 14px;
-  }
-
-  .titleIcon {
-    width: 56px;
-    height: 56px;
-  }
 }

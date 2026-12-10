@@ -2,8 +2,8 @@
 
 import { useCallback, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
-import { DatabaseBackupIcon } from './DatabaseBackupIcon';
 import { backupDownloadUrl } from '../api/backupConfigApi';
 import { useBackupSummary } from '../hooks/useBackupSummary';
 import { useBackups } from '../hooks/useBackups';
@@ -57,33 +57,25 @@ export function BackupConfigPage() {
   const tabItems: TabItem<Tab>[] = TABS.map((value) => ({ value, label: t(`backupConfig.tabs.${value}`) }));
 
   return (
-    <section className={styles.view} aria-labelledby="backup-config-title">
-      <header className={styles.header}>
-        <div className={styles.titleGroup}>
-          <span className={styles.titleIcon} aria-hidden="true">
-            <DatabaseBackupIcon/>
-          </span>
-          <div>
-            <h1 id="backup-config-title" className={styles.title}>
-              {t('backupConfig.title')}
-            </h1>
-            <p className={styles.subtitle}>{t('backupConfig.subtitle')}</p>
-          </div>
-        </div>
-
-        {tab === 'backups' && (
-          <div className={styles.headerActions}>
-            {errorCode && (
-              <p className={styles.error} role="alert">
-                {t(`backupConfig.errors.${errorCode}`)}
-              </p>
-            )}
-            <Button loading={isBusy} onClick={run}>
-              {t(isBusy ? 'backupConfig.backups.running' : 'backupConfig.backups.run')}
-            </Button>
-          </div>
-        )}
-      </header>
+    <section className={styles.view}>
+      <PageHeader
+        title={t('backupConfig.title')}
+        description={t('backupConfig.subtitle')}
+        actions={
+          tab === 'backups' && (
+            <>
+              {errorCode && (
+                <p className={styles.error} role="alert">
+                  {t(`backupConfig.errors.${errorCode}`)}
+                </p>
+              )}
+              <Button loading={isBusy} onClick={run}>
+                {t(isBusy ? 'backupConfig.backups.running' : 'backupConfig.backups.run')}
+              </Button>
+            </>
+          )
+        }
+      />
 
       <Tabs
         items={tabItems}
