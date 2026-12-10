@@ -21,7 +21,8 @@ import { TextField } from './TextField';
  *
  * With more than two filters they fold behind a "Filters (2)" button so the list stays near the
  * top of the screen; `collapsible` forces either way. "Clear filters" appears when `onClear` is
- * passed (pass it only when something is set).
+ * passed (pass it only when something is set). A switch child that needs its natural width
+ * ("All · Unread · Critical") takes `data-fit="content"`.
  */
 export function FilterBar({
   search,

@@ -1,10 +1,10 @@
 import type { MovementInput, MovementType, StockLine, StockMovement, Violation } from '../types';
-import { availableM3, fmt, round } from '../utils';
+import { availableM3, round } from '../utils';
 
 /** BR-07: adjustments and scrap need approval before they post. */
 export const needsApproval = (t: MovementType) => t === 'adjust' || t === 'scrap';
 
-/** Error keys are translated in copy.ts. */
+/** Error keys are translated in copy.ts (stockMovements.errors.*). */
 export type MovementErrorKey =
   'chooseType' | 'chooseItem' | 'qtyPositive' | 'chooseDestination' | 'destinationDiffers' | 'reasonRequired';
 export type MovementErrors = Partial<Record<keyof MovementInput, MovementErrorKey>>;
@@ -36,13 +36,6 @@ export function stockViolation(
     return { kind: 'available', availableM3: availableM3(item), reservedM3: item.reservedM3 };
   if (physical && qtyM3 > item.onHandM3) return { kind: 'onHand', onHandM3: item.onHandM3 };
   return null;
-}
-
-/** Human-readable BR-05 message. */
-export function violationText(v: Violation): string {
-  return v.kind === 'available'
-    ? `Insufficient available stock: ${fmt(v.availableM3 ?? 0)} m³ available (${fmt(v.reservedM3 ?? 0)} m³ is reserved).`
-    : `Not enough stock: only ${fmt(v.onHandM3 ?? 0)} m³ on hand.`;
 }
 
 /** Apply a posted movement to the stock lines. Pure: returns a new array. */

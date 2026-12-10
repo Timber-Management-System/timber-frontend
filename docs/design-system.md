@@ -145,14 +145,27 @@ How these pages should behave (urgent rows first, status words, roles, wording, 
   so the pager is close (until someone picks another "Rows per page"). Use
   `pageSize={false}` for short fixed tables (document lines, totals), `mobile="scroll"` for wide
   number grids, and `empty={<EmptyState …/>}` for the empty state.
+  Give the row-buttons cell `className={tableStyles.actions}`: on phones it then takes a full line at the
+  bottom of the card. Buttons in a card never break inside a word, and a row of them wraps.
+  A list the server pages (FR-02 users) uses `pageSize={false}` and the shared `Pagination` under it.
 - **`FilterBar`:** the search and up to two filters share one row (they wrap only when the screen is
   too narrow). With more than two filters they fold behind a **Filters (n)** button. The bar counts its
   direct children, so when the filters come from one component of your own, pass `collapsible`. Pass
   `activeCount` (how many are set), `onClear` (only when something is set) and `actions` (e.g. Export CSV).
+  Filters apply as they change; there is no "Apply" button. A switch such as "All · Unread · Critical"
+  goes in as a child with `data-fit="content"` so it keeps its width.
 - **`StatTiles` and `Card`:** every tile shows a related icon (chosen from the tile id / label by
   `iconFor`, or pass `icon`). `Card` takes `icon` for its heading. A tile can also have a
   `subtitle` (under the label: "This month"), a `unit` after the value ("m³", "L", "h"), a
   `progress` bar (`{ value, max, label }`, the shared `Meter`: green, amber, red) and a `hint` line.
+  `onClick` makes a tile filter the list; `href` makes it a link to the page behind the number
+  (dashboards). The role dashboards use the same `StatTiles` for "At a glance".
+- **Dashboard charts (WR-02 widgets):** `bars` (columns over time; a legend only with two or more
+  series), `hbars` (ranked bars with the name and value above each bar; pass `tone` for a status
+  breakdown, which adds its icon so colour is never the only sign) and `donut` (part of a whole, at
+  most six slices). Each can take `viewAllHref`. Prefer a chart over a second table on a dashboard.
+- **Top bar:** typing in the search lists the menu pages the role can open (Enter opens the first);
+  the empty search shows quick links. The online state is the dot on the avatar; offline shows a pill.
 - **`PeriodSelect`** (`src/shared/lib/period.ts`): the one "This month / Last 3 months / This year /
   Last year" picker for reports.
 - **`useUrlParam('view')`** (`src/shared/hooks`): keep the open record, tab or form in the address so the

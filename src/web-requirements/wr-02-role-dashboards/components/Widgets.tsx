@@ -10,6 +10,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { iconFor } from '@/shared/components/ui/iconFor';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import type { StatTile } from '@/shared/components/ui/StatTiles';
 
 import type { Cell, Kpi, QuickAction, Tone, Widget } from '../types/dashboard.types';
 
@@ -41,63 +42,63 @@ function splitUnit(value: string): [string, string | null] {
   return m ? [m[1], m[2]] : [value, null];
 }
 
-/** Option B stat card: label + icon tile, big value, trend chip and note. */
-export function KpiTile({ kpi, label }: { kpi: Kpi; label: Label }) {
-  const [value, unit] = splitUnit(kpi.value);
-  const amber = kpi.tone === 'warn' || kpi.tone === 'crit';
-  // "+8% vs last month" → chip "+8%" with a trend arrow, then "vs last month".
-  const trend = kpi.hint?.match(/^([+-]\d[\d.,]*%)\s*(.*)$/);
-
-  const body = (
-    <>
-      <span className={styles.statTop}>
-        <span className={styles.kpiLabel}>{label(kpi.label)}</span>
-        <span className={[styles.statIcon, amber && styles.statIconAmber].filter(Boolean).join(' ')} aria-hidden="true">
-          <Icon name={kpiIcon(kpi.label)} size={18} />
+/** Dashboard figures as the shared StatTiles (same look as every list page), linked to their page. */
+export function kpiTiles(kpis: Kpi[], label: Label): StatTile[] {
+  return kpis.map((kpi) => {
+    const [value, unit] = splitUnit(kpi.value);
+    // "+8% vs last month" → chip "+8%" with a trend arrow, then "vs last month".
+    const trend = kpi.hint?.match(/^([+-]\d[\d.,]*%)\s*(.*)$/);
+    const hint = !kpi.hint ? undefined : trend ? (
+      <span className={styles.statFoot}>
+        <span className={[styles.chip, styles[kpi.tone ?? 'ok']].join(' ')}>
+          <Icon name="trendUp" size={14} />
+          {trend[1]}
         </span>
+        {label(trend[2])}
       </span>
-      <span className={styles.kpiValue}>
-        {value}
-        {unit && <small>{unit}</small>}
-      </span>
-      {kpi.hint && (
-        <span className={styles.statFoot}>
-          {trend ? (
-            <>
-              <span className={[styles.chip, styles[kpi.tone ?? 'ok']].join(' ')}>
-                <Icon name="trendUp" size={14} />
-                {trend[1]}
-              </span>
-              {trend[2]}
-            </>
-          ) : kpi.tone && kpi.tone !== 'neutral' ? (
-            <span className={[styles.chip, styles[kpi.tone]].join(' ')}>{kpi.hint}</span>
-          ) : (
-            kpi.hint
-          )}
-        </span>
-      )}
-    </>
-  );
-  return kpi.href ? (
-    <Link href={kpi.href} className={[styles.kpi, styles.kpiLink].join(' ')}>
-      {body}
-    </Link>
-  ) : (
-    <div className={styles.kpi}>{body}</div>
-  );
+    ) : (
+      label(kpi.hint)
+    );
+    return {
+      id: kpi.label,
+      label: label(kpi.label),
+      value,
+      unit: unit ?? undefined,
+      hint,
+      tone: kpi.tone,
+      href: kpi.href,
+      icon: kpiIcon(kpi.label),
+      progress: kpi.progress && {
+        value: kpi.progress.value,
+        max: kpi.progress.max,
+        label: label(kpi.progress.label),
+        valueText: `${kpi.progress.value} / ${kpi.progress.max}`,
+        invert: kpi.progress.invert,
+      },
+    };
+  });
 }
 
-/** Option B hero: greeting, what this role looks after, and the most-used task as the main button. */
+/**
+ * Option B hero: greeting, what this role looks after, the two most-used tasks, and a panel with
+ * today's date and the role's first figures (each opens its page).
+ */
 export function WelcomeBanner({
   greeting,
   intro,
   action,
+  secondaryAction,
+  today,
+  highlights = [],
   label,
 }: {
   greeting: string;
   intro?: string;
   action?: QuickAction;
+  secondaryAction?: QuickAction;
+  /** Today's date, already formatted for the user's language. */
+  today: string;
+  highlights?: Kpi[];
   label: Label;
 }) {
   return (
@@ -105,16 +106,62 @@ export function WelcomeBanner({
       <div className={styles.heroCopy}>
         <h2 className={styles.heroTitle}>{greeting}</h2>
         {intro && <p className={styles.heroText}>{label(intro)}</p>}
-        {action && (
-          <Link href={action.href} className={buttonClassName({ variant: 'primary' })}>
-            {label(action.label)}
-            <Icon name="arrowUpRight" size={16} />
-          </Link>
+        {(action || secondaryAction) && (
+          <div className={styles.heroActions}>
+            {action && (
+              <Link href={action.href} className={buttonClassName({ variant: 'primary' })}>
+                {label(action.label)}
+                <Icon name="arrowUpRight" size={16} />
+              </Link>
+            )}
+            {secondaryAction && (
+              <Link href={secondaryAction.href} className={styles.heroGhost}>
+                {label(secondaryAction.label)}
+                <Icon name="chevronRight" size={16} />
+              </Link>
+            )}
+          </div>
         )}
       </div>
-      <span className={styles.heroArt} aria-hidden="true">
-        <Icon name="tree" size={52} strokeWidth={1.4} />
-      </span>
+
+      {highlights.length > 0 ? (
+        <div className={styles.heroPanel}>
+          <span className={styles.panelDate}>{today}</span>
+          <ul className={styles.panelStats}>
+            {highlights.map((k) => {
+              const [value, unit] = splitUnit(k.value);
+              const warn = k.tone === 'warn' || k.tone === 'crit';
+              const body = (
+                <>
+                  <span className={styles.panelIcon} aria-hidden="true">
+                    <Icon name={kpiIcon(k.label)} size={20} />
+                  </span>
+                  <b>
+                    {value}
+                    {unit && <small>{unit}</small>}
+                  </b>
+                  <span className={styles.panelLabel}>{label(k.label)}</span>
+                </>
+              );
+              return (
+                <li key={k.label} className={warn ? styles.panelWarn : undefined}>
+                  {k.href ? (
+                    <Link href={k.href} className={styles.panelItem}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <span className={styles.panelItem}>{body}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : (
+        <span className={styles.heroArt} aria-hidden="true">
+          <Icon name="tree" size={52} strokeWidth={1.4} />
+        </span>
+      )}
     </section>
   );
 }
@@ -151,11 +198,11 @@ function Bars({ widget, label }: { widget: Extract<Widget, { type: 'bars' }>; la
   const ticks = [3, 2, 1, 0].map((k) => (top / 3) * k);
   const unit = widget.unit ?? '';
   const summary = widget.labels
-    .map((l, i) => `${l}: ${widget.series.map((s) => `${s.values[i]}${unit}`).join(' / ')}`)
+    .map((l, i) => `${label(l)}: ${widget.series.map((s) => `${s.values[i]}${unit}`).join(' / ')}`)
     .join(', ');
   return (
     <>
-      <div className={styles.chartArea}>
+      <div className={[styles.chartArea, widget.series.length < 2 && styles.chartSolo].filter(Boolean).join(' ')}>
         <div className={styles.yaxis} aria-hidden="true">
           {ticks.map((t) => (
             <span key={t}>
@@ -182,12 +229,13 @@ function Bars({ widget, label }: { widget: Extract<Widget, { type: 'bars' }>; la
                   </span>
                 ))}
               </div>
-              <span className={styles.barLabel}>{l}</span>
+              <span className={styles.barLabel}>{label(l)}</span>
             </div>
           ))}
         </div>
       </div>
-      <ul className={styles.legend}>
+      {/* One series needs no legend: the card title names it. */}
+      <ul className={[styles.legend, widget.series.length < 2 && 'sr-only'].filter(Boolean).join(' ')}>
         {widget.series.map((s, si) => (
           <li key={s.name}>
             <i className={[styles.swatch, si > 0 ? styles.barAlt : styles.bar].join(' ')} aria-hidden="true" />
@@ -196,6 +244,36 @@ function Bars({ widget, label }: { widget: Extract<Widget, { type: 'bars' }>; la
         ))}
       </ul>
     </>
+  );
+}
+
+/** Ranked horizontal bars: name and value above each bar, so nothing depends on colour. */
+function HBars({ widget, label }: { widget: Extract<Widget, { type: 'hbars' }>; label: Label }) {
+  const top = Math.max(...widget.items.map((i) => i.value), 0) || 1;
+  const unit = widget.unit ?? '';
+  return (
+    <ul className={styles.hbars}>
+      {widget.items.map((item) => (
+        <li key={item.label} className={styles.hbar}>
+          <span className={styles.hbarHead}>
+            {item.tone && (
+              <Icon name={TONE_ICON[item.tone]} size={16} className={styles[item.tone]} aria-hidden="true" />
+            )}
+            <span className={styles.hbarName}>{label(item.label)}</span>
+            <b>
+              {item.value}
+              {unit}
+            </b>
+          </span>
+          <span className={styles.hbarTrack} aria-hidden="true">
+            <span
+              className={[styles.hbarFill, item.tone && styles[`fill_${item.tone}`]].filter(Boolean).join(' ')}
+              style={{ width: `${Math.max((item.value / top) * 100, item.value > 0 ? 2 : 0)}%` }}
+            />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -366,6 +444,7 @@ export function WidgetCard({
     <Card title={label(widget.title)} actions={actions ?? undefined} className={span}>
       {widget.type === 'bars' && <Bars widget={widget} label={label} />}
       {widget.type === 'donut' && <Donut widget={widget} label={label} />}
+      {widget.type === 'hbars' && <HBars widget={widget} label={label} />}
       {widget.type === 'alerts' && <AlertList items={widget.items} criticalWord={words.critical} />}
       {widget.type === 'actions' && <QuickActions actions={quickActions} label={label} />}
 

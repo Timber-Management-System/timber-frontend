@@ -32,6 +32,12 @@
   max-width: 240px;
 }
 
+/* A switch such as "All · Unread · Critical" keeps its own width (mark it data-fit="content"). */
+.inline > [data-fit='content'] {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

@@ -248,7 +248,7 @@ export function SuppliersPurchaseOrdersPage() {
                   <td>
                     <Badge tone={statusTone[order.status]}>{order.status}</Badge>
                   </td>
-                  <td>
+                  <td className={tableStyles.actions}>
                     <Button
                       variant="ghost"
                       size="sm"

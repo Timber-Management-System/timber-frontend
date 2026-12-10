@@ -415,7 +415,7 @@ export function ReconciliationWorkspace({
                   </th>
                   <td>{log.species}</td>
                   <td className={styles.mono}>{log.scannedAt ? formatTime(log.scannedAt, locale) : '-'}</td>
-                  <td>
+                  <td className={tableStyles.actions}>
                     <button
                       type="button"
                       disabled={!canEdit || togglingId === log.logId}

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { getStockLines } from '../api/stockApi';
-import { copy } from '../copy';
+import { useStockCopy } from '../copy';
 import { nextItemCode, validateNewStock, type AddStockErrors } from '../schemas/addStock';
 import { validateRelease, type ReleaseErrorKey } from '../schemas/release';
 import { validateReserve, type ReserveErrorKey } from '../schemas/reserve';
@@ -18,6 +18,7 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /** Stock lines for FR-30: add stock, edit (move a log forward a stage) and reserve. Backend integration: call the API in each action. */
 export function useStockLines() {
+  const copy = useStockCopy();
   const [items, setItems] = useState<StockItem[]>(getStockLines);
   const [notice, setNotice] = useState<string | null>(null);
 

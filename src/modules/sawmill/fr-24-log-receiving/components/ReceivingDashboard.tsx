@@ -184,7 +184,7 @@ export default function Dashboard() {
                       </Badge>
                     </td>
 
-                    <td>
+                    <td className={tableStyles.actions}>
                       <button
                         type="button"
                         className={`${styles['table-action']} ${styles.receiptAction}`}

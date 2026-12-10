@@ -191,7 +191,7 @@ export function StockValuationDetailsView({
                         {formatCurrency(batchValue)}
                       </td>
 
-                      <td>
+                      <td className={tableStyles.actions}>
                         <Button
                           variant="secondary"
                           onClick={() =>

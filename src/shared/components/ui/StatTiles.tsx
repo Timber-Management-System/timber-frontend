@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Icon, type IconName } from './Icon';
@@ -11,6 +12,7 @@ import styles from './StatTiles.module.css';
  * Optional parts, top to bottom: `subtitle` (under the label, e.g. "This month"), `value` with a
  * `unit` ("m³", "L", "h"), a `progress` bar (the shared Meter: quota or storage used) and a `hint`.
  * A tile with `onClick` filters the list below; `active` marks the filter in use (aria-pressed).
+ * A tile with `href` opens the page behind the number (dashboards).
  *
  *   <StatTiles label={t('ui.summary')} tiles={[
  *     { id: 'active', label: t('x.kpi.active'), value: 12 },
@@ -43,6 +45,8 @@ export interface StatTile {
   tone?: 'neutral' | 'ok' | 'warn' | 'crit';
   onClick?: () => void;
   active?: boolean;
+  /** Page that explains this number; the whole tile becomes a link. */
+  href?: string;
   /** Icon in the corner. Defaults to one that matches the tile's id / label (see iconFor). */
   icon?: IconName | false;
 }
@@ -81,7 +85,11 @@ export function StatTiles({ tiles, label }: { tiles: StatTile[]; label: string }
           .join(' ');
         return (
           <li key={tile.id}>
-            {tile.onClick ? (
+            {tile.href ? (
+              <Link href={tile.href} className={[className, styles.link].join(' ')}>
+                {body}
+              </Link>
+            ) : tile.onClick ? (
               <button type="button" className={className} onClick={tile.onClick} aria-pressed={Boolean(tile.active)}>
                 {body}
               </button>
