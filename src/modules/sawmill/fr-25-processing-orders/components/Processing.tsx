@@ -14,6 +14,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Stepper } from '@/shared/components/ui/Stepper';
 import { FormSection } from '@/shared/components/ui/FormSection';
 import { TextField } from '@/shared/components/ui/TextField';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import {
   availableLogs,
@@ -120,7 +121,7 @@ function Frame({
 }) {
   return (
     <main className={s.root}>
-<div className={s.body}>
+      <div className={s.body}>
         {children}
       </div>
     </main>
@@ -552,33 +553,38 @@ export function Dashboard() {
   return (
     <Frame>
       <PageHeader
-        breadcrumb={[{ label: "Production" }, { label: "Processing Orders" }]}
+        breadcrumb={[
+          { label: 'Production' },
+          { label: 'Processing Orders' },
+        ]}
         title="Processing Orders"
         description="Manage received timber through processing."
-        actions={<>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              setShowReset(true);
-              setMessage('');
-              setError('');
-            }}
-          >
-            Reset Demo
-          </Button>
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setShowReset(true);
+                setMessage('');
+                setError('');
+              }}
+            >
+              Reset Demo
+            </Button>
 
-          <Button
-            type="button"
-            variant="primary"
-            onClick={() => {
-              setMessage('');
-              setShowNew(true);
-            }}
-          >
-            New Order
-          </Button>
-        </>}
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => {
+                setMessage('');
+                setShowNew(true);
+              }}
+            >
+              New Order
+            </Button>
+          </>
+        }
       />
 
 
@@ -601,21 +607,43 @@ export function Dashboard() {
 
       {/* Statistics */}
 
-      <div className={s.stats}>
-        {statuses.map((status) => (
-          <div className={s.stat} key={status}>
-            {statusLabel(status)}
+      <section className={s.stats}>
+        <StatCard
+          title="Draft"
+          value={orders.filter(
+            (order) => order.status === 'Draft'
+          ).length}
+          icon={<span aria-hidden="true">▤</span>}
+          tone="neutral"
+        />
 
-            <strong>
-              {
-                orders.filter(
-                  (order) => order.status === status
-                ).length
-              }
-            </strong>
-          </div>
-        ))}
-      </div>
+        <StatCard
+          title="Not Started"
+          value={orders.filter(
+            (order) => order.status === 'Not Started'
+          ).length}
+          icon={<span aria-hidden="true">○</span>}
+          tone="info"
+        />
+
+        <StatCard
+          title="In Progress"
+          value={orders.filter(
+            (order) => order.status === 'In progress'
+          ).length}
+          icon={<span aria-hidden="true">◷</span>}
+          tone="warning"
+        />
+
+        <StatCard
+          title="Completed"
+          value={orders.filter(
+            (order) => order.status === 'Completed'
+          ).length}
+          icon={<span aria-hidden="true">✓</span>}
+          tone="success"
+        />
+      </section>
 
 
       {/* Orders Table */}
@@ -693,11 +721,24 @@ export function Dashboard() {
                   <td data-label="Actions">
                     <RowMenu
                       label={`Actions for ${order.id}`}
-                      items={[{
-                        label: order.status === 'Completed' ? 'View' : order.status === 'Draft' ? 'Edit' : 'Continue',
-                        icon: order.status === 'Completed' ? 'eye' : 'edit',
-                        onSelect: () => { setMessage(''); setSelectedOrder(order); },
-                      }]}
+                      items={[
+                        {
+                          label:
+                            order.status === 'Completed'
+                              ? 'View'
+                              : order.status === 'Draft'
+                                ? 'Edit'
+                                : 'Continue',
+                          icon:
+                            order.status === 'Completed'
+                              ? 'eye'
+                              : 'edit',
+                          onSelect: () => {
+                            setMessage('');
+                            setSelectedOrder(order);
+                          },
+                        },
+                      ]}
                     />
                   </td>
                 </tr>
@@ -1078,64 +1119,64 @@ function NewOrderDialog({
         closeLabel="Close"
         subheader={
           <Stepper
-              steps={steps}
-              current={step}
-              label="Processing order steps"
-              completedLabel="Completed"
-              onStepClick={(index) => {
-                setError('');
-                setStep(index);
-              }}
-            />
+            steps={steps}
+            current={step}
+            label="Processing order steps"
+            completedLabel="Completed"
+            onStepClick={(index) => {
+              setError('');
+              setStep(index);
+            }}
+          />
         }
         footerStart={
           <Button
-                type="button"
-                variant="ghost"
-                onClick={requestClose}
-              >
-                Cancel
-              </Button>
+            type="button"
+            variant="ghost"
+            onClick={requestClose}
+          >
+            Cancel
+          </Button>
         }
         footer={
           <>
-              {step > 0 && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    setError('');
-                    setStep(step - 1);
-                  }}
-                >
-                  Back
-                </Button>
-              )}
-
+            {step > 0 && (
               <Button
                 type="button"
                 variant="secondary"
-                onClick={saveDraft}
+                onClick={() => {
+                  setError('');
+                  setStep(step - 1);
+                }}
               >
-                Save as Draft
+                Back
               </Button>
+            )}
 
-              {step < 2 ? (
-                <Button
-                  type="button"
-                  onClick={nextStep}
-                >
-                  Continue
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  onClick={submit}
-                >
-                  Save Order
-                </Button>
-              )}
-            </>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={saveDraft}
+            >
+              Save as Draft
+            </Button>
+
+            {step < 2 ? (
+              <Button
+                type="button"
+                onClick={nextStep}
+              >
+                Continue
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={submit}
+              >
+                Save Order
+              </Button>
+            )}
+          </>
         }
       >
         <div className={`${s.root} ${s.dialogContent}`}>
@@ -1187,22 +1228,36 @@ function NewOrderDialog({
                 />
 
                 <SelectField
- label="Processing location"
- options={['Sawmill A / Line 1'].map(item => ({ value: item, label: item }))}
- value={location}
- onChange={(e) => { setLocation(e.target.value); setDirty(true); }}
- placeholder="Select location"
- required
- />
+                  label="Processing location"
+                  options={[
+                    {
+                      value: 'Sawmill A / Line 1',
+                      label: 'Sawmill A / Line 1',
+                    },
+                  ]}
+                  value={location}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    setDirty(true);
+                  }}
+                  placeholder="Select location"
+                  required
+                />
 
                 <SelectField
- label="Operator"
- options={['A. Perera', 'S. Fernando'].map(item => ({ value: item, label: item }))}
- value={operator}
- onChange={(e) => { setOperator(e.target.value); setDirty(true); }}
- placeholder="Select operator"
- required
- />
+                  label="Operator"
+                  options={[
+                    { value: 'A. Perera', label: 'A. Perera' },
+                    { value: 'S. Fernando', label: 'S. Fernando' },
+                  ]}
+                  value={operator}
+                  onChange={(e) => {
+                    setOperator(e.target.value);
+                    setDirty(true);
+                  }}
+                  placeholder="Select operator"
+                  required
+                />
               </div>
             </FormSection>
           )}
@@ -1778,59 +1833,59 @@ function ProcessingOrderDialog({
         closeLabel="Close"
         subheader={
           <Stepper
-              steps={steps}
-              current={step}
-              label="Processing order steps"
-              completedLabel="Completed"
-              onStepClick={changeStep}
-            />
+            steps={steps}
+            current={step}
+            label="Processing order steps"
+            completedLabel="Completed"
+            onStepClick={changeStep}
+          />
         }
         footerStart={
           <Button
-                type="button"
-                variant="ghost"
-                onClick={requestClose}
-              >
-                Close
-              </Button>
+            type="button"
+            variant="ghost"
+            onClick={requestClose}
+          >
+            Close
+          </Button>
         }
         footer={
           <>
-              {step > 0 && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => changeStep(step - 1)}
-                >
-                  Back
-                </Button>
-              )}
-
+            {step > 0 && (
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => persist(false)}
+                onClick={() => changeStep(step - 1)}
               >
-                Save Progress
+                Back
               </Button>
+            )}
 
-              {step < 2 ? (
-                <Button
-                  type="button"
-                  onClick={() => changeStep(step + 1)}
-                >
-                  Continue
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  disabled={!order.outputs.length}
-                  onClick={() => setShowComplete(true)}
-                >
-                  Complete Order
-                </Button>
-              )}
-            </>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => persist(false)}
+            >
+              Save Progress
+            </Button>
+
+            {step < 2 ? (
+              <Button
+                type="button"
+                onClick={() => changeStep(step + 1)}
+              >
+                Continue
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                disabled={!order.outputs.length}
+                onClick={() => setShowComplete(true)}
+              >
+                Complete Order
+              </Button>
+            )}
+          </>
         }
       >
         <div className={`${s.root} ${s.dialogContent}`}>
@@ -1918,11 +1973,16 @@ function ProcessingOrderDialog({
                     {kind === 'By-products' ? (
                       <>
                         <SelectField
- label="Product"
- options={byProducts.map(item => ({ value: item, label: capitalize(item) }))}
- value={by}
- onChange={(e) => { setBy(e.target.value); }}
- />
+                          label="Product"
+                          options={byProducts.map((item) => ({
+                            value: item,
+                            label: capitalize(item),
+                          }))}
+                          value={by}
+                          onChange={(e) => {
+                            setBy(e.target.value);
+                          }}
+                        />
 
                         <TextField
                           label="Volume (m³)"
@@ -1945,11 +2005,16 @@ function ProcessingOrderDialog({
                         />
 
                         <SelectField
- label="Grade"
- options={['A', 'B', 'C'].map(item => ({ value: item, label: item }))}
- value={grade}
- onChange={(e) => { setGrade(e.target.value); }}
- />
+                          label="Grade"
+                          options={['A', 'B', 'C'].map((item) => ({
+                            value: item,
+                            label: item,
+                          }))}
+                          value={grade}
+                          onChange={(e) => {
+                            setGrade(e.target.value);
+                          }}
+                        />
 
                         {[
                           {
@@ -2240,15 +2305,13 @@ function OrderDetailsDialog({
       onClose={onClose}
       closeLabel="Close"
       footer={
-        <>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onClose}
-          >
-            Close
-          </Button>
-        </>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onClose}
+        >
+          Close
+        </Button>
       }
     >
       <div className={`${s.root} ${s.dialogContent}`}>
