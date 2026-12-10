@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
-import { Icon } from '@/shared/components/ui/Icon';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 import { useAuditExport } from '../hooks/useAuditExport';
 import { useAuditLogs } from '../hooks/useAuditLogs';
@@ -29,9 +28,6 @@ export function AuditLogPage() {
     <section className={styles.view} aria-labelledby="audit-log-title">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <span className={styles.titleIcon} aria-hidden="true">
-            <Icon name="shield" />
-          </span>
           <div>
             <h1 id="audit-log-title" className={styles.title}>
               {t('auditLog.title')}
