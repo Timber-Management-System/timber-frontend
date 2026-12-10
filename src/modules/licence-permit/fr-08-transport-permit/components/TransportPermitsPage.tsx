@@ -9,6 +9,7 @@ import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { Icon } from '@/shared/components/ui/Icon';
 import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import { StatCard } from '@/shared/components/ui/StatCard';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
 import { formatDate } from '@/shared/lib/format';
@@ -290,6 +291,12 @@ export function TransportPermitsPage() {
     setMessage(`Exported ${filteredItems.length} transport permit records to Audit CSV.`);
   }
 
+  const activeCardSelected = statusFilter === 'ACTIVE';
+  const expiringCardSelected = statusFilter === 'EXPIRING_48H';
+  const volumeCardSelected =
+    statusFilter === 'ALL' && scopeFilter === 'ALL' && parentFilter === 'ALL';
+  const blockedCardSelected = statusFilter === 'BLOCKED_OR_EXPIRED';
+
   return (
     <div className={styles.page}>
       <PageHeader
@@ -323,109 +330,77 @@ export function TransportPermitsPage() {
       </div>
 
       <section className={styles.kpiGrid} aria-label="Transport permit summary statistics">
-        <button
-          type="button"
-          className={[
-            styles.kpiCard,
-            statusFilter === 'ACTIVE' && styles.kpiCardActive,
-          ]
-            .filter(Boolean)
-            .join(' ')}
+        <StatCard
+          title="Active Transport Permits"
+          value={metrics.activeCount}
+          icon={<Icon name="check" size={18} />}
+          tone="success"
+          subtitle={
+            <>
+              <span>Valid & Quota Checked</span>
+              <span>
+                {metrics.activePerTrip} Per Trip + {metrics.activePerConsignment} Per Consignment
+              </span>
+            </>
+          }
+          className={activeCardSelected ? styles.kpiActive : undefined}
           onClick={() => setStatusFilter((prev) => (prev === 'ACTIVE' ? 'ALL' : 'ACTIVE'))}
-        >
-          <div className={styles.kpiTop}>
-            <h2 className={styles.kpiTitle}>Active Transport Permits</h2>
-            <span className={[styles.kpiIcon, styles.kpiIconOk].join(' ')}>
-              <Icon name="check" size={18} />
-            </span>
-          </div>
-          <div className={styles.kpiMain}>
-            <span className={styles.kpiNumber}>{metrics.activeCount}</span>
-            <span className={styles.kpiTag}>Valid & Quota Checked</span>
-          </div>
-          <p className={styles.kpiFootnote}>
-            {metrics.activePerTrip} Per Trip + {metrics.activePerConsignment} Per Consignment
-          </p>
-        </button>
+        />
 
-        <button
-          type="button"
-          className={[
-            styles.kpiCard,
-            statusFilter === 'EXPIRING_48H' && styles.kpiCardActive,
-          ]
-            .filter(Boolean)
-            .join(' ')}
+        <StatCard
+          title="Expiring Within 48 Hours"
+          value={metrics.expiringWithin48h}
+          icon={<Icon name="clock" size={18} />}
+          tone="warning"
+          subtitle={
+            <>
+              <span>FR-07 Alert Active</span>
+              <span>48h threshold notification triggered</span>
+            </>
+          }
+          className={expiringCardSelected ? styles.kpiActive : undefined}
           onClick={() =>
             setStatusFilter((prev) => (prev === 'EXPIRING_48H' ? 'ALL' : 'EXPIRING_48H'))
           }
-        >
-          <div className={styles.kpiTop}>
-            <h2 className={styles.kpiTitle}>Expiring Within 48 Hours</h2>
-            <span className={[styles.kpiIcon, styles.kpiIconWarn].join(' ')}>
-              <Icon name="clock" size={18} />
-            </span>
-          </div>
-          <div className={styles.kpiMain}>
-            <span className={styles.kpiNumber}>{metrics.expiringWithin48h}</span>
-            <span className={styles.kpiTag}>FR-07 Alert Active</span>
-          </div>
-          <p className={styles.kpiFootnote}>48h threshold notification triggered</p>
-        </button>
+        />
 
-        <button
-          type="button"
-          className={[
-            styles.kpiCard,
-            statusFilter === 'ALL' && scopeFilter === 'ALL' && styles.kpiCardActive,
-          ]
-            .filter(Boolean)
-            .join(' ')}
+        <StatCard
+          title="Authorized Transit Volume"
+          value={metrics.authorizedVolume.toFixed(2)}
+          unit="m³"
+          icon={<Icon name="truck" size={18} />}
+          tone="neutral"
+          subtitle={
+            <>
+              <span>({metrics.authorizedLogs} QR Logs)</span>
+              <span>100% traced to parent permits</span>
+            </>
+          }
           onClick={() => {
             setScopeFilter('ALL');
             setParentFilter('ALL');
             setStatusFilter('ALL');
           }}
-        >
-          <div className={styles.kpiTop}>
-            <h2 className={styles.kpiTitle}>Authorized Transit Volume</h2>
-            <span className={[styles.kpiIcon, styles.kpiIconWood].join(' ')}>
-              <Icon name="truck" size={18} />
-            </span>
-          </div>
-          <div className={styles.kpiMain}>
-            <span className={styles.kpiNumber}>{metrics.authorizedVolume.toFixed(2)} m³</span>
-            <span className={styles.kpiTag}>({metrics.authorizedLogs} QR Logs)</span>
-          </div>
-          <p className={styles.kpiFootnote}>100% traced to parent permits</p>
-        </button>
+        />
 
-        <button
-          type="button"
-          className={[
-            styles.kpiCard,
-            statusFilter === 'BLOCKED_OR_EXPIRED' && styles.kpiCardActive,
-          ]
-            .filter(Boolean)
-            .join(' ')}
+        <StatCard
+          title="Blocked / Expired Permits"
+          value={metrics.blockedOrExpired}
+          icon={<Icon name="blocked" size={18} />}
+          tone="danger"
+          subtitle={
+            <>
+              <span>BR-06 Auto-Lock</span>
+              <span>Dispatch & trip start blocked</span>
+            </>
+          }
+          className={blockedCardSelected ? styles.kpiActive : undefined}
           onClick={() =>
             setStatusFilter((prev) =>
               prev === 'BLOCKED_OR_EXPIRED' ? 'ALL' : 'BLOCKED_OR_EXPIRED',
             )
           }
-        >
-          <div className={styles.kpiTop}>
-            <h2 className={styles.kpiTitle}>Blocked / Expired Permits</h2>
-            <span className={[styles.kpiIcon, styles.kpiIconCrit].join(' ')}>
-              <Icon name="blocked" size={18} />
-            </span>
-          </div>
-          <div className={styles.kpiMain}>
-            <span className={styles.kpiNumber}>{metrics.blockedOrExpired}</span>
-            <span className={styles.kpiTag}>BR-06 Auto-Lock</span>
-          </div>
-          <p className={styles.kpiFootnote}>Dispatch & trip start blocked</p>
-        </button>
+        />
       </section>
 
       <section className={styles.filterBar} aria-label="Filter transport permits">
