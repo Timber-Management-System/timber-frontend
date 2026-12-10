@@ -16,6 +16,8 @@ export interface Kpi {
   tone?: Tone;
   /** Page that explains this number. */
   href?: string;
+  /** A bar under the value, e.g. 2 of 5 devices synced. `label` is its English accessible name. */
+  progress?: { value: number; max: number; label: string; invert?: boolean };
 }
 
 /** A table cell: plain text, a status badge, or a link/button. */
@@ -32,8 +34,18 @@ export type Widget =
       series: { name: string; values: number[] }[];
       /** Suffix for values, e.g. "%" or " m³". */
       unit?: string;
+      viewAllHref?: string;
     }
-  | { type: 'donut'; title: string; span?: Span; slices: { label: string; value: number }[] }
+  | { type: 'donut'; title: string; span?: Span; slices: { label: string; value: number }[]; viewAllHref?: string }
+  /** Ranked bars with the name above each bar: few categories, or a status breakdown (`tone` adds its icon). */
+  | {
+      type: 'hbars';
+      title: string;
+      span?: Span;
+      items: { label: string; value: number; tone?: Tone }[];
+      unit?: string;
+      viewAllHref?: string;
+    }
   | {
       type: 'alerts';
       title: string;

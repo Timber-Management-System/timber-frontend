@@ -49,8 +49,15 @@ function withLiveUserCounts(dashboard: Dashboard): Dashboard {
   const users = readMockUsers();
   const active = users.filter((u) => u.status === 'ACTIVE').length;
   const locked = users.filter((u) => u.status === 'LOCKED').length;
+  const deactivated = users.filter((u) => u.status === 'DEACTIVATED').length;
+  const counts: Record<string, number> = { Active: active, Locked: locked, Deactivated: deactivated };
   return {
     ...dashboard,
+    widgets: dashboard.widgets.map((w) =>
+      w.type === 'hbars' && w.title === 'User accounts'
+        ? { ...w, items: w.items.map((i) => ({ ...i, value: counts[i.label] ?? i.value })) }
+        : w,
+    ),
     kpis: dashboard.kpis.map((k) => {
       if (k.label === 'Active users') return { ...k, value: String(active) };
       if (k.label === 'Locked accounts') return { ...k, value: String(locked), tone: locked ? 'warn' : 'ok' };
