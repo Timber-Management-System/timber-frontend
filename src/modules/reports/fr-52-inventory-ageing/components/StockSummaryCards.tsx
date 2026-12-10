@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
-import { StatCard, type StatCardTone } from '@/shared/components/ui/StatCard'; 
+import { StatCard, type StatCardTone } from '@/shared/components/ui/StatCard';
 import type { InventorySummary } from '../types';
 import styles from './StockSummaryCards.module.css';
 
