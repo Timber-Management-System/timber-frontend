@@ -22,7 +22,10 @@ const groups = [
         id: 'licence',
         label: 'Licence & Permit',
         icon: 'file' as const,
-        children: [{ id: 'licence.quota', label: 'Quota tracking', href: '/licence-permit/quota-tracking' }],
+        children: [
+          { id: 'licence.company', label: 'Company licences', href: '/licence-permit/company-licence' },
+          { id: 'licence.quota', label: 'Quota tracking', href: '/licence-permit/quota-tracking' },
+        ],
       },
       {
         id: 'reports',
@@ -39,8 +42,10 @@ test('breadcrumb trail comes from the menu', () => {
   assert.deepEqual(trailFor('/dashboard', groups, t, '/dashboard'), []);
   assert.deepEqual(trailFor('/licence-permit/quota-tracking', groups, t, '/dashboard'), [
     { label: 'Home', href: '/dashboard' },
-    { label: 'Licence & Permit' },
+    { label: 'Licence & Permit', href: '/licence-permit/company-licence' },
     { label: 'Quota tracking', href: '/licence-permit/quota-tracking' },
   ]);
+  // On the section's first page the section name is not a link to the same page.
+  assert.deepEqual(trailFor('/licence-permit/company-licence', groups, t, '/dashboard')[1], { label: 'Licence & Permit' });
   assert.deepEqual(trailFor('/reports', groups, t, '/dashboard'), [{ label: 'Home', href: '/dashboard' }, { label: 'Reports' }]);
 });

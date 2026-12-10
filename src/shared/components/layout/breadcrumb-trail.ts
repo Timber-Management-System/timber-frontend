@@ -9,7 +9,8 @@ const under = (pathname: string, href: string) => pathname === href || pathname.
 
 /**
  * Home / Section / Page for a path, from the sidebar menu (so labels match the menu and are
- * translated the same way). Deeper paths (a record under a page) link back to the page.
+ * translated the same way). Deeper paths (a record under a page) link back to the page. The section
+ * links to its first page (the one the menu opens first), unless that is the page being shown.
  * Returns [] on the home page itself.
  */
 export function trailFor(pathname: string, groups: NavGroup[], t: Translate, home: string): Crumb[] {
@@ -23,9 +24,12 @@ export function trailFor(pathname: string, groups: NavGroup[], t: Translate, hom
   for (const group of groups) {
     for (const item of group.items) {
       const itemLabel = t(`nav.${item.id}.label`, item.label);
+      const firstPage = item.children?.[0]?.href;
       if (item.href && item.href !== home) consider(item.href, [{ label: itemLabel, href: item.href }]);
       for (const child of item.children ?? []) {
-        consider(child.href, [{ label: itemLabel }, { label: t(`nav.${child.id}.label`, child.label), href: child.href }]);
+        const section: Crumb =
+          firstPage && firstPage !== pathname ? { label: itemLabel, href: firstPage } : { label: itemLabel };
+        consider(child.href, [section, { label: t(`nav.${child.id}.label`, child.label), href: child.href }]);
       }
     }
   }
