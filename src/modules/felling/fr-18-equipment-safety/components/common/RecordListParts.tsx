@@ -44,8 +44,11 @@ interface FilterBarProps {
   onSearch: (value: string) => void;
   shown: number;
   total: number;
-  /** True when any filter or the search is set, so "Clear filters" only shows when it does something. */
-  active: boolean;
+  /**
+   * Every filter value of the tab, search included. "Clear filters" shows only when one is set, and
+   * the "Filters (n)" button counts the ones other than the search.
+   */
+  filters: { search: string };
   onClear: () => void;
   /** The filter selects for this tab. */
   children: ReactNode;
@@ -58,15 +61,21 @@ export function RecordFilterBar({
   onSearch,
   shown,
   total,
-  active,
+  filters,
   onClear,
   children,
 }: FilterBarProps) {
   const t = useFr18T();
+  const values: Record<string, string> = { ...filters };
+  const set = Object.entries(values).filter(([key, value]) => key !== 'search' && value !== '').length;
   return (
     <FilterBar
       search={{ label: searchLabel, value: search, onChange: onSearch, placeholder: searchPlaceholder }}
-      onClear={active ? onClear : undefined}
+      // Every tab has three or more filters (passed as one component), so they fold behind
+      // "Filters" like on other pages instead of wrapping onto a second row.
+      collapsible
+      activeCount={set}
+      onClear={hasActiveFilters(values) ? onClear : undefined}
       clearLabel={t('common.clearFilters')}
       summary={t('common.showing', { shown, total })}
     >

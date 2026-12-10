@@ -89,10 +89,22 @@ button.tile:focus-visible {
   color: var(--crit-fg);
 }
 
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .label {
   color: var(--tt-text-secondary);
   font-size: var(--text-sm);
   font-weight: 600;
+}
+
+.subtitle {
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
 }
 
 .value {
@@ -102,6 +114,20 @@ button.tile:focus-visible {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.unit {
+  margin-left: 4px;
+  color: var(--tt-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* The tile's bar uses the shared Meter; the space above keeps it apart from the number. */
+.progress {
+  display: block;
+  margin-top: 4px;
 }
 
 .hint {

@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
+
 import styles from './DataTable.module.css';
 import { Pagination } from './Pagination';
 
@@ -27,9 +29,9 @@ import { Pagination } from './Pagination';
  *   - Pages of 10 rows with a pager ("Showing 11–20 of 57", rows per page). Pass `pageSize={false}`
  *     for short fixed tables (totals, line items on a document). The page goes back to 1 when the
  *     number of rows changes (e.g. after a filter).
- *   - Phones (WR-01): each row becomes its own card. Every value has its column heading above it, in
- *     two columns; the first cell (ID or name) spans the card. Add `tableStyles.full` to a cell that
- *     should span the card too (long names, notes).
+ *   - Phones (WR-01): pages of 5 rows, so the pager is close. Each row becomes its own card; every
+ *     value has its column heading above it, in two columns; the first cell (ID or name) spans the
+ *     card. Add `tableStyles.full` to a cell that should span the card too (long names, notes).
  *     `mobile="scroll"` keeps the sideways-scrolling table instead (wide numeric grids).
  *   - `empty`: shown in place of the table when there are no rows (use <EmptyState>).
  *
@@ -39,6 +41,10 @@ import { Pagination } from './Pagination';
  * row classes `.rowCrit` / `.rowWarn` (row needs attention).
  */
 export { styles as tableStyles };
+
+/** Phone card lists show a few rows, then the pager (a page of 10 cards is a long scroll). */
+const PHONE_PAGE_SIZE = 5;
+const PHONE_QUERY = '(max-width: 640px)';
 
 type Element = ReactElement<{ children?: ReactNode }>;
 
@@ -61,7 +67,11 @@ export function DataTable({
   children: ReactNode;
 }) {
   const tableRef = useRef<HTMLTableElement>(null);
-  const [pageSize, setPageSize] = useState(initialPageSize || 0);
+  const phoneCards = useMediaQuery(PHONE_QUERY) && mobile === 'cards';
+  // Until someone picks "Rows per page", phones use the shorter page.
+  const [chosenSize, setChosenSize] = useState<number | null>(null);
+  const defaultSize = initialPageSize || 0;
+  const pageSize = chosenSize ?? (phoneCards && defaultSize ? Math.min(defaultSize, PHONE_PAGE_SIZE) : defaultSize);
   const parts = Children.toArray(children).filter(isValidElement) as Element[];
   const body = parts.find((part) => part.type === 'tbody');
   const rows = body ? Children.toArray(body.props.children) : [];
@@ -97,7 +107,7 @@ export function DataTable({
           total={total}
           onPage={(next) => setPaging({ page: next, total })}
           onPageSize={(size) => {
-            setPageSize(size);
+            setChosenSize(size);
             setPaging({ page: 1, total });
           }}
           label={caption}

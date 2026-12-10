@@ -21,7 +21,6 @@ import {
 } from '../../types/safety-incident.types';
 import { filterSafetyIncidents, summariseSafetyIncidents } from '../../utils/filter-safety-incidents';
 import {
-  hasActiveFilters,
   RecordFilterBar,
   RecordListBody,
   type RecordTabHandle,
@@ -103,7 +102,7 @@ export function SafetyIncidentsTab({ user, ref }: { user: Fr18User; ref?: Ref<Re
         onSearch={(search) => setFilters({ ...filters, search })}
         shown={filtered.length}
         total={incidents.length}
-        active={hasActiveFilters({ ...filters })}
+        filters={filters}
         onClear={clearFilters}
       >
         <IncidentFilters filters={filters} sites={sites} onChange={setFilters} />

@@ -13,23 +13,22 @@
 }
 
 .search {
-  flex: 2 1 260px;
+  flex: 3 1 240px;
   min-width: 0;
 }
 
-/* Filters keep a dropdown's natural width (up to 240px); the search box takes the rest of the row. */
+/*
+ * The search and every filter share one row while they fit, and wrap together when they do not.
+ * The filters' wrapper takes no box of its own (it used to shrink beside the search and stack the
+ * dropdowns in a column). Filters keep a dropdown's width (150-240px); the search takes the rest.
+ */
 .inline {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-  min-width: 0;
+  display: contents;
 }
 
 .inline > * {
-  flex: 0 1 220px;
-  min-width: 160px;
+  flex: 1 1 160px;
+  min-width: 150px;
   max-width: 240px;
 }
 
