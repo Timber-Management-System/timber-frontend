@@ -9,6 +9,7 @@ import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatCard, type StatCardTone } from '@/shared/components/ui/StatCard'; // adjust path
 import { TextField } from '@/shared/components/ui/TextField';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { companyToday } from '@/shared/lib/dates';
@@ -26,6 +27,12 @@ import styles from './QuotaTracking.module.css';
 const PAGE_SIZE = 5;
 type SortKey = 'fellingDate' | 'volumeM3';
 type StatusFilter = 'ALL' | 'APPROVED' | 'BLOCKED';
+
+const TONE_MAP: Record<'ok' | 'warn' | 'crit', StatCardTone> = {
+  ok: 'success',
+  warn: 'warning',
+  crit: 'danger',
+};
 
 export function QuotaTrackingPage() {
   const locale = useLocale();
@@ -178,63 +185,48 @@ export function QuotaTrackingPage() {
             )}
 
             <section className={styles.kpiGrid} aria-label="Quota summary">
-              <div className={styles.kpi}>
-                <h2 className={styles.kpiLabel}>Total allocated quota</h2>
-                <div className={styles.kpiValue}>
-                  {formatM3(allocated, locale)}
-                  <small>m³</small>
-                </div>
-                <p className={styles.kpiNote}>Permit {permit.reference}</p>
-              </div>
-              <div className={styles.kpi}>
-                <h2 className={styles.kpiLabel}>Quota used</h2>
-                <div className={styles.kpiValue}>
-                  {formatM3(used, locale)}
-                  <small>m³</small>
-                </div>
-                <p className={styles.kpiNote}>
-                  {formatM3(percent, locale)}% utilised · {approvedCount} approved{' '}
-                  {approvedCount === 1 ? 'entry' : 'entries'}
-                </p>
-              </div>
-              <div
-                className={`${styles.kpi} ${tone === 'ok' ? styles.kpiOk : tone === 'warn' ? styles.kpiWarn : styles.kpiCrit}`}
-              >
-                <h2 className={styles.kpiLabel}>Remaining quota</h2>
-                <div className={styles.kpiValue}>
-                  {formatM3(remaining, locale)}
-                  <small>m³</small>
-                </div>
-                <div
-                  className={styles.bar}
-                  role="progressbar"
-                  aria-label="Quota utilisation"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.min(100, Math.round(percent))}
-                >
-                  <div
-                    className={`${styles.barFill} ${tone === 'ok' ? styles.fillOk : tone === 'warn' ? styles.fillWarn : styles.fillCrit}`}
-                    style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
-                  />
-                </div>
-                <div className={styles.barScale}>
-                  <span>0%</span>
-                  <span>{formatM3(percent, locale)}% used</span>
-                  <span>100%</span>
-                </div>
-              </div>
-              <div className={styles.kpi}>
-                <h2 className={styles.kpiLabel}>Permit</h2>
-                <div className={styles.kpiValue}>
-                  <span className={styles.mono}>{permit.reference}</span>
-                </div>
-                <p className={styles.kpiNote}>{permit.siteName}</p>
-                <p className={styles.kpiNote}>
-                  <Badge tone={expired ? 'crit' : 'ok'}>{expired ? 'Not active' : 'Active'}</Badge> Valid until{' '}
-                  {formatDate(permit.validUntil, locale)}
-                </p>
-              </div>
+              <StatCard
+                title="Total allocated quota"
+                value={formatM3(allocated, locale)}
+                unit="m³"
+                icon={<Icon name="box" size={18} />}
+                subtitle={`Permit ${permit.reference}`}
+                tone="neutral"
+              />
+
+              <StatCard
+                title="Quota used"
+                value={formatM3(used, locale)}
+                unit="m³"
+                icon={<Icon name="axe" size={18} />}
+                subtitle={`${formatM3(percent, locale)}% utilised · ${approvedCount} approved ${
+                  approvedCount === 1 ? 'entry' : 'entries'
+                }`}
+                tone="neutral"
+              />
+
+              <StatCard
+                title="Remaining quota"
+                value={formatM3(remaining, locale)}
+                unit="m³"
+                icon={<Icon name="shield" size={18} />}
+                subtitle={`${formatM3(percent, locale)}% used`}
+                tone={TONE_MAP[tone]}
+                progress={percent}
+              />
+
+              <StatCard
+                title="Permit"
+                value={<span className={styles.mono}>{permit.reference}</span>}
+                icon={<Icon name="file" size={18} />}
+                subtitle={
+                  <>
+                    {permit.siteName} · <Badge tone={expired ? 'crit' : 'ok'}>{expired ? 'Not active' : 'Active'}</Badge>{' '}
+                    Valid until {formatDate(permit.validUntil, locale)}
+                  </>
+                }
+                tone={expired ? 'danger' : 'success'}
+              />
             </section>
 
             <Card

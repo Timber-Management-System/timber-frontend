@@ -16,90 +16,11 @@
   min-width: 260px;
 }
 
+/* KPI cards: card styling comes from StatCard */
 .kpiGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-@media (min-width: 1100px) {
-  .kpiGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 20px;
-  min-width: 0;
-  border: 1.5px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  background: var(--tt-surface-card);
-  box-shadow: var(--shadow-card);
-}
-.kpiLabel {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--tt-text-muted);
-}
-.kpiValue {
-  font-family: var(--ff-heading, inherit);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--tt-text-primary);
-  line-height: 1.1;
-}
-.kpiValue small {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--tt-text-muted);
-  margin-left: 4px;
-}
-.kpiNote {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--tt-text-muted);
-  overflow-wrap: anywhere;
-}
-.kpiOk .kpiValue {
-  color: var(--ok-fg);
-}
-.kpiWarn .kpiValue {
-  color: var(--warn-fg);
-}
-.kpiCrit {
-  border-color: var(--crit-line);
-}
-.kpiCrit .kpiValue {
-  color: var(--crit-fg);
-}
-
-.bar {
-  height: 10px;
-  border-radius: var(--radius-full);
-  background: var(--tt-surface-track);
-  overflow: hidden;
-}
-.barFill {
-  height: 100%;
-  border-radius: inherit;
-  transition: width 0.3s ease;
-}
-.fillOk {
-  background: var(--tt-green-400);
-}
-.fillWarn {
-  background: var(--warn-solid);
-}
-.fillCrit {
-  background: var(--crit-solid);
-}
-.barScale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--tt-text-muted);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
 }
 
 .toolbar {
