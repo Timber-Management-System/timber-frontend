@@ -192,7 +192,10 @@ The project follows the same rules as `ci.yml`.
 **Public repo**
 
 - Anyone signed in to GitHub can download a public repo's workflow artifacts.
-- So only the built site, which is public once deployed, is passed between jobs. `.env` files and tokens never are.
+- So only the built site, which is public once deployed, is passed between jobs. Tokens never are.
+- The built site includes the files its server functions read from `node_modules` and `.next`. Vercel's build does not copy these into `.vercel/output`, and `vercel deploy --prebuilt` uploads them from the working folder. The build job packs exactly the files listed in each function's `.vc-config.json` (`filePathMap`).
+- The only `.env` file that can travel with them is `.env.production.local`. The build job writes it from the `NEXT_PUBLIC_*` repository variables, which end up in the browser anyway, so it never holds a secret.
+- If a deploy fails, the job shows Vercel's error as an annotation. You can read the reason on the run page without the job log.
 
 **Avoiding double deploys**
 

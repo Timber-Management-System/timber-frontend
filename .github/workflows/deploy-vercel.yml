@@ -119,9 +119,34 @@ jobs:
       - name: Build (vercel build --prod)
         run: vercel build --prod --yes
 
-      # tar keeps the symlinks inside .vercel/output. Only the built site is packed.
+      # tar keeps the symlinks inside .vercel/output. The server functions do not copy the
+      # npm packages they use: each .vc-config.json has a filePathMap that points at files in
+      # node_modules (and .next). `vercel deploy --prebuilt` uploads those from the working folder,
+      # and the deploy job has no checkout, so those files are packed too - only the ones listed.
       - name: Pack the built site
-        run: tar -czf "$RUNNER_TEMP/vercel-output.tgz" .vercel/output
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const files = new Set();
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const p = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(p);
+                else if (entry.name === ".vc-config.json") {
+                  const config = JSON.parse(fs.readFileSync(p, "utf8"));
+                  for (const file of Object.values(config.filePathMap || {})) files.add(file);
+                }
+              }
+            };
+            if (fs.existsSync(".vercel/output/functions")) walk(".vercel/output/functions");
+            const outside = [...files].filter((f) => !f.startsWith(".vercel/output/"));
+            const bad = outside.filter((f) => path.isAbsolute(f) || f.split("/").includes("..") || !fs.existsSync(f));
+            if (bad.length) { console.error("::error::Function files outside the project or missing: " + bad.slice(0, 5).join(", ")); process.exit(1); }
+            fs.writeFileSync(path.join(process.env.RUNNER_TEMP, "vercel-files.txt"), [".vercel/output", ...outside.sort()].join("\n") + "\n");
+            console.log(outside.length + " files outside .vercel/output are used by the functions and packed with it.");
+          '
+          tar -czf "$RUNNER_TEMP/vercel-output.tgz" -T "$RUNNER_TEMP/vercel-files.txt"
 
       - name: Upload the built site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -181,7 +206,13 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           COMMIT: ${{ github.sha }}
         run: |
-          url="$(vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN")"
+          # Vercel's error goes into an annotation too, so it can be read without the job log.
+          if ! url="$(vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN" 2> "$RUNNER_TEMP/deploy-errors.txt")"; then
+            cat "$RUNNER_TEMP/deploy-errors.txt" >&2
+            reason="$(grep -A1 '^Error' "$RUNNER_TEMP/deploy-errors.txt" | head -n 4 | tr '\n' ' ' | cut -c1-500)"
+            echo "::error title=Vercel deploy failed::${reason:-See the step log.}"
+            exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           {
             echo "### Deployed to production"
