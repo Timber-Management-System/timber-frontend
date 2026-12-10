@@ -1,4 +1,6 @@
+
 /* FR-20 Trips list (S-05.1). Design tokens only, no hex colours. */
+
 .page {
   padding: 24px 28px 40px;
 }
@@ -17,35 +19,12 @@
   font-size: var(--text-xs);
 }
 
+/* Shared StatCard grid */
 .kpiGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 20px;
-}
-
-.kpiCard {
-  padding: 16px 18px;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  background: var(--tt-surface-card);
-  box-shadow: var(--shadow-card);
-}
-
-.kpiLabel {
-  margin-bottom: 8px;
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.kpiValue {
-  color: var(--tt-text-primary);
-  font-family: var(--font-heading);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
 }
 
 .filters {
@@ -137,5 +116,11 @@
 
   .filters {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
   }
 }

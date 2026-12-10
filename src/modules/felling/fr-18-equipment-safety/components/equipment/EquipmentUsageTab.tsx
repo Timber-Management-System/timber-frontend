@@ -1,3 +1,4 @@
+
 'use client';
 
 /**
@@ -5,6 +6,9 @@
  * What each role can do comes from permissions/fr18-permissions.ts (proposal §12).
  */
 import { useMemo, useState } from 'react';
+
+import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import { useEquipmentUsage } from '../../hooks/useEquipmentUsage';
 import { useWorkflowDialogs } from '../../hooks/useWorkflowDialogs';
@@ -19,7 +23,6 @@ import {
   RecordListBody,
   RecordToolbar,
   siteOptions,
-  SummaryCard,
   SummaryCards,
   tabStyles as styles,
 } from '../common/RecordListParts';
@@ -45,19 +48,32 @@ export function EquipmentUsageTab({ user }: { user: Fr18User }) {
   return (
     <div className={styles.tab}>
       <SummaryCards label={t('page.tabs.equipment')}>
-        <SummaryCard icon="axe" label={t('equipment.summary.hours')} value={formatNumber(summary.hours)} />
-        <SummaryCard icon="chart" label={t('equipment.summary.fuel')} value={formatNumber(summary.fuel, 1)} />
-        <SummaryCard
-          icon="clipboard"
-          label={t('equipment.summary.pending')}
-          value={String(summary.pending)}
-          tone="warn"
+        <StatCard
+          title={t('equipment.summary.hours')}
+          value={formatNumber(summary.hours)}
+          icon={<Icon name="axe" />}
+          tone="neutral"
         />
-        <SummaryCard
-          icon="warning"
-          label={t('equipment.summary.breakdowns')}
+
+        <StatCard
+          title={t('equipment.summary.fuel')}
+          value={formatNumber(summary.fuel, 1)}
+          icon={<Icon name="chart" />}
+          tone="info"
+        />
+
+        <StatCard
+          title={t('equipment.summary.pending')}
+          value={String(summary.pending)}
+          icon={<Icon name="clipboard" />}
+          tone="warning"
+        />
+
+        <StatCard
+          title={t('equipment.summary.breakdowns')}
           value={String(summary.breakdowns)}
-          tone={summary.breakdowns > 0 ? 'crit' : undefined}
+          icon={<Icon name="warning" />}
+          tone={summary.breakdowns > 0 ? 'danger' : 'neutral'}
         />
       </SummaryCards>
 
@@ -127,7 +143,11 @@ export function EquipmentUsageTab({ user }: { user: Fr18User }) {
         onClose={dialogs.closeView}
       />
 
-      <WorkflowConfirmDialog confirm={dialogs.confirm} onConfirm={dialogs.runConfirm} onClose={dialogs.closeConfirm} />
+      <WorkflowConfirmDialog
+        confirm={dialogs.confirm}
+        onConfirm={dialogs.runConfirm}
+        onClose={dialogs.closeConfirm}
+      />
     </div>
   );
 }
