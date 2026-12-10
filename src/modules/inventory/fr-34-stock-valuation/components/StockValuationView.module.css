@@ -1,4 +1,3 @@
-
 /* ==============================
    MAIN PAGE
 ============================== */
@@ -8,7 +7,6 @@
   flex-direction: column;
   gap: 24px;
   min-width: 0;
-  /* Each page brings its own spacing; the app shell has none (same as the other modules). */
   padding: 24px 28px 36px;
 }
 
@@ -22,82 +20,6 @@
   align-items: stretch;
   gap: 20px;
   margin: 0;
-}
-
-.summaryContent {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-}
-
-/* KPI Card Hover Effect */
-
-.summary > * {
-  transition:
-    transform 200ms ease,
-    box-shadow 200ms ease,
-    border-color 200ms ease;
-}
-
-.summary > *:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 6px 18px var(--tt-border);
-}
-
-.kpiHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 38px;
-}
-
-.kpiTitle {
-  margin: 0;
-  color: var(--tt-text-primary);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.kpiIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border: 1px solid var(--tt-border);
-  border-radius: var(--radius-control);
-  background: var(--tt-surface-muted);
-  color: var(--tt-text-secondary);
-}
-
-.kpiValue {
-  display: flex;
-  align-items: center;
-  min-height: 34px;
-  max-width: 100%;
-  margin: 0;
-  color: var(--tt-text-primary);
-  font-size: clamp(19px, 1.7vw, 25px);
-  font-weight: 700;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-.kpiDescription {
-  margin: 0;
-  min-height: 36px;
-  color: var(--tt-text-secondary);
-  font-size: 12px;
-  line-height: 1.6;
 }
 
 /* ==============================
@@ -224,8 +146,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
-
-/* Selected Badge - Option B Green Status */
 
 .methodOptionStatusActive {
   border-color: var(--ok-fg);
@@ -510,10 +430,6 @@
   .summary {
     grid-template-columns: 1fr;
     gap: 14px;
-  }
-
-  .kpiValue {
-    font-size: 22px;
   }
 
   .resultInfo {

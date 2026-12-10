@@ -1,13 +1,13 @@
+'use client';
 
-"use client";
+import { useMemo, useState } from 'react';
+import styles from './StockValuationView.module.css';
 
-import { useMemo, useState } from "react";
-import styles from "./StockValuationView.module.css";
-
-import { PageHeader } from "@/shared/components/layout/PageHeader";
-import { Card } from "@/shared/components/ui/Card";
-import { Button } from "@/shared/components/ui/Button";
-import { Icon } from "@/shared/components/ui/Icon";
+import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { Card } from '@/shared/components/ui/Card';
+import { Button } from '@/shared/components/ui/Button';
+import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import {
   stockValuationData,
@@ -15,25 +15,24 @@ import {
   totalStockVolume,
   totalStockValue,
   weightedAverageCost,
-} from "../stockValuationData";
+} from '../stockValuationData';
 
 import {
   ValuationMethodView,
   type ValuationMethod,
-} from "./ValuationMethodView";
+} from './ValuationMethodView';
 
-import { StockValuationDetailsView } from "./StockValuationDetailsView";
+import { StockValuationDetailsView } from './StockValuationDetailsView';
 
-type Screen = "overview" | "method-details" | "details";
+type Screen = 'overview' | 'method-details' | 'details';
 
 export function StockValuationView() {
-  const [activeScreen, setActiveScreen] =
-    useState<Screen>("overview");
+  const [activeScreen, setActiveScreen] = useState<Screen>('overview');
 
   const [selectedMethod, setSelectedMethod] =
-    useState<ValuationMethod>("FIFO");
+    useState<ValuationMethod>('FIFO');
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
 
   const totalBatches = stockValuationData.length;
 
@@ -49,12 +48,12 @@ export function StockValuationView() {
   }, [search]);
 
   const resetOverview = () => {
-    setActiveScreen("overview");
+    setActiveScreen('overview');
   };
 
   return (
     <main className={styles.page}>
-      {activeScreen === "overview" && (
+      {activeScreen === 'overview' && (
         <>
           <PageHeader
             title="Stock Valuation Overview"
@@ -66,93 +65,38 @@ export function StockValuationView() {
             className={styles.summary}
             aria-label="Stock valuation summary"
           >
-            <Card>
-              <div className={styles.summaryContent}>
-                <div className={styles.kpiHeader}>
-                  <h3 className={styles.kpiTitle}>
-                    Total Stock Value
-                  </h3>
+            <StatCard
+              title="Total Stock Value"
+              value={formatCurrency(totalStockValue)}
+              icon={<span aria-hidden="true">¤</span>}
+              subtitle="Total value of timber inventory"
+              tone="neutral"
+            />
 
-                  <span className={styles.kpiIcon}>
-                    <Icon name="wallet" />
-                  </span>
-                </div>
+            <StatCard
+              title="Total Stock Volume"
+              value={totalStockVolume.toFixed(1)}
+              unit="m³"
+              icon={<span aria-hidden="true">◫</span>}
+              subtitle="Combined volume across all stock batches"
+              tone="info"
+            />
 
-                <h2 className={styles.kpiValue}>
-                  {formatCurrency(totalStockValue)}
-                </h2>
+            <StatCard
+              title="Total Batches"
+              value={totalBatches}
+              icon={<span aria-hidden="true">▤</span>}
+              subtitle="Total timber stock batches"
+              tone="success"
+            />
 
-                <p className={styles.kpiDescription}>
-                  Total value of timber inventory
-                </p>
-              </div>
-            </Card>
-
-            <Card>
-              <div className={styles.summaryContent}>
-                <div className={styles.kpiHeader}>
-                  <h3 className={styles.kpiTitle}>
-                    Total Stock Volume
-                  </h3>
-
-                  <span className={styles.kpiIcon}>
-                    <Icon name="box" />
-                  </span>
-                </div>
-
-                <h2 className={styles.kpiValue}>
-                  {totalStockVolume.toFixed(1)} m³
-                </h2>
-
-                <p className={styles.kpiDescription}>
-                  Combined volume across all stock batches
-                </p>
-              </div>
-            </Card>
-
-            <Card>
-              <div className={styles.summaryContent}>
-                <div className={styles.kpiHeader}>
-                  <h3 className={styles.kpiTitle}>
-                    Total Batches
-                  </h3>
-
-                  <span className={styles.kpiIcon}>
-                    <Icon name="tree" />
-                  </span>
-                </div>
-
-                <h2 className={styles.kpiValue}>
-                  {totalBatches}
-                </h2>
-
-                <p className={styles.kpiDescription}>
-                  Total timber stock batches
-                </p>
-              </div>
-            </Card>
-
-            <Card>
-              <div className={styles.summaryContent}>
-                <div className={styles.kpiHeader}>
-                  <h3 className={styles.kpiTitle}>
-                    Weighted Average Cost
-                  </h3>
-
-                  <span className={styles.kpiIcon}>
-                    <Icon name="chart" />
-                  </span>
-                </div>
-
-                <h2 className={styles.kpiValue}>
-                  {formatCurrency(weightedAverageCost)}
-                </h2>
-
-                <p className={styles.kpiDescription}>
-                  Weighted average cost per cubic metre
-                </p>
-              </div>
-            </Card>
+            <StatCard
+              title="Weighted Average Cost"
+              value={formatCurrency(weightedAverageCost)}
+              icon={<span aria-hidden="true">≈</span>}
+              subtitle="Weighted average cost per cubic metre"
+              tone="neutral"
+            />
           </section>
 
           {/* Valuation Method Selection */}
@@ -169,13 +113,13 @@ export function StockValuationView() {
                 {/* FIFO */}
                 <button
                   type="button"
-                  aria-pressed={selectedMethod === "FIFO"}
+                  aria-pressed={selectedMethod === 'FIFO'}
                   className={`${styles.methodOption} ${
-                    selectedMethod === "FIFO"
+                    selectedMethod === 'FIFO'
                       ? styles.methodOptionActive
-                      : ""
+                      : ''
                   }`}
-                  onClick={() => setSelectedMethod("FIFO")}
+                  onClick={() => setSelectedMethod('FIFO')}
                 >
                   <span className={styles.methodOptionIcon}>
                     1st
@@ -188,18 +132,18 @@ export function StockValuationView() {
 
                   <span
                     className={`${styles.methodOptionStatus} ${
-                      selectedMethod === "FIFO"
+                      selectedMethod === 'FIFO'
                         ? styles.methodOptionStatusActive
-                        : ""
+                        : ''
                     }`}
                   >
-                    {selectedMethod === "FIFO" ? (
+                    {selectedMethod === 'FIFO' ? (
                       <>
                         <span aria-hidden="true">✓</span>
                         <span>Selected</span>
                       </>
                     ) : (
-                      "Select"
+                      'Select'
                     )}
                   </span>
                 </button>
@@ -207,16 +151,14 @@ export function StockValuationView() {
                 {/* Weighted Average */}
                 <button
                   type="button"
-                  aria-pressed={
-                    selectedMethod === "WEIGHTED_AVERAGE"
-                  }
+                  aria-pressed={selectedMethod === 'WEIGHTED_AVERAGE'}
                   className={`${styles.methodOption} ${
-                    selectedMethod === "WEIGHTED_AVERAGE"
+                    selectedMethod === 'WEIGHTED_AVERAGE'
                       ? styles.methodOptionActive
-                      : ""
+                      : ''
                   }`}
                   onClick={() =>
-                    setSelectedMethod("WEIGHTED_AVERAGE")
+                    setSelectedMethod('WEIGHTED_AVERAGE')
                   }
                 >
                   <span className={styles.methodOptionIcon}>
@@ -230,18 +172,18 @@ export function StockValuationView() {
 
                   <span
                     className={`${styles.methodOptionStatus} ${
-                      selectedMethod === "WEIGHTED_AVERAGE"
+                      selectedMethod === 'WEIGHTED_AVERAGE'
                         ? styles.methodOptionStatusActive
-                        : ""
+                        : ''
                     }`}
                   >
-                    {selectedMethod === "WEIGHTED_AVERAGE" ? (
+                    {selectedMethod === 'WEIGHTED_AVERAGE' ? (
                       <>
                         <span aria-hidden="true">✓</span>
                         <span>Selected</span>
                       </>
                     ) : (
-                      "Select"
+                      'Select'
                     )}
                   </span>
                 </button>
@@ -253,10 +195,10 @@ export function StockValuationView() {
                   <Button
                     variant="primary"
                     onClick={() =>
-                      setActiveScreen("method-details")
+                      setActiveScreen('method-details')
                     }
                   >
-                    View Method Details{" "}
+                    View Method Details{' '}
                     <span className={styles.buttonArrow}>
                       →
                     </span>
@@ -274,9 +216,9 @@ export function StockValuationView() {
               <div className={styles.recordsAction}>
                 <Button
                   variant="primary"
-                  onClick={() => setActiveScreen("details")}
+                  onClick={() => setActiveScreen('details')}
                 >
-                  View Valuation Details{" "}
+                  View Valuation Details{' '}
                   <span className={styles.buttonArrow}>
                     →
                   </span>
@@ -303,7 +245,7 @@ export function StockValuationView() {
                 <button
                   type="button"
                   className={styles.clearSearch}
-                  onClick={() => setSearch("")}
+                  onClick={() => setSearch('')}
                 >
                   Clear Search
                 </button>
@@ -312,7 +254,7 @@ export function StockValuationView() {
 
             <div className={styles.resultInfo}>
               <span>
-                Showing <strong>{filteredStock.length}</strong> of{" "}
+                Showing <strong>{filteredStock.length}</strong> of{' '}
                 <strong>{totalBatches}</strong> batches
               </span>
             </div>
@@ -387,7 +329,7 @@ export function StockValuationView() {
                         <button
                           type="button"
                           className={styles.clearSearch}
-                          onClick={() => setSearch("")}
+                          onClick={() => setSearch('')}
                         >
                           Clear Search
                         </button>
@@ -402,7 +344,7 @@ export function StockValuationView() {
       )}
 
       {/* Valuation Method Details */}
-      {activeScreen === "method-details" && (
+      {activeScreen === 'method-details' && (
         <ValuationMethodView
           selectedMethod={selectedMethod}
           onBack={resetOverview}
@@ -410,7 +352,7 @@ export function StockValuationView() {
       )}
 
       {/* Stock Valuation Details */}
-      {activeScreen === "details" && (
+      {activeScreen === 'details' && (
         <StockValuationDetailsView
           selectedMethod={selectedMethod}
           onBack={resetOverview}
