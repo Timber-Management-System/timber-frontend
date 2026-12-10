@@ -1,3 +1,4 @@
+
 'use client';
 
 /**
@@ -9,6 +10,7 @@
 import { useMemo, useState } from 'react';
 
 import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import { useSafetyIncidents } from '../../hooks/useSafetyIncidents';
 import { t } from '../../i18n/t';
@@ -25,7 +27,6 @@ import {
   RecordListBody,
   RecordToolbar,
   siteOptions,
-  SummaryCard,
   SummaryCards,
   tabStyles as styles,
 } from '../common/RecordListParts';
@@ -41,6 +42,7 @@ export function SafetyIncidentsTab({ user }: { user: Fr18User }) {
 
   const [filters, setFilters] = useState<Filters>(EMPTY_INCIDENT_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
+
   // The form is remounted (session key) on every open so it always starts fresh.
   const [form, setForm] = useState<{ open: boolean; incident: SafetyIncident | null; session: number }>({
     open: false,
@@ -75,20 +77,33 @@ export function SafetyIncidentsTab({ user }: { user: Fr18User }) {
   return (
     <div className={styles.tab}>
       <SummaryCards label={t('page.tabs.incidents')}>
-        <SummaryCard
-          icon="warning"
-          label={t('incidents.summary.open')}
+        <StatCard
+          title={t('incidents.summary.open')}
           value={String(summary.open)}
-          tone={summary.open > 0 ? 'warn' : undefined}
+          icon={<Icon name="warning" />}
+          tone={summary.open > 0 ? 'warning' : 'neutral'}
         />
-        <SummaryCard
-          icon="blocked"
-          label={t('incidents.summary.seriousOpen')}
+
+        <StatCard
+          title={t('incidents.summary.seriousOpen')}
           value={String(summary.seriousOpen)}
-          tone={summary.seriousOpen > 0 ? 'crit' : undefined}
+          icon={<Icon name="blocked" />}
+          tone={summary.seriousOpen > 0 ? 'danger' : 'neutral'}
         />
-        <SummaryCard icon="user" label={t('incidents.summary.injuries')} value={String(summary.injuries)} />
-        <SummaryCard icon="shield" label={t('incidents.summary.nearMisses')} value={String(summary.nearMisses)} />
+
+        <StatCard
+          title={t('incidents.summary.injuries')}
+          value={String(summary.injuries)}
+          icon={<Icon name="user" />}
+          tone="neutral"
+        />
+
+        <StatCard
+          title={t('incidents.summary.nearMisses')}
+          value={String(summary.nearMisses)}
+          icon={<Icon name="shield" />}
+          tone="neutral"
+        />
       </SummaryCards>
 
       <div className={styles.card}>
@@ -134,7 +149,12 @@ export function SafetyIncidentsTab({ user }: { user: Fr18User }) {
           noMatchText={t('incidents.noMatchText')}
           onClearFilters={clearFilters}
         >
-          <IncidentsTable incidents={filtered} role={user.role} onView={(i) => setViewingId(i.id)} onEdit={openForm} />
+          <IncidentsTable
+            incidents={filtered}
+            role={user.role}
+            onView={(i) => setViewingId(i.id)}
+            onEdit={openForm}
+          />
         </RecordListBody>
       </div>
 

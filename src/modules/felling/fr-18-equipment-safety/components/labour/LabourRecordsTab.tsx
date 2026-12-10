@@ -1,3 +1,4 @@
+
 'use client';
 
 /**
@@ -7,6 +8,7 @@
 import { useMemo, useState } from 'react';
 
 import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import { useLabourRecords } from '../../hooks/useLabourRecords';
 import { useWorkflowDialogs } from '../../hooks/useWorkflowDialogs';
@@ -21,7 +23,6 @@ import {
   RecordListBody,
   RecordToolbar,
   siteOptions,
-  SummaryCard,
   SummaryCards,
   tabStyles as styles,
 } from '../common/RecordListParts';
@@ -47,10 +48,33 @@ export function LabourRecordsTab({ user }: { user: Fr18User }) {
   return (
     <div className={styles.tab}>
       <SummaryCards label={t('page.tabs.labour')}>
-        <SummaryCard icon="user" label={t('labour.summary.workers')} value={String(summary.workers)} />
-        <SummaryCard icon="calendar" label={t('labour.summary.hours')} value={formatNumber(summary.hours)} />
-        <SummaryCard icon="chart" label={t('labour.summary.overtime')} value={formatNumber(summary.overtime)} />
-        <SummaryCard icon="clipboard" label={t('labour.summary.pending')} value={String(summary.pending)} tone="warn" />
+        <StatCard
+          title={t('labour.summary.workers')}
+          value={String(summary.workers)}
+          icon={<Icon name="user" />}
+          tone="neutral"
+        />
+
+        <StatCard
+          title={t('labour.summary.hours')}
+          value={formatNumber(summary.hours)}
+          icon={<Icon name="calendar" />}
+          tone="neutral"
+        />
+
+        <StatCard
+          title={t('labour.summary.overtime')}
+          value={formatNumber(summary.overtime)}
+          icon={<Icon name="chart" />}
+          tone="info"
+        />
+
+        <StatCard
+          title={t('labour.summary.pending')}
+          value={String(summary.pending)}
+          icon={<Icon name="clipboard" />}
+          tone="warning"
+        />
       </SummaryCards>
 
       <div className={styles.card}>
@@ -95,7 +119,12 @@ export function LabourRecordsTab({ user }: { user: Fr18User }) {
           noMatchText={t('labour.noMatchText')}
           onClearFilters={clearFilters}
         >
-          <LabourRecordsTable records={filtered} role={user.role} onView={dialogs.openView} onEdit={dialogs.openForm} />
+          <LabourRecordsTable
+            records={filtered}
+            role={user.role}
+            onView={dialogs.openView}
+            onEdit={dialogs.openForm}
+          />
         </RecordListBody>
       </div>
 
@@ -120,7 +149,11 @@ export function LabourRecordsTab({ user }: { user: Fr18User }) {
         onClose={dialogs.closeView}
       />
 
-      <WorkflowConfirmDialog confirm={dialogs.confirm} onConfirm={dialogs.runConfirm} onClose={dialogs.closeConfirm} />
+      <WorkflowConfirmDialog
+        confirm={dialogs.confirm}
+        onConfirm={dialogs.runConfirm}
+        onClose={dialogs.closeConfirm}
+      />
     </div>
   );
 }
