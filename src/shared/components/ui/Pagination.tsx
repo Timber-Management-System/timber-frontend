@@ -8,6 +8,9 @@ import { PAGE_SIZES, pageButtons, pageRange } from './pagination-math';
 
 export { PAGE_SIZES, pageButtons, pageRange };
 
+/** The standard sizes, plus the current one when it is not among them (5 on phones). */
+const sizeOptions = (current: number) => [...new Set([current, ...PAGE_SIZES])].sort((a, b) => a - b);
+
 /**
  * Pager under a list: "Showing 11–20 of 57", rows per page, previous / page numbers / next.
  * DataTable adds it on its own; use it directly only for card grids and other non-table lists.
@@ -42,7 +45,7 @@ export function Pagination({
           <label className={styles.size}>
             <span>{t('ui.rowsPerPage')}</span>
             <select value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))}>
-              {PAGE_SIZES.map((size) => (
+              {sizeOptions(pageSize).map((size) => (
                 <option key={size} value={size}>
                   {size}
                 </option>

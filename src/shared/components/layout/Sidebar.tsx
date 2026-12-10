@@ -2,18 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent,
-} from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 import styles from './Sidebar.module.css';
 
@@ -89,23 +81,6 @@ const RAIL_QUERY = '(max-width: 760px)';
 
 const fallbackOnly: Translate = (_key, fallback) => fallback;
 const cx = (...names: Array<string | false | null | undefined>) => names.filter(Boolean).join(' ');
-
-/** True while the media query matches. On the server it is always false (desktop layout). */
-function useMediaQuery(query: string): boolean {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      const mq = window.matchMedia(query);
-      mq.addEventListener('change', onChange);
-      return () => mq.removeEventListener('change', onChange);
-    },
-    [query],
-  );
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
 
 /** The longest href that matches the current path wins, so /reports/permits beats /reports. */
 function findActive(groups: NavGroup[], pathname: string) {
