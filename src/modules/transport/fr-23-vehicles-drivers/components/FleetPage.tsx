@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
@@ -423,58 +424,46 @@ export function FleetPage() {
 
       {/* 4 KPI Summary Cards */}
       <section className={styles.kpiGrid} aria-label={t('fr23.title')}>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHead}>
-            <span className={styles.kpiLabel}>{t('fr23.kpi.totalVehicles')}</span>
-            <Icon name="truck" size={18} className={styles.kpiIcon} />
-          </div>
-          <div className={styles.kpiValue}>{kpis.totalVehicles}</div>
-          <p className={styles.kpiSub}>
-            {t('fr23.kpi.totalVehiclesSub', {
-              active: kpis.activeVehicles,
-              workshop: kpis.workshopVehicles,
-            })}
-          </p>
-        </div>
+        <StatCard
+          title={t('fr23.kpi.totalVehicles')}
+          value={kpis.totalVehicles}
+          icon={<Icon name="truck" size={18} />}
+          subtitle={t('fr23.kpi.totalVehiclesSub', {
+            active: kpis.activeVehicles,
+            workshop: kpis.workshopVehicles,
+          })}
+          tone="neutral"
+        />
 
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHead}>
-            <span className={styles.kpiLabel}>{t('fr23.kpi.registeredDrivers')}</span>
-            <Icon name="users" size={18} className={styles.kpiIcon} />
-          </div>
-          <div className={styles.kpiValue}>{kpis.totalDrivers}</div>
-          <p className={styles.kpiSub}>
-            {t('fr23.kpi.registeredDriversSub', {
-              onDuty: kpis.onDutyDrivers,
-              standby: kpis.totalDrivers - kpis.onDutyDrivers,
-            })}
-          </p>
-        </div>
+        <StatCard
+          title={t('fr23.kpi.registeredDrivers')}
+          value={kpis.totalDrivers}
+          icon={<Icon name="users" size={18} />}
+          subtitle={t('fr23.kpi.registeredDriversSub', {
+            onDuty: kpis.onDutyDrivers,
+            standby: kpis.totalDrivers - kpis.onDutyDrivers,
+          })}
+          tone="info"
+        />
 
-        <div
-          className={[styles.kpiCard, kpis.expiringLicencesCount > 0 && styles.kpiCardAlert].filter(Boolean).join(' ')}
-        >
-          <div className={styles.kpiHead}>
-            <span className={styles.kpiLabel}>{t('fr23.kpi.expiringLicences')}</span>
-            <Icon name="warning" size={18} className={styles.kpiIconAlert} />
-          </div>
-          <div className={styles.kpiValue}>{kpis.expiringLicencesCount}</div>
-          <p className={styles.kpiSub}>{t('fr23.kpi.expiringLicencesSub')}</p>
-        </div>
+        <StatCard
+          title={t('fr23.kpi.expiringLicences')}
+          value={kpis.expiringLicencesCount}
+          icon={<Icon name="warning" size={18} />}
+          subtitle={t('fr23.kpi.expiringLicencesSub')}
+          tone={kpis.expiringLicencesCount > 0 ? 'warning' : 'neutral'}
+        />
 
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHead}>
-            <span className={styles.kpiLabel}>{t('fr23.kpi.monthlySpend')}</span>
-            <Icon name="wallet" size={18} className={styles.kpiIcon} />
-          </div>
-          <div className={styles.kpiValue}>{formatLkr(kpis.monthlyTotalLkr)}</div>
-          <p className={styles.kpiSub}>
-            {t('fr23.kpi.monthlySpendSub', {
-              fuel: formatLkr(kpis.monthlyFuelLkr),
-              maint: formatLkr(kpis.monthlyMaintenanceLkr),
-            })}
-          </p>
-        </div>
+        <StatCard
+          title={t('fr23.kpi.monthlySpend')}
+          value={formatLkr(kpis.monthlyTotalLkr)}
+          icon={<Icon name="wallet" size={18} />}
+          subtitle={t('fr23.kpi.monthlySpendSub', {
+            fuel: formatLkr(kpis.monthlyFuelLkr),
+            maint: formatLkr(kpis.monthlyMaintenanceLkr),
+          })}
+          tone="neutral"
+        />
       </section>
 
       {/* 4 Sub-Navigation Tabs + Filters Bar */}
