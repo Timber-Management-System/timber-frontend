@@ -156,6 +156,10 @@
   background: #c08a42;
 }
 
+.progressAttention {
+  background: #d07a35;
+}
+
 .progressDanger {
   background: #c45c52;
 }
@@ -166,19 +170,32 @@
   background: #827563;
 }
 
-/* Success */
+/* Success (green) */
 .success {
   --accent: #39815f;
   --badge-bg: #e8f2eb;
   --badge-fg: #347653;
 }
 
-/* Warning and error */
-.warning,
-.danger {
+/* Warning (amber) */
+.warning {
   --accent: #a8793e;
   --badge-bg: #f4ecdf;
   --badge-fg: #946a36;
+}
+
+/* Attention (orange) */
+.attention {
+  --accent: #c9702e;
+  --badge-bg: #f8ebdf;
+  --badge-fg: #a85a22;
+}
+
+/* Danger (red) */
+.danger {
+  --accent: #c45c52;
+  --badge-bg: #f8e9e7;
+  --badge-fg: #a8453c;
 }
 
 /* Neutral */

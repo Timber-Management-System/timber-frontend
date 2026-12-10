@@ -26,110 +26,12 @@
   }
 }
 
-.kpiCard {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 18px 20px;
-  border: 1.5px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  background: var(--tt-surface-card);
-  box-shadow: var(--shadow-card);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
-}
-
-.kpiCard:hover {
-  border-color: var(--tt-border-strong);
-  background: var(--tt-surface-subtle);
-}
-
-.kpiCardActive {
-  border-color: var(--tt-green-500);
-  background: var(--tt-green-50);
-  box-shadow: 0 0 0 1px var(--tt-green-500);
-}
-
-.kpiCard:focus-visible {
-  outline: 2px solid var(--tt-green-400);
-  outline-offset: 2px;
-}
-
-.kpiTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-}
-
-.kpiTitle {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--tt-text-secondary);
-}
-
-.kpiIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  flex-shrink: 0;
-}
-
-.kpiIconOk {
-  background: var(--ok-bg);
-  color: var(--ok-fg);
-}
-
-.kpiIconWarn {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-}
-
-.kpiIconWood {
-  background: var(--tt-wood-100);
-  color: var(--tt-wood-600);
-}
-
-.kpiIconCrit {
-  background: var(--crit-bg);
-  color: var(--crit-fg);
-}
-
-.kpiMain {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.kpiNumber {
-  font-family: var(--font-heading);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--tt-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.kpiTag {
-  font-family: var(--font-heading);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--tt-text-primary);
-}
-
-.kpiFootnote {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--tt-text-muted);
+/* Selected-filter highlight applied to StatCard via className.
+   Two-class selector so it wins over StatCard's own .card rules. */
+.kpiGrid > .kpiActive {
+  border-color: var(--accent);
+  background: var(--tt-green-50, #f3f8f4);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .filterBar {

@@ -8,6 +8,7 @@ export type StatCardTone =
   | 'primary'
   | 'success'
   | 'warning'
+  | 'attention'
   | 'danger'
   | 'info';
 
@@ -53,40 +54,40 @@ export function StatCard({
       : undefined;
 
   const content = (
-  <>
-    <span className={styles.header}>
-      <span className={styles.title}>{title}</span>
-      <span className={styles.badge} aria-hidden="true">
-        {icon}
-      </span>
-    </span>
-
-    <span className={styles.body}>
-      <span className={styles.value}>
-        {value}
-        {unit && <small className={styles.unit}>{unit}</small>}
-      </span>
-
-      {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
-
-      {validProgress !== undefined && (
-        <span
-          className={styles.progressTrack}
-          role="progressbar"
-          aria-label={`${title} progress`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={validProgress}
-        >
-          <span
-            className={`${styles.progressFill} ${styles[`progress${tone.charAt(0).toUpperCase()}${tone.slice(1)}`]}`}
-            style={{ width: `${validProgress}%` }}
-          />
+    <>
+      <span className={styles.header}>
+        <span className={styles.title}>{title}</span>
+        <span className={styles.badge} aria-hidden="true">
+          {icon}
         </span>
-      )}
-    </span>
-  </>
-);
+      </span>
+
+      <span className={styles.body}>
+        <span className={styles.value}>
+          {value}
+          {unit && <small className={styles.unit}>{unit}</small>}
+        </span>
+
+        {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
+
+        {validProgress !== undefined && (
+          <span
+            className={styles.progressTrack}
+            role="progressbar"
+            aria-label={`${title} progress`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={validProgress}
+          >
+            <span
+              className={`${styles.progressFill} ${styles[`progress${tone.charAt(0).toUpperCase()}${tone.slice(1)}`]}`}
+              style={{ width: `${validProgress}%` }}
+            />
+          </span>
+        )}
+      </span>
+    </>
+  );
 
   if (href) {
     return (

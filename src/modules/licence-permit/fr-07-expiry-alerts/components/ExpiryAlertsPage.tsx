@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard'; // adjust path
 import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
 import { companyToday } from '@/shared/lib/dates';
 import { formatDate } from '@/shared/lib/format';
@@ -123,30 +124,37 @@ export function ExpiryAlertsPage() {
         )}
 
         <section className={styles.kpiGrid} aria-label="Expiry summary">
-          <div className={styles.kpi}>
-            <h2 className={styles.kpiLabel}>Expiring licences</h2>
-            <div className={styles.kpiValue}>{summary.expiringLicences}</div>
-            <p className={styles.kpiNote}>Company licences within 30 days</p>
-          </div>
-          <div className={styles.kpi}>
-            <h2 className={styles.kpiLabel}>Expiring permits</h2>
-            <div className={styles.kpiValue}>{summary.expiringPermits}</div>
-            <p className={styles.kpiNote}>Felling &amp; transport permits within 30 days</p>
-          </div>
-          <div className={`${styles.kpi} ${styles.kpiWarn}`}>
-            <h2 className={styles.kpiLabel}>Needs urgent attention</h2>
-            <div className={styles.kpiValue}>{summary.needsUrgentAttention}</div>
-            <p className={styles.kpiNote}>
-              {summary.critical} critical (7 days) · {summary.urgent} urgent (14 days)
-            </p>
-          </div>
-          <div className={`${styles.kpi} ${summary.expired > 0 ? styles.kpiCrit : ''}`}>
-            <h2 className={styles.kpiLabel}>Expired</h2>
-            <div className={styles.kpiValue}>{summary.expired}</div>
-            <p className={styles.kpiNote}>
-              {summary.monitored} active documents monitored · {summary.upcoming} upcoming (30 days)
-            </p>
-          </div>
+          <StatCard
+            title="Expiring licences"
+            value={summary.expiringLicences}
+            icon={<Icon name="file" size={18} />}
+            subtitle="Company licences within 30 days"
+            tone="neutral"
+          />
+
+          <StatCard
+            title="Expiring permits"
+            value={summary.expiringPermits}
+            icon={<Icon name="calendar" size={18} />}
+            subtitle="Felling & transport permits within 30 days"
+            tone="neutral"
+          />
+
+          <StatCard
+            title="Needs urgent attention"
+            value={summary.needsUrgentAttention}
+            icon={<Icon name="shield" size={18} />}
+            subtitle={`${summary.critical} critical (7 days) · ${summary.urgent} urgent (14 days)`}
+            tone="warning"
+          />
+
+          <StatCard
+            title="Expired"
+            value={summary.expired}
+            icon={<Icon name="box" size={18} />}
+            subtitle={`${summary.monitored} active documents monitored · ${summary.upcoming} upcoming (30 days)`}
+            tone={summary.expired > 0 ? 'danger' : 'neutral'}
+          />
         </section>
 
         {unacknowledged.length > 0 && (
