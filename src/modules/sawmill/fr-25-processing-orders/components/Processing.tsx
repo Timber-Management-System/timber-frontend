@@ -341,7 +341,7 @@ function OutputTable({
               </td>
 
               {editable && (
-                <td>
+                <td className={tableStyles.actions}>
                   <div className={s.tableActions}>
                     {onEdit && (
                       <Button

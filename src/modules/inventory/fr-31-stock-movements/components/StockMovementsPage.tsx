@@ -186,7 +186,7 @@ export function StockMovementsPage() {
                     <td>
                       <Badge tone={TONE_BY_STATUS[m.status]}>{copy.movementStatus[m.status]}</Badge>
                     </td>
-                    <td>
+                    <td className={tableStyles.actions}>
                       {m.status === 'pending' ? (
                         <div className={styles.rowActions}>
                           <Button

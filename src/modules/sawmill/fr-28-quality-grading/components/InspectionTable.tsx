@@ -133,7 +133,7 @@ export function InspectionTable({
                 <td>
                   <StatusBadge status={record.status} />
                 </td>
-                <td>
+                <td className={tableStyles.actions}>
                   <div className={styles.rowActions}>
                     <button
                       type="button"

@@ -270,7 +270,7 @@ export function CreatePurchaseOrderPage() {
                       <td className={tableStyles.num}>
                         {formatCurrency(amount)}
                       </td>
-                      <td>
+                      <td className={tableStyles.actions}>
                         <button
                           type="button"
                           className={styles.removeButton}

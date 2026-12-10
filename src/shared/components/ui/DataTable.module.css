@@ -181,7 +181,8 @@
     font-weight: 500;
     text-align: left;
     white-space: normal;
-    overflow-wrap: anywhere;
+    /* Breaks only a word too long for the card (codes, e-mails); badges and buttons stay whole. */
+    overflow-wrap: break-word;
   }
 
   /* A cell with nothing in it (no action for this row) leaves no orphan label behind. */
@@ -234,9 +235,24 @@
     text-align: left;
   }
 
+  /* Row actions get the whole width of the card, under the details. */
   .cards .table :is(tbody, tfoot) > tr > :is(td, th).actions {
+    grid-column: 1 / -1;
     width: auto;
     text-align: left;
+  }
+
+  /* Buttons keep their words whole ("Reserve", never "R-e-s-e-r-v-e") and a row of them wraps
+     onto a second line instead of squeezing, whatever column the cell lands in. */
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th) :is(button, a[class], [role='button']) {
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .cards .table :is(tbody, tfoot) > tr > :is(td, th) > div {
+    flex-wrap: wrap;
+    justify-content: flex-start;
   }
 
   .cards .table :is(tbody, tfoot) > tr > :is(td, th).actions > * {

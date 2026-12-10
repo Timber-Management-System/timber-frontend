@@ -182,7 +182,7 @@ export function SuppliersPage() {
                       {supplier.status}
                     </Badge>
                   </td>
-                  <td>
+                  <td className={tableStyles.actions}>
                     <div className={styles.rowActions}>
                       <Link href={`/procurement/suppliers/${supplier.id}`} className={styles.actionLink}>
                         View

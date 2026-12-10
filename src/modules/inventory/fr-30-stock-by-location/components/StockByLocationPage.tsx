@@ -212,7 +212,7 @@ export function StockByLocationPage() {
                     <td>
                       <Badge tone={st.tone}>{copy.stockStatus[st.key]}</Badge>
                     </td>
-                    <td>
+                    <td className={tableStyles.actions}>
                       <div className={styles.rowActions}>
                         <Button size="sm" variant="secondary" onClick={() => setDetailId(i.id)}>
                           {t.view}

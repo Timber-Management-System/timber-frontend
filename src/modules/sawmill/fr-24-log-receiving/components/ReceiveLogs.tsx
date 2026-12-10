@@ -341,7 +341,7 @@ export function ReceivingFormDialog({
                     </td>
 
                     {allowRemoval && (
-                      <td>
+                      <td className={tableStyles.actions}>
                         {log && (
                           <Button
                             variant="ghost"
