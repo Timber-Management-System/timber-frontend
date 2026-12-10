@@ -6,6 +6,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import { copy } from '../copy';
 import { useStockLines } from '../hooks/useStockLines';
@@ -16,7 +17,7 @@ import { ReleaseForm } from './ReleaseForm';
 import { ReserveForm } from './ReserveForm';
 import { StockForm } from './StockForm';
 import styles from './styles.module.css';
-import { StatCard, Toast } from './ui';
+import { Toast } from './ui';
 
 type Tab = 'all' | ItemType;
 const TABS: Tab[] = ['all', ...ITEM_TYPES];
@@ -103,30 +104,42 @@ export function StockByLocationPage() {
         }
       />
 
+      {/* Stock statistics */}
       <div className={styles.stats}>
-        <StatCard label={t.stats.logs} value={stats.logs} unit={t.stats.logsUnit} foot={t.stats.logsFoot} icon="tree" />
         <StatCard
-          label={t.stats.finished}
+          title={t.stats.logs}
+          value={stats.logs}
+          unit={t.stats.logsUnit}
+          subtitle={t.stats.logsFoot}
+          icon={<Icon name="tree" size={18} />}
+          tone="neutral"
+        />
+
+        <StatCard
+          title={t.stats.finished}
           value={fmt(stats.finished)}
           unit="m³"
-          foot={t.stats.finishedFoot}
-          icon="box"
+          subtitle={t.stats.finishedFoot}
+          icon={<Icon name="box" size={18} />}
+          tone="success"
         />
+
         <StatCard
-          label={t.stats.reserved}
+          title={t.stats.reserved}
           value={fmt(stats.reserved)}
           unit="m³"
-          foot={t.stats.reservedFoot}
-          icon="clipboard"
-          tone="amber"
+          subtitle={t.stats.reservedFoot}
+          icon={<Icon name="clipboard" size={18} />}
+          tone="warning"
         />
+
         <StatCard
-          label={t.stats.low}
+          title={t.stats.low}
           value={stats.low}
           unit={stats.low === 1 ? t.stats.item : t.stats.items}
-          foot={t.stats.lowFoot}
-          icon="warning"
-          tone="crit"
+          subtitle={t.stats.lowFoot}
+          icon={<Icon name="warning" size={18} />}
+          tone="danger"
         />
       </div>
 
@@ -139,12 +152,19 @@ export function StockByLocationPage() {
               </button>
             ))}
           </div>
+
           <span className={styles.spacer} />
+
           <label className={styles.searchField}>
             <Icon name="search" />
             <span className={styles.srOnly}>{t.searchLabel}</span>
-            <input placeholder={t.searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input
+              placeholder={t.searchPlaceholder}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
           </label>
+
           <select
             className={styles.select}
             aria-label={t.species}
@@ -156,6 +176,7 @@ export function StockByLocationPage() {
               <option key={s}>{s}</option>
             ))}
           </select>
+
           <select
             className={styles.select}
             aria-label={t.grade}
@@ -167,6 +188,7 @@ export function StockByLocationPage() {
               <option key={g}>{g}</option>
             ))}
           </select>
+
           <select
             className={styles.select}
             aria-label={t.location}
@@ -196,9 +218,11 @@ export function StockByLocationPage() {
                 <th className={styles.right}>{t.cols.actions}</th>
               </tr>
             </thead>
+
             <tbody>
               {rows.map((i) => {
                 const st = stockStatus(i);
+
                 return (
                   <tr key={i.id} className={st.tone === 'crit' ? styles.rowCritical : undefined}>
                     <td className={styles.mono}>{i.code}</td>
@@ -217,6 +241,7 @@ export function StockByLocationPage() {
                         <Button size="sm" variant="secondary" onClick={() => setDetailId(i.id)}>
                           {t.view}
                         </Button>
+
                         {i.type === 'finished' ? (
                           <>
                             <Button
@@ -228,14 +253,23 @@ export function StockByLocationPage() {
                             >
                               {t.reserve}
                             </Button>
+
                             {i.reservedM3 > 0 && (
-                              <Button size="sm" variant="secondary" onClick={() => setReleaseId(i.id)}>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => setReleaseId(i.id)}
+                              >
                                 {t.release}
                               </Button>
                             )}
                           </>
                         ) : (
-                          <Button size="sm" variant="secondary" onClick={() => setEditId(i.id)}>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setEditId(i.id)}
+                          >
                             {t.edit}
                           </Button>
                         )}
@@ -244,6 +278,7 @@ export function StockByLocationPage() {
                   </tr>
                 );
               })}
+
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={10}>
@@ -254,6 +289,7 @@ export function StockByLocationPage() {
             </tbody>
           </table>
         </div>
+
         <div className={styles.tableFoot}>
           <span>{t.footCount(rows.length, items.length)}</span>
           <span>{t.sampleData}</span>
@@ -261,7 +297,11 @@ export function StockByLocationPage() {
       </section>
 
       {detail && <ItemDetail item={detail} onClose={() => setDetailId(null)} />}
-      {adding && <StockForm items={items} onSubmit={addStock} onClose={() => setAdding(false)} />}
+
+      {adding && (
+        <StockForm items={items} onSubmit={addStock} onClose={() => setAdding(false)} />
+      )}
+
       {editing && (
         <StockForm
           items={items}
@@ -270,6 +310,7 @@ export function StockByLocationPage() {
           onClose={() => setEditId(null)}
         />
       )}
+
       {releasing && (
         <ReleaseForm
           item={releasing}
@@ -277,6 +318,7 @@ export function StockByLocationPage() {
           onClose={() => setReleaseId(null)}
         />
       )}
+
       {reserving && (
         <ReserveForm
           item={reserving}
@@ -284,6 +326,7 @@ export function StockByLocationPage() {
           onClose={() => setReserveId(null)}
         />
       )}
+
       {notice && <Toast message={notice} />}
     </div>
   );
