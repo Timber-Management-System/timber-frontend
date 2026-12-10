@@ -16,12 +16,6 @@
   font-size: var(--text-sm);
 }
 
-.body {
-  max-width: 1350px;
-  margin: auto;
-  padding: 24px 28px 36px;
-}
-
 /* ---------- Page Heading ---------- */
 
 .heading,
@@ -390,10 +384,6 @@
 /* ---------- Mobile ---------- */
 
 @media (max-width: 760px) {
-  .body {
-    padding: 18px 14px 28px;
-  }
-
   .panel {
     padding: 16px;
   }

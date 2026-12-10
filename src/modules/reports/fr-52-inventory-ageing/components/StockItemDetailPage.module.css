@@ -1,7 +1,7 @@
 .pageContainer {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 1.5rem;
+  /* Same padding as the shared PageBody, so every page lines up under the top bar. */
+  padding: 14px 28px 36px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -261,5 +261,11 @@
 @media (max-width: 640px) {
   .detailsGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .pageContainer {
+    padding: 12px 14px 28px;
   }
 }

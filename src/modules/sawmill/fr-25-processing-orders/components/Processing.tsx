@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { RowMenu } from '@/shared/components/ui/RowMenu';
@@ -120,11 +121,9 @@ function Frame({
   children: React.ReactNode;
 }) {
   return (
-    <main className={s.root}>
-<div className={s.body}>
-        {children}
-      </div>
-    </main>
+    <div className={s.root}>
+      <PageBody>{children}</PageBody>
+    </div>
   );
 }
 
