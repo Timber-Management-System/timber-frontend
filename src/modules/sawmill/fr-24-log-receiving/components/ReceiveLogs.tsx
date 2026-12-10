@@ -1,3 +1,4 @@
+
 'use client';
 
 import { use, useEffect, useState } from 'react';
@@ -11,6 +12,7 @@ import { Stepper } from '@/shared/components/ui/Stepper';
 import { TextField } from '@/shared/components/ui/TextField';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Badge } from '@/shared/components/ui/Badge';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import type {
   Trip,
@@ -31,7 +33,6 @@ import RemoveLogModal from './RemoveLogModal';
 import ReceiptModal from './ReceiptModal';
 
 import styles from './receiving.module.css';
-
 
 // Existing route compatibility
 
@@ -66,7 +67,6 @@ export default function ReceiveTrip({
   return <LegacyReceipt trip={trip} />;
 }
 
-
 function LegacyReceipt({ trip }: { trip: Trip }) {
   const [open, setOpen] = useState(true);
 
@@ -93,14 +93,12 @@ function LegacyReceipt({ trip }: { trip: Trip }) {
   );
 }
 
-
 // Receiving Form Dialog
 
 interface ReceivingFormDialogProps {
   trip: Trip;
   onClose: () => void;
 }
-
 
 export function ReceivingFormDialog({
   trip: initialTrip,
@@ -145,7 +143,6 @@ export function ReceivingFormDialog({
     'Expected Logs': String(trip.logIds.length),
   };
 
-
   // Find and Verify Log
 
   function findLog() {
@@ -155,7 +152,6 @@ export function ReceivingFormDialog({
     setError(result.error || '');
     setMessage('');
   }
-
 
   // Accept or Reject Log
 
@@ -196,7 +192,6 @@ export function ReceivingFormDialog({
     setError('');
   }
 
-
   // Remove Verified Log
 
   function removeLog() {
@@ -230,7 +225,6 @@ export function ReceivingFormDialog({
     setError('');
   }
 
-
   // Save Receipt Progress
 
   function saveProgress() {
@@ -247,7 +241,6 @@ export function ReceivingFormDialog({
     saveTrip(updated);
     onClose();
   }
-
 
   // Complete Receipt
 
@@ -269,7 +262,6 @@ export function ReceivingFormDialog({
     saveTrip(updated);
     onClose();
   }
-
 
   // Verified Logs Table
 
@@ -377,7 +369,6 @@ export function ReceivingFormDialog({
     );
   }
 
-
   // Dialog Interface
 
   return (
@@ -455,7 +446,6 @@ export function ReceivingFormDialog({
         <div
           className={`${styles.main} ${styles.dialogContent}`}
         >
-
           {/* Step 1 — Receipt Details */}
 
           {step === 0 && (
@@ -475,7 +465,6 @@ export function ReceivingFormDialog({
               )}
             </FormSection>
           )}
-
 
           {/* Step 2 — Verify Logs */}
 
@@ -548,7 +537,6 @@ export function ReceivingFormDialog({
                   </div>
                 )}
               </FormSection>
-
 
               {/* Log Verification Details */}
 
@@ -639,27 +627,28 @@ export function ReceivingFormDialog({
 
               {renderScannedLogs(true)}
 
+              {/* Receipt Summary — Shared StatCards */}
+
               <div className={styles.receiptTotals}>
-                <div className={styles.totalItem}>
-                  <small>Total Logs</small>
+                <StatCard
+                  title="Total Logs"
+                  value={`${trip.received.length}/${trip.logIds.length}`}
+                  icon={<span aria-hidden="true">#</span>}
+                  subtitle="Verified logs"
+                  tone="neutral"
+                />
 
-                  <strong>
-                    {trip.received.length}/
-                    {trip.logIds.length}
-                  </strong>
-                </div>
-
-                <div className={styles.totalItem}>
-                  <small>Total Volume</small>
-
-                  <strong>
-                    {totalVolume.toFixed(3)} m³
-                  </strong>
-                </div>
+                <StatCard
+                  title="Total Volume"
+                  value={totalVolume.toFixed(3)}
+                  unit="m³"
+                  icon={<span aria-hidden="true">◫</span>}
+                  subtitle="Received timber volume"
+                  tone="success"
+                />
               </div>
             </>
           )}
-
 
           {/* Step 3 — Review Receipt */}
 
@@ -732,7 +721,6 @@ export function ReceivingFormDialog({
         </div>
       </Dialog>
 
-
       {/* Remove Log Confirmation */}
 
       {removeCandidate && (
@@ -742,7 +730,6 @@ export function ReceivingFormDialog({
           onConfirm={removeLog}
         />
       )}
-
 
       {/* Reject Log Confirmation */}
 

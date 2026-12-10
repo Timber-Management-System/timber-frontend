@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@/shared/components/ui/Icon';
 import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import type { Trip } from '../types/log-receiving.types';
 
@@ -97,32 +98,26 @@ export default function Dashboard() {
         {/* Dashboard Statistics */}
 
         <section className={styles.stats}>
-          <div className={styles.stat}>
-            <span className={styles['stat-icon']}>
-              <Icon name="truck" size={22} />
-            </span>
+          <StatCard
+            title="Pending Deliveries"
+            value={counts.pending}
+            icon={<span aria-hidden="true">↗</span>}
+            tone="warning"
+          />
 
-            <p>Pending Deliveries</p>
-            <strong>{counts.pending}</strong>
-          </div>
+          <StatCard
+            title="In Progress"
+            value={counts.progress}
+            icon={<span aria-hidden="true">◷</span>}
+            tone="info"
+          />
 
-          <div className={styles.stat}>
-            <span className={styles['stat-icon']}>
-              <Icon name="calendar" size={22} />
-            </span>
-
-            <p>In Progress</p>
-            <strong>{counts.progress}</strong>
-          </div>
-
-          <div className={styles.stat}>
-            <span className={styles['stat-icon']}>
-              <Icon name="check" size={22} />
-            </span>
-
-            <p>Completed</p>
-            <strong>{counts.completed}</strong>
-          </div>
+          <StatCard
+            title="Completed"
+            value={counts.completed}
+            icon={<span aria-hidden="true">✓</span>}
+            tone="success"
+          />
         </section>
 
         {/* Incoming Deliveries */}
