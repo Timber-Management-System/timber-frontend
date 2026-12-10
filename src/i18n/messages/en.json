@@ -6420,7 +6420,40 @@
   },
   "logReceiving": {
     "description": "Track arriving deliveries, verify logs and complete yard receipts.",
-    "resetDemo": "Reset demo data"
+    "resetDemo": "Reset demo data",
+    "title": "Log receipts",
+    "tableTitle": "Incoming deliveries",
+    "trips": "trips",
+    "stats": {
+      "pending": "Waiting to receive",
+      "pendingHint": "Arrived, not started",
+      "inProgress": "Being received",
+      "inProgressHint": "Logs still being checked",
+      "completed": "Completed",
+      "completedHint": "Receipt issued"
+    },
+    "searchPlaceholder": "Trip, origin or vehicle",
+    "allStatuses": "All statuses",
+    "status": {
+      "pending": "Pending",
+      "inProgress": "In progress",
+      "completed": "Completed"
+    },
+    "cols": {
+      "trip": "Trip",
+      "origin": "Origin",
+      "vehicle": "Vehicle",
+      "expected": "Expected",
+      "received": "Received",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "logCount": "{count} logs",
+    "start": "Start receiving",
+    "continue": "Continue",
+    "viewReceipt": "View receipt",
+    "empty": "No deliveries yet",
+    "emptyHint": "Trips appear here when a delivery note is issued for the yard."
   },
   "pricing": {
     "title": "Price list details",
