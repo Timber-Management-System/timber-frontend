@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Icon } from '@/shared/components/ui/Icon';
 import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -63,40 +65,21 @@ export default function Dashboard() {
   }
 
   return (
-    <div className={styles.main}>
-      <header className={styles.topbar}>
-        <div>
-          Operations <span>/ Yard Receiving</span>
-        </div>
-
-        <span className={styles['demo-label']}>
-          DEMO DATA
-        </span>
-      </header>
+    <PageBody>
+      <PageHeader
+        title={tOr('nav.sawmill.log-receiving.label', 'Log receipts')}
+        description={tOr(
+          'logReceiving.description',
+          'Track arriving deliveries, verify logs and complete yard receipts.',
+        )}
+        actions={
+          <Button variant="secondary" onClick={reset}>
+            {tOr('logReceiving.resetDemo', 'Reset demo data')}
+          </Button>
+        }
+      />
 
       <div className={styles.content}>
-        <div className={styles['page-title']}>
-          <div>
-            <p className={styles.eyebrow}>
-              FR-24 · LOG INTAKE
-            </p>
-
-            <h1>Yard Receiving</h1>
-
-            <p className={styles.muted}>
-              Track arriving deliveries, verify logs and
-              complete yard receipts.
-            </p>
-          </div>
-
-          <Button
-            variant="secondary"
-            onClick={reset}
-          >
-            Reset demo
-          </Button>
-        </div>
-
         {/* Dashboard Statistics */}
 
         <section className={styles.stats}>
@@ -240,6 +223,6 @@ export default function Dashboard() {
           onClose={() => setSelectedReceipt(null)}
         />
       )}
-    </div>
+    </PageBody>
   );
 }

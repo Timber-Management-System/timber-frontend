@@ -6417,5 +6417,13 @@
     },
     "note": "Proposal section 11: the method, unit and bark basis are agreed in Phase 0 discovery with the yard / mill manager and the accountant.",
     "lastChange": "Last changed {date} by {name} · agreed by {approver}"
+  },
+  "logReceiving": {
+    "description": "Track arriving deliveries, verify logs and complete yard receipts.",
+    "resetDemo": "Reset demo data"
+  },
+  "pricing": {
+    "title": "Price list details",
+    "description": "Set the selling price of each product, with the date the prices take effect."
   }
 }

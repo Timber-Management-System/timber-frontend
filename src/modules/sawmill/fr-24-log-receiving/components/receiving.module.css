@@ -10,70 +10,11 @@
 
 
 /* ========================================
-   Top Navigation
-======================================== */
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 30px;
-  background: var(--tt-surface-card);
-  border-bottom: 1px solid var(--tt-border-default);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.topbar span {
-  font-weight: 400;
-}
-
-.demo-label {
-  padding: 7px 12px;
-  border-radius: var(--radius-full);
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-
-/* ========================================
-   Page Content
+   Page Content: PageBody gives the standard padding.
 ======================================== */
 
 .content {
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 30px;
-  box-sizing: border-box;
-}
-
-.page-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
-.page-title h1 {
-  margin: 8px 0;
-  font-family: var(--font-heading);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--tt-green-500);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  min-width: 0;
 }
 
 .muted {
@@ -418,10 +359,6 @@
 ======================================== */
 
 @media (max-width: 900px) {
-  .content {
-    padding: 24px;
-  }
-
   .stats {
     gap: 12px;
   }
@@ -432,20 +369,8 @@
 }
 
 @media (max-width: 650px) {
-  .content {
-    padding: 16px;
-  }
-
-  .topbar {
-    padding: 16px;
-  }
-
   .stats {
     grid-template-columns: 1fr;
-  }
-
-  .page-title {
-    align-items: flex-start;
   }
 
   .panel-heading {

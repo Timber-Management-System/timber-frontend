@@ -2,10 +2,9 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
-  width: 100%;
+  /* Same padding as the shared PageBody, so every page lines up under the top bar. */
+  padding: 14px 28px 36px;
+  min-width: 0;
 }
 
 .breadcrumb {
@@ -773,7 +772,7 @@
 
 @media (max-width: 768px) {
   .container {
-    padding: 16px;
+    padding: 12px 14px 28px;
     gap: 16px;
   }
 

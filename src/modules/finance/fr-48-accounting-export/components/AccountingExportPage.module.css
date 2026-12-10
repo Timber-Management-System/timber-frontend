@@ -7,7 +7,8 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 16px 24px 32px;
+  /* Same padding as the shared PageBody, so every page lines up under the top bar. */
+  padding: 14px 28px 36px;
   box-sizing: border-box;
 }
 
@@ -268,7 +269,7 @@
 
 @media (max-width: 760px) {
   .page {
-    padding: 8px 12px 24px;
+    padding: 12px 14px 28px;
   }
 }
 
@@ -290,7 +291,7 @@
 
 @media (max-width: 480px) {
   .page {
-    padding: 8px 8px 24px;
+    padding: 12px 14px 28px;
     gap: 14px;
   }
 
