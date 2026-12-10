@@ -1,58 +1,42 @@
-
-import type {
-  LicenceSummary,
-} from "../types/companyLicence";
-
-import styles from "./CompanyLicencePage.module.css";
+import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard'; // adjust path
+import type { LicenceSummary } from '../types/companyLicence';
+import styles from './LicenceSummaryCards.module.css';
 
 interface LicenceSummaryCardsProps {
   summary: LicenceSummary;
 }
 
-export function LicenceSummaryCards({
-  summary,
-}: LicenceSummaryCardsProps) {
-
+export function LicenceSummaryCards({ summary }: LicenceSummaryCardsProps) {
   return (
-    <section
-      className={styles.summaryGrid}
-      aria-label="Company licence summary"
-    >
+    <section className={styles.grid} aria-label="Company licence summary">
+      <StatCard
+        title="Total licences"
+        value={summary.total}
+        icon={<Icon name="shield" size={18} />}
+        tone="neutral"
+      />
 
-      {/* Total licences */}
-      <div className={styles.card}>
-        <p>Total licences</p>
+      <StatCard
+        title="Active licences"
+        value={summary.active}
+        icon={<Icon name="check" size={18} />}
+        tone="success"
+      />
 
-        <h2>{summary.total}</h2>
-      </div>
+      <StatCard
+        title="Expiring soon"
+        value={summary.expiringSoon}
+        icon={<Icon name="calendar" size={18} />}
+        tone="warning"
+      />
 
-      {/* Active licences */}
-      <div className={styles.card}>
-        <p>Active licences</p>
-
-        <h2 className={styles.activeText}>
-          {summary.active}
-        </h2>
-      </div>
-
-      {/* Expiring soon licences */}
-      <div className={styles.card}>
-        <p>Expiring soon</p>
-
-        <h2 className={styles.warningText}>
-          {summary.expiringSoon}
-        </h2>
-      </div>
-
-      {/* Expired licences */}
-      <div className={styles.card}>
-        <p>Expired licences</p>
-
-        <h2 className={styles.expiredText}>
-          {summary.expired}
-        </h2>
-      </div>
-
+      <StatCard
+        title="Expired licences"
+        value={summary.expired}
+        icon={<Icon name="box" size={18} />} // swap for an alert/x icon if your Icon set has one
+        tone="danger"
+      />
     </section>
   );
 }
