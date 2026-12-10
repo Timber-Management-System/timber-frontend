@@ -1,0 +1,555 @@
+
+/* ==============================
+   Main page container
+============================== */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  padding: 28px;
+  box-sizing: border-box;
+  color: var(--tt-text-primary);
+}
+
+/* ==============================
+   Page header
+============================== */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+.description {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tt-text-muted);
+}
+
+/* ==============================
+   Summary cards
+============================== */
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.summaryCard {
+  min-width: 0;
+  padding: 22px;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+}
+
+.summaryCard p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tt-text-secondary);
+}
+
+.summaryCard h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalText {
+  color: var(--tt-text-primary);
+}
+
+.activeText {
+  color: var(--ok-fg);
+}
+
+.warningText {
+  color: var(--warn-fg);
+}
+
+.expiredText {
+  color: var(--crit-fg);
+}
+
+/* ==============================
+   Records section
+============================== */
+
+.records {
+  min-width: 0;
+  padding: 24px;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+}
+
+.records h2 {
+  margin: 0 0 20px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.recordCount {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--tt-text-muted);
+}
+
+/* ==============================
+   Responsive layout
+============================== */
+
+@media (max-width: 1100px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .summaryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .summaryCard {
+    padding: 18px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .records {
+    padding: 16px;
+  }
+}
+
+
+/* ==============================
+   Search and filters
+============================== */
+
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.searchWrapper {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--tt-text-muted);
+  pointer-events: none;
+}
+
+.search {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px 10px 42px;
+  box-sizing: border-box;
+  border: 1px solid var(--tt-border-default);
+  border-radius: 8px;
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.search::placeholder {
+  color: var(--tt-text-placeholder);
+}
+
+.select {
+  min-width: 170px;
+  min-height: 42px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--tt-border-default);
+  border-radius: 8px;
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.search:focus,
+.select:focus {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: 1px;
+}
+
+/* ==============================
+   Responsive filters
+============================== */
+
+@media (max-width: 600px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchWrapper {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .search,
+  .select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filters > button {
+    width: 100%;
+  }
+}
+
+
+/* ==============================
+   Permit records table
+============================== */
+
+.tableWrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--tt-border-default);
+  border-radius: 10px;
+}
+
+.table {
+  width: 100%;
+  min-width: 1150px;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.table thead {
+  background: var(--tt-surface-header);
+}
+
+.table th {
+  padding: 14px 16px;
+  color: var(--tt-text-secondary);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  border-bottom: 1px solid
+    var(--tt-border-default);
+}
+
+.table td {
+  padding: 16px;
+  color: var(--tt-text-primary);
+  border-bottom: 1px solid
+    var(--tt-border-default);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: var(--tt-surface-header);
+}
+
+/* ==============================
+   Permit information
+============================== */
+
+.permitNumber {
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.siteInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.siteInfo span {
+  font-weight: 500;
+}
+
+.siteInfo small {
+  font-size: 12px;
+  color: var(--tt-text-muted);
+}
+
+.table .speciesCell {
+  min-width: 140px;
+  max-width: 220px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.volumeCell {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==============================
+   Status badges
+============================== */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.activeBadge {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.expiringBadge {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.expiredBadge {
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
+/* ==============================
+   Empty state
+============================== */
+
+.table .emptyCell {
+  padding: 40px 20px;
+  text-align: center;
+  white-space: normal;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 160px;
+  color: var(--tt-text-muted);
+}
+
+.emptyState svg {
+  color: var(--tt-text-muted);
+}
+
+.emptyState h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.emptyState p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tt-text-muted);
+}
+
+/* ==============================
+   Responsive table
+============================== */
+
+@media (max-width: 768px) {
+  .table {
+    font-size: 13px;
+  }
+
+  .table th,
+  .table td {
+    padding: 12px;
+  }
+
+  .badge {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+}
+
+
+/* ==============================
+   Loading state
+============================== */
+
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 220px;
+  padding: 24px;
+  color: var(--tt-text-muted);
+}
+
+.loadingState p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--tt-border-default);
+  border-top-color: var(--tt-green-500);
+  border-radius: 50%;
+  animation: permitSpin 0.8s linear infinite;
+}
+
+@keyframes permitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==============================
+   Error state
+============================== */
+
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 200px;
+  padding: 24px;
+  text-align: center;
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+  border-radius: 10px;
+}
+
+.errorState h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.errorState p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ==============================
+   Temporary screen actions
+============================== */
+
+.placeholderActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* ==============================
+   Accessibility
+============================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+/* Additional responsive safeguards */
+
+.container,
+.records {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.tableWrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header > button {
+    width: 100%;
+  }
+
+  .searchWrapper,
+  .search,
+  .select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .records {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+}

@@ -1,4 +1,147 @@
+
 {
+  "fr05": {
+
+"form": {
+  "addTitle": "Add felling permit",
+  "editTitle": "Edit felling permit",
+  "addDescription": "Record a new felling permit and its permitted timber volume.",
+  "editDescription": "Update the felling permit information.",
+  "permitInformation": "Permit information",
+  "permitNumber": "Permit number",
+  "permitNumberPlaceholder": "Enter permit number",
+  "issuingAuthority": "Issuing authority",
+  "authorityPlaceholder": "Enter issuing authority",
+  "site": "Site",
+  "selectSite": "Select site",
+  "lot": "Lot (optional)",
+  "selectLot": "Select lot",
+  "issueDate": "Issue date",
+  "expiryDate": "Expiry date",
+  "speciesTitle": "Timber species and volume",
+  "speciesDescription": "Specify the permitted volume for each timber species.",
+  "species": "Timber species",
+  "selectSpecies": "Select species",
+  "permittedVolume": "Permitted volume (m³)",
+  "totalVolume": "Total permitted volume",
+  "remarks": "Remarks (optional)",
+  "remarksPlaceholder": "Enter additional remarks",
+  "saveError": "Unable to save the permit. Please try again.",
+  "updateError": "Unable to update the permit. Please try again.",
+  "unexpectedError": "An unexpected error occurred. Please try again."
+},
+"documents": {
+  "fileInputLabel": "Select a supporting document",
+  "dropTitle": "Drag and drop your document here",
+  "dropDescription": "or browse files from your device",
+  "browse": "Browse files",
+  "fileHint": "Supported formats: PDF, JPG, PNG. Maximum size: 5 MB.",
+  "upload": "Upload document",
+  "uploading": "Uploading...",
+  "invalidType": "Only PDF, JPG and PNG files are allowed.",
+  "emptyFile": "The selected file is empty.",
+  "fileTooLarge": "File size must not exceed 5 MB.",
+  "multipleFiles": "Please select only one file at a time.",
+  "uploadSuccess": "Document uploaded successfully.",
+  "uploadError": "Unable to upload the document. Please try again.",
+  "unexpectedError": "An unexpected error occurred while uploading the document."
+},
+
+"details": {
+  "title": "Felling permit details",
+  "permitInformation": "Permit information",
+  "siteId": "Site ID",
+  "speciesTitle": "Timber species and permitted volume",
+  "rowNumber": "No.",
+  "remarks": "Remarks",
+  "noRemarks": "No remarks provided.",
+  "documentsTitle": "Supporting documents",
+  "documentsDescription": "Manage supporting documents for this felling permit.",
+  "documentCount": "Documents: {count}",
+  "attachedDocuments": "Attached documents",
+  "noDocuments": "No supporting documents",
+  "noDocumentsDescription": "No supporting documents have been attached to this permit.",
+  "documentType": "Supporting document",
+  "downloadLabel": "Download {fileName}"
+},
+
+"validation": {
+  "permitNumberRequired": "Permit number is required.",
+  "duplicatePermitNumber": "This permit number already exists.",
+  "siteRequired": "Please select a site.",
+  "siteNameRequired": "Site name is required.",
+  "speciesRequired": "At least one timber species is required.",
+  "invalidSpecies": "Please select a valid timber species.",
+  "duplicateSpecies": "Duplicate timber species are not allowed.",
+  "invalidVolume": "Permitted volume must be greater than zero.",
+  "invalidTotalVolume": "Total permitted volume is invalid.",
+  "authorityRequired": "Issuing authority is required.",
+  "issueDateRequired": "Issue date is required.",
+  "invalidIssueDate": "Issue date is invalid.",
+  "expiryDateRequired": "Expiry date is required.",
+  "invalidExpiryDate": "Expiry date is invalid.",
+  "invalidDateRange": "Expiry date cannot be before the issue date."
+},
+
+  "title": "Felling permits",
+  "description": "Manage felling permit records and validity.",
+  "records": "Permit records",
+
+  "summary": {
+    "total": "Total permits",
+    "active": "Active permits",
+    "expiring": "Expiring soon",
+    "expired": "Expired permits"
+  },
+  "status": {
+    "all": "All statuses",
+    "active": "Active",
+    "expiring-soon": "Expiring soon",
+    "expired": "Expired"
+  },
+  "actions": {
+    "add": "Add permit",
+    "view": "View",
+    "edit": "Edit permit",
+    "save": "Save permit",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "back": "Back",
+    "backToPermits": "Back to permits",
+    "reset": "Reset",
+    "remove": "Remove",
+    "download": "Download",
+    "retry": "Try again",
+    "addSpecies": "Add another species"
+  },
+  "filters": {
+    "search": "Search felling permits",
+    "placeholder": "Search permits, sites or species...",
+    "status": "Filter permits by status"
+  },
+  "table": {
+    "permitNumber": "Permit number",
+    "site": "Site",
+    "lot": "Lot",
+    "species": "Species",
+    "volume": "Volume (m³)",
+    "authority": "Issuing authority",
+    "issueDate": "Issue date",
+    "expiryDate": "Expiry date",
+    "status": "Status",
+    "actions": "Actions",
+    "showing": "Showing {count} of {total} records",
+    "empty": "No permits found",
+    "emptyDescription": "No permits match the selected filters.",
+    "viewLabel": "View permit {number}"
+  },
+  "messages": {
+    "loading": "Loading felling permits...",
+    "loadError": "Unable to load permits",
+    "loadErrorDescription": "Something went wrong while loading felling permit records."
+  }
+},
   "treeApprovalPage": {
     "title": "Tree Approval",
     "description": "Approve or reject surveyed trees before they are marked for felling. Protected species can never be approved.",

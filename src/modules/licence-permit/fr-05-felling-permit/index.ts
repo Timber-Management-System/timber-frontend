@@ -1,0 +1,1 @@
+export { FellingPermitPage } from "./components/FellingPermitPage";

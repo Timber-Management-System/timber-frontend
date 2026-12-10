@@ -1,0 +1,386 @@
+
+/* ==============================
+   Details container
+============================== */
+
+.detailsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.backNavigation {
+  display: flex;
+  align-items: center;
+}
+
+.detailsCard {
+  width: 100%;
+  min-width: 0;
+  padding: 28px;
+  box-sizing: border-box;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  color: var(--tt-text-primary);
+}
+
+/* ==============================
+   Header
+============================== */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.header h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.header p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tt-text-muted);
+}
+
+/* ==============================
+   Status badge
+============================== */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.activeBadge {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.expiringBadge {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.expiredBadge {
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
+/* ==============================
+   Details sections
+============================== */
+
+.section {
+  padding: 24px 0;
+  border-top: 1px solid
+    var(--tt-border-default);
+}
+
+.sectionTitle {
+  margin: 0 0 18px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.sectionDescription {
+  margin: -8px 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tt-text-muted);
+}
+
+/* ==============================
+   Permit information grid
+============================== */
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.detailItem dt {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tt-text-muted);
+}
+
+.detailItem dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--tt-text-primary);
+}
+
+/* ==============================
+   Species table
+============================== */
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--tt-border-default);
+  border-radius: 10px;
+}
+
+.speciesTable {
+  width: 100%;
+  min-width: 400px;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.speciesTable th {
+  padding: 14px 16px;
+  background: var(--tt-surface-header);
+  color: var(--tt-text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.speciesTable td {
+  padding: 16px;
+  border-top: 1px solid
+    var(--tt-border-default);
+  color: var(--tt-text-primary);
+}
+
+.speciesTable th:last-child,
+.speciesTable td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==============================
+   Total volume
+============================== */
+
+.totalVolume {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 18px;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  border-radius: 10px;
+}
+
+.totalVolume span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.totalVolume strong {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==============================
+   Remarks
+============================== */
+
+.remarks {
+  padding: 18px;
+  background: var(--tt-surface-header);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--tt-text-secondary);
+}
+
+/* ==============================
+   Supporting documents
+============================== */
+
+.documentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.documentCount {
+  padding: 6px 12px;
+  background: var(--tt-surface-header);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--tt-text-muted);
+}
+
+.emptyDocuments {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 160px;
+  padding: 24px;
+  border: 1px dashed
+    var(--tt-border-default);
+  border-radius: 10px;
+  text-align: center;
+  color: var(--tt-text-muted);
+}
+
+.emptyDocuments h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.emptyDocuments p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.documentList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.documentItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid
+    var(--tt-border-default);
+  border-radius: 8px;
+}
+
+.documentInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.documentInfo svg {
+  flex-shrink: 0;
+  color: var(--tt-text-muted);
+}
+
+.documentInfo div {
+  min-width: 0;
+}
+
+.documentInfo strong {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.documentInfo p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--tt-text-muted);
+}
+
+/* ==============================
+   Page actions
+============================== */
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid
+    var(--tt-border-default);
+}
+
+/* ==============================
+   Responsive design
+============================== */
+
+@media (max-width: 768px) {
+  .detailsCard {
+    padding: 20px;
+  }
+
+  .detailsGrid {
+    gap: 18px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .detailsCard {
+    padding: 16px;
+  }
+
+  .detailsGrid {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .documentItem {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .actions > button {
+    width: 100%;
+  }
+}

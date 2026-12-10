@@ -1,0 +1,315 @@
+
+/* ==============================
+   Form container
+============================== */
+
+.formCard {
+  width: 100%;
+  min-width: 0;
+  padding: 28px;
+  box-sizing: border-box;
+  background: var(--tt-surface-card);
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  color: var(--tt-text-primary);
+}
+
+/* ==============================
+   Form header
+============================== */
+
+.formHeader {
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid
+    var(--tt-border-default);
+}
+
+.formHeader h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--tt-text-primary);
+}
+
+.formHeader p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--tt-text-muted);
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.sectionTitle {
+  margin: 0 0 20px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.sectionDescription {
+  margin: -8px 0 20px;
+  font-size: 14px;
+  color: var(--tt-text-muted);
+  line-height: 1.5;
+}
+
+/* ==============================
+   Form grid
+============================== */
+
+.formGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-text-primary);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--tt-border-default);
+  border-radius: 8px;
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--tt-text-placeholder);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid var(--tt-green-500);
+  outline-offset: 1px;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"] {
+  border-color: var(--crit-fg);
+}
+
+/* ==============================
+   Species section
+============================== */
+
+.speciesSection {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid
+    var(--tt-border-default);
+}
+
+.speciesRow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    auto;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+/* ==============================
+   Total permitted volume
+============================== */
+
+.totalVolume {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 18px;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  border-radius: 10px;
+}
+
+.totalVolume span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.totalVolume strong {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==============================
+   Remarks
+============================== */
+
+.remarksSection {
+  margin-top: 28px;
+}
+
+/* ==============================
+   Validation errors
+============================== */
+
+.fieldError {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--crit-fg);
+}
+
+.submitError {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid var(--crit-fg);
+  border-radius: 8px;
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+  font-size: 14px;
+}
+
+/* ==============================
+   Form actions
+============================== */
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid
+    var(--tt-border-default);
+}
+
+/* ==============================
+   Responsive design
+============================== */
+
+@media (max-width: 768px) {
+  .formCard {
+    padding: 20px;
+  }
+
+  .formGrid {
+    grid-template-columns:
+      minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .speciesRow {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+    padding: 16px;
+    border: 1px solid
+      var(--tt-border-default);
+    border-radius: 8px;
+  }
+
+  .speciesRow > button {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 480px) {
+  .formCard {
+    padding: 16px;
+  }
+
+  .formHeader h1 {
+    font-size: 22px;
+  }
+
+  .speciesRow {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .actions > button {
+    width: 100%;
+  }
+}
+/* Prevent form overflow */
+
+.formCard,
+.fieldset,
+.formGrid,
+.speciesSection,
+.speciesRow,
+.field {
+  min-width: 0;
+}
+
+.field input,
+.field select,
+.field textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .formGrid,
+  .speciesRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totalVolume strong {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .actions > button {
+    width: 100%;
+  }
+}
