@@ -191,7 +191,6 @@ export function Topbar({
               }}
               aria-keyshortcuts="Control+K"
               aria-controls={showPanel ? 'global-search-panel' : undefined}
-              aria-expanded={showPanel}
               autoComplete="off"
             />
             <kbd className={styles.kbd} aria-hidden="true">
