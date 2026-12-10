@@ -138,15 +138,21 @@ How these pages should behave (urgent rows first, status words, roles, wording, 
 **What the shared list parts do for you (don't rebuild these in a module):**
 
 - **Breadcrumbs:** the app shell draws `Home / Section / Page` from the sidebar menu on every page.
+  Every level except the current page is a link; the section opens its first page in the menu.
   Pass `breadcrumb` to `PageHeader` only to add deeper levels (a record's name, as the 3rd item onwards).
 - **`DataTable`:** pages of 10 rows with a pager (rows per page 10/25/50/100), back to page 1 when a
-  filter changes. On phones every row becomes a card with the column names as labels. Use
+  filter changes. On phones every row becomes a card with the column names as labels, 5 cards a page
+  so the pager is close (until someone picks another "Rows per page"). Use
   `pageSize={false}` for short fixed tables (document lines, totals), `mobile="scroll"` for wide
   number grids, and `empty={<EmptyState …/>}` for the empty state.
-- **`FilterBar`:** with more than two filters they fold behind a **Filters (n)** button. Pass
+- **`FilterBar`:** the search and up to two filters share one row (they wrap only when the screen is
+  too narrow). With more than two filters they fold behind a **Filters (n)** button. The bar counts its
+  direct children, so when the filters come from one component of your own, pass `collapsible`. Pass
   `activeCount` (how many are set), `onClear` (only when something is set) and `actions` (e.g. Export CSV).
 - **`StatTiles` and `Card`:** every tile shows a related icon (chosen from the tile id / label by
-  `iconFor`, or pass `icon`). `Card` takes `icon` for its heading.
+  `iconFor`, or pass `icon`). `Card` takes `icon` for its heading. A tile can also have a
+  `subtitle` (under the label: "This month"), a `unit` after the value ("m³", "L", "h"), a
+  `progress` bar (`{ value, max, label }`, the shared `Meter`: green, amber, red) and a `hint` line.
 - **`PeriodSelect`** (`src/shared/lib/period.ts`): the one "This month / Last 3 months / This year /
   Last year" picker for reports.
 - **`useUrlParam('view')`** (`src/shared/hooks`): keep the open record, tab or form in the address so the
