@@ -2,34 +2,61 @@
 
 import { useMemo, useState } from 'react';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
-import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { TabPanel, Tabs } from '@/shared/components/ui/Tabs';
+import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { downloadCsv } from '@/shared/lib/csv';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { copy } from '../copy';
+import { useStockCopy } from '../copy';
 import { useStockLines } from '../hooks/useStockLines';
 import type { ItemType } from '../types';
-import { GRADES, ITEM_TYPES, availableM3, downloadCsv, fmt, stockStatus } from '../utils';
+import { GRADES, ITEM_TYPES, availableM3, fmt, stockStatus, type StockStatusKey } from '../utils';
 import { ItemDetail } from './ItemDetail';
 import { ReleaseForm } from './ReleaseForm';
 import { ReserveForm } from './ReserveForm';
 import { StockForm } from './StockForm';
 import styles from './styles.module.css';
-import { StatCard, Toast } from './ui';
 
 type Tab = 'all' | ItemType;
 const TABS: Tab[] = ['all', ...ITEM_TYPES];
-const t = copy.page;
+/** `held` = any line with timber reserved (part or all of it). */
+type StatusFilter = StockStatusKey | 'held' | '';
+const STATUSES: Exclude<StatusFilter, ''>[] = [
+  'available',
+  'held',
+  'partReserved',
+  'reserved',
+  'lowStock',
+  'outOfStock',
+  'inProcess',
+];
+const TAB_PREFIX = 'stock-type';
+const AREA = 'inventory';
 
 /** FR-30: stock by species, grade, size and storage location. */
 export function StockByLocationPage() {
+  const tr = useT();
+  const copy = useStockCopy();
+  const t = copy.page;
+  const canAdd = usePermission(AREA, 'C');
+  const canEdit = usePermission(AREA, 'U');
   const { items, notice, addStock, editStock, reserveStock, releaseStock } = useStockLines();
   const [tab, setTab] = useState<Tab>('all');
   const [species, setSpecies] = useState('');
   const [grade, setGrade] = useState('');
   const [location, setLocation] = useState('');
+  const [status, setStatus] = useState<StatusFilter>('');
   const [q, setQ] = useState('');
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
@@ -37,18 +64,20 @@ export function StockByLocationPage() {
   const [releaseId, setReleaseId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
-  const rows = useMemo(
+  /** Every filter except the type tab, so each tab can show how many lines it would list. */
+  const matching = useMemo(
     () =>
       items.filter(
         (i) =>
-          (tab === 'all' || i.type === tab) &&
           (!species || i.species === species) &&
           (!grade || i.grade === grade) &&
           (!location || i.location === location) &&
-          (!q || `${i.code} ${i.species} ${i.size}`.toLowerCase().includes(q.toLowerCase())),
+          (!status || (status === 'held' ? i.reservedM3 > 0 : stockStatus(i).key === status)) &&
+          (!q || `${i.code} ${i.species} ${i.size} ${i.location}`.toLowerCase().includes(q.trim().toLowerCase())),
       ),
-    [items, tab, species, grade, location, q],
+    [items, species, grade, location, status, q],
   );
+  const rows = useMemo(() => matching.filter((i) => tab === 'all' || i.type === tab), [matching, tab]);
 
   const stats = useMemo(
     () => ({
@@ -62,11 +91,34 @@ export function StockByLocationPage() {
 
   const speciesOptions = useMemo(() => [...new Set(items.map((i) => i.species))].sort(), [items]);
   const locationOptions = useMemo(() => [...new Set(items.map((i) => i.location))].sort(), [items]);
+  const activeCount = [species, grade, location, status].filter(Boolean).length;
+  const clearFilters = () => {
+    setSpecies('');
+    setGrade('');
+    setLocation('');
+    setStatus('');
+    setQ('');
+  };
+  const showTab = (next: Tab) => {
+    setTab(next);
+    setStatus('');
+  };
 
   const exportCsv = () =>
     downloadCsv(
       t.csvName,
-      t.csvHeader,
+      [
+        t.cols.code,
+        t.cols.type,
+        t.cols.species,
+        t.cols.grade,
+        t.cols.size,
+        t.cols.location,
+        t.cols.onHand,
+        t.cols.reserved,
+        t.cols.available,
+        t.cols.status,
+      ],
       rows.map((i) => [
         i.code,
         copy.itemType[i.type],
@@ -87,137 +139,190 @@ export function StockByLocationPage() {
   const releasing = items.find((i) => i.id === releaseId);
 
   return (
-    <div className={styles.page}>
+    <PageBody>
       <PageHeader
-        breadcrumb={[{ label: copy.home, href: '/dashboard' }, { label: copy.kicker }, { label: t.title }]}
         title={t.title}
         description={t.subtitle}
         actions={
-          <>
-            <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv}>
-              {t.exportCsv}
-            </Button>
+          canAdd && (
             <Button leftIcon={<Icon name="plus" />} onClick={() => setAdding(true)}>
               {t.addStock}
             </Button>
-          </>
+          )
         }
       />
 
-      <div className={styles.stats}>
-        <StatCard label={t.stats.logs} value={stats.logs} unit={t.stats.logsUnit} foot={t.stats.logsFoot} icon="tree" />
-        <StatCard
-          label={t.stats.finished}
-          value={fmt(stats.finished)}
-          unit="m³"
-          foot={t.stats.finishedFoot}
-          icon="box"
-        />
-        <StatCard
-          label={t.stats.reserved}
-          value={fmt(stats.reserved)}
-          unit="m³"
-          foot={t.stats.reservedFoot}
-          icon="clipboard"
-          tone="amber"
-        />
-        <StatCard
-          label={t.stats.low}
-          value={stats.low}
-          unit={stats.low === 1 ? t.stats.item : t.stats.items}
-          foot={t.stats.lowFoot}
-          icon="warning"
-          tone="crit"
-        />
-      </div>
+      {notice && (
+        <div className={styles.notice} aria-live="polite">
+          <Callout tone="ok">{notice}</Callout>
+        </div>
+      )}
 
-      <section className={styles.card} aria-label={t.tableLabel}>
-        <div className={styles.toolbar}>
-          <div className={styles.seg} role="group" aria-label={t.cols.type}>
-            {TABS.map((k) => (
-              <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>
-                {t.tabs[k]}
-              </button>
-            ))}
-          </div>
-          <span className={styles.spacer} />
-          <label className={styles.searchField}>
-            <Icon name="search" />
-            <span className={styles.srOnly}>{t.searchLabel}</span>
-            <input placeholder={t.searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
-          </label>
-          <select
-            className={styles.select}
-            aria-label={t.species}
+      <StatTiles
+        label={tr('ui.summary')}
+        tiles={[
+          {
+            id: 'logs',
+            label: t.stats.logs,
+            value: stats.logs,
+            unit: t.stats.logsUnit,
+            hint: t.stats.logsFoot,
+            icon: 'tree',
+            onClick: () => showTab('raw_log'),
+            active: tab === 'raw_log' && !status,
+          },
+          {
+            id: 'finished',
+            label: t.stats.finished,
+            value: fmt(stats.finished),
+            unit: 'm³',
+            hint: t.stats.finishedFoot,
+            icon: 'box',
+            onClick: () => showTab('finished'),
+            active: tab === 'finished' && !status,
+          },
+          {
+            id: 'reserved',
+            label: t.stats.reserved,
+            value: fmt(stats.reserved),
+            unit: 'm³',
+            hint: t.stats.reservedFoot,
+            icon: 'clipboard',
+            tone: stats.reserved ? 'warn' : 'neutral',
+            onClick: () => {
+              setTab('all');
+              setStatus(status === 'held' ? '' : 'held');
+            },
+            active: status === 'held',
+          },
+          {
+            id: 'low',
+            label: t.stats.low,
+            value: stats.low,
+            unit: t.stats.items,
+            hint: t.stats.lowFoot,
+            icon: 'warning',
+            tone: stats.low ? 'crit' : 'neutral',
+            onClick: () => {
+              setTab('all');
+              setStatus(status === 'lowStock' ? '' : 'lowStock');
+            },
+            active: status === 'lowStock',
+          },
+        ]}
+      />
+
+      <Tabs
+        label={t.typeLabel}
+        idPrefix={TAB_PREFIX}
+        value={tab}
+        onChange={setTab}
+        tabs={TABS.map((k) => ({
+          id: k,
+          label: t.tabs[k],
+          count: k === 'all' ? matching.length : matching.filter((i) => i.type === k).length,
+        }))}
+      />
+
+      <TabPanel idPrefix={TAB_PREFIX} id={tab}>
+        <FilterBar
+          search={{ label: tr('common.search'), value: q, onChange: setQ, placeholder: t.searchPlaceholder }}
+          activeCount={activeCount}
+          onClear={activeCount || q ? clearFilters : undefined}
+          summary={tr('ui.showing', { count: rows.length, total: items.length })}
+          actions={
+            <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv} disabled={!rows.length}>
+              {tr('ui.exportCsv')}
+            </Button>
+          }
+        >
+          <SelectField
+            label={t.species}
             value={species}
             onChange={(e) => setSpecies(e.target.value)}
-          >
-            <option value="">{t.allSpecies}</option>
-            {speciesOptions.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <select
-            className={styles.select}
-            aria-label={t.grade}
+            options={[{ value: '', label: t.allSpecies }, ...speciesOptions.map((s) => ({ value: s, label: s }))]}
+          />
+          <SelectField
+            label={t.grade}
             value={grade}
             onChange={(e) => setGrade(e.target.value)}
-          >
-            <option value="">{t.allGrades}</option>
-            {GRADES.map((g) => (
-              <option key={g}>{g}</option>
-            ))}
-          </select>
-          <select
-            className={styles.select}
-            aria-label={t.location}
+            options={[{ value: '', label: t.allGrades }, ...GRADES.map((g) => ({ value: g, label: g }))]}
+          />
+          <SelectField
+            label={t.location}
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-          >
-            <option value="">{t.allLocations}</option>
-            {locationOptions.map((l) => (
-              <option key={l}>{l}</option>
-            ))}
-          </select>
-        </div>
+            options={[{ value: '', label: t.allLocations }, ...locationOptions.map((l) => ({ value: l, label: l }))]}
+          />
+          <SelectField
+            label={t.cols.status}
+            value={status}
+            onChange={(e) => setStatus(e.target.value as StatusFilter)}
+            options={[
+              { value: '', label: t.allStatuses },
+              ...STATUSES.map((s) => ({ value: s, label: s === 'held' ? t.held : copy.stockStatus[s] })),
+            ]}
+          />
+        </FilterBar>
 
-        <DataTable caption={t.title} minWidth={960}>
-            <thead>
-              <tr>
-                <th scope="col">{t.cols.code}</th>
-                <th scope="col">{t.cols.type}</th>
-                <th scope="col">{t.cols.species}</th>
-                <th scope="col">{t.cols.grade}</th>
-                <th scope="col">{t.cols.size}</th>
-                <th scope="col">{t.cols.location}</th>
-                <th scope="col" className={tableStyles.num}>{t.cols.onHand}</th>
-                <th scope="col" className={tableStyles.num}>{t.cols.available}</th>
-                <th scope="col">{t.cols.status}</th>
-                <th scope="col" className={tableStyles.num}>{t.cols.actions}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((i) => {
-                const st = stockStatus(i);
-                return (
-                  <tr key={i.id} className={st.tone === 'crit' ? tableStyles.rowCrit : undefined}>
-                    <td className={tableStyles.mono}>{i.code}</td>
-                    <td>{copy.itemType[i.type]}</td>
-                    <td>{i.species}</td>
-                    <td>{i.grade ?? '-'}</td>
-                    <td>{i.size}</td>
-                    <td>{i.location}</td>
-                    <td className={tableStyles.num}>{fmt(i.onHandM3)}</td>
-                    <td className={tableStyles.num}>{fmt(availableM3(i))}</td>
-                    <td>
-                      <Badge tone={st.tone}>{copy.stockStatus[st.key]}</Badge>
-                    </td>
-                    <td className={tableStyles.actions}>
-                      <div className={styles.rowActions}>
-                        <Button size="sm" variant="secondary" onClick={() => setDetailId(i.id)}>
-                          {t.view}
-                        </Button>
-                        {i.type === 'finished' ? (
+        <DataTable
+          caption={t.title}
+          minWidth={1080}
+          empty={
+            <EmptyState
+              icon="box"
+              title={items.length ? tr('ui.noMatch') : t.empty}
+              text={items.length ? tr('ui.noMatchHint') : t.emptyHint}
+            />
+          }
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t.cols.code}</th>
+              <th scope="col">{t.cols.type}</th>
+              <th scope="col">{t.cols.species}</th>
+              <th scope="col">{t.cols.grade}</th>
+              <th scope="col">{t.cols.size}</th>
+              <th scope="col">{t.cols.location}</th>
+              <th scope="col" className={tableStyles.num}>
+                {t.cols.onHand}
+              </th>
+              <th scope="col" className={tableStyles.num}>
+                {t.cols.available}
+              </th>
+              <th scope="col">{t.cols.status}</th>
+              <th scope="col" className={tableStyles.actions}>
+                <span className="sr-only">{t.cols.actions}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((i) => {
+              const st = stockStatus(i);
+              return (
+                <tr key={i.id} className={st.tone === 'crit' ? tableStyles.rowCrit : undefined}>
+                  <td>
+                    <button type="button" className={tableStyles.ref} onClick={() => setDetailId(i.id)}>
+                      {i.code}
+                    </button>
+                  </td>
+                  <td>{copy.itemType[i.type]}</td>
+                  <td>{i.species}</td>
+                  <td>{i.grade ?? '-'}</td>
+                  <td>{i.size}</td>
+                  <td>{i.location}</td>
+                  <td className={tableStyles.num}>{fmt(i.onHandM3)}</td>
+                  <td className={tableStyles.num}>{fmt(availableM3(i))}</td>
+                  <td>
+                    <Badge tone={st.tone}>{copy.stockStatus[st.key]}</Badge>
+                  </td>
+                  <td className={tableStyles.actions}>
+                    <div className={styles.rowActions}>
+                      <Button size="sm" variant="secondary" onClick={() => setDetailId(i.id)}>
+                        {t.view}
+                      </Button>
+                      {canEdit &&
+                        (i.type === 'finished' ? (
                           <>
                             <Button
                               size="sm"
@@ -238,26 +343,15 @@ export function StockByLocationPage() {
                           <Button size="sm" variant="secondary" onClick={() => setEditId(i.id)}>
                             {t.edit}
                           </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={10}>
-                    <div className={styles.empty}>{t.empty}</div>
+                        ))}
+                    </div>
                   </td>
                 </tr>
-              )}
-            </tbody>
+              );
+            })}
+          </tbody>
         </DataTable>
-        <div className={styles.tableFoot}>
-          <span>{t.footCount(rows.length, items.length)}</span>
-          <span>{t.sampleData}</span>
-        </div>
-      </section>
+      </TabPanel>
 
       {detail && <ItemDetail item={detail} onClose={() => setDetailId(null)} />}
       {adding && <StockForm items={items} onSubmit={addStock} onClose={() => setAdding(false)} />}
@@ -283,7 +377,6 @@ export function StockByLocationPage() {
           onClose={() => setReserveId(null)}
         />
       )}
-      {notice && <Toast message={notice} />}
-    </div>
+    </PageBody>
   );
 }

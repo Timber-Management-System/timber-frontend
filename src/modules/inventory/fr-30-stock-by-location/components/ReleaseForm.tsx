@@ -9,7 +9,7 @@ import { FormSection } from '@/shared/components/ui/FormSection';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 
-import { copy } from '../copy';
+import { useStockCopy } from '../copy';
 import type { ReleaseResult } from '../hooks/useStockLines';
 import type { StockItem } from '../types';
 import { fmt } from '../utils';
@@ -27,6 +27,7 @@ export function ReleaseForm({
   onSubmit: (index: number, qtyM3: number) => ReleaseResult;
   onClose: () => void;
 }) {
+  const copy = useStockCopy();
   const [index, setIndex] = useState(0);
   const [qty, setQty] = useState(String(item.reservations[0]?.qtyM3 ?? ''));
   const [error, setError] = useState<string | undefined>();

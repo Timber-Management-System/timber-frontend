@@ -8,7 +8,7 @@ import { FormSection } from '@/shared/components/ui/FormSection';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 
-import { copy } from '../copy';
+import { useStockCopy } from '../copy';
 import type { SaveResult } from '../hooks/useStockLines';
 import { nextItemCode, type AddStockErrors } from '../schemas/addStock';
 import type { ItemType, NewStockInput, StockItem } from '../types';
@@ -32,6 +32,7 @@ export function StockForm({
   onSubmit: (input: NewStockInput) => SaveResult;
   onClose: () => void;
 }) {
+  const copy = useStockCopy();
   const editing = !!item;
   const [type, setType] = useState<ItemType>(item?.type ?? 'raw_log');
   const [code, setCode] = useState('');

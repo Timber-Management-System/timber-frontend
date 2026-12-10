@@ -5752,5 +5752,133 @@
       "BOUNCED": "Bounced"
     },
     "daysLate": "{days} days overdue"
+  },
+  "stockLocation": {
+    "kicker": "Inventory",
+    "optional": "(optional)",
+    "itemType": {
+      "raw_log": "Raw log",
+      "wip": "Work-in-progress",
+      "finished": "Finished timber"
+    },
+    "status": {
+      "inProcess": "In process",
+      "outOfStock": "Out of stock",
+      "reserved": "Reserved",
+      "lowStock": "Low stock",
+      "partReserved": "Part reserved",
+      "available": "Available",
+      "held": "Has a reservation"
+    },
+    "title": "Stock by location",
+    "subtitle": "Stock by species, grade, size and storage location.",
+    "addStock": "Add stock",
+    "typeLabel": "Stock type",
+    "tabs": {
+      "all": "All stock",
+      "raw_log": "Raw logs",
+      "wip": "Work-in-progress",
+      "finished": "Finished timber"
+    },
+    "kpi": {
+      "logs": "Raw logs in yard",
+      "logsUnit": "logs",
+      "logsHint": "Each log traced to tree and permit",
+      "finished": "Finished timber",
+      "finishedHint": "By species, grade and size",
+      "reserved": "Reserved stock",
+      "reservedHint": "Held for confirmed sales orders",
+      "low": "Low-stock items",
+      "lowHint": "Below the alert level",
+      "itemsUnit": "items"
+    },
+    "searchPlaceholder": "Search code, species, size…",
+    "species": "Species",
+    "grade": "Grade",
+    "location": "Storage location",
+    "allSpecies": "All species",
+    "allGrades": "All grades",
+    "allLocations": "All locations",
+    "allStatuses": "All statuses",
+    "cols": {
+      "code": "Item code",
+      "type": "Type",
+      "size": "Size",
+      "location": "Location",
+      "status": "Status",
+      "onHand": "On hand (m³)",
+      "reserved": "Reserved (m³)",
+      "available": "Available (m³)"
+    },
+    "view": "View",
+    "edit": "Edit",
+    "reserve": "Reserve",
+    "release": "Release",
+    "noneAvailable": "Nothing left to reserve",
+    "empty": "No stock yet",
+    "emptyHint": "Add stock to start the register.",
+    "detail": {
+      "sectionStock": "Stock line",
+      "onHand": "On hand",
+      "reserved": "Reserved",
+      "available": "Available",
+      "reservations": "Reservations",
+      "noReservations": "Nothing reserved.",
+      "noReference": "No reference"
+    },
+    "form": {
+      "sectionDetails": "Stock details",
+      "sectionQuantity": "Quantity and location",
+      "stage": "Stage",
+      "codeHint": "Leave blank to use the next code.",
+      "codeLocked": "The code stays the same when a line moves to the next stage.",
+      "speciesPlaceholder": "e.g. Teak",
+      "selectGrade": "Select grade…",
+      "size": "Size (mm)",
+      "length": "Log length (m)",
+      "qty": "Quantity (m³)",
+      "locationPlaceholder": "e.g. Yard A",
+      "low": "Low-stock alert level (m³)"
+    },
+    "addForm": {
+      "description": "Create a new stock line: a log, work-in-progress timber or finished timber.",
+      "submit": "Add to inventory",
+      "added": "{code} added: {qty} m³ at {location}."
+    },
+    "editForm": {
+      "title": "Edit {type} {code}",
+      "description": "Change the details. To move this line to the next stage, pick it under Stage.",
+      "stageHint": "Raw log → work-in-progress → finished timber.",
+      "saved": "{code} updated.",
+      "moved": "{code} is now {stage}."
+    },
+    "reserveForm": {
+      "title": "Reserve {code}",
+      "description": "Hold finished timber for a sales order so it can’t be sold to someone else.",
+      "available": "{qty} m³ is available to reserve.",
+      "qty": "Quantity to reserve (m³)",
+      "reference": "Sales order reference",
+      "done": "{qty} m³ of {code} reserved."
+    },
+    "releaseForm": {
+      "title": "Release {code}",
+      "description": "Free reserved timber so it can be sold again.",
+      "reservation": "Reservation",
+      "qty": "Quantity to release (m³)",
+      "done": "{qty} m³ of {code} released."
+    },
+    "errors": {
+      "codeExists": "{code} already exists. Item codes must be unique.",
+      "chooseSpecies": "Enter the species.",
+      "chooseLocation": "Enter the storage location.",
+      "qtyPositive": "Enter a quantity greater than 0.",
+      "lengthPositive": "Enter the log length in metres.",
+      "chooseGrade": "Choose a grade.",
+      "sizeRequired": "Enter the size, e.g. 50×150×3000.",
+      "notNegative": "Cannot be negative.",
+      "exceedsAvailable": "Only {available} m³ is available to reserve.",
+      "chooseReservation": "Choose a reservation.",
+      "exceedsReserved": "Only {reserved} m³ is reserved in this reservation."
+    }
   }
 }

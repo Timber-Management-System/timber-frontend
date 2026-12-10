@@ -5,13 +5,14 @@ import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 
-import { copy } from '../copy';
+import { useStockCopy } from '../copy';
 import type { StockItem } from '../types';
 import { availableM3, fmt, stockStatus } from '../utils';
 import styles from './styles.module.css';
 
 /** Details of one stock line. */
 export function ItemDetail({ item, onClose }: { item: StockItem; onClose: () => void }) {
+  const copy = useStockCopy();
   const st = stockStatus(item);
   const t = copy.page;
   const facts: [string, string][] = [

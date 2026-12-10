@@ -1,146 +1,5 @@
-.page {
-  padding: 24px 28px 36px;
-  min-width: 0;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-.stat,
-.card {
-  background: var(--tt-surface-card);
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-.stat {
-  padding: 20px;
-}
-.statTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 600;
-  color: var(--tt-text-secondary);
-}
-.statIcon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-control);
-  background: var(--ok-soft);
-  color: var(--tt-green-700);
-}
-.statIconAmber {
-  background: var(--warn-soft);
-  color: var(--warn-icon);
-}
-.statIconCrit {
-  background: var(--crit-bg);
-  color: var(--crit-fg);
-}
-.statValue {
-  margin: 14px 0 6px;
-  font-family: var(--font-heading);
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.8px;
-  line-height: 1.1;
-  color: var(--tt-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-.statUnit {
-  margin-left: 5px;
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--tt-text-muted);
-}
-.statFoot {
-  font-size: var(--text-sm);
-  color: var(--tt-text-muted);
-}
-.card {
-  padding: 22px;
-  margin-top: 16px;
-}
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+.notice {
   margin-bottom: 16px;
-}
-.spacer {
-  flex: 1;
-}
-.seg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-control);
-  background: var(--cream-100);
-  border: 1px solid var(--line-soft);
-}
-.seg button {
-  border: 0;
-  background: transparent;
-  border-radius: 8px;
-  padding: 6px 12px;
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--tt-text-muted);
-  cursor: pointer;
-}
-.seg button[aria-pressed='true'] {
-  background: #fff;
-  color: var(--tt-text-primary);
-  box-shadow: 0 1px 3px rgb(42 31 24 / 12%);
-}
-.searchField {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  min-width: 220px;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  background: #fff;
-  border: 1px solid var(--tt-border-default);
-  color: var(--tt-text-muted);
-}
-.searchField:focus-within {
-  border-color: var(--tt-green-500);
-  box-shadow: 0 0 0 4px rgb(59 122 86 / 14%);
-}
-.searchField input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font: inherit;
-  color: var(--tt-text-primary);
-}
-.searchField input::placeholder {
-  color: var(--tt-text-placeholder);
-  opacity: 1;
-}
-.select {
-  height: 40px;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  background: #fff;
-  border: 1px solid var(--tt-border-default);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--tt-text-secondary);
 }
 .rowActions {
   display: flex;
@@ -152,35 +11,9 @@
   font-family: var(--font-mono);
   font-size: 13px;
 }
-.num {
-  font-variant-numeric: tabular-nums;
-}
-.empty {
-  padding: 40px 20px;
-  text-align: center;
-  color: var(--tt-text-muted);
-}
-.tableFoot {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 4px 0;
-  font-size: var(--text-sm);
-  color: var(--tt-text-muted);
-}
 .hint {
   font-size: var(--text-xs);
   color: var(--tt-text-muted);
-}
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 .formStack {
   display: flex;
@@ -206,33 +39,7 @@
   margin: 6px 0 0;
   padding-left: 18px;
 }
-.toast {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 60;
-  max-width: 380px;
-  padding: 14px 16px;
-  border-radius: var(--radius-item);
-  background: var(--tt-green-900);
-  color: #fff;
-  box-shadow: var(--shadow-pop);
-}
-.toastWarn {
-  background: var(--tt-wood-800);
-}
-.toastCritical {
-  background: var(--crit-700);
-}
-@media (max-width: 1100px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 640px) {
-  .stats {
-    grid-template-columns: 1fr;
-  }
   .facts {
     grid-template-columns: 1fr;
   }
