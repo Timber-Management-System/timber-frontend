@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 import { copy } from '../copy';
 import { useStockMovements } from '../hooks/useStockMovements';
@@ -14,14 +15,15 @@ import type { MovementStatus, MovementType, StockMovement } from '../types';
 import { MOVEMENT_TYPES, TONE_BY_STATUS, downloadCsv, fmt, fmtDate, signedQty } from '../utils';
 import { MovementForm } from './MovementForm';
 import styles from './styles.module.css';
-import { StatCard, Toast } from './ui';
+import { Toast } from './ui';
 
 type Tab = 'all' | MovementType;
 const TABS: Tab[] = ['all', ...MOVEMENT_TYPES];
 const STATUSES: MovementStatus[] = ['posted', 'pending', 'blocked', 'rejected'];
 const t = copy.page;
 
-const noteOf = (m: StockMovement) => (m.violation ? violationText(m.violation) : m.rejected ? t.rejectedNote : '');
+const noteOf = (m: StockMovement) =>
+  m.violation ? violationText(m.violation) : m.rejected ? t.rejectedNote : '';
 
 /** FR-31: stock movements (receive, transfer, issue, adjust, scrap). */
 export function StockMovementsPage() {
@@ -37,12 +39,16 @@ export function StockMovementsPage() {
         (m) =>
           (tab === 'all' || m.type === tab) &&
           (!status || m.status === status) &&
-          (!q || `${m.id} ${m.itemCode} ${m.reference} ${m.user}`.toLowerCase().includes(q.toLowerCase())),
+          (!q ||
+            `${m.id} ${m.itemCode} ${m.reference} ${m.user}`
+              .toLowerCase()
+              .includes(q.toLowerCase())),
       ),
     [movements, tab, status, q],
   );
 
   const count = (s: MovementStatus) => movements.filter((m) => m.status === s).length;
+
   const scrapped = movements
     .filter((m) => m.type === 'scrap' && m.status === 'posted')
     .reduce((s, m) => s + m.qtyM3, 0);
@@ -70,7 +76,11 @@ export function StockMovementsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        breadcrumb={[{ label: copy.home, href: '/dashboard' }, { label: copy.kicker }, { label: t.title }]}
+        breadcrumb={[
+          { label: copy.home, href: '/dashboard' },
+          { label: copy.kicker },
+          { label: t.title },
+        ]}
         title={t.title}
         description={t.subtitle}
         actions={
@@ -85,48 +95,72 @@ export function StockMovementsPage() {
         }
       />
 
+      {/* Stock movement statistics */}
       <div className={styles.stats}>
         <StatCard
-          label={t.stats.posted}
+          title={t.stats.posted}
           value={count('posted')}
           unit={t.stats.postedUnit}
-          foot={t.stats.postedFoot}
-          icon="check"
+          subtitle={t.stats.postedFoot}
+          icon={<Icon name="check" size={18} />}
+          tone="success"
         />
+
         <StatCard
-          label={t.stats.pending}
+          title={t.stats.pending}
           value={count('pending')}
           unit={count('pending') === 1 ? t.stats.entry : t.stats.entries}
-          foot={t.stats.pendingFoot}
-          icon="info"
-          tone="amber"
+          subtitle={t.stats.pendingFoot}
+          icon={<Icon name="info" size={18} />}
+          tone="warning"
         />
+
         <StatCard
-          label={t.stats.blocked}
+          title={t.stats.blocked}
           value={count('blocked')}
           unit={count('blocked') === 1 ? t.stats.entry : t.stats.entries}
-          foot={t.stats.blockedFoot}
-          icon="blocked"
-          tone="crit"
+          subtitle={t.stats.blockedFoot}
+          icon={<Icon name="blocked" size={18} />}
+          tone="danger"
         />
-        <StatCard label={t.stats.scrapped} value={fmt(scrapped)} unit="m³" foot={t.stats.scrappedFoot} icon="axe" />
+
+        <StatCard
+          title={t.stats.scrapped}
+          value={fmt(scrapped)}
+          unit="m³"
+          subtitle={t.stats.scrappedFoot}
+          icon={<Icon name="axe" size={18} />}
+          tone="neutral"
+        />
       </div>
 
       <section className={styles.card} aria-label={t.tableLabel}>
         <div className={styles.toolbar}>
           <div className={styles.seg} role="group" aria-label={t.cols.type}>
             {TABS.map((k) => (
-              <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>
+              <button
+                key={k}
+                type="button"
+                aria-pressed={tab === k}
+                onClick={() => setTab(k)}
+              >
                 {k === 'all' ? t.allMovements : copy.movementType[k]}
               </button>
             ))}
           </div>
+
           <span className={styles.spacer} />
+
           <label className={styles.searchField}>
             <Icon name="search" />
             <span className={styles.srOnly}>{t.searchPlaceholder}</span>
-            <input placeholder={t.searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input
+              placeholder={t.searchPlaceholder}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
           </label>
+
           <select
             className={styles.select}
             aria-label={t.cols.status}
@@ -158,12 +192,17 @@ export function StockMovementsPage() {
                 <th className={styles.right}>{t.cols.actions}</th>
               </tr>
             </thead>
+
             <tbody>
               {rows.map((m) => {
                 const sq = signedQty(m);
                 const note = noteOf(m);
+
                 return (
-                  <tr key={m.id} className={m.status === 'blocked' ? styles.rowCritical : undefined}>
+                  <tr
+                    key={m.id}
+                    className={m.status === 'blocked' ? styles.rowCritical : undefined}
+                  >
                     <td className={styles.mono}>{m.id}</td>
                     <td>{copy.movementType[m.type]}</td>
                     <td className={styles.mono}>{m.itemCode}</td>
@@ -184,7 +223,9 @@ export function StockMovementsPage() {
                     <td>{m.user}</td>
                     <td className={`${styles.num} ${styles.nowrap}`}>{fmtDate(m.at)}</td>
                     <td>
-                      <Badge tone={TONE_BY_STATUS[m.status]}>{copy.movementStatus[m.status]}</Badge>
+                      <Badge tone={TONE_BY_STATUS[m.status]}>
+                        {copy.movementStatus[m.status]}
+                      </Badge>
                     </td>
                     <td>
                       {m.status === 'pending' ? (
@@ -197,7 +238,11 @@ export function StockMovementsPage() {
                           >
                             {t.approve}
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => decide(m.id, false)}>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => decide(m.id, false)}
+                          >
                             {t.reject}
                           </Button>
                         </div>
@@ -208,6 +253,7 @@ export function StockMovementsPage() {
                   </tr>
                 );
               })}
+
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={10}>
@@ -218,13 +264,21 @@ export function StockMovementsPage() {
             </tbody>
           </table>
         </div>
+
         <div className={styles.tableFoot}>
           <span>{t.footCount(rows.length, movements.length)}</span>
           <span>{t.sampleData}</span>
         </div>
       </section>
 
-      {formOpen && <MovementForm items={items} onSubmit={record} onClose={() => setFormOpen(false)} />}
+      {formOpen && (
+        <MovementForm
+          items={items}
+          onSubmit={record}
+          onClose={() => setFormOpen(false)}
+        />
+      )}
+
       {notice && <Toast message={notice.message} tone={notice.tone} />}
     </div>
   );
