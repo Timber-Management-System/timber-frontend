@@ -19,22 +19,6 @@
   gap: 18px;
 }
 
-.titleIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  color: var(--ok-fg);
-  background: var(--ok-bg);
-  border-radius: var(--radius-panel);
-}
-
-.titleIcon svg {
-  width: 52%;
-  height: 52%;
-}
-
 .title {
   margin: 0;
   font-size: var(--text-2xl);
@@ -93,8 +77,4 @@
     gap: 14px;
   }
 
-  .titleIcon {
-    width: 56px;
-    height: 56px;
-  }
 }

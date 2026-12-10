@@ -3,7 +3,6 @@
 import { useCallback, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/shared/components/ui/Button';
-import { DatabaseBackupIcon } from './DatabaseBackupIcon';
 import { backupDownloadUrl } from '../api/backupConfigApi';
 import { useBackupSummary } from '../hooks/useBackupSummary';
 import { useBackups } from '../hooks/useBackups';
@@ -60,9 +59,6 @@ export function BackupConfigPage() {
     <section className={styles.view} aria-labelledby="backup-config-title">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <span className={styles.titleIcon} aria-hidden="true">
-            <DatabaseBackupIcon/>
-          </span>
           <div>
             <h1 id="backup-config-title" className={styles.title}>
               {t('backupConfig.title')}
