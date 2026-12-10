@@ -8,6 +8,7 @@ import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Icon } from '@/shared/components/ui/Icon';
+import { StatCard } from '@/shared/components/ui/StatCard';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 import type { Area } from '@/shared/lib/auth/permissions';
@@ -91,13 +92,16 @@ export function StockTakeAlertsView() {
         setSessionDropdownOpen(false);
       }
     }
+
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
   const filteredSessions = sessions.filter((s) => {
     const q = sessionSearchText.trim().toLowerCase();
+
     if (!q) return true;
+
     return (
       s.id.toLowerCase().includes(q) ||
       s.date.toLowerCase().includes(q) ||
@@ -109,9 +113,11 @@ export function StockTakeAlertsView() {
     sessions.find((s) => s.id === sessionFilter) ?? sessions[0];
 
   const lowStockCount = allRecords.filter((r) => r.status === 'LOW_STOCK').length;
+
   const varianceCount = allRecords.filter(
     (r) => r.status === 'VARIANCE' || r.status === 'PENDING_APPROVAL'
   ).length;
+
   const activeSessionCount = sessions.filter((s) => s.status === 'Active').length;
 
   // Filter rows based on selected tab: Low-Stock Alerts vs Full Stock Take & Reconciliation
@@ -139,9 +145,11 @@ export function StockTakeAlertsView() {
 
     const escapeCsvCell = (value: string | number) => {
       const str = String(value ?? '');
+
       if (str.includes(',') || str.includes('"') || str.includes('\n')) {
         return `"${str.replace(/"/g, '""')}"`;
       }
+
       return str;
     };
 
@@ -166,11 +174,19 @@ export function StockTakeAlertsView() {
       ...rows.map((r) => r.map(escapeCsvCell).join(',')),
     ].join('\n');
 
-    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + csvContent], {
+      type: 'text/csv;charset=utf-8;',
+    });
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
+
     link.href = url;
-    link.setAttribute('download', `TimberTrack-StockTake-${activeSessionObj.id}.csv`);
+    link.setAttribute(
+      'download',
+      `TimberTrack-StockTake-${activeSessionObj.id}.csv`
+    );
+
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -192,35 +208,43 @@ export function StockTakeAlertsView() {
 
   const openThresholdModal = () => {
     const initial: Record<string, string> = {};
+
     allRecords.forEach((r) => {
       initial[r.itemCode] = r.minThresholdM3.toFixed(2);
     });
+
     setThresholdDrafts(initial);
     setModal({ kind: 'thresholds' });
   };
 
   function handleSaveThresholds(e: FormEvent) {
     e.preventDefault();
+
     Object.entries(thresholdDrafts).forEach(([code, val]) => {
       const parsed = Number(val);
+
       if (!Number.isNaN(parsed) && parsed >= 0) {
         updateThreshold(code, parsed);
       }
     });
+
     setModal(null);
     setFeedbackMsg(t('stockTake.msg.thresholdsSaved'));
   }
 
   function handleCreateSession(e: FormEvent) {
     e.preventDefault();
+
     const nextNumber = String(sessions.length + 10).padStart(3, '0');
     const newId = `ST-2026-${nextNumber}`;
+
     const created: StockTakeSessionOption = {
       id: newId,
       date: newSessionDate || '27 Nov 2026',
       area: newSessionArea || 'Yard A',
       status: 'Active',
     };
+
     setSessions((prev) => [created, ...prev]);
     setSessionFilter(newId);
     setModal(null);
@@ -229,8 +253,11 @@ export function StockTakeAlertsView() {
 
   function handleSubmitPo(e: FormEvent) {
     e.preventDefault();
+
     if (modal?.kind !== 'createPo') return;
+
     const code = modal.record.itemCode;
+
     setModal(null);
     setFeedbackMsg(t('stockTake.msg.poSubmitted', { code }));
   }
@@ -239,7 +266,10 @@ export function StockTakeAlertsView() {
     <div className={styles.container}>
       <PageHeader
         breadcrumb={[
-          { label: t('stockTake.breadcrumbInventory'), href: '/inventory/stock-overview' },
+          {
+            label: t('stockTake.breadcrumbInventory'),
+            href: '/inventory/stock-overview',
+          },
           { label: t('stockTake.breadcrumbCurrent') },
         ]}
         title={t('stockTake.title')}
@@ -251,6 +281,7 @@ export function StockTakeAlertsView() {
                 {t('stockTake.configureThresholds')}
               </Button>
             )}
+
             {canCreate && (
               <Button
                 leftIcon={<Icon name="plus" />}
@@ -267,33 +298,45 @@ export function StockTakeAlertsView() {
         {feedbackMsg && <Callout tone="ok">{feedbackMsg}</Callout>}
       </div>
 
+      {/* Shared Stat Cards */}
       <div className={styles.kpiGrid}>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>{t('stockTake.kpi.lowStock')}</div>
-          <div className={styles.kpiValue}>
-            {t('stockTake.kpi.lowStockValue', { count: lowStockCount })}
-          </div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.lowStockHint')}</div>
-        </div>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>{t('stockTake.kpi.activeSessions')}</div>
-          <div className={styles.kpiValue}>
-            {t('stockTake.kpi.activeSessionsValue', { count: activeSessionCount })}
-          </div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.activeSessionsHint')}</div>
-        </div>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>{t('stockTake.kpi.pendingRecon')}</div>
-          <div className={styles.kpiValue}>
-            {t('stockTake.kpi.pendingReconValue', { count: varianceCount })}
-          </div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.pendingReconHint')}</div>
-        </div>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>{t('stockTake.kpi.lastReconciled')}</div>
-          <div className={styles.kpiValue}>{t('stockTake.kpi.lastReconciledValue')}</div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.lastReconciledHint')}</div>
-        </div>
+        <StatCard
+          title={t('stockTake.kpi.lowStock')}
+          value={t('stockTake.kpi.lowStockValue', {
+            count: lowStockCount,
+          })}
+          icon={<span aria-hidden="true">!</span>}
+          subtitle={t('stockTake.kpi.lowStockHint')}
+          tone="warning"
+        />
+
+        <StatCard
+          title={t('stockTake.kpi.activeSessions')}
+          value={t('stockTake.kpi.activeSessionsValue', {
+            count: activeSessionCount,
+          })}
+          icon={<span aria-hidden="true">◷</span>}
+          subtitle={t('stockTake.kpi.activeSessionsHint')}
+          tone="info"
+        />
+
+        <StatCard
+          title={t('stockTake.kpi.pendingRecon')}
+          value={t('stockTake.kpi.pendingReconValue', {
+            count: varianceCount,
+          })}
+          icon={<span aria-hidden="true">≡</span>}
+          subtitle={t('stockTake.kpi.pendingReconHint')}
+          tone="attention"
+        />
+
+        <StatCard
+          title={t('stockTake.kpi.lastReconciled')}
+          value={t('stockTake.kpi.lastReconciledValue')}
+          icon={<span aria-hidden="true">✓</span>}
+          subtitle={t('stockTake.kpi.lastReconciledHint')}
+          tone="neutral"
+        />
       </div>
 
       <div className={styles.tabBar}>
@@ -302,11 +345,14 @@ export function StockTakeAlertsView() {
             type="button"
             role="tab"
             aria-selected={activeTab === 'ALERTS'}
-            className={`${styles.tabBtn} ${activeTab === 'ALERTS' ? styles.tabBtnActive : ''}`}
+            className={`${styles.tabBtn} ${
+              activeTab === 'ALERTS' ? styles.tabBtnActive : ''
+            }`}
             onClick={() => setActiveTab('ALERTS')}
           >
             {t('stockTake.tab.alerts', { count: lowStockCount })}
           </button>
+
           <button
             type="button"
             role="tab"
@@ -319,6 +365,7 @@ export function StockTakeAlertsView() {
             {t('stockTake.tab.stockTake')}
           </button>
         </div>
+
         <Button variant="secondary" size="sm" onClick={handleExportCsv}>
           {t('stockTake.exportCsv')}
         </Button>
@@ -326,7 +373,10 @@ export function StockTakeAlertsView() {
 
       <div className={styles.filterCard}>
         <div className={styles.fieldGroup} ref={dropdownRef}>
-          <label className={styles.label}>{t('stockTake.filter.session')}</label>
+          <label className={styles.label}>
+            {t('stockTake.filter.session')}
+          </label>
+
           <div className={styles.comboboxWrapper}>
             <button
               type="button"
@@ -338,9 +388,12 @@ export function StockTakeAlertsView() {
               }}
             >
               <span className={styles.comboboxValueText}>
-                <strong className={styles.monoCode}>{activeSessionObj.id}</strong> (
-                {activeSessionObj.date})
+                <strong className={styles.monoCode}>
+                  {activeSessionObj.id}
+                </strong>{' '}
+                ({activeSessionObj.date})
               </span>
+
               <Icon name="chevronDown" />
             </button>
 
@@ -350,10 +403,13 @@ export function StockTakeAlertsView() {
                   type="text"
                   autoFocus
                   className={styles.comboboxSearchInput}
-                  placeholder={t('stockTake.filter.sessionSearchPlaceholder')}
+                  placeholder={t(
+                    'stockTake.filter.sessionSearchPlaceholder'
+                  )}
                   value={sessionSearchText}
                   onChange={(e) => setSessionSearchText(e.target.value)}
                 />
+
                 <div className={styles.comboboxList}>
                   {filteredSessions.length === 0 ? (
                     <div className={styles.comboboxEmpty}>
@@ -367,7 +423,9 @@ export function StockTakeAlertsView() {
                         role="option"
                         aria-selected={session.id === sessionFilter}
                         className={`${styles.comboboxOption} ${
-                          session.id === sessionFilter ? styles.comboboxOptionActive : ''
+                          session.id === sessionFilter
+                            ? styles.comboboxOptionActive
+                            : ''
                         }`}
                         onClick={() => {
                           setSessionFilter(session.id);
@@ -378,6 +436,7 @@ export function StockTakeAlertsView() {
                         <span className={styles.comboboxOptionTitle}>
                           {session.id} — {session.date}
                         </span>
+
                         <span className={styles.comboboxOptionSub}>
                           {session.area} • {session.status}
                         </span>
@@ -423,10 +482,22 @@ export function StockTakeAlertsView() {
           onChange={(e) => setStatusFilter(e.target.value)}
           options={[
             { value: 'ALL', label: t('stockTake.filter.allStatuses') },
-            { value: 'LOW_STOCK', label: t('stockTake.status.LOW_STOCK') },
-            { value: 'VARIANCE', label: t('stockTake.status.VARIANCE') },
-            { value: 'MATCHED', label: t('stockTake.status.MATCHED') },
-            { value: 'PENDING_APPROVAL', label: t('stockTake.status.PENDING_APPROVAL') },
+            {
+              value: 'LOW_STOCK',
+              label: t('stockTake.status.LOW_STOCK'),
+            },
+            {
+              value: 'VARIANCE',
+              label: t('stockTake.status.VARIANCE'),
+            },
+            {
+              value: 'MATCHED',
+              label: t('stockTake.status.MATCHED'),
+            },
+            {
+              value: 'PENDING_APPROVAL',
+              label: t('stockTake.status.PENDING_APPROVAL'),
+            },
           ]}
         />
 
@@ -445,8 +516,14 @@ export function StockTakeAlertsView() {
       </div>
 
       <div className={styles.tableCard}>
-        {loading && <p className={styles.emptyText}>{t('common.loading')}</p>}
-        {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
+        {loading && (
+          <p className={styles.emptyText}>{t('common.loading')}</p>
+        )}
+
+        {Boolean(error) && (
+          <Callout tone="crit">{t('common.loadError')}</Callout>
+        )}
+
         {!loading && !error && (
           <div className={styles.tableScroll}>
             <table className={styles.table}>
@@ -464,6 +541,7 @@ export function StockTakeAlertsView() {
                   <th scope="col">{t('stockTake.col.action')}</th>
                 </tr>
               </thead>
+
               <tbody>
                 {displayedRecords.map((row) => (
                   <tr key={row.id}>
@@ -471,28 +549,41 @@ export function StockTakeAlertsView() {
                     <td>{row.speciesAndSize}</td>
                     <td className={styles.nowrap}>{row.grade}</td>
                     <td className={styles.nowrap}>{row.location}</td>
-                    <td className={styles.monoCode}>{row.systemVolumeM3.toFixed(2)}</td>
-                    <td className={styles.monoCode}>{row.physicalVolumeM3.toFixed(2)}</td>
-                    <td className={styles.monoCode}>{row.varianceM3.toFixed(2)}</td>
-                    <td className={styles.nowrap}>Min: {row.minThresholdM3.toFixed(2)}</td>
+                    <td className={styles.monoCode}>
+                      {row.systemVolumeM3.toFixed(2)}
+                    </td>
+                    <td className={styles.monoCode}>
+                      {row.physicalVolumeM3.toFixed(2)}
+                    </td>
+                    <td className={styles.monoCode}>
+                      {row.varianceM3.toFixed(2)}
+                    </td>
+                    <td className={styles.nowrap}>
+                      Min: {row.minThresholdM3.toFixed(2)}
+                    </td>
+
                     <td className={styles.nowrap}>
                       <Badge tone={STOCK_TAKE_STATUS_TONE[row.status]}>
                         {t(`stockTake.status.${row.status}`)}
                       </Badge>
                     </td>
+
                     <td className={styles.nowrap}>
                       {row.status === 'VARIANCE' && (
                         <Button
                           variant="secondary"
                           size="sm"
                           className={styles.actionBtn}
-                          onClick={() => setModal({ kind: 'reconcile', record: row })}
+                          onClick={() =>
+                            setModal({ kind: 'reconcile', record: row })
+                          }
                         >
                           {canApprove
                             ? t('stockTake.action.reconcile')
                             : t('stockTake.action.view')}
                         </Button>
                       )}
+
                       {row.status === 'LOW_STOCK' && (
                         <Button
                           variant="secondary"
@@ -501,13 +592,22 @@ export function StockTakeAlertsView() {
                           onClick={() => {
                             if (canCreate) {
                               setPoQuantity(
-                                Math.max(5, row.minThresholdM3 * 1.5 - row.physicalVolumeM3).toFixed(
-                                  2
-                                )
+                                Math.max(
+                                  5,
+                                  row.minThresholdM3 * 1.5 -
+                                    row.physicalVolumeM3
+                                ).toFixed(2)
                               );
-                              setModal({ kind: 'createPo', record: row });
+
+                              setModal({
+                                kind: 'createPo',
+                                record: row,
+                              });
                             } else {
-                              setModal({ kind: 'reconcile', record: row });
+                              setModal({
+                                kind: 'reconcile',
+                                record: row,
+                              });
                             }
                           }}
                         >
@@ -516,12 +616,16 @@ export function StockTakeAlertsView() {
                             : t('stockTake.action.view')}
                         </Button>
                       )}
-                      {(row.status === 'MATCHED' || row.status === 'PENDING_APPROVAL') && (
+
+                      {(row.status === 'MATCHED' ||
+                        row.status === 'PENDING_APPROVAL') && (
                         <Button
                           variant="secondary"
                           size="sm"
                           className={styles.viewActionBtn}
-                          onClick={() => setModal({ kind: 'reconcile', record: row })}
+                          onClick={() =>
+                            setModal({ kind: 'reconcile', record: row })
+                          }
                         >
                           {t('stockTake.action.view')}
                         </Button>
@@ -536,22 +640,31 @@ export function StockTakeAlertsView() {
 
         <div className={styles.tableFooter}>
           <span>
-            {t('stockTake.footer.showing', { count: displayedRecords.length, total: 42 })}
+            {t('stockTake.footer.showing', {
+              count: displayedRecords.length,
+              total: 42,
+            })}
           </span>
+
           <div className={styles.pagination}>
             <span>{t('stockTake.footer.rowsPerPage')}</span>
+
             <Button variant="secondary" size="sm" disabled>
               {t('stockTake.footer.prev')}
             </Button>
+
             <Button variant="secondary" size="sm">
               1
             </Button>
+
             <Button variant="ghost" size="sm">
               2
             </Button>
+
             <Button variant="ghost" size="sm">
               3
             </Button>
+
             <Button variant="secondary" size="sm">
               {t('stockTake.footer.next')}
             </Button>
@@ -564,19 +677,28 @@ export function StockTakeAlertsView() {
         canApprove={canApprove}
         onClose={() => setModal(null)}
         onApprove={onApproveRecord}
-        onRequestReject={(rec) => setModal({ kind: 'reject', record: rec })}
+        onRequestReject={(rec) =>
+          setModal({ kind: 'reject', record: rec })
+        }
       />
 
       {modal?.kind === 'reject' && (
         <ConfirmDialog
           open
           onClose={() => setModal(null)}
-          title={t('stockTake.dialog.rejectTitle', { ref: modal.record.id })}
+          title={t('stockTake.dialog.rejectTitle', {
+            ref: modal.record.id,
+          })}
           description={t('stockTake.dialog.rejectDescription')}
           confirmLabel={t('stockTake.dialog.rejectBtn')}
           tone="danger"
-          reason={{ label: t('stockTake.dialog.rejectReasonLabel'), required: true }}
-          onConfirm={(reason) => onConfirmReject(modal.record, reason)}
+          reason={{
+            label: t('stockTake.dialog.rejectReasonLabel'),
+            required: true,
+          }}
+          onConfirm={(reason) =>
+            onConfirmReject(modal.record, reason)
+          }
         />
       )}
 
@@ -599,24 +721,42 @@ export function StockTakeAlertsView() {
           </Button>
         }
       >
-        <form id={newSessionFormId} onSubmit={handleCreateSession} className={styles.dialogForm}>
+        <form
+          id={newSessionFormId}
+          onSubmit={handleCreateSession}
+          className={styles.dialogForm}
+        >
           <SelectField
             label={t('stockTake.dialog.sessionArea')}
             value={newSessionArea}
             onChange={(e) => setNewSessionArea(e.target.value)}
             options={[
-              { value: 'Yard A & Finished Shed', label: 'Yard A & Finished Shed' },
-              { value: 'Yard B Round Logs', label: 'Yard B Round Logs' },
-              { value: 'Sawmill WIP Zone', label: 'Sawmill WIP Zone' },
-              { value: 'All Locations', label: 'All Locations' },
+              {
+                value: 'Yard A & Finished Shed',
+                label: 'Yard A & Finished Shed',
+              },
+              {
+                value: 'Yard B Round Logs',
+                label: 'Yard B Round Logs',
+              },
+              {
+                value: 'Sawmill WIP Zone',
+                label: 'Sawmill WIP Zone',
+              },
+              {
+                value: 'All Locations',
+                label: 'All Locations',
+              },
             ]}
           />
+
           <TextField
             label={t('stockTake.dialog.sessionDate')}
             value={newSessionDate}
             onChange={(e) => setNewSessionDate(e.target.value)}
             required
           />
+
           <TextField
             label={t('stockTake.dialog.sessionAssignee')}
             value={newSessionAssignee}
@@ -645,19 +785,32 @@ export function StockTakeAlertsView() {
           </Button>
         }
       >
-        <form id={thresholdFormId} onSubmit={handleSaveThresholds} className={styles.dialogForm}>
+        <form
+          id={thresholdFormId}
+          onSubmit={handleSaveThresholds}
+          className={styles.dialogForm}
+        >
           {allRecords.map((row) => (
-            <div key={row.itemCode} className={styles.thresholdEditRow}>
+            <div
+              key={row.itemCode}
+              className={styles.thresholdEditRow}
+            >
               <div>
                 <div className={styles.monoCode}>{row.itemCode}</div>
-                <div className={styles.kpiHint}>{row.speciesAndSize}</div>
+                <div className={styles.kpiHint}>
+                  {row.speciesAndSize}
+                </div>
               </div>
+
               <TextField
                 label={t('stockTake.col.threshold')}
                 type="number"
                 step="0.5"
                 min="0"
-                value={thresholdDrafts[row.itemCode] ?? row.minThresholdM3.toFixed(2)}
+                value={
+                  thresholdDrafts[row.itemCode] ??
+                  row.minThresholdM3.toFixed(2)
+                }
                 onChange={(e) =>
                   setThresholdDrafts((prev) => ({
                     ...prev,
@@ -690,12 +843,17 @@ export function StockTakeAlertsView() {
             </Button>
           }
         >
-          <form id={poFormId} onSubmit={handleSubmitPo} className={styles.dialogForm}>
+          <form
+            id={poFormId}
+            onSubmit={handleSubmitPo}
+            className={styles.dialogForm}
+          >
             <TextField
               label={t('stockTake.field.itemCode')}
               value={`${modal.record.itemCode} — ${modal.record.speciesAndSize}`}
               readOnly
             />
+
             <TextField
               label={t('stockTake.dialog.poQtyLabel')}
               type="number"
@@ -705,14 +863,24 @@ export function StockTakeAlertsView() {
               onChange={(e) => setPoQuantity(e.target.value)}
               required
             />
+
             <SelectField
               label={t('stockTake.dialog.poSupplierLabel')}
               value={poSupplier}
               onChange={(e) => setPoSupplier(e.target.value)}
               options={[
-                { value: 'State Timber Corporation', label: 'State Timber Corporation' },
-                { value: 'Sabaragamuwa Plantation Ltd', label: 'Sabaragamuwa Plantation Ltd' },
-                { value: 'Central Forestry Suppliers', label: 'Central Forestry Suppliers' },
+                {
+                  value: 'State Timber Corporation',
+                  label: 'State Timber Corporation',
+                },
+                {
+                  value: 'Sabaragamuwa Plantation Ltd',
+                  label: 'Sabaragamuwa Plantation Ltd',
+                },
+                {
+                  value: 'Central Forestry Suppliers',
+                  label: 'Central Forestry Suppliers',
+                },
               ]}
             />
           </form>
