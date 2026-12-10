@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from '@/shared/lib/auth/SessionProvider';
 
 import { getMovements, getStockLines, readMovements, readStockLines, saveLedger } from '../api/movementsApi';
-import { copy } from '../copy';
+import { useMovementCopy } from '../copy';
 import {
   applyMovement,
   needsApproval,
@@ -27,6 +27,7 @@ type Notice = { message: string; tone: 'ok' | 'warn' | 'critical' };
  * Backend integration: replace the three actions with API calls; the backend enforces the same rules.
  */
 export function useStockMovements() {
+  const copy = useMovementCopy();
   const { user } = useSession();
   const USER = user?.fullName ?? '';
   const [items, setItemsState] = useState<StockLine[]>(getStockLines);

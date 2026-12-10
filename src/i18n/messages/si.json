@@ -6480,5 +6480,107 @@
     "pending": "බලාපොරොත්තුවෙන්",
     "open": "විවෘත කරන්න",
     "expires-today": "අද කල් ඉකුත් වේ"
+  },
+  "stockMovements": {
+    "type": {
+      "receive": "භාරගැනීම",
+      "transfer": "මාරු කිරීම",
+      "issue": "නිකුත් කිරීම",
+      "adjust": "ගැළපීම",
+      "scrap": "ඉවත දැමීම"
+    },
+    "status": {
+      "posted": "පළ කළ",
+      "pending": "අනුමැතිය බලාපොරොත්තුවෙන්",
+      "blocked": "අවහිර කළ",
+      "rejected": "ප්‍රතික්ෂේප කළ"
+    },
+    "title": "තොග චලනයන්",
+    "subtitle": "සෑම භාරගැනීමක්, මාරු කිරීමක්, නිකුත් කිරීමක්, ගැළපීමක් සහ ඉවත දැමීමක්.",
+    "exportCsv": "විගණන CSV බාගන්න",
+    "recordMovement": "චලනයක් සටහන් කරන්න",
+    "typeLabel": "චලන වර්ගය",
+    "allMovements": "සියලු චලනයන්",
+    "allStatuses": "සියලු තත්ත්ව",
+    "searchPlaceholder": "හැඳුනුම, අයිතමය, යොමුව සොයන්න…",
+    "kpi": {
+      "posted": "පළ කළ",
+      "postedUnit": "චලනයන්",
+      "postedHint": "තොගයට යොදා ඇත",
+      "pending": "අනුමැතිය බලාපොරොත්තුවෙන්",
+      "pendingHint": "ගැළපීම සහ ඉවත දැමීම (BR-07)",
+      "blocked": "අවහිර කළ චලනයන්",
+      "blockedHint": "සෘණ තොගයක් ඇති කරනු ඇත",
+      "scrapped": "ඉවත දැමූ (පළ කළ)",
+      "scrappedHint": "සෑම සටහනකටම හේතුව සටහන් කර ඇත",
+      "entries": "සටහන්"
+    },
+    "cols": {
+      "id": "චලන හැඳුනුම",
+      "type": "වර්ගය",
+      "item": "අයිතමය",
+      "from": "සිට",
+      "to": "දක්වා",
+      "fromTo": "සිට → දක්වා",
+      "qty": "ප්‍රමාණය (m³)",
+      "reference": "යොමුව",
+      "reason": "හේතුව",
+      "refReason": "යොමුව / හේතුව",
+      "user": "පරිශීලක",
+      "date": "දිනය",
+      "status": "තත්ත්වය",
+      "note": "සටහන",
+      "dateUser": "දිනය / පරිශීලක"
+    },
+    "empty": "තවම චලනයන් නැත",
+    "emptyHint": "ලෙජරය ආරම්භ කිරීමට චලනයක් සටහන් කරන්න.",
+    "approve": "අනුමත කරන්න",
+    "reject": "ප්‍රතික්ෂේප කරන්න",
+    "rejectedNote": "අනුමත කරන්නා විසින් ප්‍රතික්ෂේප කළා.",
+    "violation": {
+      "available": "ප්‍රමාණවත් තොග නැත: m³ {available} ලබා ගත හැක (m³ {reserved} වෙන් කර ඇත).",
+      "onHand": "තොග ප්‍රමාණවත් නැත: පවතින්නේ m³ {onHand} පමණි."
+    },
+    "toast": {
+      "blocked": "චලනය අවහිර කර (BR-05) සටහන් කළා.",
+      "sent": "{id} අනුමැතිය සඳහා යැව්වා.",
+      "posted": "{id} පළ කළා: m³ {qty} {type}.",
+      "rejected": "{id} ප්‍රතික්ෂේප කළා.",
+      "notApproved": "{id} අනුමත කළ නොහැකි විය (BR-05).",
+      "approved": "{id} අනුමත කර පළ කළා."
+    },
+    "form": {
+      "title": "තොග චලනයක් සටහන් කරන්න",
+      "subtitle": "සෑම චලනයක්ම විගණන සටහනට එක් වන අතර මකා දැමිය නොහැක (BR-09).",
+      "sectionMovement": "චලනය",
+      "sectionDetails": "විස්තර",
+      "qty": "ප්‍රමාණය (m³)",
+      "item": "තොග අයිතමය",
+      "selectItem": "තොග පේළියක් තෝරන්න…",
+      "adjustment": "ගැළපීම",
+      "increase": "තොගය වැඩි කරන්න",
+      "decrease": "තොගය අඩු කරන්න",
+      "moveTo": "වෙත ගෙන යන්න",
+      "destinationPlaceholder": "උදා. Yard B",
+      "reference": "යොමුව",
+      "reason": "හේතුව",
+      "optional": "(අත්‍යවශ්‍ය නොවේ)",
+      "submitApproval": "අනුමැතිය සඳහා යොමු කරන්න",
+      "submitPost": "චලනය පළ කරන්න",
+      "waitsForApproval": "තොගය වෙනස් වීමට පෙර මෙම සටහන අනුමැතිය බලාපොරොත්තුවෙන් සිටී.",
+      "itemOption": "{code} · {item} · {size} · {location} · m³ {available} ලබා ගත හැක",
+      "blockedPrefix": "අවහිර කළා (BR-05):",
+      "blockedSuffix": "උත්සාහය සටහන් කළා.",
+      "willBeBlocked": "මෙය පළ කිරීම අවහිර වනු ඇත (BR-05)."
+    },
+    "errors": {
+      "chooseType": "චලන වර්ගයක් තෝරන්න.",
+      "chooseItem": "තොග අයිතමයක් තෝරන්න.",
+      "qtyPositive": "0 ට වැඩි ප්‍රමාණයක් ඇතුළත් කරන්න.",
+      "chooseDestination": "ගමනාන්තය ඇතුළත් කරන්න.",
+      "destinationDiffers": "ගමනාන්තය මූලාශ්‍රයට වඩා වෙනස් විය යුතුය.",
+      "reasonRequired": "හේතුවක් අවශ්‍යයි (BR-07)."
+    },
+    "kicker": "තොගය"
   }
 }

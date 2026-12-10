@@ -2,56 +2,94 @@
 
 import { useMemo, useState } from 'react';
 
-import { Button } from '@/shared/components/ui/Button';
-import { Badge } from '@/shared/components/ui/Badge';
-import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
-import { Icon } from '@/shared/components/ui/Icon';
+import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { Badge } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
+import { Icon } from '@/shared/components/ui/Icon';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
+import { TabPanel, Tabs } from '@/shared/components/ui/Tabs';
+import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { downloadCsv } from '@/shared/lib/csv';
+import { formatDateTime } from '@/shared/lib/format';
+import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { copy } from '../copy';
+import { useMovementCopy } from '../copy';
 import { useStockMovements } from '../hooks/useStockMovements';
-import { violationText } from '../schemas/movement';
 import type { MovementStatus, MovementType, StockMovement } from '../types';
-import { MOVEMENT_TYPES, TONE_BY_STATUS, downloadCsv, fmt, fmtDate, signedQty } from '../utils';
+import { MOVEMENT_TYPES, TONE_BY_STATUS, fmt, signedQty } from '../utils';
 import { MovementForm } from './MovementForm';
 import styles from './styles.module.css';
-import { StatCard, Toast } from './ui';
 
 type Tab = 'all' | MovementType;
 const TABS: Tab[] = ['all', ...MOVEMENT_TYPES];
 const STATUSES: MovementStatus[] = ['posted', 'pending', 'blocked', 'rejected'];
-const t = copy.page;
-
-const noteOf = (m: StockMovement) => (m.violation ? violationText(m.violation) : m.rejected ? t.rejectedNote : '');
+const TAB_PREFIX = 'movement-type';
+const AREA = 'inventory';
+const NOTICE_TONE = { ok: 'ok', warn: 'warn', critical: 'crit' } as const;
 
 /** FR-31: stock movements (receive, transfer, issue, adjust, scrap). */
 export function StockMovementsPage() {
+  const tr = useT();
+  const locale = useLocale();
+  const copy = useMovementCopy();
+  const t = copy.page;
+  const canRecord = usePermission(AREA, 'C');
+  const canApprove = usePermission(AREA, 'A');
   const { items, movements, notice, record, decide } = useStockMovements();
   const [tab, setTab] = useState<Tab>('all');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<MovementStatus | ''>('');
   const [q, setQ] = useState('');
   const [formOpen, setFormOpen] = useState(false);
 
-  const rows = useMemo(
-    () =>
-      movements.filter(
-        (m) =>
-          (tab === 'all' || m.type === tab) &&
-          (!status || m.status === status) &&
-          (!q || `${m.id} ${m.itemCode} ${m.reference} ${m.user}`.toLowerCase().includes(q.toLowerCase())),
-      ),
-    [movements, tab, status, q],
-  );
+  const noteOf = (m: StockMovement) => (m.violation ? copy.violation(m.violation) : m.rejected ? t.rejectedNote : '');
+
+  /** Every filter except the type tab, so each tab can show how many entries it would list. */
+  const matching = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return movements.filter(
+      (m) =>
+        (!status || m.status === status) &&
+        (!term || `${m.id} ${m.itemCode} ${m.reference} ${m.reason} ${m.user}`.toLowerCase().includes(term)),
+    );
+  }, [movements, status, q]);
+  const rows = useMemo(() => matching.filter((m) => tab === 'all' || m.type === tab), [matching, tab]);
 
   const count = (s: MovementStatus) => movements.filter((m) => m.status === s).length;
   const scrapped = movements
     .filter((m) => m.type === 'scrap' && m.status === 'posted')
     .reduce((s, m) => s + m.qtyM3, 0);
+  const showStatus = (next: MovementStatus) => {
+    setTab('all');
+    setStatus(status === next ? '' : next);
+  };
+  const clearFilters = () => {
+    setStatus('');
+    setQ('');
+  };
 
   const exportCsv = () =>
     downloadCsv(
       t.csvName,
-      t.csvHeader,
+      [
+        t.cols.id,
+        t.cols.type,
+        t.cols.item,
+        t.cols.from,
+        t.cols.to,
+        t.cols.qty,
+        t.cols.reference,
+        t.cols.reason,
+        t.cols.user,
+        t.cols.date,
+        t.cols.status,
+        t.cols.note,
+      ],
       rows.map((m) => [
         m.id,
         copy.movementType[m.type],
@@ -62,132 +100,183 @@ export function StockMovementsPage() {
         m.reference,
         m.reason,
         m.user,
-        fmtDate(m.at),
+        formatDateTime(m.at, locale),
         copy.movementStatus[m.status],
         noteOf(m),
       ]),
     );
 
   return (
-    <div className={styles.page}>
+    <PageBody>
       <PageHeader
-        breadcrumb={[{ label: copy.home, href: '/dashboard' }, { label: copy.kicker }, { label: t.title }]}
         title={t.title}
         description={t.subtitle}
         actions={
-          <>
-            <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv}>
-              {t.exportCsv}
-            </Button>
+          canRecord && (
             <Button leftIcon={<Icon name="plus" />} onClick={() => setFormOpen(true)}>
               {t.recordMovement}
             </Button>
-          </>
+          )
         }
       />
 
-      <div className={styles.stats}>
-        <StatCard
-          label={t.stats.posted}
-          value={count('posted')}
-          unit={t.stats.postedUnit}
-          foot={t.stats.postedFoot}
-          icon="check"
-        />
-        <StatCard
-          label={t.stats.pending}
-          value={count('pending')}
-          unit={count('pending') === 1 ? t.stats.entry : t.stats.entries}
-          foot={t.stats.pendingFoot}
-          icon="info"
-          tone="amber"
-        />
-        <StatCard
-          label={t.stats.blocked}
-          value={count('blocked')}
-          unit={count('blocked') === 1 ? t.stats.entry : t.stats.entries}
-          foot={t.stats.blockedFoot}
-          icon="blocked"
-          tone="crit"
-        />
-        <StatCard label={t.stats.scrapped} value={fmt(scrapped)} unit="m³" foot={t.stats.scrappedFoot} icon="axe" />
-      </div>
-
-      <section className={styles.card} aria-label={t.tableLabel}>
-        <div className={styles.toolbar}>
-          <div className={styles.seg} role="group" aria-label={t.cols.type}>
-            {TABS.map((k) => (
-              <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>
-                {k === 'all' ? t.allMovements : copy.movementType[k]}
-              </button>
-            ))}
-          </div>
-          <span className={styles.spacer} />
-          <label className={styles.searchField}>
-            <Icon name="search" />
-            <span className={styles.srOnly}>{t.searchPlaceholder}</span>
-            <input placeholder={t.searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
-          </label>
-          <select
-            className={styles.select}
-            aria-label={t.cols.status}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">{t.allStatuses}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {copy.movementStatus[s]}
-              </option>
-            ))}
-          </select>
+      {notice && (
+        <div className={styles.notice} aria-live="polite">
+          <Callout tone={NOTICE_TONE[notice.tone]}>{notice.message}</Callout>
         </div>
+      )}
 
-        <DataTable caption={t.title} minWidth={980}>
-            <thead>
-              <tr>
-                <th scope="col">{t.cols.id}</th>
-                <th scope="col">{t.cols.type}</th>
-                <th scope="col">{t.cols.item}</th>
-                <th scope="col">{t.cols.fromTo}</th>
-                <th scope="col" className={tableStyles.num}>{t.cols.qty}</th>
-                <th scope="col">{t.cols.refReason}</th>
-                <th scope="col">{t.cols.user}</th>
-                <th scope="col">{t.cols.date}</th>
-                <th scope="col">{t.cols.status}</th>
-                <th scope="col" className={tableStyles.num}>{t.cols.actions}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((m) => {
-                const sq = signedQty(m);
-                const note = noteOf(m);
-                return (
-                  <tr key={m.id} className={m.status === 'blocked' ? tableStyles.rowCrit : undefined}>
-                    <td className={tableStyles.mono}>{m.id}</td>
-                    <td>{copy.movementType[m.type]}</td>
-                    <td className={tableStyles.mono}>{m.itemCode}</td>
-                    <td>
-                      {m.fromLocation ?? '-'} → {m.toLocation ?? '-'}
-                    </td>
-                    <td className={tableStyles.num}>
-                      {sq > 0 ? '+' : ''}
-                      {fmt(sq || m.qtyM3)}
-                    </td>
-                    <td>
-                      {m.reference && <span className={styles.mono}>{m.reference}</span>}
-                      {m.reference && m.reason ? ' · ' : ''}
-                      {m.reason}
-                      {!m.reference && !m.reason && '-'}
-                      {note && <div className={styles.hint}>{note}</div>}
-                    </td>
-                    <td>{m.user}</td>
-                    <td className={`${styles.num} ${styles.nowrap}`}>{fmtDate(m.at)}</td>
-                    <td>
-                      <Badge tone={TONE_BY_STATUS[m.status]}>{copy.movementStatus[m.status]}</Badge>
-                    </td>
+      <StatTiles
+        label={tr('ui.summary')}
+        tiles={[
+          {
+            id: 'posted',
+            label: t.stats.posted,
+            value: count('posted'),
+            unit: t.stats.postedUnit,
+            hint: t.stats.postedFoot,
+            icon: 'check',
+            tone: 'ok',
+            onClick: () => showStatus('posted'),
+            active: status === 'posted',
+          },
+          {
+            id: 'pending',
+            label: t.stats.pending,
+            value: count('pending'),
+            unit: t.stats.entries,
+            hint: t.stats.pendingFoot,
+            icon: 'clock',
+            tone: count('pending') ? 'warn' : 'neutral',
+            onClick: () => showStatus('pending'),
+            active: status === 'pending',
+          },
+          {
+            id: 'blocked',
+            label: t.stats.blocked,
+            value: count('blocked'),
+            unit: t.stats.entries,
+            hint: t.stats.blockedFoot,
+            icon: 'blocked',
+            tone: count('blocked') ? 'crit' : 'neutral',
+            onClick: () => showStatus('blocked'),
+            active: status === 'blocked',
+          },
+          {
+            id: 'scrapped',
+            label: t.stats.scrapped,
+            value: fmt(scrapped),
+            unit: 'm³',
+            hint: t.stats.scrappedFoot,
+            icon: 'axe',
+            onClick: () => {
+              const on = tab === 'scrap' && status === 'posted';
+              setTab(on ? 'all' : 'scrap');
+              setStatus(on ? '' : 'posted');
+            },
+            active: tab === 'scrap' && status === 'posted',
+          },
+        ]}
+      />
+
+      <Tabs
+        label={t.typeLabel}
+        idPrefix={TAB_PREFIX}
+        value={tab}
+        onChange={setTab}
+        tabs={TABS.map((k) => ({
+          id: k,
+          label: k === 'all' ? t.allMovements : copy.movementType[k],
+          count: k === 'all' ? matching.length : matching.filter((m) => m.type === k).length,
+        }))}
+      />
+
+      <TabPanel idPrefix={TAB_PREFIX} id={tab}>
+        <FilterBar
+          search={{ label: tr('common.search'), value: q, onChange: setQ, placeholder: t.searchPlaceholder }}
+          activeCount={status ? 1 : 0}
+          onClear={status || q ? clearFilters : undefined}
+          summary={tr('ui.showing', { count: rows.length, total: movements.length })}
+          actions={
+            <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv} disabled={!rows.length}>
+              {t.exportCsv}
+            </Button>
+          }
+        >
+          <SelectField
+            label={t.cols.status}
+            value={status}
+            onChange={(e) => setStatus(e.target.value as MovementStatus | '')}
+            options={[
+              { value: '', label: t.allStatuses },
+              ...STATUSES.map((s) => ({ value: s, label: copy.movementStatus[s] })),
+            ]}
+          />
+        </FilterBar>
+
+        <DataTable
+          caption={t.title}
+          minWidth={960}
+          empty={
+            <EmptyState
+              icon="clipboard"
+              title={movements.length ? tr('ui.noMatch') : t.empty}
+              text={movements.length ? tr('ui.noMatchHint') : t.emptyHint}
+            />
+          }
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t.cols.id}</th>
+              <th scope="col">{t.cols.type}</th>
+              <th scope="col">{t.cols.item}</th>
+              <th scope="col">{t.cols.fromTo}</th>
+              <th scope="col" className={tableStyles.num}>
+                {t.cols.qty}
+              </th>
+              <th scope="col">{t.cols.refReason}</th>
+              <th scope="col">{t.cols.dateUser}</th>
+              <th scope="col">{t.cols.status}</th>
+              {canApprove && (
+                <th scope="col" className={tableStyles.actions}>
+                  <span className="sr-only">{t.cols.actions}</span>
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((m) => {
+              const sq = signedQty(m);
+              const note = noteOf(m);
+              return (
+                <tr key={m.id} className={m.status === 'blocked' ? tableStyles.rowCrit : undefined}>
+                  <td className={tableStyles.mono}>{m.id}</td>
+                  <td>{copy.movementType[m.type]}</td>
+                  <td className={tableStyles.mono}>{m.itemCode}</td>
+                  <td>
+                    {m.fromLocation ?? '-'} → {m.toLocation ?? '-'}
+                  </td>
+                  <td className={tableStyles.num}>
+                    {sq > 0 ? '+' : ''}
+                    {fmt(sq || m.qtyM3)}
+                  </td>
+                  <td>
+                    {m.reference && <span className={styles.mono}>{m.reference}</span>}
+                    {m.reference && m.reason ? ' · ' : ''}
+                    {m.reason}
+                    {!m.reference && !m.reason && '-'}
+                    {note && <span className={tableStyles.sub}>{note}</span>}
+                  </td>
+                  <td>
+                    <span className={styles.when}>{formatDateTime(m.at, locale)}</span>
+                    <span className={tableStyles.sub}>{m.user}</span>
+                  </td>
+                  <td>
+                    <Badge tone={TONE_BY_STATUS[m.status]}>{copy.movementStatus[m.status]}</Badge>
+                  </td>
+                  {canApprove && (
                     <td className={tableStyles.actions}>
-                      {m.status === 'pending' ? (
+                      {m.status === 'pending' && (
                         <div className={styles.rowActions}>
                           <Button
                             size="sm"
@@ -201,30 +290,17 @@ export function StockMovementsPage() {
                             {t.reject}
                           </Button>
                         </div>
-                      ) : (
-                        <div className={`${styles.rowActions} ${styles.hint}`}>-</div>
                       )}
                     </td>
-                  </tr>
-                );
-              })}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={10}>
-                    <div className={styles.empty}>{t.empty}</div>
-                  </td>
+                  )}
                 </tr>
-              )}
-            </tbody>
+              );
+            })}
+          </tbody>
         </DataTable>
-        <div className={styles.tableFoot}>
-          <span>{t.footCount(rows.length, movements.length)}</span>
-          <span>{t.sampleData}</span>
-        </div>
-      </section>
+      </TabPanel>
 
       {formOpen && <MovementForm items={items} onSubmit={record} onClose={() => setFormOpen(false)} />}
-      {notice && <Toast message={notice.message} tone={notice.tone} />}
-    </div>
+    </PageBody>
   );
 }

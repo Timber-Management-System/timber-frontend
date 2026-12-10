@@ -20,26 +20,3 @@ export const TONE_BY_STATUS: Record<MovementStatus, Tone> = {
   blocked: 'crit',
   rejected: 'neutral',
 };
-
-const dt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-  timeZone: 'Asia/Colombo',
-});
-export const fmtDate = (iso: string) => dt.format(new Date(iso));
-
-/** Download rows as a CSV file (opens correctly in Excel). */
-export function downloadCsv(filename: string, header: string[], rows: (string | number)[][]) {
-  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-  const csv = [header, ...rows].map((r) => r.map(esc).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}

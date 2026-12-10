@@ -6259,5 +6259,107 @@
     "pending": "Pending",
     "open": "Open",
     "expires-today": "Expires today"
+  },
+  "stockMovements": {
+    "type": {
+      "receive": "Receive",
+      "transfer": "Transfer",
+      "issue": "Issue",
+      "adjust": "Adjust",
+      "scrap": "Scrap"
+    },
+    "status": {
+      "posted": "Posted",
+      "pending": "Pending approval",
+      "blocked": "Blocked",
+      "rejected": "Rejected"
+    },
+    "title": "Stock movements",
+    "subtitle": "Every receive, transfer, issue, adjustment and scrap entry.",
+    "exportCsv": "Export audit CSV",
+    "recordMovement": "Record movement",
+    "typeLabel": "Movement type",
+    "allMovements": "All movements",
+    "allStatuses": "All statuses",
+    "searchPlaceholder": "Search ID, item, reference…",
+    "kpi": {
+      "posted": "Posted",
+      "postedUnit": "movements",
+      "postedHint": "Applied to stock",
+      "pending": "Pending approval",
+      "pendingHint": "Adjust and scrap (BR-07)",
+      "blocked": "Blocked movements",
+      "blockedHint": "Would have caused negative stock",
+      "scrapped": "Scrapped (posted)",
+      "scrappedHint": "Reason recorded for every entry",
+      "entries": "entries"
+    },
+    "cols": {
+      "id": "Movement ID",
+      "type": "Type",
+      "item": "Item",
+      "from": "From",
+      "to": "To",
+      "fromTo": "From → To",
+      "qty": "Qty (m³)",
+      "reference": "Reference",
+      "reason": "Reason",
+      "refReason": "Reference / reason",
+      "user": "User",
+      "date": "Date",
+      "status": "Status",
+      "note": "Note",
+      "dateUser": "Date / user"
+    },
+    "empty": "No movements yet",
+    "emptyHint": "Record a movement to start the ledger.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectedNote": "Rejected by approver.",
+    "violation": {
+      "available": "Insufficient available stock: {available} m³ available ({reserved} m³ is reserved).",
+      "onHand": "Not enough stock: only {onHand} m³ on hand."
+    },
+    "toast": {
+      "blocked": "Movement blocked (BR-05) and logged.",
+      "sent": "{id} sent for approval.",
+      "posted": "{id} posted: {qty} m³ {type}.",
+      "rejected": "{id} rejected.",
+      "notApproved": "{id} could not be approved (BR-05).",
+      "approved": "{id} approved and posted."
+    },
+    "form": {
+      "title": "Record stock movement",
+      "subtitle": "Every movement is added to the audit trail and cannot be deleted (BR-09).",
+      "sectionMovement": "Movement",
+      "sectionDetails": "Details",
+      "qty": "Quantity (m³)",
+      "item": "Stock item",
+      "selectItem": "Select a stock line…",
+      "adjustment": "Adjustment",
+      "increase": "Increase stock",
+      "decrease": "Decrease stock",
+      "moveTo": "Move to",
+      "destinationPlaceholder": "e.g. Yard B",
+      "reference": "Reference",
+      "reason": "Reason",
+      "optional": "(optional)",
+      "submitApproval": "Submit for approval",
+      "submitPost": "Post movement",
+      "waitsForApproval": "This entry will wait for approval before the stock changes.",
+      "itemOption": "{code} · {item} · {size} · {location} · {available} m³ available",
+      "blockedPrefix": "Blocked (BR-05):",
+      "blockedSuffix": "The attempt was logged.",
+      "willBeBlocked": "Posting this will be blocked (BR-05)."
+    },
+    "errors": {
+      "chooseType": "Choose a movement type.",
+      "chooseItem": "Choose a stock item.",
+      "qtyPositive": "Enter a quantity greater than 0.",
+      "chooseDestination": "Enter the destination.",
+      "destinationDiffers": "Destination must be different from the source.",
+      "reasonRequired": "A reason is required (BR-07)."
+    },
+    "kicker": "Inventory"
   }
 }
