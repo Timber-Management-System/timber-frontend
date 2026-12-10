@@ -16,84 +16,15 @@
   list-style: none;
 }
 
-.statCard {
+@media (min-width: 1200px) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.cardItem {
+  display: flex;
   min-width: 0;
-  padding: 18px 20px;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-  background: var(--tt-surface-card);
-  box-shadow: var(--shadow-card);
-}
-
-.statHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.statTitle {
-  margin: 0;
-  color: var(--tt-text-secondary);
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
-.statIcon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-}
-
-.icon_ok {
-  background: var(--ok-bg);
-  color: var(--ok-fg);
-}
-
-.icon_warn {
-  background: var(--warn-bg);
-  color: var(--warn-icon);
-}
-
-.icon_wood {
-  background: var(--tt-wood-100);
-  color: var(--tt-wood-600);
-}
-
-.icon_green {
-  background: var(--tt-green-50);
-  color: var(--tt-green-700);
-}
-
-.statValue {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin: 6px 0 2px;
-}
-
-.statValue strong {
-  color: var(--tt-text-primary);
-  font-family: var(--font-heading);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.statValue span {
-  color: var(--tt-text-primary);
-  font-weight: 700;
-}
-
-.statHint {
-  margin: 0;
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
 }
 
 .filterCard {

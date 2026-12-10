@@ -2,6 +2,7 @@
 
 /** The four summary cards at the top of S-02.7 (verified scans, pending, reports, retention). */
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { StatCard, type StatCardTone } from '@/shared/components/ui/StatCard';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { DocSummary } from '../types/permit-document.types';
@@ -11,7 +12,7 @@ import styles from './PermitDocumentsPage.module.css';
 interface CardData {
   key: string;
   icon: IconName;
-  tone: 'ok' | 'warn' | 'wood' | 'green';
+  tone: StatCardTone;
   title: string;
   value: string;
   label: string;
@@ -27,7 +28,7 @@ export function SummaryCards({ summary, loading }: { summary: DocSummary; loadin
     {
       key: 'verified',
       icon: 'file',
-      tone: 'ok',
+      tone: 'success',
       title: t('permitDocs.cards.uploaded'),
       value: value(summary.verified),
       label: t('permitDocs.cards.verifiedScans'),
@@ -40,7 +41,7 @@ export function SummaryCards({ summary, loading }: { summary: DocSummary; loadin
     {
       key: 'pending',
       icon: 'clock',
-      tone: 'warn',
+      tone: 'warning',
       title: t('permitDocs.cards.pending'),
       value: value(summary.pending),
       label: t('permitDocs.cards.awaitingSignOff'),
@@ -52,7 +53,7 @@ export function SummaryCards({ summary, loading }: { summary: DocSummary; loadin
     {
       key: 'reports',
       icon: 'clipboard',
-      tone: 'wood',
+      tone: 'neutral',
       title: t('permitDocs.cards.reports'),
       value: value(summary.reports),
       label: t('permitDocs.cards.regulatorReady'),
@@ -61,7 +62,7 @@ export function SummaryCards({ summary, loading }: { summary: DocSummary; loadin
     {
       key: 'retention',
       icon: 'lock',
-      tone: 'green',
+      tone: 'primary',
       title: t('permitDocs.cards.retention'),
       value: t('permitDocs.cards.years', { n: summary.retentionYears }),
       label: t('permitDocs.cards.lockedArchive'),
@@ -75,17 +76,15 @@ export function SummaryCards({ summary, loading }: { summary: DocSummary; loadin
   return (
     <ul className={styles.cards} aria-label={t('permitDocs.cards.label')}>
       {cards.map((card) => (
-        <li key={card.key} className={styles.statCard}>
-          <div className={styles.statHead}>
-            <h2 className={styles.statTitle}>{card.title}</h2>
-            <span className={[styles.statIcon, styles[`icon_${card.tone}`]].join(' ')} aria-hidden="true">
-              <Icon name={card.icon} size={18} />
-            </span>
-          </div>
-          <p className={styles.statValue}>
-            <strong>{card.value}</strong> <span>{card.label}</span>
-          </p>
-          <p className={styles.statHint}>{card.hint}</p>
+        <li key={card.key} className={styles.cardItem}>
+          <StatCard
+            title={card.title}
+            value={card.value}
+            unit={card.label}
+            subtitle={card.hint}
+            icon={<Icon name={card.icon} size={18} />}
+            tone={card.tone}
+          />
         </li>
       ))}
     </ul>
