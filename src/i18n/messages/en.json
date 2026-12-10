@@ -185,7 +185,10 @@
     "notifications": "Notifications",
     "profile": "My profile",
     "signOut": "Sign out",
-    "notificationPrefs": "Notification preferences"
+    "notificationPrefs": "Notification preferences",
+    "pages": "Pages",
+    "searchFor": "Search records for \"{q}\"",
+    "quickLinks": "Quick links"
   },
   "nav": {
     "aria": "Main navigation",

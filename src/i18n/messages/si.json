@@ -80,7 +80,10 @@
     "notifications": "දැනුම්දීම්",
     "profile": "මගේ පැතිකඩ",
     "signOut": "ඉවත් වන්න",
-    "notificationPrefs": "දැනුම්දීම් මනාප"
+    "notificationPrefs": "දැනුම්දීම් මනාප",
+    "pages": "පිටු",
+    "searchFor": "\"{q}\" සඳහා වාර්තා සොයන්න",
+    "quickLinks": "ඉක්මන් සබැඳි"
   },
   "nav": {
     "aria": "ප්‍රධාන සංචාලනය",
