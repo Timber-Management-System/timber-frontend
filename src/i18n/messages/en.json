@@ -3841,6 +3841,9 @@
     "pendingApprovalAlert": "{count} overlapping export batch(es) flagged for sign-off.",
     "viewLatestFailed": "Inspect failure",
     "loadingLabel": "Loading accounting integration workspace",
+    "pendingApprovalAlertOne": "1 overlapping export batch flagged for sign-off.",
+    "pendingApprovalAlertMany": "{count} overlapping export batches flagged for sign-off.",
+    "reviewFlaggedBatch": "Review batch",
     "pagination": {
       "showing": "Showing {from}–{to} of {total}",
       "prev": "Previous",

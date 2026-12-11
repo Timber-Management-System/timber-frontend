@@ -1790,6 +1790,9 @@
     "pendingApprovalAlert": "අනුමැතිය සඳහා සලකුණු කළ අතිච්ඡාදනය වූ අපනයන කාණ්ඩ {count}ක් ඇත.",
     "viewLatestFailed": "දෝෂය බලන්න",
     "loadingLabel": "ගිණුම්කරණ ඒකාබද්ධ කිරීමේ වැඩබිම පූරණය වෙමින් පවතී",
+    "pendingApprovalAlertOne": "අනුමැතිය සඳහා සලකුණු කළ එක පිට එක වැටුණු අපනයන කාණ්ඩ 1ක් ඇත.",
+    "pendingApprovalAlertMany": "අනුමැතිය සඳහා සලකුණු කළ එක පිට එක වැටුණු අපනයන කාණ්ඩ {count}ක් ඇත.",
+    "reviewFlaggedBatch": "කාණ්ඩය සමාලෝචනය කරන්න",
     "pagination": {
       "showing": "{total} න් {from}–{to} පෙන්වයි",
       "prev": "පෙර",
