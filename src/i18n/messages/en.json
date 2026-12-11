@@ -6458,5 +6458,73 @@
   "pricing": {
     "title": "Price list details",
     "description": "Set the selling price of each product, with the date the prices take effect."
+  },
+  "search": {
+    "title": "Search",
+    "description": "Find permits, trees, logs, trips, orders and customers by code or name.",
+    "resultsFor": "Results for \"{q}\"",
+    "inputLabel": "Search records",
+    "submit": "Search",
+    "tabs": "Result types",
+    "loading": "Searching…",
+    "loadError": "Search is not available right now.",
+    "retry": "Try again",
+    "noResults": "No results for \"{q}\"",
+    "noResultsHint": "Check the code, or try part of it (for example \"PER-01\").",
+    "startTitle": "Search the whole system",
+    "startText": "Type a code such as PER-010, LOG-001 or TRP-014, a customer name, a site or a species.",
+    "recent": "Recent searches",
+    "clearRecent": "Clear",
+    "viewAll": "View all {n}",
+    "partial": "Some records could not be searched: {groups}.",
+    "note": "Results only include records your role may open. Press Ctrl K anywhere to search.",
+    "group": {
+      "all": "All",
+      "permits": "Permits",
+      "trees": "Trees",
+      "logs": "Logs",
+      "trips": "Trips",
+      "orders": "Orders",
+      "customers": "Customers"
+    },
+    "section": {
+      "permits": "Permits",
+      "treesLogs": "Trees & logs",
+      "tripsOrdersCustomers": "Trips, orders & customers"
+    },
+    "detail": {
+      "quotaUsed": "{used} / {quota} used",
+      "validUntil": "valid until {date}",
+      "surveyedBy": "surveyed by {name}",
+      "logsLoaded": "{loaded} logs loaded",
+      "loadedReceived": "{loaded} loaded / {received} received",
+      "quotation": "Quotation"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "APPROVED": "Approved",
+      "FELLED": "Felled",
+      "DELIVERED": "Delivered",
+      "CONFIRMED": "Confirmed",
+      "READY": "Ready",
+      "CONVERTED": "Converted",
+      "PENDING": "Pending",
+      "PENDING_APPROVAL": "Pending approval",
+      "EXPIRING": "Expiring",
+      "DISCREPANCY": "Discrepancy",
+      "IN_TRANSIT": "In transit",
+      "IN_PRODUCTION": "In production",
+      "SENT": "Sent",
+      "ON_HOLD": "On hold",
+      "SUSPENDED": "Suspended",
+      "EXPIRED": "Expired",
+      "REJECTED": "Rejected",
+      "VOIDED": "Voided",
+      "CANCELLED": "Cancelled",
+      "DRAFT": "Draft",
+      "PLANNED": "Planned",
+      "PROTECTED": "Protected",
+      "DISPATCHED": "Dispatched"
+    }
   }
 }
