@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 import { useAuditExport } from '../hooks/useAuditExport';
@@ -25,28 +26,27 @@ export function AuditLogPage() {
   const isPageOutOfRange = !isLoading && data !== null && data.totalItems > 0 && data.items.length === 0;
 
   return (
-    <section className={styles.view} aria-labelledby="audit-log-title">
-      <header className={styles.header}>
-        <div className={styles.titleGroup}>
-          <div>
-            <h1 id="audit-log-title" className={styles.title}>
-              {t('auditLog.title')}
-            </h1>
-            <p className={styles.subtitle}>{t('auditLog.subtitle')}</p>
+    <section className={styles.view} aria-label={t('auditLog.title')}>
+      <PageHeader
+        breadcrumb={[
+          { label: t('auditLog.breadcrumb.administration') },
+          { label: t('auditLog.title') },
+        ]}
+        title={t('auditLog.title')}
+        description={t('auditLog.subtitle')}
+        actions={
+          <div className={styles.headerActions}>
+            {exportError && (
+              <p className={styles.exportError} role="alert">
+                {t('auditLog.exportError')}
+              </p>
+            )}
+            <Button variant="primary" rightIcon={<DownloadIcon />} loading={isExporting} onClick={exportCsv}>
+              {t('auditLog.exportCsv')}
+            </Button>
           </div>
-        </div>
-
-        <div className={styles.headerActions}>
-          {exportError && (
-            <p className={styles.exportError} role="alert">
-              {t('auditLog.exportError')}
-            </p>
-          )}
-          <Button rightIcon={<DownloadIcon />} loading={isExporting} onClick={exportCsv}>
-            {t('auditLog.exportCsv')}
-          </Button>
-        </div>
-      </header>
+        }
+      />
 
       <AuditSummaryCards summary={summary} isLoading={isSummaryLoading} />
 
