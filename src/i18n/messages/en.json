@@ -1827,6 +1827,11 @@
       "updates": "Updates",
       "approvals": "Approvals"
     },
+
+    "breadcrumb": {
+      "administration": "Administration"
+    },
+    
     "actions": {
       "CREATE": "Create",
       "UPDATE": "Update",

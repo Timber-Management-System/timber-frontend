@@ -1348,6 +1348,9 @@
       "updates": "புதுப்பிப்புகள்",
       "approvals": "ஒப்புதல்கள்"
     },
+    "breadcrumb": {
+      "administration": "நிர்வாகம்"
+    },
     "actions": {
       "CREATE": "உருவாக்கு",
       "UPDATE": "புதுப்பி",

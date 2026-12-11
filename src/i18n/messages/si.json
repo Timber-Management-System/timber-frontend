@@ -1348,6 +1348,11 @@
       "updates": "යාවත්කාලීන",
       "approvals": "අනුමැති"
     },
+
+    "breadcrumb": {
+      "administration": "පරිපාලනය"
+    },
+    
     "actions": {
       "CREATE": "සෑදීම",
       "UPDATE": "යාවත්කාලීනය",
