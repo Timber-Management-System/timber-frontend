@@ -29,6 +29,7 @@
   box-shadow: 0 6px 22px rgb(65 45 25 / 9%);
 }
 
+/* Bottom colored border */
 .bar::after {
   content: '';
   position: absolute;
