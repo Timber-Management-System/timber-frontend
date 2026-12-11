@@ -155,7 +155,7 @@
 }
 
 .panelStats li {
-  position: relative; /* keeps the overlay link inside its own cell */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -794,7 +794,7 @@
 
 /* ---------- Tables ---------- */
 .tableWrap {
-  position: relative; /* keeps hidden (sr-only) labels inside the scroll box, so phones don't get a wide page */
+  position: relative;
   overflow-x: auto;
 }
 
@@ -1181,6 +1181,11 @@
     padding-right: 0;
   }
 
+  /* Mobile only: give the Failed logins column extra width. */
+  .panelStats:has(.panelFailedLogins) {
+    grid-template-columns: 1fr 1fr 1.35fr;
+  }
+
   .panelIcon {
     width: 30px;
     height: 30px;
@@ -1190,9 +1195,24 @@
     font-size: var(--text-lg);
   }
 
-  .panelLabel {
+  .panelLabel,
+  .panelFailedLogins .panelLabel {
+    display: block;
+    width: 100%;
+    max-width: 90px;
+    min-height: 2.6em;
+    margin: 0 auto;
     font-size: var(--text-xs);
     line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-align: center;
+  }
+
+  /* Specifically wrap "Active users" into two lines. */
+  .panelStats li:first-child .panelLabel {
+    max-width: 58px;
   }
 
   .widgets {
