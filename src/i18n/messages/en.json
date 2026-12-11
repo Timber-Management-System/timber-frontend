@@ -1626,193 +1626,198 @@
     }
   },
     "backupConfig": {
-    "title": "Backup & configuration",
-    "subtitle": "Protect the system’s data and manage company-wide settings.",
-    "tabs": {
-      "aria": "Backup and configuration sections",
-      "backups": "Backup & restore",
-      "config": "Configuration"
-    },
-    "backups": {
-      "overview": "Backup overview",
-      "cards": {
-        "last": "Last backup",
-        "next": "Next scheduled backup",
-        "scheduleOff": "Schedule is off",
-        "noneYet": "No backups yet",
-        "retention": "Retention",
-        "retentionDays": "{days} days",
-        "oldestKept": "Oldest kept: {date}",
-        "storage": "Storage used",
-        "storageOf": "of {limit}"
+      "title": "Backup & configuration",
+      "subtitle": "Protect the system’s data and manage company-wide settings.",
+      "tabs": {
+        "aria": "Backup and configuration sections",
+        "backups": "Backup & restore",
+        "config": "Configuration"
       },
-      "run": "Run backup now",
-      "running": "Backup running…",
-      "started": "Backup started. It will appear in the history below.",
-      "history": {
-        "title": "Backup history",
-        "filter": "Backup type",
-        "allTypes": "All types",
-        "caption": "Backup history",
-        "col": {
-          "id": "Backup ID",
-          "created": "Date and time",
-          "type": "Type",
-          "size": "Size",
-          "status": "Status",
-          "createdBy": "Created by",
-          "actions": "Actions"
+      "breadcrumb": {
+        "administration": "Administration",
+        "backups": "Backup & Restore",
+        "config": "Configuration"
+      },
+      "backups": {
+        "overview": "Backup overview",
+        "cards": {
+          "last": "Last backup",
+          "next": "Next scheduled backup",
+          "scheduleOff": "Schedule is off",
+          "noneYet": "No backups yet",
+          "retention": "Retention",
+          "retentionDays": "{days} days",
+          "oldestKept": "Oldest kept: {date}",
+          "storage": "Storage used",
+          "storageOf": "of {limit}"
         },
-        "system": "System",
-        "download": "Download",
-        "downloadAria": "Download backup {code}",
-        "restore": "Restore",
-        "restoreAria": "Restore backup {code}",
-        "failedHint": "This backup failed and cannot be used.",
-        "empty": "No backups found",
-        "emptyText": "Backups appear here after the first one runs.",
-        "loadError": "Couldn’t load the backups",
-        "loadErrorText": "Check your connection and try again.",
-        "retry": "Try again"
-      },
-      "pagination": {
-        "label": "Backup history pages",
-        "showing": "Showing {from}–{to} of {total} backups",
-        "page": "Page {page} of {pages}"
-      },
-      "type": {
-        "AUTO": "Automatic",
-        "MANUAL": "Manual",
-        "SAFETY": "Safety backup"
-      },
-      "status": {
-        "RUNNING": "Running",
-        "SUCCESS": "Successful",
-        "FAILED": "Failed"
-      }
-    },
-    "schedule": {
-      "title": "Backup schedule",
-      "enabled": "Automatic daily backup",
-      "enabledHint": "Runs every day at the time below.",
-      "time": "Backup time",
-      "timeHint": "Uses the company time zone.",
-      "retention": "Retention period (days)",
-      "retentionHint": "Older backups are deleted automatically.",
-      "location": "Storage location",
-      "locations": {
-        "LOCAL": "Local server",
-        "CLOUD": "Cloud storage"
-      },
-      "notify": "Email the administrator if a backup fails"
-    },
-    "restore": {
-      "title": "Restore {code}",
-      "warningTitle": "Restoring replaces all current data with this backup.",
-      "warningText": "Changes made after {date} will be lost. A safety backup of the current data is taken first.",
-      "understand": "I understand that all current data will be overwritten.",
-      "password": "Your password",
-      "passwordHint": "Enter the password you use to sign in.",
-      "confirmLabel": "Type {word} to confirm",
-      "helper": "Restore now stays disabled until all three checks are done.",
-      "submit": "Restore now",
-      "submitting": "Restoring…",
-      "done": "Backup {code} was restored.",
-      "doneReload": "The page will now reload to show the restored data."
-    },
-    "config": {
-      "sections": {
-        "aria": "Configuration sections",
-        "general": "General",
-        "security": "Security"
-      },
-      "note": "Every change is recorded in the audit log.",
-      "discard": "Discard changes",
-      "unsaved": "You have unsaved changes.",
-      "general": {
-        "company": "Company information",
-        "regional": "Regional settings",
-        "field": {
-          "companyName": "Company name",
-          "registrationNo": "Registration number",
-          "phone": "Phone",
-          "email": "Email",
-          "address": "Address",
-          "currency": "Currency",
-          "dateFormat": "Date format",
-          "timeZone": "Time zone",
-          "lengthUnit": "Default length unit",
-          "language": "Default language",
-          "fiscalYearStartMonth": "Financial year starts in"
+        "run": "Run backup now",
+        "running": "Backup running…",
+        "started": "Backup started. It will appear in the history below.",
+        "history": {
+          "title": "Backup history",
+          "filter": "Backup type",
+          "allTypes": "All types",
+          "caption": "Backup history",
+          "col": {
+            "id": "Backup ID",
+            "created": "Date and time",
+            "type": "Type",
+            "size": "Size",
+            "status": "Status",
+            "createdBy": "Created by",
+            "actions": "Actions"
+          },
+          "system": "System",
+          "download": "Download",
+          "downloadAria": "Download backup {code}",
+          "restore": "Restore",
+          "restoreAria": "Restore backup {code}",
+          "failedHint": "This backup failed and cannot be used.",
+          "empty": "No backups found",
+          "emptyText": "Backups appear here after the first one runs.",
+          "loadError": "Couldn’t load the backups",
+          "loadErrorText": "Check your connection and try again.",
+          "retry": "Try again"
         },
-        "currency": {
-          "LKR": "Sri Lankan rupee (LKR)",
-          "USD": "US dollar (USD)",
-          "EUR": "Euro (EUR)"
+        "pagination": {
+          "label": "Backup history pages",
+          "showing": "Showing {from}–{to} of {total} backups",
+          "page": "Page {page} of {pages}"
         },
-        "lengthUnit": {
-          "m": "Metres (m)",
-          "ft": "Feet (ft)"
+        "type": {
+          "AUTO": "Automatic",
+          "MANUAL": "Manual",
+          "SAFETY": "Safety backup"
         },
-        "language": {
-          "en": "English",
-          "si": "සිංහල",
-          "ta": "தமிழ்"
-        },
-        "month": {
-          "1": "January",
-          "2": "February",
-          "3": "March",
-          "4": "April",
-          "5": "May",
-          "6": "June",
-          "7": "July",
-          "8": "August",
-          "9": "September",
-          "10": "October",
-          "11": "November",
-          "12": "December"
+        "status": {
+          "RUNNING": "Running",
+          "SUCCESS": "Successful",
+          "FAILED": "Failed"
         }
       },
-      "security": {
-        "login": "Login & session",
-        "password": "Password policy",
-        "mfa": "Multi-factor authentication (MFA)",
-        "applies": "Security changes apply from each user’s next sign-in.",
-        "field": {
-          "sessionTimeoutMinutes": "Session timeout (minutes)",
-          "maxFailedLogins": "Failed sign-ins before lockout",
-          "lockoutMinutes": "Lockout duration (minutes)",
-          "passwordMinLength": "Minimum password length",
-          "passwordExpiryDays": "Password expiry (days)",
-          "passwordHistoryCount": "Previous passwords that cannot be reused"
+      "schedule": {
+        "title": "Backup schedule",
+        "enabled": "Automatic daily backup",
+        "enabledHint": "Runs every day at the time below.",
+        "time": "Backup time",
+        "timeHint": "Uses the company time zone.",
+        "retention": "Retention period (days)",
+        "retentionHint": "Older backups are deleted automatically.",
+        "location": "Storage location",
+        "locations": {
+          "LOCAL": "Local server",
+          "CLOUD": "Cloud storage"
         },
-        "rule": {
-          "requireUppercase": "Require an uppercase letter",
-          "requireNumber": "Require a number",
-          "requireSpecialChar": "Require a special character"
+        "notify": "Email the administrator if a backup fails"
+      },
+      "restore": {
+        "title": "Restore {code}",
+        "warningTitle": "Restoring replaces all current data with this backup.",
+        "warningText": "Changes made after {date} will be lost. A safety backup of the current data is taken first.",
+        "understand": "I understand that all current data will be overwritten.",
+        "password": "Your password",
+        "passwordHint": "Enter the password you use to sign in.",
+        "confirmLabel": "Type {word} to confirm",
+        "helper": "Restore now stays disabled until all three checks are done.",
+        "submit": "Restore now",
+        "submitting": "Restoring…",
+        "done": "Backup {code} was restored.",
+        "doneReload": "The page will now reload to show the restored data."
+      },
+      "config": {
+        "sections": {
+          "aria": "Configuration sections",
+          "general": "General",
+          "security": "Security"
         },
-        "mfaFor": {
-          "admins": "Require MFA for administrators",
-          "adminsHint": "Administrators can change every setting, so MFA is strongly advised.",
-          "all": "Require MFA for all users"
+        "note": "Every change is recorded in the audit log.",
+        "discard": "Discard changes",
+        "unsaved": "You have unsaved changes.",
+        "general": {
+          "company": "Company information",
+          "regional": "Regional settings",
+          "field": {
+            "companyName": "Company name",
+            "registrationNo": "Registration number",
+            "phone": "Phone",
+            "email": "Email",
+            "address": "Address",
+            "currency": "Currency",
+            "dateFormat": "Date format",
+            "timeZone": "Time zone",
+            "lengthUnit": "Default length unit",
+            "language": "Default language",
+            "fiscalYearStartMonth": "Financial year starts in"
+          },
+          "currency": {
+            "LKR": "Sri Lankan rupee (LKR)",
+            "USD": "US dollar (USD)",
+            "EUR": "Euro (EUR)"
+          },
+          "lengthUnit": {
+            "m": "Metres (m)",
+            "ft": "Feet (ft)"
+          },
+          "language": {
+            "en": "English",
+            "si": "සිංහල",
+            "ta": "தமிழ்"
+          },
+          "month": {
+            "1": "January",
+            "2": "February",
+            "3": "March",
+            "4": "April",
+            "5": "May",
+            "6": "June",
+            "7": "July",
+            "8": "August",
+            "9": "September",
+            "10": "October",
+            "11": "November",
+            "12": "December"
+          }
+        },
+        "security": {
+          "login": "Login & session",
+          "password": "Password policy",
+          "mfa": "Multi-factor authentication (MFA)",
+          "applies": "Security changes apply from each user’s next sign-in.",
+          "field": {
+            "sessionTimeoutMinutes": "Session timeout (minutes)",
+            "maxFailedLogins": "Failed sign-ins before lockout",
+            "lockoutMinutes": "Lockout duration (minutes)",
+            "passwordMinLength": "Minimum password length",
+            "passwordExpiryDays": "Password expiry (days)",
+            "passwordHistoryCount": "Previous passwords that cannot be reused"
+          },
+          "rule": {
+            "requireUppercase": "Require an uppercase letter",
+            "requireNumber": "Require a number",
+            "requireSpecialChar": "Require a special character"
+          },
+          "mfaFor": {
+            "admins": "Require MFA for administrators",
+            "adminsHint": "Administrators can change every setting, so MFA is strongly advised.",
+            "all": "Require MFA for all users"
+          }
         }
+      },
+      "validation": {
+        "range": "Enter a whole number between {min} and {max}.",
+        "time": "Enter a time, for example 02:00.",
+        "timeZone": "Enter a valid time zone, for example Asia/Colombo."
+      },
+      "errors": {
+        "INVALID_PASSWORD": "The password is incorrect.",
+        "INVALID_CONFIRMATION": "The confirmation word does not match.",
+        "BACKUP_NOT_RESTORABLE": "This backup cannot be restored.",
+        "OPERATION_IN_PROGRESS": "Another backup or restore is already running. Try again when it has finished.",
+        "VALIDATION_FAILED": "Some values are not valid. Check the form and try again.",
+        "UNKNOWN": "Something went wrong. Please try again."
       }
     },
-    "validation": {
-      "range": "Enter a whole number between {min} and {max}.",
-      "time": "Enter a time, for example 02:00.",
-      "timeZone": "Enter a valid time zone, for example Asia/Colombo."
-    },
-    "errors": {
-      "INVALID_PASSWORD": "The password is incorrect.",
-      "INVALID_CONFIRMATION": "The confirmation word does not match.",
-      "BACKUP_NOT_RESTORABLE": "This backup cannot be restored.",
-      "OPERATION_IN_PROGRESS": "Another backup or restore is already running. Try again when it has finished.",
-      "VALIDATION_FAILED": "Some values are not valid. Check the form and try again.",
-      "UNKNOWN": "Something went wrong. Please try again."
-    }
-  },
   "auditLog": {
     "title": "Audit log",
     "subtitle": "Every change across the system, traceable to a person and a record.",
@@ -1831,7 +1836,7 @@
     "breadcrumb": {
       "administration": "Administration"
     },
-    
+
     "actions": {
       "CREATE": "Create",
       "UPDATE": "Update",
