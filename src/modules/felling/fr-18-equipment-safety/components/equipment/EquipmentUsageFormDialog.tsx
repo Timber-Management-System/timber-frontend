@@ -10,8 +10,13 @@
 import { useState, type ChangeEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
+import { tableStyles } from '@/shared/components/ui/DataTable';
+import { SelectField } from '@/shared/components/ui/SelectField';
+import { TextAreaField } from '@/shared/components/ui/TextAreaField';
+import { TextField } from '@/shared/components/ui/TextField';
 
-import { t } from '../../i18n/t';
+import { useFr18T } from '../../i18n/t';
 import {
   emptyEquipmentUsageForm,
   equipmentUsageToForm,
@@ -31,7 +36,7 @@ import {
 } from '../../types/equipment-usage.types';
 import { formatNumber, hoursBetween, todayIso } from '../../utils/time';
 import { Dialog } from '../common/Dialog';
-import { describedBy, fieldStyles, FormField } from '../common/FormField';
+import { fieldBinder, workOrderOptions } from '../common/FormField';
 
 import { UsageStatusBadge } from './badges';
 import styles from '../common/form-layout.module.css';
@@ -50,6 +55,7 @@ const FORM_ID = 'fr18-equipment-form';
 const fid = (name: keyof Values) => `fr18-eq-${name}`;
 
 export function EquipmentUsageFormDialog({ open, record, workOrders, onSave, onClose }: Props) {
+  const t = useFr18T();
   const [values, setValues] = useState<Values>(() =>
     record ? equipmentUsageToForm(record) : emptyEquipmentUsageForm(),
   );
@@ -91,17 +97,10 @@ export function EquipmentUsageFormDialog({ open, record, workOrders, onSave, onC
     }
   }
 
-  const control = (name: keyof Values, hint = false) => ({
-    id: fid(name),
-    className: fieldStyles.control,
-    value: values[name],
-    onChange: set(name),
-    'aria-invalid': Boolean(errors[name]),
-    'aria-describedby': describedBy(fid(name), { hint, error: Boolean(errors[name]) }),
-  });
-
+  const field = fieldBinder({ t, values, errors, set, fid });
+  const f = (key: string) => t(`equipment.fields.${key}`);
+  const breakdown = values.condition === 'BREAKDOWN';
   const title = record ? t('equipment.editTitle', { reference: record.reference }) : t('equipment.newTitle');
-
   return (
     <Dialog
       open={open}
@@ -130,127 +129,76 @@ export function EquipmentUsageFormDialog({ open, record, workOrders, onSave, onC
         }}
       >
         {record?.returnNote && record.status === 'DRAFT' && (
-          <p className={`${styles.full} ${styles.notice}`} role="note">
-            <strong>{t('workflow.returnNote')}:</strong> {record.returnNote}
-          </p>
+          <div className={styles.full}>
+            <Callout tone="warn" title={t('workflow.returnNote')}>
+              {record.returnNote}
+            </Callout>
+          </div>
         )}
 
-        <FormField htmlFor={fid('usageDate')} label={t('equipment.fields.usageDate')} error={errors.usageDate}>
-          <input type="date" max={todayIso()} {...control('usageDate')} />
-        </FormField>
-
-        <FormField htmlFor={fid('workOrderRef')} label={t('equipment.fields.workOrderRef')} error={errors.workOrderRef}>
-          <select {...control('workOrderRef')} className={`${fieldStyles.control} ${fieldStyles.mono}`}>
-            <option value="">{t('common.selectPlaceholder')}</option>
-            {workOrders.map((w) => (
-              <option key={w.reference} value={w.reference}>
-                {w.reference}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField htmlFor="fr18-eq-site" label={t('equipment.fields.site')} className={styles.full}>
-          <input
-            id="fr18-eq-site"
-            className={fieldStyles.control}
-            value={site ? `${site.siteName} (${site.siteRef})` : ''}
-            placeholder={t('common.none')}
-            readOnly
-          />
-        </FormField>
-
-        <FormField
-          htmlFor={fid('equipmentType')}
-          label={t('equipment.fields.equipmentType')}
-          error={errors.equipmentType}
-        >
-          <select {...control('equipmentType')}>
-            <option value="">{t('common.selectPlaceholder')}</option>
-            {EQUIPMENT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`equipment.types.${type}`)}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField
-          htmlFor={fid('equipmentCode')}
-          label={t('equipment.fields.equipmentCode')}
-          hint={t('equipment.fields.equipmentCodeHint')}
-          error={errors.equipmentCode}
-        >
-          <input
-            {...control('equipmentCode', true)}
-            className={`${fieldStyles.control} ${fieldStyles.mono}`}
-            maxLength={LIMITS.equipmentCode}
-            autoComplete="off"
-          />
-        </FormField>
-
-        <FormField
-          htmlFor={fid('operatorName')}
-          label={t('equipment.fields.operatorName')}
-          error={errors.operatorName}
+        <TextField type="date" max={todayIso()} {...field('usageDate', f('usageDate'))} />
+        <SelectField
+          {...field('workOrderRef', f('workOrderRef'))}
+          placeholder={t('common.selectPlaceholder')}
+          options={workOrderOptions(workOrders)}
+        />
+        <TextField
           className={styles.full}
-        >
-          <input {...control('operatorName')} maxLength={LIMITS.operatorName} autoComplete="off" />
-        </FormField>
+          label={f('site')}
+          value={site ? `${site.siteName} (${site.siteRef})` : ''}
+          placeholder={t('common.none')}
+          readOnly
+        />
 
-        <FormField htmlFor={fid('startTime')} label={t('equipment.fields.startTime')} error={errors.startTime}>
-          <input type="time" {...control('startTime')} />
-        </FormField>
+        <SelectField
+          {...field('equipmentType', f('equipmentType'))}
+          placeholder={t('common.selectPlaceholder')}
+          options={EQUIPMENT_TYPES.map((type) => ({ value: type, label: t(`equipment.types.${type}`) }))}
+        />
+        <TextField
+          {...field('equipmentCode', f('equipmentCode'), { hint: f('equipmentCodeHint') })}
+          inputClassName={tableStyles.mono}
+          maxLength={LIMITS.equipmentCode}
+          autoComplete="off"
+        />
+        <TextField
+          className={styles.full}
+          {...field('operatorName', f('operatorName'))}
+          maxLength={LIMITS.operatorName}
+          autoComplete="off"
+        />
 
-        <FormField htmlFor={fid('endTime')} label={t('equipment.fields.endTime')} error={errors.endTime}>
-          <input type="time" {...control('endTime')} />
-        </FormField>
-
+        <TextField type="time" {...field('startTime', f('startTime'))} />
+        <TextField type="time" {...field('endTime', f('endTime'))} />
         <p className={`${styles.full} ${styles.hours}`} aria-live="polite">
-          {t('equipment.fields.hoursUsed')}: <strong>{hours === null ? t('common.none') : formatNumber(hours)}</strong>
+          {f('hoursUsed')}: <strong>{hours === null ? t('common.none') : formatNumber(hours)}</strong>
         </p>
 
-        <FormField
-          htmlFor={fid('fuelLitres')}
-          label={t('equipment.fields.fuelLitres')}
-          optional
-          error={errors.fuelLitres}
-        >
-          <input
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={LIMITS.fuelLitres}
-            step="0.1"
-            {...control('fuelLitres')}
-          />
-        </FormField>
-
-        <FormField htmlFor={fid('condition')} label={t('equipment.fields.condition')} error={errors.condition}>
-          <select {...control('condition')}>
-            {EQUIPMENT_CONDITIONS.map((c) => (
-              <option key={c} value={c}>
-                {t(`equipment.conditions.${c}`)}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField
-          htmlFor={fid('notes')}
-          label={t('equipment.fields.notes')}
-          optional={values.condition !== 'BREAKDOWN'}
-          hint={values.condition === 'BREAKDOWN' ? t('equipment.fields.notesHintBreakdown') : undefined}
-          error={errors.notes}
+        <TextField
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={LIMITS.fuelLitres}
+          step="0.1"
+          {...field('fuelLitres', f('fuelLitres'), { optional: true })}
+        />
+        <SelectField
+          {...field('condition', f('condition'))}
+          options={EQUIPMENT_CONDITIONS.map((c) => ({ value: c, label: t(`equipment.conditions.${c}`) }))}
+        />
+        <TextAreaField
           className={styles.full}
-        >
-          <textarea {...control('notes', values.condition === 'BREAKDOWN')} maxLength={LIMITS.notes} />
-        </FormField>
+          {...field('notes', f('notes'), {
+            optional: !breakdown,
+            hint: breakdown ? f('notesHintBreakdown') : undefined,
+          })}
+          maxLength={LIMITS.notes}
+        />
 
         {failed && (
-          <p role="alert" className={`${styles.full} ${fieldStyles.error}`}>
-            {t('common.actionError')}
-          </p>
+          <div className={styles.full}>
+            <Callout tone="crit">{t('common.actionError')}</Callout>
+          </div>
         )}
       </form>
     </Dialog>

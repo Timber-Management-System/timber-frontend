@@ -60,7 +60,7 @@ function buildManifest(
       loadedAt,
       received: !isMissing,
       scannedAt: isMissing ? undefined : scanDate.toISOString(),
-      scannedBy: isMissing ? undefined : 'N. Fernando (Yard Sup)',
+      scannedBy: isMissing ? undefined : 'Dilini Fernando (Yard Manager)',
     });
   }
 
@@ -121,7 +121,7 @@ function makeCheckpoints(
       kind: 'DESTINATION',
       name: `${mill} Gate`,
       location: mill,
-      officer: 'N. Fernando (Yard Sup)',
+      officer: 'Dilini Fernando (Yard Manager)',
       gps: '6.9271° N, 79.8612° E',
       note: 'Vehicle arrived at unloading bay',
     },
@@ -215,7 +215,7 @@ function seedTrips(): TransportTrip[] {
       arrivedAt: t14Arrive,
       odometerKm: 142860,
       arrivalNote: 'Arrived at Central Sawmill Bay 2; 2 QR tags pending physical verification.',
-      sawmillReceiver: 'N. Fernando (Yard Sup)',
+      sawmillReceiver: 'Dilini Fernando (Yard Manager)',
       onTime: true,
       status: 'ARRIVED_PENDING',
       checkpoints: makeCheckpoints(
@@ -243,7 +243,7 @@ function seedTrips(): TransportTrip[] {
       arrivedAt: t18Arrive,
       odometerKm: 88340,
       arrivalNote: 'All seals intact; unloaded at Bay 1.',
-      sawmillReceiver: 'N. Fernando (Yard Sup)',
+      sawmillReceiver: 'Dilini Fernando (Yard Manager)',
       onTime: true,
       status: 'ARRIVED_PENDING',
       checkpoints: makeCheckpoints(
@@ -465,7 +465,7 @@ function seedTrips(): TransportTrip[] {
       etaAt: isoAt(-2, 11, 0),
       arrivedAt: t12Arrive,
       odometerKm: 131200,
-      sawmillReceiver: 'N. Fernando (Yard Sup)',
+      sawmillReceiver: 'Dilini Fernando (Yard Manager)',
       onTime: true,
       status: 'RECONCILED_MATCHED',
       checkpoints: makeCheckpoints(

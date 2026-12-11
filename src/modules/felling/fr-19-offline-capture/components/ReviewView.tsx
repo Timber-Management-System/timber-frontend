@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { useCaptureView } from '../hooks/useCaptureView';
@@ -98,7 +99,13 @@ export function ReviewView() {
       </div>
 
       <h2 className={styles.sectionTitle}>{t('offlineCapture.review.needsReview')}</h2>
-      {now.length === 0 && later.length === 0 && <p className={styles.muted}>{t('offlineCapture.review.nothing')}</p>}
+      {now.length === 0 && later.length === 0 && (
+        <EmptyState
+          icon="check"
+          title={t('offlineCapture.review.nothing')}
+          text={t('offlineCapture.review.nothingHint')}
+        />
+      )}
       <div className={styles.reviewGrid}>{now.map(card)}</div>
 
       {later.length > 0 && (

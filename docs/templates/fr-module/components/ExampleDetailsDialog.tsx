@@ -43,10 +43,10 @@ export function ExampleDetailsDialog({
         {item.reference}
       </span>,
     ],
-    [t('example.field.date'), item.date ? formatDate(item.date, locale) : '—'],
+    [t('example.field.date'), item.date ? formatDate(item.date, locale) : '-'],
     [t('example.field.name'), item.name],
-    [t('example.field.site'), item.site || '—'],
-    [t('example.field.quantity'), item.quantity ?? '—'],
+    [t('example.field.site'), item.site || '-'],
+    [t('example.field.quantity'), item.quantity ?? '-'],
     [
       t('example.field.status'),
       <Badge key="status" tone={STATUS_TONE[item.status]}>

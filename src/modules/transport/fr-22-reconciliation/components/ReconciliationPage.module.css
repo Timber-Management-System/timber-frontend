@@ -12,12 +12,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.num {
-  text-align: right;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- View Tabs ---------- */
 .viewTabs {
   display: inline-flex;
@@ -221,61 +215,22 @@
   text-align: center;
 }
 
-.tableWrap,
-.desktopTripsWrap {
-  position: relative;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  min-width: 940px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.table th,
-.table td {
-  padding: 13px 16px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  vertical-align: middle;
-}
-
-.table thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-.table tbody tr {
-  cursor: pointer;
-}
-
-.table tbody tr:hover td,
-.table tbody tr:hover th {
-  background: var(--tt-surface-subtle);
-}
-
 .selectedRow td,
 .selectedRow th {
   background: var(--tt-green-50);
 }
 
-.tripRefBtn {
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--tt-text-link);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+/* Phones: each trip is a card, so the selected one gets a ring instead of shaded cells. */
+@media (max-width: 640px) {
+  .selectedRow {
+    outline: 2px solid var(--tt-green-400);
+    outline-offset: -1px;
+  }
+
+  .selectedRow td,
+  .selectedRow th {
+    background: none;
+  }
 }
 
 .primaryCell {
@@ -287,11 +242,6 @@
 .subText {
   color: var(--tt-text-muted);
   font-size: var(--text-xs);
-}
-
-.actionCol {
-  text-align: right;
-  white-space: nowrap;
 }
 
 .logVariancePill {
@@ -554,60 +504,6 @@
 }
 
 /* ---------- Mobile Trip Cards (FR-22 M1) ---------- */
-.mobileList {
-  display: none;
-}
-
-.mobileCard {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  border-top: 1px solid var(--tt-divider);
-}
-
-.mobileCard:first-child {
-  border-top: 0;
-}
-
-.mobileCardSelected {
-  background: var(--tt-green-50);
-}
-
-.mobileCardTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.mobilePermit {
-  margin-left: 8px;
-  color: var(--tt-text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.mobileCardMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  color: var(--tt-text-secondary);
-  font-size: var(--text-sm);
-}
-
-.mobileCardLogs {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 10px;
-  border-radius: var(--radius-xs);
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-}
-
-.mobileCardActions {
-  display: flex;
-}
 
 /* ---------- Reconciliation Workspace (FR-22 D2) ---------- */
 .reconRoot {
@@ -754,52 +650,10 @@
   min-width: 220px;
 }
 
-.innerTable {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: var(--text-sm);
-}
-
-.innerTable th,
-.innerTable td {
-  padding: 11px 14px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  vertical-align: middle;
-}
-
-.innerTable thead th {
-  border-top: 0;
-  background: var(--tt-surface-header);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-}
-
 .rowMissing th,
 .rowMissing td {
   background: var(--tt-crit-50);
   color: var(--tt-text-primary);
-}
-
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
-}
-
-.pagerBtns {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .qrSummaryText {
@@ -970,13 +824,9 @@
     display: none;
   }
 
-  .desktopTripsWrap {
-    display: none;
-  }
+  
 
-  .mobileList {
-    display: block;
-  }
+  
 
   .tripSwitcher,
   .inlineSearch {

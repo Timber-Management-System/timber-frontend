@@ -39,6 +39,7 @@
 
 .tabGroup {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
 }
@@ -66,80 +67,6 @@
   color: var(--tt-text-on-primary, #ffffff);
   border-color: var(--forest-900, #042b1e);
   font-weight: 600;
-}
-
-.tableResponsive {
-  overflow-x: auto;
-  width: 100%;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-  table-layout: fixed;
-  min-width: 680px;
-}
-
-.table th,
-.table td {
-  padding: 0.625rem 0.875rem;
-  border-bottom: 1px solid var(--tt-divider);
-  white-space: nowrap;
-}
-
-.table th {
-  background: var(--tt-surface-header);
-  color: var(--tt-text-secondary);
-  font-family: var(--font-heading);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-align: left;
-  border-bottom: 1px solid var(--tt-border-default);
-}
-
-.table td {
-  color: var(--tt-text-primary);
-}
-
-.table tr:nth-child(even) td {
-  background: var(--tt-surface-subtle);
-}
-
-.table tr:last-child td {
-  border-bottom: none;
-}
-
-.table th.alignLeft,
-.table td.alignLeft {
-  text-align: left;
-}
-
-.table th.alignRight,
-.table td.alignRight {
-  text-align: right;
-}
-
-.table th.alignCenter,
-.table td.alignCenter {
-  text-align: center;
-}
-
-.alignLeft {
-  text-align: left;
-}
-
-.alignRight {
-  text-align: right;
-}
-
-.keyText {
-  font-weight: 600;
-}
-
-.tabularNum {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .critAge {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { acknowledgeExpiryAlert, listExpiringDocuments, listExpiryAlerts } from '../api/expiry.api';
+import { acknowledgeExpiryAlert, loadExpiryOverview } from '../api/expiry.api';
 import type { ExpiringDocument, ExpiryAlert } from '../types/expiry.types';
 
 /**
@@ -19,11 +19,11 @@ export function useExpiryAlerts(userName: string) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([listExpiringDocuments(), listExpiryAlerts()])
-      .then(([docs, list]) => {
+    loadExpiryOverview()
+      .then((state) => {
         if (cancelled) return;
-        setDocuments(docs);
-        setAlerts(list);
+        setDocuments(state.documents);
+        setAlerts(state.alerts);
         setError(null);
       })
       .catch((err: unknown) => {

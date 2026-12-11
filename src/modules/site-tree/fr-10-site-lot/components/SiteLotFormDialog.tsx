@@ -2,7 +2,7 @@
 
 /**
  * FR-10 · S-03.2 Register / edit site – popup with steps (approved layout from docs/templates/fr-module):
- *   (1) Site details ——— (2) Location ——— (3) Review
+ *   (1) Site details --- (2) Location --- (3) Review
  * "Continue" checks only the current step; the last step saves.
  * Large inputs and buttons so it also works on a phone in the field (WR-01).
  */
@@ -20,7 +20,7 @@ import { TextField } from '@/shared/components/ui/TextField';
 import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { DISTRICTS, PERMITS, createSiteLot, listAllSiteLots, updateSiteLot } from '../api/site-lot.api';
+import { DISTRICTS, createSiteLot, listAllSiteLots, listPermitOptions, updateSiteLot } from '../api/site-lot.api';
 import {
   STEP_FIELDS,
   firstStepWithError,
@@ -53,6 +53,22 @@ export function SiteLotFormDialog({
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<SiteLotFormValues>(() => toFormValues(site ?? null));
   const [errors, setErrors] = useState<SiteLotErrors>({});
+  // Permits come from FR-05; an edited lot keeps its own permit in the list even if it has since expired.
+  const [permits, setPermits] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    listPermitOptions()
+      .then((list) => {
+        if (!cancelled) setPermits(list);
+      })
+      .catch(() => {
+        if (!cancelled) setPermits([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const permitOptions = site?.permit && !permits.includes(site.permit) ? [site.permit, ...permits] : permits;
   // The pin on the map follows the latitude / longitude fields once both hold a valid point.
   const lat = Number(values.latitude);
   const lng = Number(values.longitude);
@@ -136,16 +152,16 @@ export function SiteLotFormDialog({
   }
 
   const review: [string, string][] = [
-    [t('siteLot.field.siteName'), values.siteName || '—'],
-    [t('siteLot.field.lotNumber'), values.lotNumber || '—'],
-    [t('siteLot.field.district'), values.district || '—'],
-    [t('siteLot.field.gnDivision'), values.gnDivision || '—'],
-    [t('siteLot.field.owner'), values.owner || '—'],
+    [t('siteLot.field.siteName'), values.siteName || '-'],
+    [t('siteLot.field.lotNumber'), values.lotNumber || '-'],
+    [t('siteLot.field.district'), values.district || '-'],
+    [t('siteLot.field.gnDivision'), values.gnDivision || '-'],
+    [t('siteLot.field.owner'), values.owner || '-'],
     [t('siteLot.field.ownershipType'), t(`siteLot.ownership.${values.ownershipType}`)],
-    [t('siteLot.field.area'), values.area || '—'],
-    [t('siteLot.field.linkedPermit'), values.permit || '—'],
-    [t('siteLot.field.accessNotes'), values.accessNotes || '—'],
-    [t('siteLot.col.gps'), values.latitude && values.longitude ? `${values.latitude}, ${values.longitude}` : '—'],
+    [t('siteLot.field.area'), values.area || '-'],
+    [t('siteLot.field.linkedPermit'), values.permit || '-'],
+    [t('siteLot.field.accessNotes'), values.accessNotes || '-'],
+    [t('siteLot.col.gps'), values.latitude && values.longitude ? `${values.latitude}, ${values.longitude}` : '-'],
   ];
 
   return (
@@ -256,7 +272,7 @@ export function SiteLotFormDialog({
                 value={values.permit}
                 onChange={(e) => set('permit', e.target.value)}
                 placeholder={t('siteLot.form.selectPermit')}
-                options={PERMITS.map((p) => ({ value: p, label: p }))}
+                options={permitOptions.map((p) => ({ value: p, label: p }))}
               />
               <FullWidth>
                 <TextField

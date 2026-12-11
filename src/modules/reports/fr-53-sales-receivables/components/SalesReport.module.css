@@ -1,0 +1,124 @@
+/* FR-53 · Sales & receivables. Tables, tiles, cards and fields come from the shared UI. */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 24px;
+}
+
+.toolbar > :first-child {
+  min-width: 240px;
+}
+
+.muted {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tt-text-muted);
+}
+
+.pad {
+  margin: 0;
+  padding: 16px;
+  color: var(--tt-text-muted);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.h2 {
+  margin: 16px 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--tt-text-primary);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.link {
+  color: var(--tt-text-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ===== Sales by month (one series, one hue) ===== */
+.chart {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 200px;
+  border-bottom: 1px solid var(--tt-border-default);
+}
+
+.barCol {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.barTrack {
+  flex: 1;
+  width: 100%;
+  max-width: 48px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar {
+  width: 100%;
+  background: var(--tt-green-400);
+  border-radius: 4px 4px 0 0;
+}
+
+.barCol:hover .bar {
+  background: var(--tt-green-700);
+}
+
+.barValue {
+  min-height: 1.2em;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--tt-text-secondary);
+  white-space: nowrap;
+}
+
+.barLabel {
+  font-size: 0.75rem;
+  color: var(--tt-text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .bars {
+    height: 160px;
+  }
+
+  .barValue {
+    display: none;
+  }
+}

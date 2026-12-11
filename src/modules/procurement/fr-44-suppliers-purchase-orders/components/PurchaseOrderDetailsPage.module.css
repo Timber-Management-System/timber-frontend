@@ -65,41 +65,6 @@
   overflow-wrap: anywhere;
 }
 
-.tableScroll {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 13px;
-}
-
-.table th {
-  padding: 13px 14px;
-  background: var(--color-surface-subtle, #f8f8f6);
-  color: var(--color-text-muted, #667064);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 16px 14px;
-  border-bottom: 1px solid var(--color-border, #e5e7eb);
-}
-
-.amount {
-  text-align: right !important;
-  white-space: nowrap;
-}
-
-.table tfoot td {
-  font-weight: 700;
-  background: var(--color-surface-subtle, #f8f8f6);
-}
-
 .actions {
   display: flex;
   justify-content: space-between;

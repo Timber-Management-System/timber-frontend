@@ -13,7 +13,6 @@ import { StockDetailsDrawer } from './StockDetailsDrawer';
 import { StockFilters } from './StockFilters';
 import { StockIcon } from './StockIcons';
 import { StockMovementModal } from './StockMovementModal';
-import { StockPagination } from './StockPagination';
 import { StockSummaryStats } from './StockSummaryStats';
 import { StockTable } from './StockTable';
 import { StockToast } from './StockToast';
@@ -77,7 +76,7 @@ export function StockOverviewDashboard() {
             <p className={styles.panelHint}>Real-time overview across all inventory stages</p>
           </div>
           <p className={styles.countPill} aria-live="polite">
-            {s.pageRecords.length} record{s.pageRecords.length === 1 ? '' : 's'} shown
+            {s.visibleCount} record{s.visibleCount === 1 ? '' : 's'}
           </p>
         </div>
 
@@ -85,7 +84,7 @@ export function StockOverviewDashboard() {
 
         <div id={STOCK_PANEL_ID} role="tabpanel" aria-labelledby={`stock-tab-${s.category}`}>
           <StockTable
-            records={s.pageRecords}
+            records={s.visibleRecords}
             locationName={s.locationName}
             hasActiveFilters={s.activeFilterCount > 0}
             onView={s.openDetails}
@@ -93,14 +92,6 @@ export function StockOverviewDashboard() {
           />
         </div>
 
-        <StockPagination
-          page={s.page}
-          totalPages={s.totalPages}
-          rangeStart={s.rangeStart}
-          rangeEnd={s.rangeEnd}
-          total={s.visibleCount}
-          onChange={s.goToPage}
-        />
       </section>
 
       <InventoryActions onAdjustment={() => s.openAdjustment()} onMovement={() => s.openMovement()} />

@@ -41,11 +41,11 @@ export function AddGRNPage() {
               <span>Purchase Order Number *</span>
               <select required value={poNumber} onChange={(event) => setPoNumber(event.target.value)}>
                 <option value="">Select purchase order</option>
-                <option value="PO-2026-001">PO-2026-001 — Lanka Timber Suppliers</option>
-                <option value="PO-2026-002">PO-2026-002 — Green Wood Industries</option>
-                <option value="PO-2026-003">PO-2026-003 — Forest Products Lanka</option>
-                <option value="PO-2026-004">PO-2026-004 — National Timber Mart</option>
-                <option value="PO-2026-005">PO-2026-005 — Prime Packaging Solutions</option>
+                <option value="PO-2026-001">PO-2026-001 - Lanka Timber Suppliers</option>
+                <option value="PO-2026-002">PO-2026-002 - Green Wood Industries</option>
+                <option value="PO-2026-003">PO-2026-003 - Forest Products Lanka</option>
+                <option value="PO-2026-004">PO-2026-004 - National Timber Mart</option>
+                <option value="PO-2026-005">PO-2026-005 - Prime Packaging Solutions</option>
               </select>
             </label>
 

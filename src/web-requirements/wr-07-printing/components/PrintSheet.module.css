@@ -1,0 +1,66 @@
+/*
+ * WR-07: an A4-like document on screen; the only thing printed while PrintButton is printing.
+ * It fills the page column, so its edges line up with the page title and the Back / Print buttons.
+ */
+.sheet {
+  width: 100%;
+  padding: 36px 40px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+  color: var(--tt-text-primary);
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    padding: 20px 16px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  /* White paper, not the cream app background (printSheet() marks <html> as well as <body>). */
+  :global(html.tt-printing),
+  :global(body.tt-printing) {
+    background: var(--tt-surface-print);
+  }
+
+  :global(body.tt-printing *) {
+    visibility: hidden;
+  }
+
+  /* The sheet's parents (marked by printSheet) must not move or clip it: sticky shells, scroll areas. */
+  :global(body.tt-printing .tt-print-path) {
+    position: static;
+    overflow: visible;
+    transform: none;
+  }
+
+  :global(body.tt-printing) .sheet,
+  :global(body.tt-printing) .sheet * {
+    visibility: visible;
+  }
+
+  /* Its own inner margin keeps text off the paper edge even with "Margins: Minimum". */
+  :global(body.tt-printing) .sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    padding: 6mm;
+    border: 0;
+    border-radius: 0;
+    background: var(--tt-surface-print);
+    box-shadow: none;
+  }
+
+  :global(body.tt-printing) .noPrint {
+    display: none;
+  }
+}

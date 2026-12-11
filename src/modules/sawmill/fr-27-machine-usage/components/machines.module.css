@@ -1,0 +1,130 @@
+/* FR-27 · Machine usage and downtime. Tables, dialogs and fields come from the shared UI. */
+
+.tabBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tt-text-secondary);
+}
+
+/* ===== Running session card ===== */
+.running {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  max-width: 480px;
+  background: var(--tt-surface-card);
+  border: 2px solid var(--ok-fg);
+  border-radius: var(--radius-card);
+  color: var(--tt-text-primary);
+}
+
+.runningHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.timer {
+  margin: 4px 0;
+  font-family: var(--font-mono);
+  font-size: 2.4rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.runningActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ===== Downtime ===== */
+.downtimeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.formFull {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.recentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recentItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--tt-border-default);
+}
+
+.recentItem:first-child {
+  border-top: 0;
+}
+
+@media (max-width: 900px) {
+  .downtimeLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .formGrid,
+  .runningActions {
+    grid-template-columns: 1fr;
+  }
+
+  .running {
+    max-width: none;
+  }
+
+  .runningActions button {
+    min-height: 56px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+
+  .timer {
+    font-size: 2rem;
+  }
+}

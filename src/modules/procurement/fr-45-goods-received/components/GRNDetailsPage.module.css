@@ -89,43 +89,6 @@
   overflow-wrap: anywhere;
 }
 
-.tableWrapper {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table th {
-  padding: 13px 16px;
-  color: var(--color-text-muted, #788176);
-  background: var(--color-background-subtle, #f7f8f5);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.table td {
-  padding: 16px;
-  border-bottom: 1px solid var(--color-border, #e8e8df);
-  color: var(--color-text, #26362b);
-  font-size: 13px;
-}
-
-.table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.table td strong {
-  font-weight: 600;
-}
-
 .notes {
   margin: 0;
   padding: 15px 17px;

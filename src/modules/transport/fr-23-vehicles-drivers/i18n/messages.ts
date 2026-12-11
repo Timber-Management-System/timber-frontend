@@ -148,7 +148,7 @@ const EN: Dictionary = {
 
   'fr23.modal.vehicle.eyebrow': 'Fleet Registry',
   'fr23.modal.vehicle.createTitle': 'Register New Fleet Vehicle',
-  'fr23.modal.vehicle.editTitle': 'Edit Vehicle & Compliance — {regNo}',
+  'fr23.modal.vehicle.editTitle': 'Edit Vehicle & Compliance - {regNo}',
   'fr23.modal.vehicle.desc': 'Enter vehicle specifications, compliance expiry dates, and assign a registered driver.',
   'fr23.modal.vehicle.regNo': 'Vehicle Registration No',
   'fr23.modal.vehicle.regNoPlaceholder': 'e.g. WP LK-4521',
@@ -170,7 +170,7 @@ const EN: Dictionary = {
 
   'fr23.modal.driver.eyebrow': 'Driver Registry',
   'fr23.modal.driver.createTitle': 'Add New Fleet Driver',
-  'fr23.modal.driver.editTitle': 'Edit Driver & Licence Renewal — {code}',
+  'fr23.modal.driver.editTitle': 'Edit Driver & Licence Renewal - {code}',
   'fr23.modal.driver.desc': 'Register driver credentials, heavy vehicle licence validity, and vehicle assignment.',
   'fr23.modal.driver.fullName': 'Driver Full Name',
   'fr23.modal.driver.fullNamePlaceholder': 'e.g. S. Silva',
@@ -200,7 +200,7 @@ const EN: Dictionary = {
   'fr23.modal.cost.liters': 'Fuel Quantity (Liters)',
   'fr23.modal.cost.fuelCost': 'Total Fuel Cost (Rs.)',
   'fr23.modal.cost.stationNotes': 'Receipt / Station Notes',
-  'fr23.modal.cost.stationPlaceholder': 'Ceypetco Filling Station — Receipt #4412',
+  'fr23.modal.cost.stationPlaceholder': 'Ceypetco Filling Station - Receipt #4412',
   'fr23.modal.cost.unitPrice': 'Calculated Unit Price:',
   'fr23.modal.cost.efficiency': 'Trip Efficiency:',
   'fr23.modal.cost.serviceType': 'Service Type',
@@ -216,8 +216,8 @@ const EN: Dictionary = {
 
   'fr23.modal.details.vehicleEyebrow': 'Vehicle Compliance & Profile',
   'fr23.modal.details.receiptEyebrow': 'Verified Expense Record',
-  'fr23.modal.details.fuelTitle': 'Fuel Receipt — {regNo}',
-  'fr23.modal.details.maintTitle': 'Service Invoice — {regNo}',
+  'fr23.modal.details.fuelTitle': 'Fuel Receipt - {regNo}',
+  'fr23.modal.details.maintTitle': 'Service Invoice - {regNo}',
   'fr23.modal.details.editVehicle': 'Edit Vehicle',
 
   'fr23.validation.nonNegative': 'Enter 0 or a positive number.',

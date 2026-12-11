@@ -1,7 +1,10 @@
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
-import { addDays, companyToday } from '@/shared/lib/dates';
+import { companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 
+import { getCompanyLicences } from '../../fr-04-company-licence/api/companyLicenceApi';
+import { listFellingPermits } from '../../fr-05-felling-permit/api/felling-permit.api';
+import { listTransportPermits } from '../../fr-08-transport-permit/api/transport-permit.api';
 import type { ExpiringDocument, ExpiryAlert } from '../types/expiry.types';
 import { acknowledgeAlert, generateAlerts, type ExpiryServerState } from '../utils/alert-server';
 
@@ -17,78 +20,98 @@ const ENDPOINT = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// Mock data (only while NEXT_PUBLIC_USE_MOCK_API=true). Dates are relative to the day the mock
-// data is first created, so every threshold is represented. Alerts are produced by the server
-// emulation in utils/alert-server.ts, the way the real scheduled job will produce them.
+// Mock data (only while NEXT_PUBLIC_USE_MOCK_API=true). The documents are NOT a separate list:
+// they are read from the modules that own them (FR-04 licences, FR-05 felling permits, FR-08
+// transport permits), so every page shows the same expiry date for the same document. Only the
+// alerts are stored here. They are produced by the server emulation in utils/alert-server.ts,
+// the way the real scheduled job will produce them.
 // ---------------------------------------------------------------------------------------------
-const MOCK_KEY = 'fr07-expiry-v1';
+const MOCK_KEY = 'fr07-alerts-v2';
 
-function seed(): ExpiryServerState {
-  const today = companyToday();
-  const doc = (
-    id: string,
-    reference: string,
-    kind: ExpiringDocument['kind'],
-    holder: string,
-    expiresInDays: number,
-  ): ExpiringDocument => ({
-    id,
-    reference,
-    kind,
-    holder,
-    issuedOn: addDays(today, expiresInDays - 365),
-    expiresOn: addDays(today, expiresInDays),
-    status: 'ACTIVE',
-  });
-  return {
-    documents: [
-      doc('d1', 'TP-2026-014', 'TRANSPORT_PERMIT', 'Ceylon Timber Haulage (Pvt) Ltd', -2),
-      doc('d2', 'FP-2026-002', 'FELLING_PERMIT', 'Kalutara Ridge Block 2', 3),
-      doc('d3', 'TP-2026-021', 'TRANSPORT_PERMIT', 'Rajarata Log Transport', 7),
-      doc('d4', 'CL-2024-007', 'COMPANY_LICENCE', 'Timber Corporation Sawmill Licence', 12),
-      doc('d5', 'FP-2026-003', 'FELLING_PERMIT', 'Kegalle Block B', 14),
-      doc('d6', 'TP-2026-030', 'TRANSPORT_PERMIT', 'Southern Fleet 12', 21),
-      doc('d7', 'FP-2026-001', 'FELLING_PERMIT', 'Ratnapura South Lot A', 30),
-      doc('d8', 'FP-2026-004', 'FELLING_PERMIT', 'Matara Lowland Reserve', 120),
-      doc('d9', 'CL-2025-002', 'COMPANY_LICENCE', 'Timber Transport Licence', 240),
-    ],
-    alerts: [],
-  };
+const FELLING_ACTIVE = new Set(['ACTIVE']);
+const TRANSPORT_ACTIVE = new Set(['ACTIVE', 'IN_TRANSIT']);
+
+async function sourceDocuments(): Promise<ExpiringDocument[]> {
+  const [licences, felling, transport] = await Promise.all([
+    getCompanyLicences(),
+    listFellingPermits(),
+    listTransportPermits(),
+  ]);
+  return [
+    ...licences.map<ExpiringDocument>((l) => ({
+      id: `lic-${l.id}`,
+      sourceId: l.id,
+      reference: l.licenceNumber,
+      kind: 'COMPANY_LICENCE',
+      holder: l.issuingAuthority,
+      issuedOn: l.issueDate,
+      expiresOn: l.expiryDate,
+      status: 'ACTIVE',
+    })),
+    ...felling.map<ExpiringDocument>((p) => ({
+      id: `fp-${p.id}`,
+      sourceId: p.id,
+      reference: p.permitNo,
+      kind: 'FELLING_PERMIT',
+      holder: p.site,
+      issuedOn: p.validFrom,
+      expiresOn: p.validUntil,
+      // Expired permits stay ACTIVE here until someone closes them, so the one-time
+      // "expired" alert is raised. Drafts, pending, suspended and rejected ones are not alerted on.
+      status: FELLING_ACTIVE.has(p.status) || p.status === 'EXPIRED' ? 'ACTIVE' : 'INACTIVE',
+    })),
+    ...transport.map<ExpiringDocument>((p) => ({
+      id: `tp-${p.id}`,
+      sourceId: p.id,
+      reference: p.permitId,
+      kind: 'TRANSPORT_PERMIT',
+      holder: p.vehicleAndRoute,
+      issuedOn: p.issuedDate,
+      expiresOn: p.expiryDate,
+      status: TRANSPORT_ACTIVE.has(p.status) || p.status === 'EXPIRED' ? 'ACTIVE' : 'INACTIVE',
+    })),
+  ];
 }
 
-function load(): ExpiryServerState {
-  const state = readMock<ExpiryServerState>(MOCK_KEY, seed);
+async function load(): Promise<ExpiryServerState> {
+  const stored = readMock<{ alerts: ExpiryAlert[] }>(MOCK_KEY, () => ({ alerts: [] }));
+  const state: ExpiryServerState = { documents: await sourceDocuments(), alerts: stored.alerts };
   const next = generateAlerts(state, new Date(), companyToday()); // stands in for the daily server job
-  if (next !== state) writeMock(MOCK_KEY, next);
+  if (next !== state) writeMock(MOCK_KEY, { alerts: next.alerts });
   return next;
 }
 
 // ---------------------------------------------------------------------------------------------
 
-export async function listExpiringDocuments(): Promise<ExpiringDocument[]> {
+/** Documents and alerts in one call, so both always come from the same moment. */
+export async function loadExpiryOverview(): Promise<ExpiryServerState> {
   if (USE_MOCK_API) {
     await mockDelay();
-    return load().documents;
+    return load();
   }
-  return api.get<ExpiringDocument[]>(ENDPOINT.documents);
+  const [documents, alerts] = await Promise.all([
+    api.get<ExpiringDocument[]>(ENDPOINT.documents),
+    api.get<ExpiryAlert[]>(ENDPOINT.alerts),
+  ]);
+  return { documents, alerts };
+}
+
+export async function listExpiringDocuments(): Promise<ExpiringDocument[]> {
+  return (await loadExpiryOverview()).documents;
 }
 
 /** Every alert ever generated, newest first: the UI derives "open" alerts and "history" from it. */
 export async function listExpiryAlerts(): Promise<ExpiryAlert[]> {
-  if (USE_MOCK_API) {
-    await mockDelay();
-    return load().alerts;
-  }
-  return api.get<ExpiryAlert[]>(ENDPOINT.alerts);
+  return (await loadExpiryOverview()).alerts;
 }
 
 /** Saves the acknowledgement on the server and returns the stored alert. Throws on failure. */
 export async function acknowledgeExpiryAlert(id: string, userName: string): Promise<ExpiryAlert> {
   if (USE_MOCK_API) {
     await mockDelay(300);
-    const outcome = acknowledgeAlert(load(), id, userName, new Date());
+    const outcome = acknowledgeAlert(await load(), id, userName, new Date());
     if (!outcome.ok) throw new MockApiError('ALERT_NOT_FOUND', 404);
-    writeMock(MOCK_KEY, outcome.state);
+    writeMock(MOCK_KEY, { alerts: outcome.state.alerts });
     return outcome.alert;
   }
   return api.post<ExpiryAlert>(ENDPOINT.acknowledge(id));

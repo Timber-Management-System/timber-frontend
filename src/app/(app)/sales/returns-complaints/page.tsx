@@ -1,11 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { ReturnsPage } from '@/modules/sales/fr-41-returns-complaints';
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Returns & complaints"
-      requirement="FR-41"
-      codeFolder="src/modules/sales/fr-41-returns-complaints"
-    />
-  );
+  return <ReturnsPage />;
 }

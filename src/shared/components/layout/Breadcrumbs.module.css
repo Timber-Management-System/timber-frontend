@@ -1,0 +1,55 @@
+.bar {
+  padding: 18px 28px 0;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.crumbs li + li::before {
+  content: '/';
+  margin-right: 6px;
+  color: var(--tt-border-strong);
+}
+
+/* Earlier levels are links: link colour and a hover underline show they can be clicked. */
+.crumbs a {
+  color: var(--tt-text-link);
+  font-weight: 500;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+.crumbs a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.crumbs [aria-current='page'] {
+  color: var(--tt-text-secondary);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .bar {
+    padding: 14px 14px 0;
+  }
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+}

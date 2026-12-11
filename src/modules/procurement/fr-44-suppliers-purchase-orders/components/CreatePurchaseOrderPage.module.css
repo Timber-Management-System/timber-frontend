@@ -125,60 +125,6 @@
   padding: 22px;
 }
 
-.itemsTableWrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.itemsTable {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.itemsTable th {
-  padding: 13px 16px;
-  color: var(--tt-text-secondary);
-  background: var(--tt-surface-header);
-  border-top: 1px solid var(--tt-divider);
-  border-bottom: 1px solid var(--tt-divider);
-  font-size: var(--text-xs);
-  font-weight: 700;
-}
-
-.itemsTable td {
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--tt-divider);
-}
-
-.itemsTable td input {
-  width: 100%;
-  min-width: 105px;
-  height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-control);
-  color: var(--tt-text-primary);
-  background: var(--tt-surface-card);
-  font: inherit;
-  font-size: var(--text-sm);
-}
-
-.itemsTable td:first-child input {
-  min-width: 220px;
-}
-
-.itemsTable td input:focus {
-  outline: 1px solid var(--tt-link);
-}
-
-.amountCell {
-  color: var(--tt-text-primary);
-  font-size: var(--text-sm);
-  font-weight: 650;
-}
-
 .removeButton {
   display: inline-flex;
   align-items: center;

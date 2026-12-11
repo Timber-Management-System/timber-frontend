@@ -1,0 +1,222 @@
+/* FR-17 · Log IDs and QR tags. The list uses the shared DataTable / FilterBar; tokens only, never hex. */
+.message:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.loading {
+  margin: 0;
+  padding: 32px 16px;
+  color: var(--tt-text-muted);
+  text-align: center;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fieldError {
+  margin: 6px 0 0;
+  color: var(--crit-fg);
+  font-size: var(--text-sm);
+}
+
+.addedBy {
+  margin: 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.history {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+.history li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.historyWhat {
+  display: grid;
+  gap: 2px;
+  color: var(--tt-text-primary);
+}
+
+.historyNote {
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.historyWhen {
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* A voided record stays in the list (BR-09) but reads as struck out. */
+.rowVoided td {
+  color: var(--tt-text-muted);
+}
+
+.rowVoided td:first-child button {
+  text-decoration: line-through;
+}
+
+.treeFacts {
+  margin: 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* Volume and what it takes from the permit quota, under the measurements. */
+.volume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--ok-line);
+  border-radius: var(--radius-control);
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.volumeCrit {
+  border-color: var(--crit-line);
+  background: var(--crit-bg);
+  color: var(--crit-fg);
+}
+
+.volumeValue {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.alert:empty {
+  display: none;
+}
+
+.facts {
+  margin: 0;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* One row per log in the "Tag logs" form: number, length, diameter, volume. */
+.pieces {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piece {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 80px;
+  gap: 10px;
+  align-items: end;
+}
+
+.pieceNo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 42px;
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-subtle);
+  color: var(--tt-text-secondary);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.pieceVolume {
+  padding-bottom: 12px;
+  color: var(--tt-text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.total {
+  margin: 12px 0 0;
+  color: var(--tt-text-secondary);
+  font-weight: 600;
+}
+
+.totalCrit {
+  color: var(--crit-fg);
+}
+
+/* The tag as it prints: QR on the left, the log ID and its links beside it. */
+.tagPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  padding: 16px;
+  border: 1px dashed var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+}
+
+.qr {
+  padding: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--tt-surface-print);
+  line-height: 0;
+}
+
+.tagText {
+  display: grid;
+  gap: 4px;
+  color: var(--tt-text-secondary);
+}
+
+.tagCode {
+  color: var(--tt-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .piece {
+    grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .pieceVolume {
+    grid-column: 2 / -1;
+    padding-bottom: 0;
+    text-align: left;
+  }
+}

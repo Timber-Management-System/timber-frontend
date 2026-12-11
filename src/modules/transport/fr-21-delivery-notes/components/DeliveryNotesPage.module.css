@@ -1,0 +1,30 @@
+/* FR-21 Delivery notes list. Design tokens only, no hex colours. */
+.page {
+  padding: 24px 28px 40px;
+}
+
+.subText {
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+
+.tableCard {
+  overflow: hidden;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.message {
+  margin: 0;
+  padding: 36px 16px;
+  color: var(--tt-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 16px 14px 32px;
+  }
+}

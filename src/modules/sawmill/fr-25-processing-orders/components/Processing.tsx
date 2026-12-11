@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { RowMenu } from '@/shared/components/ui/RowMenu';
@@ -11,6 +12,7 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Badge } from '@/shared/components/ui/Badge';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Stepper } from '@/shared/components/ui/Stepper';
 import { FormSection } from '@/shared/components/ui/FormSection';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -119,11 +121,9 @@ function Frame({
   children: React.ReactNode;
 }) {
   return (
-    <main className={s.root}>
-<div className={s.body}>
-        {children}
-      </div>
-    </main>
+    <div className={s.root}>
+      <PageBody>{children}</PageBody>
+    </div>
   );
 }
 
@@ -241,33 +241,27 @@ function InputLogsTable({
   logIds: string[];
 }) {
   return (
-    <div className={`${s.table} ${s.responsiveTable}`}>
-      <table aria-label="Input logs">
+    <DataTable caption="Input logs" minWidth={480} pageSize={false}>
         <thead>
           <tr>
-            <th>#</th>
-            <th>Log ID</th>
-            <th>Species</th>
-            <th>Volume (m³)</th>
+            <th scope="col">Log ID</th>
+            <th scope="col">Species</th>
+            <th scope="col" className={tableStyles.num}>Volume (m³)</th>
           </tr>
         </thead>
 
         <tbody>
-          {logIds.map((id, index) => (
+          {logIds.map((id) => (
             <tr key={id}>
-              <td data-label="Number">
-                {index + 1}
-              </td>
-
-              <td data-label="Log ID">
+              <td className={tableStyles.mono}>
                 {id}
               </td>
 
-              <td data-label="Species">
+              <td>
                 {logs[id]?.species ?? 'Unknown'}
               </td>
 
-              <td data-label="Volume">
+              <td className={tableStyles.num}>
                 {fmt(logs[id]?.volume ?? 0)} m³
               </td>
             </tr>
@@ -276,7 +270,7 @@ function InputLogsTable({
           {!logIds.length && (
             <tr>
               <td
-                colSpan={4}
+                colSpan={3}
                 className={s.emptyState}
               >
                 No logs selected.
@@ -284,8 +278,7 @@ function InputLogsTable({
             </tr>
           )}
         </tbody>
-      </table>
-    </div>
+    </DataTable>
   );
 }
 
@@ -306,49 +299,48 @@ function OutputTable({
   const editable = Boolean(onEdit || onRemove);
 
   return (
-    <div className={`${s.table} ${s.responsiveTable}`}>
-      <table aria-label="Recorded outputs">
+    <DataTable caption="Recorded outputs" minWidth={640} pageSize={false}>
         <thead>
           <tr>
-            <th>Product</th>
-            <th>Grade</th>
-            <th>Dimensions (mm)</th>
-            <th>Quantity</th>
-            <th>Volume (m³)</th>
+            <th scope="col">Product</th>
+            <th scope="col">Grade</th>
+            <th scope="col">Dimensions (mm)</th>
+            <th scope="col" className={tableStyles.num}>Quantity</th>
+            <th scope="col" className={tableStyles.num}>Volume (m³)</th>
 
-            {editable && <th>Actions</th>}
+            {editable && <th scope="col">Actions</th>}
           </tr>
         </thead>
 
         <tbody>
           {outputs.map((output) => (
             <tr key={output.id}>
-              <td data-label="Product">
+              <td>
                 {formatProduct(output.product)}
               </td>
 
-              <td data-label="Grade">
+              <td>
                 {output.grade}
               </td>
 
-              <td data-label="Dimensions">
+              <td>
                 {output.grade === 'N/A'
                   ? 'N/A'
                   : `${output.length} × ${output.width} × ${output.thickness}`}
               </td>
 
-              <td data-label="Quantity">
+              <td className={tableStyles.num}>
                 {output.grade === 'N/A'
                   ? 'N/A'
                   : `${output.quantity} pcs`}
               </td>
 
-              <td data-label="Volume">
+              <td className={tableStyles.num}>
                 {fmt(output.volume)} m³
               </td>
 
               {editable && (
-                <td data-label="Actions">
+                <td className={tableStyles.actions}>
                   <div className={s.tableActions}>
                     {onEdit && (
                       <Button
@@ -388,8 +380,7 @@ function OutputTable({
             </tr>
           )}
         </tbody>
-      </table>
-    </div>
+    </DataTable>
   );
 }
 
@@ -656,41 +647,38 @@ export function Dashboard() {
           ))}
         </div>
 
-        <div
-          className={`${s.table} ${s.responsiveTable}`}
-        >
-          <table aria-label="Processing orders">
+        <DataTable caption="Processing orders">
             <thead>
               <tr>
-                <th>Order ID</th>
-                <th>Date</th>
-                <th>Input logs</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th scope="col">Order ID</th>
+                <th scope="col">Date</th>
+                <th scope="col">Input logs</th>
+                <th scope="col">Status</th>
+                <th scope="col" className={tableStyles.actions}>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {visible.map((order) => (
                 <tr key={order.id}>
-                  <td data-label="Order ID">
-                    <strong>{order.id}</strong>
+                  <td className={tableStyles.mono}>
+                    {order.id}
                   </td>
 
-                  <td data-label="Date">
-                    {order.date || '—'}
+                  <td>
+                    {order.date || '-'}
                   </td>
 
-                  <td data-label="Input logs">
+                  <td>
                     {order.logIds.length} logs /{' '}
                     {fmt(volume(order.logIds))} m³
                   </td>
 
-                  <td data-label="Status">
+                  <td>
                     <StatusBadge status={order.status} />
                   </td>
 
-                  <td data-label="Actions">
+                  <td className={tableStyles.actions}>
                     <RowMenu
                       label={`Actions for ${order.id}`}
                       items={[{
@@ -714,8 +702,7 @@ export function Dashboard() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+        </DataTable>
 
         <p className={s.muted}>
           Showing {visible.length} of {orders.length} orders
@@ -1155,7 +1142,7 @@ function NewOrderDialog({
           )}
 
 
-          {/* Step 1 — Order Details */}
+          {/* Step 1 - Order Details */}
 
           {step === 0 && (
             <FormSection
@@ -1208,7 +1195,7 @@ function NewOrderDialog({
           )}
 
 
-          {/* Step 2 — Select Logs */}
+          {/* Step 2 - Select Logs */}
 
           {step === 1 && (
             <FormSection
@@ -1239,17 +1226,13 @@ function NewOrderDialog({
                 onSearch={setSearchQuery}
               />
 
-              <div
-                className={`${s.table} ${s.responsiveTable}`}
-              >
-                <table aria-label="Available input logs">
+              <DataTable caption="Available input logs" minWidth={520}>
                   <thead>
                     <tr>
-                      <th>Select</th>
-                      <th>Log ID</th>
-                      <th>Species</th>
-                      <th>Volume</th>
-                      <th>Availability</th>
+                      <th scope="col">Log ID</th>
+                      <th scope="col">Species</th>
+                      <th scope="col" className={tableStyles.num}>Volume</th>
+                      <th scope="col">Availability</th>
                     </tr>
                   </thead>
 
@@ -1275,11 +1258,12 @@ function NewOrderDialog({
                           key={log.id}
                           className={
                             checked && unavailable
-                              ? s.unavailableRow
+                              ? tableStyles.rowWarn
                               : ''
                           }
                         >
-                          <td data-label="Select log">
+                          <td>
+                            <label className={s.selectLog}>
                             <input
                               type="checkbox"
                               aria-label={`Select ${log.id}`}
@@ -1300,21 +1284,19 @@ function NewOrderDialog({
                                 setError('');
                               }}
                             />
+                            <span className={tableStyles.mono}>{log.id}</span>
+                            </label>
                           </td>
 
-                          <td data-label="Log ID">
-                            <strong>{log.id}</strong>
-                          </td>
-
-                          <td data-label="Species">
+                          <td>
                             {log.species}
                           </td>
 
-                          <td data-label="Volume">
+                          <td className={tableStyles.num}>
                             {fmt(log.volume)} m³
                           </td>
 
-                          <td data-label="Availability">
+                          <td>
                             <div className={s.availability}>
                               <Badge
                                 tone={
@@ -1346,7 +1328,7 @@ function NewOrderDialog({
                     {!filteredStock.length && (
                       <tr>
                         <td
-                          colSpan={5}
+                          colSpan={4}
                           className={s.emptyState}
                         >
                           No matching logs found.
@@ -1354,8 +1336,7 @@ function NewOrderDialog({
                       </tr>
                     )}
                   </tbody>
-                </table>
-              </div>
+              </DataTable>
 
               <div className={s.total}>
                 {selected.length} logs selected
@@ -1372,7 +1353,7 @@ function NewOrderDialog({
           )}
 
 
-          {/* Step 3 — Review */}
+          {/* Step 3 - Review */}
 
           {step === 2 && (
             <FormSection
@@ -1848,7 +1829,7 @@ function ProcessingOrderDialog({
           )}
 
 
-          {/* Step 1 — Order Details */}
+          {/* Step 1 - Order Details */}
 
           {step === 0 && (
             <>
@@ -1878,7 +1859,7 @@ function ProcessingOrderDialog({
           )}
 
 
-          {/* Step 2 — Record Output */}
+          {/* Step 2 - Record Output */}
 
           {step === 1 && (
             <>
@@ -2039,7 +2020,7 @@ function ProcessingOrderDialog({
           )}
 
 
-          {/* Step 3 — Review */}
+          {/* Step 3 - Review */}
 
           {step === 2 && (
             <>

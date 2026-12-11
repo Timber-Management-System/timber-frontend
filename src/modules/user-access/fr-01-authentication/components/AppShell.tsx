@@ -3,11 +3,13 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { BreadcrumbProvider } from '@/shared/components/layout/Breadcrumbs';
 import { NotificationCenter } from '@/shared/components/layout/NotificationCenter';
 import { Sidebar } from '@/shared/components/layout/Sidebar';
-import { Topbar } from '@/shared/components/layout/Topbar';
+import { Topbar, type TopbarPage } from '@/shared/components/layout/Topbar';
 import { SessionProvider, useSession, type SignOutReason } from '@/shared/lib/auth/SessionProvider';
 import { initialsOf } from '@/shared/lib/auth/session';
+import { loadSystemSettings } from '@/shared/lib/system-settings';
 import { filterNavigation, isPortalRole, NAVIGATION, PORTAL_NAVIGATION } from '@/shared/config/navigation';
 import { getMenuCounts } from '@/shared/lib/notifications.api';
 import { getLiveMenuCounts } from '@/web-requirements/wr-02-role-dashboards';
@@ -19,6 +21,9 @@ import styles from './AppShell.module.css';
 import { RouteGuard } from './RouteGuard';
 import { SessionTimeoutDialog } from './SessionTimeoutDialog';
 import { useRoleLabel } from './useRoleLabel';
+
+/** Shown as chips while the top-bar search is empty; pages the role cannot open are skipped. */
+const QUICK_LINKS = ['licence.felling-permit', 'felling.log-tags', 'sales.customers', 'sales.quotations-orders'];
 
 /**
  * The signed-in part of the app (FR-01): session, role-filtered sidebar, top bar,
@@ -58,6 +63,19 @@ function Shell({ children }: { children: ReactNode }) {
 
   const pathname = usePathname();
 
+  // Company settings (FR-58: date format) apply to every page, so load them before showing one.
+  // When an administrator changes them, the language provider re-draws the pages (WR-08).
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void loadSystemSettings().finally(() => {
+      if (active) setSettingsLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Counts on the sidebar menu (e.g. Approval queue), as in the Option B example. They are loaded
   // again on every page change, so approving a tree lowers the number at once. Live numbers from
   // the finished modules (WR-02) replace the sample ones.
@@ -80,6 +98,24 @@ function Shell({ children }: { children: ReactNode }) {
     () => (portal ? PORTAL_NAVIGATION : filterNavigation(NAVIGATION, user?.permissions)),
     [portal, user?.permissions],
   );
+  // Every page in that menu, translated, for the top bar's "jump to page" search.
+  const pages = useMemo<TopbarPage[]>(() => {
+    const name = (id: string, fallback: string) => tOr(`nav.${id}.label`, fallback);
+    return groups.flatMap((g) =>
+      g.items.flatMap((item) =>
+        item.children?.length
+          ? item.children.map((c) => ({
+              id: c.id,
+              label: name(c.id, c.label),
+              href: c.href,
+              section: name(item.id, item.label),
+            }))
+          : item.href
+            ? [{ id: item.id, label: name(item.id, item.label), href: item.href }]
+            : [],
+      ),
+    );
+  }, [groups, tOr]);
   const shellUser = user
     ? { name: user.fullName, role: roleLabel, initials: initialsOf(user.fullName), site: user.siteTeam }
     : null;
@@ -94,15 +130,20 @@ function Shell({ children }: { children: ReactNode }) {
           t={tOr}
           languageSwitcher={<LanguageSwitcher />}
           notifications={<NotificationCenter t={t} />}
+          pages={pages}
+          quickLinks={QUICK_LINKS}
           showSearch={!portal}
           showNotifications={!portal}
           onSignOut={() => void signOut('signedOut')}
         />
         <main className={styles.content} id="main-content">
-          <RouteGuard>{children}</RouteGuard>
+          <BreadcrumbProvider groups={groups} t={tOr} home={portal ? '/portal' : '/dashboard'}>
+            <RouteGuard>{settingsLoaded ? children : null}</RouteGuard>
+          </BreadcrumbProvider>
         </main>
       </div>
       {user && <SessionTimeoutDialog onTimeout={onTimeout} />}
     </div>
   );
 }
+

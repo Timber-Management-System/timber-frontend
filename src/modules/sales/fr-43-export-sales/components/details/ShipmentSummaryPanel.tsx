@@ -23,27 +23,27 @@ export function ShipmentSummaryPanel({ item }: { item: ExportSaleItem }) {
         {item.salesOrderRef}
       </span>,
     ],
-    ['incoterm', t('exportSales.field.incoterm'), item.incoterm || '—'],
+    ['incoterm', t('exportSales.field.incoterm'), item.incoterm || '-'],
     ['currency', t('exportSales.field.currency'), item.currency],
     [
       'volume',
       t('exportSales.field.volume'),
       item.volumeM3 !== undefined
         ? `${item.volumeM3.toFixed(2)} m³ ${item.speciesGrade}`.trim()
-        : item.speciesGrade || '—',
+        : item.speciesGrade || '-',
     ],
     [
       'contractValue',
       t('exportSales.field.contractValue'),
-      item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '—',
+      item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '-',
     ],
-    ['container', t('exportSales.field.container'), item.container || '—'],
-    ['etd', t('exportSales.field.etd'), item.etd ? formatDate(item.etd, locale) : '—'],
-    ['orderDate', t('exportSales.field.orderDate'), item.orderDate ? formatDate(item.orderDate, locale) : '—'],
+    ['container', t('exportSales.field.container'), item.container || '-'],
+    ['etd', t('exportSales.field.etd'), item.etd ? formatDate(item.etd, locale) : '-'],
+    ['orderDate', t('exportSales.field.orderDate'), item.orderDate ? formatDate(item.orderDate, locale) : '-'],
     [
       'dispatchDate',
       t('exportSales.field.dispatchDate'),
-      item.dispatchDate ? formatDate(item.dispatchDate, locale) : '—',
+      item.dispatchDate ? formatDate(item.dispatchDate, locale) : '-',
     ],
     [
       'orderStatus',

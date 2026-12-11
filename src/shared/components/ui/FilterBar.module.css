@@ -1,0 +1,166 @@
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.search {
+  flex: 3 1 240px;
+  min-width: 0;
+}
+
+/*
+ * The search and every filter share one row while they fit, and wrap together when they do not.
+ * The filters' wrapper takes no box of its own (it used to shrink beside the search and stack the
+ * dropdowns in a column). Filters keep a dropdown's width (150-240px); the search takes the rest.
+ */
+.inline {
+  display: contents;
+}
+
+.inline > * {
+  flex: 1 1 160px;
+  min-width: 150px;
+  max-width: 240px;
+}
+
+/* A switch such as "All · Unread · Critical" keeps its own width (mark it data-fit="content"). */
+.inline > [data-fit='content'] {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  border-color: var(--tt-border-strong);
+}
+
+.toggle:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
+}
+
+.toggleActive {
+  border-color: var(--tt-green-500);
+  background: var(--tt-green-50);
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--tt-green-700);
+  color: var(--tt-text-on-primary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.chevron,
+.chevronOpen {
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-surface-subtle);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.summary {
+  color: var(--tt-text-muted);
+  font-size: var(--text-sm);
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tt-text-link);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .top {
+    align-items: stretch;
+  }
+
+  .search,
+  .inline {
+    flex-basis: 100%;
+  }
+
+  .inline > * {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .toggle {
+    justify-content: center;
+    flex: 1 1 auto;
+  }
+
+  .actions {
+    margin-left: 0;
+  }
+}

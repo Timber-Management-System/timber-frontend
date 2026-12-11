@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 
-import { areaForPath, canOpenPath } from '@/shared/lib/auth/permissions';
+import { areaForPath, roleCanOpenPath } from '@/shared/lib/auth/permissions';
 import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
@@ -17,6 +17,7 @@ const PROFILE = '/user-access/profile';
  * FR-01 role-based access on every logged-in page:
  *   - shows Access denied (S-13.11) when the role may not read this page
  *   - sends users who must change a temporary password to their profile first
+ *   - keeps customers in their portal: a staff page sends them to the portal home (FR-42)
  * The backend checks every request too; this only keeps the UI honest.
  */
 export function RouteGuard({ children }: { children: ReactNode }) {
@@ -27,11 +28,13 @@ export function RouteGuard({ children }: { children: ReactNode }) {
   const roleLabel = useRoleLabel(user?.role);
 
   const mustChange = Boolean(user?.mustChangePassword) && pathname !== PROFILE;
+  const customerOutside = user?.role === 'CUSTOMER' && !roleCanOpenPath(user.role, user.permissions, pathname);
   useEffect(() => {
     if (mustChange) router.replace(`${PROFILE}?changePassword=1`);
-  }, [mustChange, router]);
+    else if (customerOutside) router.replace('/portal');
+  }, [mustChange, customerOutside, router]);
 
-  if (loading || !user || mustChange) {
+  if (loading || !user || mustChange || customerOutside) {
     return (
       <div className={styles.loading} role="status" aria-live="polite">
         <span className={styles.spinner} aria-hidden="true" />
@@ -40,7 +43,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!canOpenPath(user.permissions, pathname)) {
+  if (!roleCanOpenPath(user.role, user.permissions, pathname)) {
     return <AccessDenied roleLabel={roleLabel} area={areaForPath(pathname)} />;
   }
 
