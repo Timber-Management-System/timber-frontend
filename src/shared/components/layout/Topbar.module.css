@@ -56,6 +56,11 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--tt-green-400) 22%, transparent);
 }
 
+/* Cancel button: only shown inside the expanded phone search (see the 760px query). */
+.searchClose {
+  display: none;
+}
+
 .right {
   display: flex;
   align-items: center;
@@ -93,8 +98,11 @@
   place-items: center;
   width: 40px;
   height: 40px;
+  border: 0;
   border-radius: var(--radius-control);
+  background: transparent;
   color: var(--tt-text-secondary);
+  cursor: pointer;
 }
 
 /* Phone-only search button (shown in the 760px media query below) */
@@ -263,6 +271,55 @@
     padding: 6px 8px;
     font-size: 0;
     gap: 0;
+  }
+
+  /* While phone search is open/
+  .bar[data-search-open] {
+    background: var(--tt-surface-card);
+    backdrop-filter: none;
+  }
+
+  /* Expanded phone search: covers the whole top bar */
+  .search[data-open] {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    width: auto;
+    padding: 0 12px;
+    background: var(--tt-surface-card);
+  }
+
+  .search[data-open] .searchIcon {
+    left: 24px;
+  }
+
+  .search[data-open] .searchInput {
+    padding-right: 12px;
+    font-size: 16px;
+  }
+
+  .search[data-open] .kbd {
+    display: none;
+  }
+
+  .search[data-open] .searchClose {
+    display: block;
+    flex: none;
+    margin-left: 8px;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--tt-green-700);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .search[data-open] .searchPanel {
+    right: 12px;
+    left: 12px;
   }
 }
 

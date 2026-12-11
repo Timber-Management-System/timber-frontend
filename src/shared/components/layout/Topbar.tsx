@@ -101,6 +101,7 @@ export function Topbar({
   const online = useOnline();
   const [query, setQuery] = useState('');
   const [panelOpen, setPanelOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -124,11 +125,17 @@ export function Topbar({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Phone: when the search bar expands, put the cursor in the input.
+  useEffect(() => {
+    if (mobileOpen) document.getElementById('global-search')?.focus();
+  }, [mobileOpen]);
+
   const matches = matchPages(pages, query);
   const quick = quickLinks.map((id) => pages.find((p) => p.id === id)).filter((p): p is TopbarPage => Boolean(p));
 
   function go(href: string) {
     setPanelOpen(false);
+    setMobileOpen(false);
     setQuery('');
     (document.activeElement as HTMLElement | null)?.blur();
     router.push(href);
@@ -146,6 +153,7 @@ export function Topbar({
   function onPanelKeys(e: ReactKeyboardEvent<HTMLElement>) {
     if (e.key === 'Escape') {
       setPanelOpen(false);
+      setMobileOpen(false);
       document.getElementById('global-search')?.focus();
       return;
     }
@@ -162,16 +170,24 @@ export function Topbar({
   const showPanel = panelOpen && (query.trim() ? true : quick.length > 0);
 
   return (
-    <header className={styles.bar} data-scrolled={scrolled || undefined}>
+    <header
+      className={styles.bar}
+      data-scrolled={scrolled || undefined}
+      data-search-open={mobileOpen || undefined}
+    >
       {showSearch ? (
         <>
           <form
             className={styles.search}
+            data-open={mobileOpen || undefined}
             role="search"
             onSubmit={search}
             onFocus={() => setPanelOpen(true)}
             onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPanelOpen(false);
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setPanelOpen(false);
+                setMobileOpen(false);
+              }
             }}
             onKeyDown={onPanelKeys}
           >
@@ -196,6 +212,9 @@ export function Topbar({
             <kbd className={styles.kbd} aria-hidden="true">
               Ctrl K
             </kbd>
+            <button type="button" className={styles.searchClose} onClick={() => setMobileOpen(false)}>
+              {t('topbar.cancel', 'Cancel')}
+            </button>
 
             {showPanel && (
               <div id="global-search-panel" ref={panelRef} className={styles.searchPanel}>
@@ -227,7 +246,10 @@ export function Topbar({
                     <Link
                       href={`/search?q=${encodeURIComponent(query.trim())}`}
                       className={[styles.resultRow, styles.searchAll].join(' ')}
-                      onClick={() => setPanelOpen(false)}
+                      onClick={() => {
+                        setPanelOpen(false);
+                        setMobileOpen(false);
+                      }}
                     >
                       <Icon name="search" size={16} className={styles.resultIcon} />
                       <span className={styles.resultText}>
@@ -255,9 +277,15 @@ export function Topbar({
               </div>
             )}
           </form>
-          <Link href="/search" className={styles.searchMobile} aria-label={t('topbar.search', 'Search')}>
+          <button
+            type="button"
+            className={styles.searchMobile}
+            aria-label={t('topbar.search', 'Search')}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(true)}
+          >
             <Icon name="search" size={18} />
-          </Link>
+          </button>
         </>
       ) : (
         <div className={styles.search} aria-hidden="true" />
