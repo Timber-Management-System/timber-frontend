@@ -4,6 +4,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import styles from './ReplantingRecordsList.module.css';
 import { ReplantingFilters } from './ReplantingFilters';
@@ -22,6 +23,7 @@ type PopupState =
 
 export function ReplantingRecordsList() {
   const { items, loading, error, upsertRecord } = useReplantingRecords();
+  const t = useT();
 
   const [popup, setPopup] = useState<PopupState>(null);
 
@@ -55,23 +57,28 @@ export function ReplantingRecordsList() {
     <section className={styles.container}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Replanting Records</h1>
+          <h1 className={styles.title}>
+            {t('replanting.form.eyebrow')}
+          </h1>
+
           <p className={styles.description}>
-            View and manage replanting activities.
+            {t('replanting.page.description')}
           </p>
         </div>
 
         <Button type="button" onClick={() => setPopup({ type: 'add' })}>
-          Add Replanting Record
+          {t('replanting.form.addTitle')}
         </Button>
       </header>
 
       <ReplantingFilters onSearch={setFilters} />
 
-      {loading && <p>Loading replanting records...</p>}
+      {loading && (
+        <p>{t('replanting.page.loading')}</p>
+      )}
 
       {Boolean(error) && (
-        <p role="alert">Could not load replanting records.</p>
+        <p role="alert">{t('replanting.page.loadError')}</p>
       )}
 
       {!loading && !error && (

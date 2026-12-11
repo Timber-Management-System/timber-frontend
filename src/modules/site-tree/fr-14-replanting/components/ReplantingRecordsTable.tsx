@@ -1,6 +1,10 @@
 
-import styles from './ReplantingRecordsTable.module.css';
+'use client';
+
+import { useT } from '@/web-requirements/wr-08-multi-language';
 import { Button } from '@/shared/components/ui/Button';
+
+import styles from './ReplantingRecordsTable.module.css';
 import type { ReplantingRecord } from '../types/replanting.types';
 
 type ReplantingRecordsTableProps = {
@@ -14,21 +18,28 @@ export function ReplantingRecordsTable({
   onView,
   onEdit,
 }: ReplantingRecordsTableProps) {
+  const t = useT();
+
   return (
-    <section className={styles.card} aria-label="Replanting records">
-      <h2 className={styles.title}>Replanting Records List</h2>
+    <section
+      className={styles.card}
+      aria-label={t('replanting.table.ariaLabel')}
+    >
+      <h2 className={styles.title}>
+        {t('replanting.table.title')}
+      </h2>
 
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>
             <tr>
-              <th scope="col">Record ID</th>
-              <th scope="col">Planting Date</th>
-              <th scope="col">Site / Location</th>
-              <th scope="col">Tree Species</th>
-              <th scope="col">No. of Trees</th>
-              <th scope="col">Status</th>
-              <th scope="col">Actions</th>
+              <th scope="col">{t('replanting.table.recordId')}</th>
+              <th scope="col">{t('replanting.table.plantingDate')}</th>
+              <th scope="col">{t('replanting.table.site')}</th>
+              <th scope="col">{t('replanting.table.species')}</th>
+              <th scope="col">{t('replanting.table.treeCount')}</th>
+              <th scope="col">{t('replanting.table.status')}</th>
+              <th scope="col">{t('replanting.table.actions')}</th>
             </tr>
           </thead>
 
@@ -36,7 +47,7 @@ export function ReplantingRecordsTable({
             {records.length === 0 ? (
               <tr>
                 <td colSpan={7} className={styles.emptyState}>
-                  No replanting records found.
+                  {t('replanting.table.empty')}
                 </td>
               </tr>
             ) : (
@@ -58,7 +69,11 @@ export function ReplantingRecordsTable({
                             : styles.pending
                       }`}
                     >
-                      {record.status}
+                      {record.status === 'Completed'
+                        ? t('replanting.filters.completed')
+                        : record.status === 'In Progress'
+                          ? t('replanting.filters.inProgress')
+                          : t('replanting.filters.pending')}
                     </span>
                   </td>
 
@@ -69,7 +84,7 @@ export function ReplantingRecordsTable({
                         size="sm"
                         onClick={() => onView(record)}
                       >
-                        View
+                        {t('replanting.table.view')}
                       </Button>
 
                       <Button
@@ -78,7 +93,7 @@ export function ReplantingRecordsTable({
                         size="sm"
                         onClick={() => onEdit(record)}
                       >
-                        Edit
+                        {t('replanting.table.edit')}
                       </Button>
                     </div>
                   </td>

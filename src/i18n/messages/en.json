@@ -732,6 +732,31 @@
     }
   },
   "replanting": {
+    "page": {
+      "description": "View and manage replanting activities.",
+      "loading": "Loading replanting records...",
+      "loadError": "Could not load replanting records."
+    },
+    "filters": {
+  "ariaLabel": "Replanting record filters",
+  "title": "Search Filters",
+  "dateFrom": "Planting Date From",
+  "dateTo": "Planting Date To",
+  "site": "Site / Location",
+  "allSites": "All sites",
+  "species": "Tree Species",
+  "allSpecies": "All species",
+  "status": "Status",
+  "allStatuses": "All statuses",
+  "completed": "Completed",
+  "inProgress": "In Progress",
+  "pending": "Pending",
+  "recordId": "Record ID",
+  "recordIdPlaceholder": "e.g. RP-001",
+  "search": "Search",
+  "reset": "Reset",
+  "dateRangeError": "Planting Date From cannot be later than Planting Date To."
+},
     "form": {
       "eyebrow": "Replanting Records",
       "addTitle": "Add Replanting Record",
@@ -756,7 +781,21 @@
       "responsibleTeam": "Responsible Team",
       "responsibleTeamPlaceholder": "Enter responsible team",
       "status": "Status"
-       }
+    },
+    "table": {
+  "ariaLabel": "Replanting records",
+  "title": "Replanting Records List",
+  "recordId": "Record ID",
+  "plantingDate": "Planting Date",
+  "site": "Site / Location",
+  "species": "Tree Species",
+  "treeCount": "No. of Trees",
+  "status": "Status",
+  "actions": "Actions",
+  "empty": "No replanting records found.",
+  "view": "View",
+  "edit": "Edit"
+}
   },
   "notifications": {
     "title": "Notifications",
