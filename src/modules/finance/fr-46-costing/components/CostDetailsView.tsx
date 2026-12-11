@@ -1,4 +1,5 @@
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Card } from '@/shared/components/ui/Card';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -68,31 +69,27 @@ export function CostDetailsView() {
         description="View detailed production expenses and cost records for each timber log."
       />
 
-      <section className={styles.summaryGrid}>
-        <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Total Cost</span>
-          <strong className={styles.summaryValue}>{formatCurrency(totalCost)}</strong>
-          <span className={styles.summaryNote}>All recorded expenses</span>
-        </Card>
-
-        <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Labour Cost</span>
-          <strong className={styles.summaryValue}>{formatCurrency(totalLabour)}</strong>
-          <span className={styles.summaryNote}>Worker wages</span>
-        </Card>
-
-        <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Transport Cost</span>
-          <strong className={styles.summaryValue}>{formatCurrency(totalTransport)}</strong>
-          <span className={styles.summaryNote}>Transportation expenses</span>
-        </Card>
-
-        <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Processing Cost</span>
-          <strong className={styles.summaryValue}>{formatCurrency(totalProcessing)}</strong>
-          <span className={styles.summaryNote}>Sawmill expenses</span>
-        </Card>
-      </section>
+      <StatTiles
+        label="Cost summary"
+        tiles={[
+          { id: 'total', label: 'Total Cost', value: formatCurrency(totalCost), hint: 'All recorded expenses', icon: 'wallet' },
+          { id: 'labour', label: 'Labour Cost', value: formatCurrency(totalLabour), hint: 'Worker wages', icon: 'users' },
+          {
+            id: 'transport',
+            label: 'Transport Cost',
+            value: formatCurrency(totalTransport),
+            hint: 'Transportation expenses',
+            icon: 'truck',
+          },
+          {
+            id: 'processing',
+            label: 'Processing Cost',
+            value: formatCurrency(totalProcessing),
+            hint: 'Sawmill expenses',
+            icon: 'factory',
+          },
+        ]}
+      />
 
       <Card title="Individual Cost Records" subtitle="Cost details recorded for each production log">
         <DataTable caption="Individual Cost Records" minWidth={960}>

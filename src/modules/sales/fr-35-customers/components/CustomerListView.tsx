@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
+import { StatTiles } from "@/shared/components/ui/StatTiles";
 import { Badge } from "@/shared/components/ui/Badge";
 import { Button, buttonClassName } from "@/shared/components/ui/Button";
 import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
@@ -296,25 +297,27 @@ export function CustomerListView({
         </div>
       </div>
 
-      <div className="kpi-grid">
-        <div className="kpi-card">
-          <span className="kpi-label">Total Customers</span>
-          <span className="kpi-value">{stats.total}</span>
-          <span className="kpi-sub">All registered customers</span>
-        </div>
-
-        <div className="kpi-card">
-          <span className="kpi-label">Active Customers</span>
-          <span className="kpi-value">{stats.active}</span>
-          <span className="kpi-sub">Currently active accounts</span>
-        </div>
-
-        <div className="kpi-card">
-          <span className="kpi-label">Credit Customers</span>
-          <span className="kpi-value">{stats.credit}</span>
-          <span className="kpi-sub">Customers with credit terms</span>
-        </div>
-      </div>
+      <StatTiles
+        label="Customer summary"
+        tiles={[
+          { id: 'total', label: 'Total Customers', value: stats.total, hint: 'All registered customers', icon: 'users' },
+          {
+            id: 'active',
+            label: 'Active Customers',
+            value: stats.active,
+            hint: 'Currently active accounts',
+            icon: 'check',
+            tone: 'ok',
+          },
+          {
+            id: 'credit',
+            label: 'Credit Customers',
+            value: stats.credit,
+            hint: 'Customers with credit terms',
+            icon: 'wallet',
+          },
+        ]}
+      />
 
       <div className="filter-card">
         <TextField

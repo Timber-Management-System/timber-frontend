@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
@@ -132,43 +133,35 @@ export function SuppliersPurchaseOrdersPage() {
         }
       />
 
-      <section className={styles.statsGrid} aria-label="Purchase order summary">
-        <Card className={styles.statCard}>
-          <div className={styles.statTop}>
-            <span className={styles.statLabel}>{copy.totalOrders}</span>
-            <span className={styles.statIcon}><Icon name="clipboard" size={19} /></span>
-          </div>
-          <p className={styles.statValue}>{initialOrders.length}</p>
-          <p className={styles.statHint}>All purchase orders</p>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <div className={styles.statTop}>
-            <span className={styles.statLabel}>{copy.pendingOrders}</span>
-            <span className={`${styles.statIcon} ${styles.warningIcon}`}><Icon name="clock" size={19} /></span>
-          </div>
-          <p className={styles.statValue}>{pendingCount}</p>
-          <p className={styles.statHint}>Awaiting approval</p>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <div className={styles.statTop}>
-            <span className={styles.statLabel}>{copy.approvedOrders}</span>
-            <span className={`${styles.statIcon} ${styles.approvedIcon}`}><Icon name="check" size={19} /></span>
-          </div>
-          <p className={styles.statValue}>{approvedCount}</p>
-          <p className={styles.statHint}>Approved for processing</p>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <div className={styles.statTop}>
-            <span className={styles.statLabel}>{copy.completedOrders}</span>
-            <span className={`${styles.statIcon} ${styles.completedIcon}`}><Icon name="box" size={19} /></span>
-          </div>
-          <p className={styles.statValue}>{completedCount}</p>
-          <p className={styles.statHint}>Successfully completed</p>
-        </Card>
-      </section>
+      <StatTiles
+        label="Purchase order summary"
+        tiles={[
+          { id: 'total', label: copy.totalOrders, value: initialOrders.length, hint: 'All purchase orders', icon: 'clipboard' },
+          {
+            id: 'pending',
+            label: copy.pendingOrders,
+            value: pendingCount,
+            hint: 'Awaiting approval',
+            icon: 'clock',
+            tone: pendingCount ? 'warn' : 'neutral',
+          },
+          {
+            id: 'approved',
+            label: copy.approvedOrders,
+            value: approvedCount,
+            hint: 'Approved for processing',
+            icon: 'check',
+            tone: 'ok',
+          },
+          {
+            id: 'completed',
+            label: copy.completedOrders,
+            value: completedCount,
+            hint: 'Successfully completed',
+            icon: 'box',
+          },
+        ]}
+      />
 
       <Card className={styles.listCard} flush>
         <div className={styles.filterArea}>

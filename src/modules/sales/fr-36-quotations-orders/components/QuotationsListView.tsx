@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { StatTiles } from "@/shared/components/ui/StatTiles";
 import { Badge, type BadgeTone } from "@/shared/components/ui/Badge";
 import { Button } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
@@ -1888,37 +1889,36 @@ export function QuotationsListView({
 
       {activeTab === "QUOTATIONS" ? (
         <>
-          <div className={styles.kpiGrid}>
-            <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Total Quotations</span>
-              <span className={styles.kpiValue}>{quoteMetrics.total}</span>
-              <span className={styles.kpiSub}>All generated quotes</span>
-            </div>
-
-            <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Pending Approval</span>
-              <span className={`${styles.kpiValue} ${styles.kpiValueWarn}`}>
-                {quoteMetrics.pending}
-              </span>
-              <span className={styles.kpiSub}>Awaiting customer response</span>
-            </div>
-
-            <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Approved</span>
-              <span className={`${styles.kpiValue} ${styles.kpiValueOk}`}>
-                {quoteMetrics.approved}
-              </span>
-              <span className={styles.kpiSub}>Ready to convert to order</span>
-            </div>
-
-            <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Expired</span>
-              <span className={`${styles.kpiValue} ${styles.kpiValueCrit}`}>
-                {quoteMetrics.expired}
-              </span>
-              <span className={styles.kpiSub}>Past validity period</span>
-            </div>
-          </div>
+          <StatTiles
+            label="Quotation summary"
+            tiles={[
+              { id: "total", label: "Total Quotations", value: quoteMetrics.total, hint: "All generated quotes", icon: "file" },
+              {
+                id: "pending",
+                label: "Pending Approval",
+                value: quoteMetrics.pending,
+                hint: "Awaiting customer response",
+                icon: "clock",
+                tone: "warn",
+              },
+              {
+                id: "approved",
+                label: "Approved",
+                value: quoteMetrics.approved,
+                hint: "Ready to convert to order",
+                icon: "check",
+                tone: "ok",
+              },
+              {
+                id: "expired",
+                label: "Expired",
+                value: quoteMetrics.expired,
+                hint: "Past validity period",
+                icon: "warning",
+                tone: "crit",
+              },
+            ]}
+          />
 
           <div className={styles.filterCard}>
             <TextField
@@ -2044,31 +2044,34 @@ export function QuotationsListView({
         </>
       ) : (
         <>
-          <div className={styles.kpiGridThree}>
-            <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Open Orders</span>
-              <span className={styles.kpiValue}>
-                {orderMetrics.openOrders}
-              </span>
-              <span className={styles.kpiSub}>Active orders in pipeline</span>
-            </div>
-
-            <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Processing</span>
-              <span className={`${styles.kpiValue} ${styles.kpiValueWarn}`}>
-                {orderMetrics.processing}
-              </span>
-              <span className={styles.kpiSub}>Preparing timber stock</span>
-            </div>
-
-            <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Ready for Dispatch</span>
-              <span className={`${styles.kpiValue} ${styles.kpiValueOk}`}>
-                {orderMetrics.readyForDispatch}
-              </span>
-              <span className={styles.kpiSub}>Cleared credit &amp; stock</span>
-            </div>
-          </div>
+          <StatTiles
+            label="Sales order summary"
+            tiles={[
+              {
+                id: "open",
+                label: "Open Orders",
+                value: orderMetrics.openOrders,
+                hint: "Active orders in pipeline",
+                icon: "cart",
+              },
+              {
+                id: "processing",
+                label: "Processing",
+                value: orderMetrics.processing,
+                hint: "Preparing timber stock",
+                icon: "factory",
+                tone: "warn",
+              },
+              {
+                id: "ready",
+                label: "Ready for Dispatch",
+                value: orderMetrics.readyForDispatch,
+                hint: "Cleared credit & stock",
+                icon: "truck",
+                tone: "ok",
+              },
+            ]}
+          />
 
           <div className={styles.filterCard}>
             <TextField

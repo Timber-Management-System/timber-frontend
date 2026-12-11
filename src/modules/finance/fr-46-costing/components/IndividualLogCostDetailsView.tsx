@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Card } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Icon } from '@/shared/components/ui/Icon';
@@ -131,25 +132,27 @@ export function IndividualLogCostDetailsView({ selectedLogId }: IndividualLogCos
         </div>
       </Card>
 
-      <section className={styles.summaryGrid}>
-        <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Total Log Cost</span>
-          <strong className={styles.summaryValue}>{formatCurrency(totalCost)}</strong>
-          <span className={styles.summaryNote}>Complete production cost</span>
-        </Card>
-
-        <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Log Volume</span>
-          <strong className={styles.summaryValue}>{selectedLog.volume.toFixed(1)} m³</strong>
-          <span className={styles.summaryNote}>Recorded timber volume</span>
-        </Card>
-
-        <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Cost per m³</span>
-          <strong className={styles.summaryValue}>{formatCurrency(costPerCubicMetre)}</strong>
-          <span className={styles.summaryNote}>Average cost by volume</span>
-        </Card>
-      </section>
+      <StatTiles
+        label="Log cost summary"
+        tiles={[
+          { id: 'total', label: 'Total Log Cost', value: formatCurrency(totalCost), hint: 'Complete production cost', icon: 'wallet' },
+          {
+            id: 'volume',
+            label: 'Log Volume',
+            value: selectedLog.volume.toFixed(1),
+            unit: 'm³',
+            hint: 'Recorded timber volume',
+            icon: 'tree',
+          },
+          {
+            id: 'perM3',
+            label: 'Cost per m³',
+            value: formatCurrency(costPerCubicMetre),
+            hint: 'Average cost by volume',
+            icon: 'chart',
+          },
+        ]}
+      />
 
       <Card title="Log Information" subtitle="Basic information about the selected timber log">
         <div className={styles.logInfoGrid}>

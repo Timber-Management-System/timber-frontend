@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
@@ -77,25 +78,28 @@ export function SupplierPaymentsPage() {
         }
       />
 
-      <div className={styles.stats}>
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Total Payments</span>
-          <strong className={styles.statValue}>{payments.length}</strong>
-          <span className={styles.statHint}>All supplier payment records</span>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Total Paid Amount</span>
-          <strong className={styles.statValue}>{formatAmount(totalAmount - pendingAmount)}</strong>
-          <span className={styles.statHint}>{paidPayments.length} completed payments</span>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Pending Payments</span>
-          <strong className={styles.statValue}>{formatAmount(pendingAmount)}</strong>
-          <span className={styles.statHint}>{pendingPayments.length} awaiting payment</span>
-        </Card>
-      </div>
+      <StatTiles
+        label="Supplier payment summary"
+        tiles={[
+          { id: 'total', label: 'Total Payments', value: payments.length, hint: 'All supplier payment records', icon: 'file' },
+          {
+            id: 'paid',
+            label: 'Total Paid Amount',
+            value: formatAmount(totalAmount - pendingAmount),
+            hint: `${paidPayments.length} completed payments`,
+            icon: 'check',
+            tone: 'ok',
+          },
+          {
+            id: 'pending',
+            label: 'Pending Payments',
+            value: formatAmount(pendingAmount),
+            hint: `${pendingPayments.length} awaiting payment`,
+            icon: 'clock',
+            tone: pendingPayments.length ? 'warn' : 'neutral',
+          },
+        ]}
+      />
 
       <Card className={styles.filterCard}>
         <div className={styles.filterGrid}>

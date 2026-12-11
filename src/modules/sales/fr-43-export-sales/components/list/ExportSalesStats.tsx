@@ -1,10 +1,10 @@
 'use client';
 
 /** FR-43 Export Sales - interactive 4-card KPI strip and quick-filter predicate. */
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { ExportOrderStatus, ExportSaleItem } from '../../types/export-sales.types';
-import styles from '../ExportSalesPage.module.css';
 
 export type QuickFilter = 'ALL' | 'DISPATCHED' | 'BLOCKED';
 
@@ -43,43 +43,44 @@ export function ExportSalesStats({
     .reduce((sum, item) => sum + (item.volumeM3 ?? 0), 0);
 
   return (
-    <div className={styles.stats} aria-label={t('exportSales.statsLabel')}>
-      <button
-        type="button"
-        aria-pressed={quickFilter === 'ALL' && statusFilter === 'ALL'}
-        className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'ALL' && statusFilter === 'ALL' ? styles.statActive : ''}`}
-        onClick={onClearFilters}
-      >
-        <span className={styles.statLabel}>{t('exportSales.stat.totalOrders')}</span>
-        <span className={styles.statValue}>{totalOrders}</span>
-      </button>
-
-      <button
-        type="button"
-        aria-pressed={quickFilter === 'DISPATCHED'}
-        className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'DISPATCHED' ? styles.statActive : ''}`}
-        onClick={() => onToggleQuickFilter('DISPATCHED')}
-      >
-        <span className={styles.statLabel}>{t('exportSales.stat.dispatched')}</span>
-        <span className={styles.statValue}>{dispatched}</span>
-      </button>
-
-      <button
-        type="button"
-        aria-pressed={quickFilter === 'BLOCKED'}
-        className={`${styles.statCard} ${styles.statButton} ${quickFilter === 'BLOCKED' ? styles.statActive : ''}`}
-        onClick={() => onToggleQuickFilter('BLOCKED')}
-      >
-        <span className={styles.statLabel}>{t('exportSales.stat.pendingDocs')}</span>
-        <span className={styles.statValue}>{blockedOrders}</span>
-        <span className={styles.statSub}>{t('exportSales.stat.br12Sub')}</span>
-      </button>
-
-      <div className={styles.statCard}>
-        <span className={styles.statLabel}>{t('exportSales.stat.totalVolume')}</span>
-        <span className={styles.statValue}>{totalVolumeM3.toFixed(2)} m³</span>
-        <span className={styles.statSub}>{t('exportSales.stat.multiCurrencySub')}</span>
-      </div>
-    </div>
+    <StatTiles
+      label={t('exportSales.statsLabel')}
+      tiles={[
+        {
+          id: 'total',
+          label: t('exportSales.stat.totalOrders'),
+          value: totalOrders,
+          icon: 'globe',
+          onClick: onClearFilters,
+          active: quickFilter === 'ALL' && statusFilter === 'ALL',
+        },
+        {
+          id: 'dispatched',
+          label: t('exportSales.stat.dispatched'),
+          value: dispatched,
+          icon: 'truck',
+          tone: 'ok',
+          onClick: () => onToggleQuickFilter('DISPATCHED'),
+          active: quickFilter === 'DISPATCHED',
+        },
+        {
+          id: 'blocked',
+          label: t('exportSales.stat.pendingDocs'),
+          value: blockedOrders,
+          hint: t('exportSales.stat.br12Sub'),
+          icon: 'warning',
+          tone: blockedOrders ? 'crit' : 'neutral',
+          onClick: () => onToggleQuickFilter('BLOCKED'),
+          active: quickFilter === 'BLOCKED',
+        },
+        {
+          id: 'volume',
+          label: t('exportSales.stat.totalVolume'),
+          value: totalVolumeM3.toFixed(2),
+          unit: 'm³',
+          icon: 'box',
+        },
+      ]}
+    />
   );
 }

@@ -12,6 +12,7 @@ import { Dialog } from "@/shared/components/ui/Dialog";
 import { EmptyState } from "@/shared/components/ui/EmptyState";
 import { Icon } from "@/shared/components/ui/Icon";
 import { SelectField, type SelectOption } from "@/shared/components/ui/SelectField";
+import { StatTiles } from "@/shared/components/ui/StatTiles";
 import { TextField } from "@/shared/components/ui/TextField";
 
 import "./CustomerListView.css";
@@ -1817,39 +1818,22 @@ export function CustomerDetailsView({
         </Callout>
       )}
 
-      <div className="details-kpi-grid">
-        <div className="details-kpi-card">
-          <span className="details-kpi-label">Credit Limit</span>
-          <span className="details-kpi-value">
-            {formatLkr(customer.creditLimit)}
-          </span>
-          <span className="details-kpi-sub">Approved limit</span>
-        </div>
-
-        <div className="details-kpi-card">
-          <span className="details-kpi-label">Outstanding Balance</span>
-          <span className="details-kpi-value is-warn">
-            {formatLkr(customer.outstandingBalance)}
-          </span>
-          <span className="details-kpi-sub">Unpaid invoices</span>
-        </div>
-
-        <div className="details-kpi-card">
-          <span className="details-kpi-label">Available Credit</span>
-          <span className="details-kpi-value is-success">
-            {formatLkr(customer.availableCredit)}
-          </span>
-          <span className="details-kpi-sub">Remaining credit</span>
-        </div>
-
-        <div className="details-kpi-card">
-          <span className="details-kpi-label">Credit Status</span>
-          <span className="details-kpi-value is-status">
-            {customer.creditStatus}
-          </span>
-          <span className="details-kpi-sub">{customer.paymentTerms}</span>
-        </div>
-      </div>
+      <StatTiles
+        label="Credit summary"
+        tiles={[
+          { id: "limit", label: "Credit Limit", value: formatLkr(customer.creditLimit), hint: "Approved limit", icon: "wallet" },
+          { id: "outstanding", label: "Outstanding Balance", value: formatLkr(customer.outstandingBalance), hint: "Unpaid invoices", tone: customer.outstandingBalance > 0 ? "warn" : "neutral", icon: "clock" },
+          { id: "available", label: "Available Credit", value: formatLkr(customer.availableCredit), hint: "Remaining credit", tone: "ok", icon: "check" },
+          {
+            id: "status",
+            label: "Credit Status",
+            value: customer.creditStatus,
+            hint: customer.paymentTerms,
+            tone: customer.creditStatus.startsWith("Exceeded") ? "crit" : customer.creditStatus.startsWith("Within") ? "ok" : "neutral",
+            icon: "shield",
+          },
+        ]}
+      />
 
       <div className="details-info-strip">
         <div className="details-info-group">

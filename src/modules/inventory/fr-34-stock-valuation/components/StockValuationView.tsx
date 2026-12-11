@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import styles from "./StockValuationView.module.css";
 
 import { PageHeader } from "@/shared/components/layout/PageHeader";
+import { StatTiles } from "@/shared/components/ui/StatTiles";
 import { Card } from "@/shared/components/ui/Card";
 import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Button } from "@/shared/components/ui/Button";
@@ -63,98 +64,40 @@ export function StockValuationView() {
           />
 
           {/* KPI Summary */}
-          <section
-            className={styles.summary}
-            aria-label="Stock valuation summary"
-          >
-            <Card>
-              <div className={styles.summaryContent}>
-                <div className={styles.kpiHeader}>
-                  <h3 className={styles.kpiTitle}>
-                    Total Stock Value
-                  </h3>
-
-                  <span className={styles.kpiIcon}>
-                    <Icon name="wallet" />
-                  </span>
-                </div>
-
-                <h2 className={styles.kpiValue}>
-                  {formatCurrency(totalStockValue)}
-                </h2>
-
-                <p className={styles.kpiDescription}>
-                  Total value of timber inventory
-                </p>
-              </div>
-            </Card>
-
-            <Card>
-              <div className={styles.summaryContent}>
-                <div className={styles.kpiHeader}>
-                  <h3 className={styles.kpiTitle}>
-                    Total Stock Volume
-                  </h3>
-
-                  <span className={styles.kpiIcon}>
-                    <Icon name="box" />
-                  </span>
-                </div>
-
-                <h2 className={styles.kpiValue}>
-                  {totalStockVolume.toFixed(1)} m³
-                </h2>
-
-                <p className={styles.kpiDescription}>
-                  Combined volume across all stock batches
-                </p>
-              </div>
-            </Card>
-
-            <Card>
-              <div className={styles.summaryContent}>
-                <div className={styles.kpiHeader}>
-                  <h3 className={styles.kpiTitle}>
-                    Total Batches
-                  </h3>
-
-                  <span className={styles.kpiIcon}>
-                    <Icon name="tree" />
-                  </span>
-                </div>
-
-                <h2 className={styles.kpiValue}>
-                  {totalBatches}
-                </h2>
-
-                <p className={styles.kpiDescription}>
-                  Total timber stock batches
-                </p>
-              </div>
-            </Card>
-
-            <Card>
-              <div className={styles.summaryContent}>
-                <div className={styles.kpiHeader}>
-                  <h3 className={styles.kpiTitle}>
-                    Weighted Average Cost
-                  </h3>
-
-                  <span className={styles.kpiIcon}>
-                    <Icon name="chart" />
-                  </span>
-                </div>
-
-                <h2 className={styles.kpiValue}>
-                  {formatCurrency(weightedAverageCost)}
-                </h2>
-
-                <p className={styles.kpiDescription}>
-                  Weighted average cost per cubic metre
-                </p>
-              </div>
-            </Card>
-          </section>
+          <StatTiles
+            label="Stock valuation summary"
+            tiles={[
+              {
+                id: 'value',
+                label: 'Total Stock Value',
+                value: formatCurrency(totalStockValue),
+                hint: 'Total value of timber inventory',
+                icon: 'wallet',
+              },
+              {
+                id: 'volume',
+                label: 'Total Stock Volume',
+                value: totalStockVolume.toFixed(1),
+                unit: 'm³',
+                hint: 'Combined volume across all stock batches',
+                icon: 'box',
+              },
+              {
+                id: 'batches',
+                label: 'Total Batches',
+                value: totalBatches,
+                hint: 'Total timber stock batches',
+                icon: 'tree',
+              },
+              {
+                id: 'average',
+                label: 'Weighted Average Cost',
+                value: formatCurrency(weightedAverageCost),
+                hint: 'Weighted average cost per cubic metre',
+                icon: 'chart',
+              },
+            ]}
+          />
 
           {/* Valuation Method Selection */}
           <Card

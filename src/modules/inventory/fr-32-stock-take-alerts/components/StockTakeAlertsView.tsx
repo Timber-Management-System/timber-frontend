@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog';
 import { Dialog } from '@/shared/components/ui/Dialog';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -347,34 +348,42 @@ export function StockTakeAlertsView() {
         {feedbackMsg && <Callout tone="ok">{feedbackMsg}</Callout>}
       </div>
 
-      <div className={styles.kpiGrid}>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>{t('stockTake.kpi.lowStock')}</div>
-          <div className={styles.kpiValue}>
-            {t('stockTake.kpi.lowStockValue', { count: lowStockCount })}
-          </div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.lowStockHint')}</div>
-        </div>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>{t('stockTake.kpi.activeSessions')}</div>
-          <div className={styles.kpiValue}>
-            {t('stockTake.kpi.activeSessionsValue', { count: activeSessionCount })}
-          </div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.activeSessionsHint')}</div>
-        </div>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>{t('stockTake.kpi.pendingRecon')}</div>
-          <div className={styles.kpiValue}>
-            {t('stockTake.kpi.pendingReconValue', { count: varianceCount })}
-          </div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.pendingReconHint')}</div>
-        </div>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>{t('stockTake.kpi.lastReconciled')}</div>
-          <div className={styles.kpiValue}>{t('stockTake.kpi.lastReconciledValue')}</div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.lastReconciledHint')}</div>
-        </div>
-      </div>
+      <StatTiles
+        label={t('ui.summary')}
+        tiles={[
+          {
+            id: 'lowStock',
+            label: t('stockTake.kpi.lowStock'),
+            value: t('stockTake.kpi.lowStockValue', { count: lowStockCount }),
+            hint: t('stockTake.kpi.lowStockHint'),
+            icon: 'warning',
+            tone: lowStockCount ? 'crit' : 'neutral',
+          },
+          {
+            id: 'sessions',
+            label: t('stockTake.kpi.activeSessions'),
+            value: t('stockTake.kpi.activeSessionsValue', { count: activeSessionCount }),
+            hint: t('stockTake.kpi.activeSessionsHint'),
+            icon: 'clipboard',
+          },
+          {
+            id: 'pendingRecon',
+            label: t('stockTake.kpi.pendingRecon'),
+            value: t('stockTake.kpi.pendingReconValue', { count: varianceCount }),
+            hint: t('stockTake.kpi.pendingReconHint'),
+            icon: 'clock',
+            tone: varianceCount ? 'warn' : 'neutral',
+          },
+          {
+            id: 'lastReconciled',
+            label: t('stockTake.kpi.lastReconciled'),
+            value: t('stockTake.kpi.lastReconciledValue'),
+            hint: t('stockTake.kpi.lastReconciledHint'),
+            icon: 'check',
+            tone: 'ok',
+          },
+        ]}
+      />
 
       <div className={styles.tabBar}>
         <div className={styles.tabs} role="tablist">

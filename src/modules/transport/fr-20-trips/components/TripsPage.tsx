@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -53,18 +54,10 @@ export function TripsPage() {
     setApplied(draft);
   }
 
-  const kpiItems = [
-    { label: t('fr20.kpi.inTransit'), value: String(kpis.inTransit) },
-    { label: t('fr20.kpi.delivered'), value: String(kpis.deliveredThisMonth) },
-    { label: t('fr20.kpi.discrepancies'), value: String(kpis.discrepancies) },
-    { label: t('fr20.kpi.logsInTransit'), value: String(kpis.logsInTransit) },
-  ];
-
   return (
     <div className={styles.page}>
       <PageHeader
         breadcrumb={[
-          { label: t('dashboard.home'), href: '/dashboard' },
           { label: t('fr20.breadcrumb.transport') },
           { label: t('fr20.breadcrumb.trips') },
         ]}
@@ -81,14 +74,21 @@ export function TripsPage() {
 
       {error ? <Callout tone="crit">{t('common.loadError')}</Callout> : null}
 
-      <div className={styles.kpiGrid}>
-        {kpiItems.map((k) => (
-          <div key={k.label} className={styles.kpiCard}>
-            <div className={styles.kpiLabel}>{k.label}</div>
-            <div className={styles.kpiValue}>{k.value}</div>
-          </div>
-        ))}
-      </div>
+      <StatTiles
+        label={t('ui.summary')}
+        tiles={[
+          { id: 'inTransit', label: t('fr20.kpi.inTransit'), value: kpis.inTransit, icon: 'truck', tone: 'warn' },
+          { id: 'delivered', label: t('fr20.kpi.delivered'), value: kpis.deliveredThisMonth, icon: 'check', tone: 'ok' },
+          {
+            id: 'discrepancies',
+            label: t('fr20.kpi.discrepancies'),
+            value: kpis.discrepancies,
+            icon: 'warning',
+            tone: kpis.discrepancies ? 'crit' : 'neutral',
+          },
+          { id: 'logsInTransit', label: t('fr20.kpi.logsInTransit'), value: kpis.logsInTransit, icon: 'tree' },
+        ]}
+      />
 
       <div className={styles.filters}>
         <TextField

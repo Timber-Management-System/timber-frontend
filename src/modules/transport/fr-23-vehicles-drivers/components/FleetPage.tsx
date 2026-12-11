@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -415,60 +416,46 @@ export function FleetPage() {
       )}
 
       {/* 4 KPI Summary Cards */}
-      <section className={styles.kpiGrid} aria-label={t('fr23.title')}>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHead}>
-            <span className={styles.kpiLabel}>{t('fr23.kpi.totalVehicles')}</span>
-            <Icon name="truck" size={18} className={styles.kpiIcon} />
-          </div>
-          <div className={styles.kpiValue}>{kpis.totalVehicles}</div>
-          <p className={styles.kpiSub}>
-            {t('fr23.kpi.totalVehiclesSub', {
-              active: kpis.activeVehicles,
-              workshop: kpis.workshopVehicles,
-            })}
-          </p>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHead}>
-            <span className={styles.kpiLabel}>{t('fr23.kpi.registeredDrivers')}</span>
-            <Icon name="users" size={18} className={styles.kpiIcon} />
-          </div>
-          <div className={styles.kpiValue}>{kpis.totalDrivers}</div>
-          <p className={styles.kpiSub}>
-            {t('fr23.kpi.registeredDriversSub', {
+      <StatTiles
+        label={t('fr23.title')}
+        tiles={[
+          {
+            id: 'vehicles',
+            label: t('fr23.kpi.totalVehicles'),
+            value: kpis.totalVehicles,
+            hint: t('fr23.kpi.totalVehiclesSub', { active: kpis.activeVehicles, workshop: kpis.workshopVehicles }),
+            icon: 'truck',
+          },
+          {
+            id: 'drivers',
+            label: t('fr23.kpi.registeredDrivers'),
+            value: kpis.totalDrivers,
+            hint: t('fr23.kpi.registeredDriversSub', {
               onDuty: kpis.onDutyDrivers,
               standby: kpis.totalDrivers - kpis.onDutyDrivers,
-            })}
-          </p>
-        </div>
-
-        <div
-          className={[styles.kpiCard, kpis.expiringLicencesCount > 0 && styles.kpiCardAlert].filter(Boolean).join(' ')}
-        >
-          <div className={styles.kpiHead}>
-            <span className={styles.kpiLabel}>{t('fr23.kpi.expiringLicences')}</span>
-            <Icon name="warning" size={18} className={styles.kpiIconAlert} />
-          </div>
-          <div className={styles.kpiValue}>{kpis.expiringLicencesCount}</div>
-          <p className={styles.kpiSub}>{t('fr23.kpi.expiringLicencesSub')}</p>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHead}>
-            <span className={styles.kpiLabel}>{t('fr23.kpi.monthlySpend')}</span>
-            <Icon name="wallet" size={18} className={styles.kpiIcon} />
-          </div>
-          <div className={styles.kpiValue}>{formatLkr(kpis.monthlyTotalLkr)}</div>
-          <p className={styles.kpiSub}>
-            {t('fr23.kpi.monthlySpendSub', {
+            }),
+            icon: 'users',
+          },
+          {
+            id: 'licences',
+            label: t('fr23.kpi.expiringLicences'),
+            value: kpis.expiringLicencesCount,
+            hint: t('fr23.kpi.expiringLicencesSub'),
+            icon: 'warning',
+            tone: kpis.expiringLicencesCount > 0 ? 'warn' : 'neutral',
+          },
+          {
+            id: 'spend',
+            label: t('fr23.kpi.monthlySpend'),
+            value: formatLkr(kpis.monthlyTotalLkr),
+            hint: t('fr23.kpi.monthlySpendSub', {
               fuel: formatLkr(kpis.monthlyFuelLkr),
               maint: formatLkr(kpis.monthlyMaintenanceLkr),
-            })}
-          </p>
-        </div>
-      </section>
+            }),
+            icon: 'wallet',
+          },
+        ]}
+      />
 
       {/* 4 Sub-Navigation Tabs + Filters Bar */}
       <div className={styles.toolbarRow}>

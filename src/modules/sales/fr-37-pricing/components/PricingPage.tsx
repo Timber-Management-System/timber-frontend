@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { PageBody } from "@/shared/components/layout/PageBody";
 import { PageHeader } from "@/shared/components/layout/PageHeader";
+import { StatTiles } from "@/shared/components/ui/StatTiles";
 import { useTranslateOr } from "@/web-requirements/wr-08-multi-language";
 
 import PriceListForm from "./PriceListForm";
@@ -457,49 +458,15 @@ export default function PricingPage() {
         </section>
 
         {/* KPI SUMMARY CARDS */}
-        <section
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 16,
-          }}
-        >
-          <div style={cardStyle}>
-            <div style={{ fontSize: 12, color: "var(--tt-text-muted, #8A8175)" }}>
-              Total Price Records
-            </div>
-            <div style={{ marginTop: 6, fontSize: 22, fontWeight: 800 }}>
-              {stats.totalRecords}
-            </div>
-          </div>
-
-          <div style={cardStyle}>
-            <div style={{ fontSize: 12, color: "var(--tt-text-muted, #8A8175)" }}>
-              Average Discount
-            </div>
-            <div style={{ marginTop: 6, fontSize: 22, fontWeight: 800 }}>
-              {stats.avgDiscount}
-            </div>
-          </div>
-
-          <div style={cardStyle}>
-            <div style={{ fontSize: 12, color: "var(--tt-text-muted, #8A8175)" }}>
-              Active Species
-            </div>
-            <div style={{ marginTop: 6, fontSize: 18, fontWeight: 800 }}>
-              {stats.activeSpecies}
-            </div>
-          </div>
-
-          <div style={cardStyle}>
-            <div style={{ fontSize: 12, color: "var(--tt-text-muted, #8A8175)" }}>
-              Price BASIS
-            </div>
-            <div style={{ marginTop: 6, fontSize: 22, fontWeight: 800 }}>
-              Per Piece
-            </div>
-          </div>
-        </section>
+        <StatTiles
+          label="Price list summary"
+          tiles={[
+            { id: "records", label: "Total Price Records", value: stats.totalRecords, icon: "file" },
+            { id: "discount", label: "Average Discount", value: stats.avgDiscount, icon: "chart" },
+            { id: "species", label: "Active Species", value: stats.activeSpecies, icon: "tree" },
+            { id: "basis", label: "Price basis", value: "Per Piece", icon: "box" },
+          ]}
+        />
 
         {/* TIMBER PRICE LIST TABLE */}
         <section style={cardStyle}>

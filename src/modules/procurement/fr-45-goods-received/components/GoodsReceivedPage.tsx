@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
@@ -111,25 +112,28 @@ export function GoodsReceivedPage() {
         }
       />
 
-      <div className={styles.stats}>
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Total GRNs</span>
-          <strong className={styles.statValue}>{grns.length}</strong>
-          <span className={styles.statHint}>All goods received notes</span>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Received</span>
-          <strong className={styles.statValue}>{receivedCount}</strong>
-          <span className={styles.statHint}>Goods received records</span>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Pending</span>
-          <strong className={styles.statValue}>{pendingCount}</strong>
-          <span className={styles.statHint}>Awaiting completion</span>
-        </Card>
-      </div>
+      <StatTiles
+        label="Goods received summary"
+        tiles={[
+          { id: 'total', label: 'Total GRNs', value: grns.length, hint: 'All goods received notes', icon: 'file' },
+          {
+            id: 'received',
+            label: 'Received',
+            value: receivedCount,
+            hint: 'Goods received records',
+            icon: 'check',
+            tone: 'ok',
+          },
+          {
+            id: 'pending',
+            label: 'Pending',
+            value: pendingCount,
+            hint: 'Awaiting completion',
+            icon: 'clock',
+            tone: pendingCount ? 'warn' : 'neutral',
+          },
+        ]}
+      />
 
       <Card className={styles.filterCard}>
         <div className={styles.filterGrid}>

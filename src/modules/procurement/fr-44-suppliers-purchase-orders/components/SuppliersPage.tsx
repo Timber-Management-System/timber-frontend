@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
@@ -100,28 +101,21 @@ export function SuppliersPage() {
         }
       />
 
-      <div className={styles.stats}>
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Total Suppliers</span>
-          <strong className={styles.statValue}>{suppliers.length}</strong>
-          <span className={styles.statHint}>All registered suppliers</span>
-        </Card>
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Active Suppliers</span>
-          <strong className={styles.statValue}>{activeCount}</strong>
-          <span className={styles.statHint}>Currently active</span>
-        </Card>
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Inactive Suppliers</span>
-          <strong className={styles.statValue}>{inactiveCount}</strong>
-          <span className={styles.statHint}>Currently inactive</span>
-        </Card>
-        <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Supplier Categories</span>
-          <strong className={styles.statValue}>{categories.length - 1}</strong>
-          <span className={styles.statHint}>Available categories</span>
-        </Card>
-      </div>
+      <StatTiles
+        label="Supplier summary"
+        tiles={[
+          { id: 'total', label: 'Total Suppliers', value: suppliers.length, hint: 'All registered suppliers', icon: 'users' },
+          { id: 'active', label: 'Active Suppliers', value: activeCount, hint: 'Currently active', icon: 'check', tone: 'ok' },
+          { id: 'inactive', label: 'Inactive Suppliers', value: inactiveCount, hint: 'Currently inactive', icon: 'blocked' },
+          {
+            id: 'categories',
+            label: 'Supplier Categories',
+            value: categories.length - 1,
+            hint: 'Available categories',
+            icon: 'grid',
+          },
+        ]}
+      />
 
       <Card className={styles.filterCard}>
         <div className={styles.filterGrid}>

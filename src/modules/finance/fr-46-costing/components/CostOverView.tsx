@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Card } from '@/shared/components/ui/Card';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -119,23 +120,16 @@ export function CostOverviewView() {
             description="Monitor production costs and individual log cost performance."
           />
 
-          <section className={styles.summaryGrid}>
-            {summary.map((item) => (
-              <Card key={item.label} className={styles.summaryCard}>
-                <div className={styles.summaryTop}>
-                  <span className={styles.summaryIcon}>
-                    <Icon name={item.icon} size={21} />
-                  </span>
-
-                  <span className={styles.summaryLabel}>{item.label}</span>
-                </div>
-
-                <h2 className={styles.summaryValue}>{item.value}</h2>
-
-                <p className={styles.summaryNote}>{item.note}</p>
-              </Card>
-            ))}
-          </section>
+          <StatTiles
+            label="Cost summary"
+            tiles={summary.map((item) => ({
+              id: item.label,
+              label: item.label,
+              value: item.value,
+              hint: item.note,
+              icon: item.icon,
+            }))}
+          />
 
           <Card title="Production Cost Summary" subtitle="Overall production cost distribution">
             <div className={styles.costSummary}>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -318,49 +319,44 @@ export function ReconciliationPage() {
       {view === 'checkpoints' ? (
         <>
           {/* 4 KPI Summary Cards */}
-          <section className={styles.kpiGrid} aria-label={t('fr22.view.checkpoints')}>
-            <div className={styles.kpiCard}>
-              <div className={styles.kpiHead}>
-                <span className={styles.kpiLabel}>{t('fr22.kpi.activeTrips')}</span>
-                <Icon name="truck" size={18} className={styles.kpiIcon} />
-              </div>
-              <div className={styles.kpiValue}>{kpis.activeInTransit}</div>
-              <p className={styles.kpiSub}>{t('fr22.kpi.activeTripsHint', { count: kpis.activeInTransit })}</p>
-            </div>
-
-            <div className={styles.kpiCard}>
-              <div className={styles.kpiHead}>
-                <span className={styles.kpiLabel}>{t('fr22.kpi.arrivedToday')}</span>
-                <Icon name="factory" size={18} className={styles.kpiIcon} />
-              </div>
-              <div className={styles.kpiValue}>{kpis.arrivedToday}</div>
-              <p className={styles.kpiSub}>{t('fr22.kpi.arrivedTodayHint', { pending: tabCounts.ARRIVED_PENDING })}</p>
-            </div>
-
-            <div
-              className={[styles.kpiCard, kpis.discrepancyAlerts > 0 && styles.kpiCardAlert].filter(Boolean).join(' ')}
-            >
-              <div className={styles.kpiHead}>
-                <span className={styles.kpiLabel}>{t('fr22.kpi.discrepancyAlerts')}</span>
-                <Icon name="warning" size={18} className={styles.kpiIconAlert} />
-              </div>
-              <div className={styles.kpiValue}>{kpis.discrepancyAlerts}</div>
-              <p className={styles.kpiSub}>
-                {firstAlertTrip
+          <StatTiles
+            label={t('fr22.view.checkpoints')}
+            tiles={[
+              {
+                id: 'active',
+                label: t('fr22.kpi.activeTrips'),
+                value: kpis.activeInTransit,
+                hint: t('fr22.kpi.activeTripsHint', { count: kpis.activeInTransit }),
+                icon: 'truck',
+              },
+              {
+                id: 'arrived',
+                label: t('fr22.kpi.arrivedToday'),
+                value: kpis.arrivedToday,
+                hint: t('fr22.kpi.arrivedTodayHint', { pending: tabCounts.ARRIVED_PENDING }),
+                icon: 'factory',
+                tone: tabCounts.ARRIVED_PENDING ? 'warn' : 'neutral',
+              },
+              {
+                id: 'alerts',
+                label: t('fr22.kpi.discrepancyAlerts'),
+                value: kpis.discrepancyAlerts,
+                hint: firstAlertTrip
                   ? t('fr22.kpi.discrepancyHint', { ref: firstAlertTrip.tripCode })
-                  : t('fr22.kpi.discrepancyNone')}
-              </p>
-            </div>
-
-            <div className={styles.kpiCard}>
-              <div className={styles.kpiHead}>
-                <span className={styles.kpiLabel}>{t('fr22.kpi.matched')}</span>
-                <Icon name="check" size={18} className={styles.kpiIconOk} />
-              </div>
-              <div className={styles.kpiValue}>{kpis.matchedReconciliations}</div>
-              <p className={styles.kpiSub}>{t('fr22.kpi.matchedHint', { rate: kpis.onTimeRatePct })}</p>
-            </div>
-          </section>
+                  : t('fr22.kpi.discrepancyNone'),
+                icon: 'warning',
+                tone: kpis.discrepancyAlerts > 0 ? 'crit' : 'neutral',
+              },
+              {
+                id: 'matched',
+                label: t('fr22.kpi.matched'),
+                value: kpis.matchedReconciliations,
+                hint: t('fr22.kpi.matchedHint', { rate: kpis.onTimeRatePct }),
+                icon: 'check',
+                tone: 'ok',
+              },
+            ]}
+          />
 
           {/* Status Filter Tabs & Search Bar */}
           <div className={styles.filterSection}>

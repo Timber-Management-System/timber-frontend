@@ -8,7 +8,8 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { RowMenu } from '@/shared/components/ui/RowMenu';
 import { Button } from '@/shared/components/ui/Button';
-import { Icon } from '@/shared/components/ui/Icon';
+import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { StatTiles, type StatTile } from '@/shared/components/ui/StatTiles';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -60,6 +61,20 @@ const byProducts = [
 function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
+
+const STATUS_ICON: Record<OrderStatus, IconName> = {
+  Draft: 'file',
+  'Not Started': 'clock',
+  'In progress': 'factory',
+  Completed: 'check',
+};
+
+const STATUS_TONE: Record<OrderStatus, StatTile['tone']> = {
+  Draft: 'neutral',
+  'Not Started': 'neutral',
+  'In progress': 'warn',
+  Completed: 'ok',
+};
 
 function statusLabel(status: string) {
   return status === 'In progress'
@@ -592,21 +607,18 @@ export function Dashboard() {
 
       {/* Statistics */}
 
-      <div className={s.stats}>
-        {statuses.map((status) => (
-          <div className={s.stat} key={status}>
-            {statusLabel(status)}
-
-            <strong>
-              {
-                orders.filter(
-                  (order) => order.status === status
-                ).length
-              }
-            </strong>
-          </div>
-        ))}
-      </div>
+      <StatTiles
+        label="Processing order summary"
+        tiles={statuses.map((status) => ({
+          id: status,
+          label: statusLabel(status),
+          value: orders.filter((order) => order.status === status).length,
+          icon: STATUS_ICON[status],
+          tone: STATUS_TONE[status],
+          onClick: () => setFilter(filter === status ? 'All' : status),
+          active: filter === status,
+        }))}
+      />
 
 
       {/* Orders Table */}

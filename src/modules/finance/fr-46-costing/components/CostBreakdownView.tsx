@@ -1,4 +1,5 @@
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { Card } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Icon } from '@/shared/components/ui/Icon';
@@ -45,46 +46,33 @@ export function CostBreakdownView() {
         description="Review how production costs are distributed across different categories."
       />
 
-      <section className={styles.summaryGrid}>
-        <Card className={styles.summaryCard}>
-          <div className={styles.summaryTop}>
-            <span className={styles.summaryIcon}>
-              <Icon name="wallet" size={20} />
-            </span>
-            <span className={styles.summaryLabel}>Total Production Cost</span>
-          </div>
-
-          <strong className={styles.summaryValue}>{formatCurrency(totalCost)}</strong>
-
-          <span className={styles.summaryNote}>Across all cost categories</span>
-        </Card>
-
-        <Card className={styles.summaryCard}>
-          <div className={styles.summaryTop}>
-            <span className={styles.summaryIcon}>
-              <Icon name="chart" size={20} />
-            </span>
-            <span className={styles.summaryLabel}>Cost Categories</span>
-          </div>
-
-          <strong className={styles.summaryValue}>{String(costCategories.length).padStart(2, '0')}</strong>
-
-          <span className={styles.summaryNote}>Recorded production categories</span>
-        </Card>
-
-        <Card className={styles.summaryCard}>
-          <div className={styles.summaryTop}>
-            <span className={styles.summaryIcon}>
-              <Icon name="factory" size={20} />
-            </span>
-            <span className={styles.summaryLabel}>Highest Cost</span>
-          </div>
-
-          <strong className={styles.summaryValue}>{highestCost.name.replace(' Cost', '')}</strong>
-
-          <span className={styles.summaryNote}>{highestCost.percentage}% of total production cost</span>
-        </Card>
-      </section>
+      <StatTiles
+        label="Cost breakdown summary"
+        tiles={[
+          {
+            id: 'total',
+            label: 'Total Production Cost',
+            value: formatCurrency(totalCost),
+            hint: 'Across all cost categories',
+            icon: 'wallet',
+          },
+          {
+            id: 'categories',
+            label: 'Cost Categories',
+            value: String(costCategories.length).padStart(2, '0'),
+            hint: 'Recorded production categories',
+            icon: 'chart',
+          },
+          {
+            id: 'highest',
+            label: 'Highest Cost',
+            value: highestCost.name.replace(' Cost', ''),
+            hint: `${highestCost.percentage}% of total production cost`,
+            icon: 'factory',
+            tone: 'warn',
+          },
+        ]}
+      />
 
       <Card title="Production Cost Breakdown" subtitle="Cost amount and percentage contribution by category">
         <div className={styles.distribution}>
