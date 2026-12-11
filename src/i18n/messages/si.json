@@ -74,6 +74,46 @@
     }
   },
     "fellingWorkOrders": {
+      "page": {
+  "title": "දැව කැපීමේ වැඩ ඇණවුම්",
+  "addButton": "දැව කැපීමේ වැඩ ඇණවුමක් එක් කරන්න",
+  "loading": "වැඩ ඇණවුම් පූරණය වෙමින් පවතී...",
+  "loadError": "වැඩ ඇණවුම් ලබාගත නොහැකි විය.",
+  "empty": "වැඩ ඇණවුම් හමු නොවීය.",
+  "totalCount": "මුළු වැඩ ඇණවුම් ගණන: {count}",
+  "actionsLabel": "{workOrderId} සඳහා ක්‍රියාමාර්ග"
+},
+"filters": {
+  "dateFrom": "නියමිත දිනය සිට",
+  "dateTo": "නියමිත දිනය දක්වා",
+  "site": "ස්ථානය",
+  "sitePlaceholder": "ස්ථානය ඇතුළත් කරන්න",
+  "assignedTeam": "පවරා ඇති කණ්ඩායම",
+  "assignedTeamPlaceholder": "පවරා ඇති කණ්ඩායම ඇතුළත් කරන්න",
+  "status": "තත්ත්වය",
+  "allStatuses": "සියලුම තත්ත්ව",
+  "planned": "සැලසුම් කර ඇත",
+  "inProgress": "ක්‍රියාත්මක වෙමින් පවතී",
+  "completed": "සම්පූර්ණයි",
+  "workOrderId": "වැඩ ඇණවුම් අංකය",
+  "workOrderIdPlaceholder": "වැඩ ඇණවුම් අංකය ඇතුළත් කරන්න",
+  "dateRangeError": "ආරම්භක දිනය අවසන් දිනයට පසුව විය නොහැක.",
+  "search": "සොයන්න",
+  "reset": "යළි සකසන්න"
+},
+"table": {
+  "number": "#",
+  "workOrderId": "වැඩ ඇණවුම් අංකය",
+  "scheduledDate": "නියමිත දිනය",
+  "site": "ස්ථානය",
+  "assignedTeam": "පවරා ඇති කණ්ඩායම",
+  "equipment": "උපකරණ",
+  "supervisor": "අධීක්ෂක",
+  "status": "තත්ත්වය",
+  "actions": "ක්‍රියාමාර්ග",
+  "view": "බලන්න",
+  "edit": "සංස්කරණය කරන්න"
+},
     "form": {
       "eyebrow": "දැව කැපීමේ වැඩ ඇණවුම්",
       "addTitle": "දැව කැපීමේ වැඩ ඇණවුමක් එක් කරන්න",

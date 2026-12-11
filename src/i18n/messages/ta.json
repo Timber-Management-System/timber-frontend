@@ -74,6 +74,46 @@
   }
 },
   "fellingWorkOrders": {
+    "page": {
+  "title": "மர வெட்டுப் பணி ஆணைகள்",
+  "addButton": "மர வெட்டுப் பணி ஆணையைச் சேர்க்கவும்",
+  "loading": "பணி ஆணைகள் ஏற்றப்படுகின்றன...",
+  "loadError": "பணி ஆணைகளைப் பெற முடியவில்லை.",
+  "empty": "பணி ஆணைகள் எதுவும் இல்லை.",
+  "totalCount": "மொத்த பணி ஆணைகள்: {count}",
+  "actionsLabel": "{workOrderId} க்கான செயல்கள்"
+},
+"filters": {
+  "dateFrom": "திட்டமிடப்பட்ட தேதி முதல்",
+  "dateTo": "திட்டமிடப்பட்ட தேதி வரை",
+  "site": "இடம்",
+  "sitePlaceholder": "இடத்தை உள்ளிடவும்",
+  "assignedTeam": "ஒதுக்கப்பட்ட குழு",
+  "assignedTeamPlaceholder": "ஒதுக்கப்பட்ட குழுவை உள்ளிடவும்",
+  "status": "நிலை",
+  "allStatuses": "அனைத்து நிலைகளும்",
+  "planned": "திட்டமிடப்பட்டது",
+  "inProgress": "செயல்பாட்டில் உள்ளது",
+  "completed": "நிறைவடைந்தது",
+  "workOrderId": "பணி ஆணை எண்",
+  "workOrderIdPlaceholder": "பணி ஆணை எண்ணை உள்ளிடவும்",
+  "dateRangeError": "தொடக்கத் தேதி முடிவுத் தேதிக்குப் பிறகு இருக்க முடியாது.",
+  "search": "தேடுக",
+  "reset": "மீட்டமை"
+},
+"table": {
+  "number": "#",
+  "workOrderId": "பணி ஆணை எண்",
+  "scheduledDate": "திட்டமிடப்பட்ட தேதி",
+  "site": "இடம்",
+  "assignedTeam": "ஒதுக்கப்பட்ட குழு",
+  "equipment": "உபகரணங்கள்",
+  "supervisor": "மேற்பார்வையாளர்",
+  "status": "நிலை",
+  "actions": "செயல்கள்",
+  "view": "காண்க",
+  "edit": "திருத்து"
+},
     "form": {
       "eyebrow": "மர வெட்டுப் பணி ஆணைகள்",
       "addTitle": "மர வெட்டுப் பணி ஆணையைச் சேர்க்கவும்",

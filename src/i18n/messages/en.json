@@ -760,6 +760,46 @@
   },
 
     "fellingWorkOrders": {
+      "page": {
+  "title": "Felling Work Orders",
+  "addButton": "Add Felling Work Order",
+  "loading": "Loading work orders...",
+  "loadError": "Could not load work orders.",
+  "empty": "No work orders found.",
+  "totalCount": "Total work orders: {count}",
+  "actionsLabel": "Actions for {workOrderId}"
+},
+"filters": {
+  "dateFrom": "Scheduled Date From",
+  "dateTo": "Scheduled Date To",
+  "site": "Site",
+  "sitePlaceholder": "Enter site",
+  "assignedTeam": "Assigned Team",
+  "assignedTeamPlaceholder": "Enter assigned team",
+  "status": "Status",
+  "allStatuses": "All statuses",
+  "planned": "Planned",
+  "inProgress": "In Progress",
+  "completed": "Completed",
+  "workOrderId": "Work Order ID",
+  "workOrderIdPlaceholder": "Enter work order ID",
+  "dateRangeError": "From date cannot be later than To date.",
+  "search": "Search",
+  "reset": "Reset"
+},
+"table": {
+  "number": "#",
+  "workOrderId": "Work Order ID",
+  "scheduledDate": "Scheduled Date",
+  "site": "Site",
+  "assignedTeam": "Assigned Team",
+  "equipment": "Equipment",
+  "supervisor": "Supervisor",
+  "status": "Status",
+  "actions": "Actions",
+  "view": "View",
+  "edit": "Edit"
+},
     "form": {
       "eyebrow": "Felling Work Orders",
       "addTitle": "Add Felling Work Order",

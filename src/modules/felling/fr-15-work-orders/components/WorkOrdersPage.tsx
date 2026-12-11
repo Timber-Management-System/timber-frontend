@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -5,6 +6,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 import { RowMenu, type RowMenuItem } from '@/shared/components/ui/RowMenu';
+import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { useWorkOrders } from '../hooks/useWorkOrders';
 import { WorkOrderFormDialog } from './WorkOrderFormDialog';
@@ -18,6 +20,8 @@ import type {
 import styles from './WorkOrdersPage.module.css';
 
 export function WorkOrdersPage() {
+  const t = useT();
+
   const { items, loading, error, addWorkOrder, editWorkOrder } =
     useWorkOrders();
 
@@ -59,7 +63,7 @@ export function WorkOrdersPage() {
 
   function handleSearch() {
     if (dateFrom && dateTo && dateFrom > dateTo) {
-      setFilterError('From date cannot be later than To date.');
+      setFilterError(t('fellingWorkOrders.filters.dateRangeError'));
       return;
     }
 
@@ -117,12 +121,12 @@ export function WorkOrdersPage() {
   function actionsFor(item: FellingWorkOrder): RowMenuItem[] {
     return [
       {
-        label: 'View',
+        label: t('fellingWorkOrders.table.view'),
         icon: 'eye',
         onSelect: () => setSelectedRecord(item),
       },
       {
-        label: 'Edit',
+        label: t('fellingWorkOrders.table.edit'),
         icon: 'edit',
         onSelect: () => setEditingRecord(item),
       },
@@ -134,14 +138,16 @@ export function WorkOrdersPage() {
       <header className={styles.head}>
         <div>
           <p className={styles.kicker}>FR-15</p>
-          <h1 className={styles.title}>Felling Work Orders</h1>
+          <h1 className={styles.title}>
+            {t('fellingWorkOrders.page.title')}
+          </h1>
         </div>
 
         <Button
           leftIcon={<Icon name="plus" />}
           onClick={() => setShowAddForm(true)}
         >
-          Add Felling Work Order
+          {t('fellingWorkOrders.page.addButton')}
         </Button>
       </header>
 
@@ -154,7 +160,7 @@ export function WorkOrdersPage() {
         >
           <div className={styles.filterGrid}>
             <label className={styles.filterField}>
-              Scheduled Date From
+              {t('fellingWorkOrders.filters.dateFrom')}
               <input
                 type="date"
                 value={dateFrom}
@@ -163,7 +169,7 @@ export function WorkOrdersPage() {
             </label>
 
             <label className={styles.filterField}>
-              Scheduled Date To
+              {t('fellingWorkOrders.filters.dateTo')}
               <input
                 type="date"
                 value={dateTo}
@@ -172,43 +178,55 @@ export function WorkOrdersPage() {
             </label>
 
             <label className={styles.filterField}>
-              Site
+              {t('fellingWorkOrders.filters.site')}
               <input
                 type="text"
-                placeholder="Enter site"
+                placeholder={t('fellingWorkOrders.filters.sitePlaceholder')}
                 value={site}
                 onChange={(event) => setSite(event.target.value)}
               />
             </label>
 
             <label className={styles.filterField}>
-              Assigned Team
+              {t('fellingWorkOrders.filters.assignedTeam')}
               <input
                 type="text"
-                placeholder="Enter assigned team"
+                placeholder={t(
+                  'fellingWorkOrders.filters.assignedTeamPlaceholder',
+                )}
                 value={assignedTeam}
                 onChange={(event) => setAssignedTeam(event.target.value)}
               />
             </label>
 
             <label className={styles.filterField}>
-              Status
+              {t('fellingWorkOrders.filters.status')}
               <select
                 value={status}
                 onChange={(event) => setStatus(event.target.value)}
               >
-                <option value="">All statuses</option>
-                <option value="Planned">Planned</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
+                <option value="">
+                  {t('fellingWorkOrders.filters.allStatuses')}
+                </option>
+                <option value="Planned">
+                  {t('fellingWorkOrders.filters.planned')}
+                </option>
+                <option value="In Progress">
+                  {t('fellingWorkOrders.filters.inProgress')}
+                </option>
+                <option value="Completed">
+                  {t('fellingWorkOrders.filters.completed')}
+                </option>
               </select>
             </label>
 
             <label className={styles.filterField}>
-              Work Order ID
+              {t('fellingWorkOrders.filters.workOrderId')}
               <input
                 type="text"
-                placeholder="Enter work order ID"
+                placeholder={t(
+                  'fellingWorkOrders.filters.workOrderIdPlaceholder',
+                )}
                 value={workOrderId}
                 onChange={(event) => setWorkOrderId(event.target.value)}
               />
@@ -227,21 +245,27 @@ export function WorkOrdersPage() {
               variant="secondary"
               leftIcon={<Icon name="search" />}
             >
-              Search
+              {t('fellingWorkOrders.filters.search')}
             </Button>
 
             <Button variant="secondary" onClick={handleReset}>
-              Reset
+              {t('fellingWorkOrders.filters.reset')}
             </Button>
           </div>
         </form>
       </div>
 
       <div className={styles.card}>
-        {loading && <p className={styles.muted}>Loading work orders...</p>}
+        {loading && (
+          <p className={styles.muted}>
+            {t('fellingWorkOrders.page.loading')}
+          </p>
+        )}
 
         {error && (
-          <p role="alert">Could not load work orders.</p>
+          <p role="alert">
+            {t('fellingWorkOrders.page.loadError')}
+          </p>
         )}
 
         {!loading && !error && (
@@ -250,15 +274,15 @@ export function WorkOrdersPage() {
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>#</th>
-                    <th>Work Order ID</th>
-                    <th>Scheduled Date</th>
-                    <th>Site</th>
-                    <th>Assigned Team</th>
-                    <th>Equipment</th>
-                    <th>Supervisor</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>{t('fellingWorkOrders.table.number')}</th>
+                    <th>{t('fellingWorkOrders.table.workOrderId')}</th>
+                    <th>{t('fellingWorkOrders.table.scheduledDate')}</th>
+                    <th>{t('fellingWorkOrders.table.site')}</th>
+                    <th>{t('fellingWorkOrders.table.assignedTeam')}</th>
+                    <th>{t('fellingWorkOrders.table.equipment')}</th>
+                    <th>{t('fellingWorkOrders.table.supervisor')}</th>
+                    <th>{t('fellingWorkOrders.table.status')}</th>
+                    <th>{t('fellingWorkOrders.table.actions')}</th>
                   </tr>
                 </thead>
 
@@ -282,12 +306,19 @@ export function WorkOrdersPage() {
                                 : styles.planned
                           }`}
                         >
-                          {item.status}
+                          {item.status === 'Completed'
+                            ? t('fellingWorkOrders.filters.completed')
+                            : item.status === 'In Progress'
+                              ? t('fellingWorkOrders.filters.inProgress')
+                              : t('fellingWorkOrders.filters.planned')}
                         </span>
                       </td>
                       <td>
                         <RowMenu
-                          label={`Actions for ${item.workOrderId}`}
+                          label={t(
+                            'fellingWorkOrders.page.actionsLabel',
+                            { workOrderId: item.workOrderId },
+                          )}
                           items={actionsFor(item)}
                         />
                       </td>
@@ -296,7 +327,9 @@ export function WorkOrdersPage() {
 
                   {filteredItems.length === 0 && (
                     <tr>
-                      <td colSpan={9}>No work orders found.</td>
+                      <td colSpan={9}>
+                        {t('fellingWorkOrders.page.empty')}
+                      </td>
                     </tr>
                   )}
                 </tbody>
@@ -304,7 +337,9 @@ export function WorkOrdersPage() {
             </div>
 
             <p className={styles.muted}>
-              Total work orders: {filteredItems.length}
+              {t('fellingWorkOrders.page.totalCount', {
+                count: filteredItems.length,
+              })}
             </p>
           </>
         )}
