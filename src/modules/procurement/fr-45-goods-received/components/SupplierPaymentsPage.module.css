@@ -20,32 +20,6 @@
   font-weight: 600;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.statCard {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.statLabel,
-.statHint {
-  color: var(--text-secondary, #788176);
-  font-size: 13px;
-}
-
-.statValue {
-  color: var(--text-primary, #26362b);
-  font-size: 25px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
 .filterCard {
   padding: 18px;
 }
@@ -126,9 +100,6 @@
 }
 
 @media (max-width: 700px) {
-  .stats {
-    grid-template-columns: 1fr;
-  }
 
   .filterGrid {
     grid-template-columns: 1fr;

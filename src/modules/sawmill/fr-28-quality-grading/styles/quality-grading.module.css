@@ -7,39 +7,6 @@
   min-width: 0;
 }
 
-
-.breadcrumb ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 8px;
-  padding: 0;
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
-  list-style: none;
-}
-.breadcrumb li + li::before {
-  content: '/';
-  margin-right: 6px;
-}
-.breadcrumb a {
-  color: var(--tt-text-link);
-  text-decoration: none;
-}
-.breadcrumb a:hover {
-  text-decoration: underline;
-}
-.breadcrumb{
-  font-family:var(--stat-chip-bg);
-}
-
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
 .title {
   margin: 0;
   color: var(--tt-text-primary);
@@ -90,14 +57,7 @@
   gap: 14px;
   margin-bottom: 16px;
 }
-.statCard {
-  padding: 16px 18px;
-  border: 1px solid var(--tt-border-default);
-  /* border-left: 4px solid var(--stat-accent);*/
-  border-radius: var(--radius-card);
-  background: var(--tt-surface-card);
-  box-shadow: var(--shadow-card);
-}
+
 .toneWarn {
   --stat-accent: var(--warn-solid);
   --stat-chip-bg: var(--warn-soft);
@@ -117,40 +77,6 @@
   --stat-accent: var(--crit-solid);
   --stat-chip-bg: var(--crit-bg);
   --stat-chip-fg: var(--crit-fg);
-}
-.statHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.statTitle {
-  margin: 0;
-  color: var(--tt-text-secondary);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.statIcon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-control);
-  background: var(--stat-chip-bg);
-  color: var(--stat-chip-fg);
-}
-.statValue {
-  margin: 8px 0 2px;
-  color: var(--tt-text-primary);
-  font-family: var(--font-heading);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  line-height: 1.1;
-}
-.statCaption {
-  margin: 0;
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
 }
 
 /* ============ Form controls (shared by filters, wizard) ============ */
@@ -1119,10 +1045,7 @@
   .page {
     padding: 16px 14px 28px;
   }
-  .head {
-    flex-direction: column;
-    align-items: stretch;
-  }
+
   .stats {
     grid-template-columns: 1fr;
   }

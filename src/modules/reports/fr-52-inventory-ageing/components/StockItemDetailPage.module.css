@@ -22,24 +22,6 @@
   font-size: var(--text-xs);
 }
 
-.crumbLink {
-  color: var(--tt-text-muted);
-  text-decoration: none;
-}
-
-.crumbLink:hover {
-  color: var(--tt-text-primary);
-}
-
-.crumbSep {
-  color: var(--tt-border-strong);
-}
-
-.crumbActive {
-  color: var(--tt-text-secondary);
-  font-weight: 600;
-}
-
 .timestampBadge {
   font-size: var(--text-xs);
   color: var(--tt-text-secondary);

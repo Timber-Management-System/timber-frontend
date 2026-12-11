@@ -79,26 +79,10 @@
   min-width: 0;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-}
-
-.stat strong {
-  display: block;
-  font-size: var(--text-2xl);
-  margin-top: 12px;
-}
-
-.stat svg {
-  color: var(--tt-green-500);
 }
 
 /* ---------- Form Fields ---------- */
@@ -320,14 +304,6 @@
 
 /* ---------- Production Summary Cards ---------- */
 
-.summaryGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-  margin-top: 12px;
-}
-
 .summaryItem {
   display: flex;
   flex-direction: column;
@@ -375,12 +351,6 @@
 
 /* ---------- Tablet ---------- */
 
-@media (max-width: 1000px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* ---------- Mobile ---------- */
 
 @media (max-width: 760px) {
@@ -415,10 +385,6 @@
     gap: 10px;
   }
 
-  .summaryGrid {
-    gap: 8px;
-  }
-
   .summaryItem {
     padding: 12px;
   }
@@ -427,9 +393,6 @@
 /* ---------- Small Mobile ---------- */
 
 @media (max-width: 480px) {
-  .stats {
-    grid-template-columns: 1fr;
-  }
 
   .search {
     gap: 8px;
@@ -453,9 +416,6 @@
 /* ---------- Extra Small Mobile ---------- */
 
 @media (max-width: 400px) {
-  .summaryGrid {
-    grid-template-columns: 1fr;
-  }
 
   .dialogDetails > div {
     grid-template-columns: 1fr;
