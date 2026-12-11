@@ -21,7 +21,7 @@ export interface AccountingExportBannersProps {
   canApprove: boolean;
   activeMappingCount: number;
   latestRun: ExportRun | null;
-  pendingApprovalCount: number;
+  pendingExceptionCount: number;
   onReload: () => void;
   onInspectRun: (runId: string) => void;
 }
@@ -35,7 +35,7 @@ export function AccountingExportBanners({
   canApprove,
   activeMappingCount,
   latestRun,
-  pendingApprovalCount,
+  pendingExceptionCount,
   onReload,
   onInspectRun,
 }: AccountingExportBannersProps) {
@@ -64,8 +64,8 @@ export function AccountingExportBanners({
         </Callout>
       )}
 
-      {!loading && !error && canApprove && !canCreate && pendingApprovalCount > 0 && (
-        <Callout tone="warn">{t('accountingExport.pendingApprovalAlert', { count: pendingApprovalCount })}</Callout>
+      {!loading && !error && canApprove && !canCreate && pendingExceptionCount > 0 && (
+        <Callout tone="warn">{t('accountingExport.pendingApprovalAlert', { count: pendingExceptionCount })}</Callout>
       )}
 
       {error && (

@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Dialog } from '@/shared/components/ui/Dialog';
+import { TextField } from '@/shared/components/ui/TextField';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { AccountingConnectionConfig, ExportDownloadFormat } from '../types/accounting-export.types';
@@ -18,7 +19,7 @@ export interface RunExportConfirmDialogProps {
   activeMappingCount: number;
   overlap: OverlapSummary;
   onClose: () => void;
-  onConfirm: (idempotencyKey: string, downloadFormats: ExportDownloadFormat[]) => Promise<void>;
+  onConfirm: (idempotencyKey: string, downloadFormats: ExportDownloadFormat[], overlapReason?: string) => Promise<void>;
 }
 
 export function RunExportConfirmDialog({
@@ -34,6 +35,7 @@ export function RunExportConfirmDialog({
 
   const [wasOpen, setWasOpen] = useState(open);
   const [acknowledged, setAcknowledged] = useState(false);
+  const [overlapReason, setOverlapReason] = useState('');
   const [downloadCsv, setDownloadCsv] = useState(false);
   const [downloadJson, setDownloadJson] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -43,6 +45,7 @@ export function RunExportConfirmDialog({
     setWasOpen(open);
     if (open) {
       setAcknowledged(false);
+      setOverlapReason('');
       setDownloadCsv(false);
       setDownloadJson(false);
       setFailed(false);
@@ -75,7 +78,7 @@ export function RunExportConfirmDialog({
       ...(downloadJson ? (['json'] as const) : []),
     ];
     try {
-      await onConfirm(idempotencyKeyRef.current.key, downloadFormats);
+      await onConfirm(idempotencyKeyRef.current.key, downloadFormats, hasOverlap ? overlapReason : undefined);
       idempotencyKeyRef.current = null;
       onClose();
     } catch {
@@ -156,12 +159,21 @@ export function RunExportConfirmDialog({
           </div>
 
           {hasOverlap && (
-            <Checkbox
-              label={t('accountingExport.runConfirm.overlapAcknowledge')}
-              checked={acknowledged}
-              disabled={busy}
-              onChange={(e) => setAcknowledged(e.target.checked)}
-            />
+            <>
+              <TextField
+                label={t('accountingExport.runConfirm.overlapReasonLabel')}
+                placeholder={t('accountingExport.runConfirm.overlapReasonPlaceholder')}
+                value={overlapReason}
+                disabled={busy}
+                onChange={(e) => setOverlapReason(e.target.value)}
+              />
+              <Checkbox
+                label={t('accountingExport.runConfirm.overlapAcknowledge')}
+                checked={acknowledged}
+                disabled={busy}
+                onChange={(e) => setAcknowledged(e.target.checked)}
+              />
+            </>
           )}
         </div>
       )}

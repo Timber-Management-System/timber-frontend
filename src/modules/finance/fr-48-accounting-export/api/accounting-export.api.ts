@@ -83,9 +83,10 @@ export async function runAccountingExport(
   actorName: string,
   actorId?: string,
   idempotencyKey?: string,
+  overlapReason?: string,
 ): Promise<ExportRun> {
-  if (USE_MOCK_API) return mockRunExport(config, actorName, actorId, idempotencyKey);
-  return api.post<ExportRun>(`${ENDPOINT}/runs`, { ...config, idempotencyKey });
+  if (USE_MOCK_API) return mockRunExport(config, actorName, actorId, idempotencyKey, overlapReason);
+  return api.post<ExportRun>(`${ENDPOINT}/runs`, { ...config, idempotencyKey, overlapReason });
 }
 
 export async function retryAccountingExport(

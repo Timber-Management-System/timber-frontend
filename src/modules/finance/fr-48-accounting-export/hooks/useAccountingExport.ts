@@ -95,11 +95,11 @@ export function useAccountingExport() {
   }, []);
 
   const runExport = useCallback(
-    async (config: AccountingConnectionConfig, idempotencyKey?: string): Promise<ExportRun> => {
+    async (config: AccountingConnectionConfig, idempotencyKey?: string, overlapReason?: string): Promise<ExportRun> => {
       setBusyAction('run');
       try {
         const saved = await saveConnectionConfig(config, actorName);
-        const created = await runAccountingExport(saved, actorName, actorId, idempotencyKey);
+        const created = await runAccountingExport(saved, actorName, actorId, idempotencyKey, overlapReason);
         setWorkspace((prev) => {
           if (!prev) return prev;
           const exists = prev.runs.some((r) => r.id === created.id);

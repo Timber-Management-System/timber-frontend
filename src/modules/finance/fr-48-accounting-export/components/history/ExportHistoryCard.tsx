@@ -11,9 +11,9 @@ import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { ExportRun, ExportRunStatus } from '../../types/accounting-export.types';
 import styles from '../AccountingExportPage.module.css';
-import { formatRunTimestamp, runStatusTone } from '../status';
+import { formatRunTimestamp, isPendingExceptionRun, runStatusTone } from '../status';
 
-type HistoryFilter = 'ALL' | ExportRunStatus;
+type HistoryFilter = 'ALL' | 'NEEDS_REVIEW' | ExportRunStatus;
 
 const PAGE_SIZE = 5;
 
@@ -27,17 +27,19 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
   const locale = useLocale();
   const [filter, setFilter] = useState<HistoryFilter>('ALL');
 
-  const filtered = filter === 'ALL' ? runs : runs.filter((r) => r.status === filter);
+  const filtered =
+    filter === 'ALL'
+      ? runs
+      : filter === 'NEEDS_REVIEW'
+        ? runs.filter(isPendingExceptionRun)
+        : runs.filter((r) => r.status === filter);
 
   const filterButtons: { key: HistoryFilter; label: string }[] = [
     { key: 'ALL', label: t('accountingExport.history.filterAll') },
+    { key: 'NEEDS_REVIEW', label: t('accountingExport.history.filterNeedsReview') },
     { key: 'SUCCESS', label: t('accountingExport.history.filterSuccess') },
     { key: 'FAILED', label: t('accountingExport.history.filterFailed') },
   ];
-
-  function handleFilterChange(next: HistoryFilter) {
-    setFilter(next);
-  }
 
   return (
     <Card title={t('accountingExport.history.title')}>
@@ -49,7 +51,7 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
               variant={filter === btn.key ? 'secondary' : 'ghost'}
               size="sm"
               aria-pressed={filter === btn.key}
-              onClick={() => handleFilterChange(btn.key)}
+              onClick={() => setFilter(btn.key)}
             >
               {btn.label}
             </Button>
@@ -58,6 +60,7 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
       </div>
 
       <DataTable
+        key={filter}
         caption={t('accountingExport.history.title')}
         minWidth={300}
         pageSize={PAGE_SIZE}
@@ -88,7 +91,12 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
               </td>
               <td className={tableStyles.num}>{run.recordCount === null ? '-' : run.recordCount.toLocaleString()}</td>
               <td>
-                <Badge tone={runStatusTone(run.status)}>{t(`accountingExport.history.status.${run.status}`)}</Badge>
+                <div className={styles.statusStack}>
+                  <Badge tone={runStatusTone(run.status)}>{t(`accountingExport.history.status.${run.status}`)}</Badge>
+                  {isPendingExceptionRun(run) && (
+                    <Badge tone="warn">{t('accountingExport.history.needsReviewBadge')}</Badge>
+                  )}
+                </div>
               </td>
             </tr>
           ))}

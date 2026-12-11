@@ -107,11 +107,21 @@ export function ExportRunDetailsDialog({
     onClose();
   }
 
+  const isOverlap = Boolean(run?.overlapFlag);
   const { canSignOff, selfApprovalBlocked } = evaluateRunApproval(run, canApprove, currentUserId);
   const showRetryAction = Boolean(run && run.status === 'FAILED' && canRetry);
   const isBusy = busy || downloading;
   const downloadLabel =
     run?.mode === 'API_SYNC' ? t('accountingExport.details.downloadJson') : t('accountingExport.details.downloadCsv');
+  const statusKey = isOverlap
+    ? `accountingExport.history.exceptionApproval.${run?.approvalStatus ?? 'PENDING'}`
+    : `accountingExport.history.approval.${run?.approvalStatus ?? 'PENDING'}`;
+  const noteLabel = isOverlap
+    ? t('accountingExport.details.approvalNote')
+    : t('accountingExport.details.reconciliationNote');
+  const notePlaceholder = isOverlap
+    ? t('accountingExport.details.approvalNotePlaceholder')
+    : t('accountingExport.details.reconciliationNotePlaceholder');
 
   return (
     <Dialog
@@ -149,7 +159,7 @@ export function ExportRunDetailsDialog({
             )}
             {canSignOff && (
               <Button leftIcon={<Icon name="check" size={16} />} loading={busy} onClick={handleApprove}>
-                {t('accountingExport.details.approve')}
+                {isOverlap ? t('accountingExport.details.approve') : t('accountingExport.details.reconcile')}
               </Button>
             )}
           </>
@@ -164,6 +174,12 @@ export function ExportRunDetailsDialog({
           {run.status === 'FAILED' && run.errorMessage && (
             <Callout tone="crit" title={t('accountingExport.details.errorTitle')}>
               {run.errorMessage}
+            </Callout>
+          )}
+
+          {isOverlap && run.overlapRefs && run.overlapRefs.length > 0 && (
+            <Callout tone="warn" title={t('accountingExport.details.overlapNoticeTitle')}>
+              {t('accountingExport.details.overlapNoticeBody', { refs: run.overlapRefs.join(', ') })}
             </Callout>
           )}
 
@@ -207,6 +223,12 @@ export function ExportRunDetailsDialog({
                 <dt>{t('accountingExport.details.triggeredBy')}</dt>
                 <dd>{run.triggeredBy}</dd>
               </div>
+              {run.overlapReason && (
+                <div className={styles.detailItemFull}>
+                  <dt>{t('accountingExport.details.overlapReason')}</dt>
+                  <dd>{run.overlapReason}</dd>
+                </div>
+              )}
             </dl>
           </FormSection>
 
@@ -214,16 +236,22 @@ export function ExportRunDetailsDialog({
             <FormSection number="02" title={t('accountingExport.details.sectionApproval')} columns={1}>
               <dl className={styles.detailGrid}>
                 <div className={styles.detailItem}>
-                  <dt>{t('accountingExport.details.approvalStatus')}</dt>
+                  <dt>
+                    {isOverlap
+                      ? t('accountingExport.details.signOffStatus')
+                      : t('accountingExport.details.approvalStatus')}
+                  </dt>
                   <dd>
-                    <Badge tone={approvalStatusTone(run.approvalStatus)}>
-                      {t(`accountingExport.history.approval.${run.approvalStatus}`)}
-                    </Badge>
+                    <Badge tone={approvalStatusTone(run.approvalStatus)}>{t(statusKey)}</Badge>
                   </dd>
                 </div>
                 {run.approvedBy && (
                   <div className={styles.detailItem}>
-                    <dt>{t('accountingExport.details.approvedBy')}</dt>
+                    <dt>
+                      {isOverlap
+                        ? t('accountingExport.details.approvedBy')
+                        : t('accountingExport.details.reconciledBy')}
+                    </dt>
                     <dd>
                       {run.approvedBy}
                       {run.approvedAt ? ` · ${formatRunTimestamp(run.approvedAt, locale)}` : ''}
@@ -232,7 +260,7 @@ export function ExportRunDetailsDialog({
                 )}
                 {run.approvalNote && (
                   <div className={styles.detailItemFull}>
-                    <dt>{t('accountingExport.details.approvalNote')}</dt>
+                    <dt>{noteLabel}</dt>
                     <dd>{run.approvalNote}</dd>
                   </div>
                 )}
@@ -247,8 +275,8 @@ export function ExportRunDetailsDialog({
               {canSignOff && (
                 <FullWidth>
                   <TextField
-                    label={t('accountingExport.details.approvalNote')}
-                    placeholder={t('accountingExport.details.approvalNotePlaceholder')}
+                    label={noteLabel}
+                    placeholder={notePlaceholder}
                     value={approvalNote}
                     disabled={isBusy}
                     onChange={(e) => setApprovalNote(e.target.value)}

@@ -143,7 +143,6 @@
 }
 
 /* ---- Tables (Account mapping & Export history) ---- */
-
 .inactiveRow td {
   color: var(--tt-text-muted);
 }
@@ -157,6 +156,13 @@
 
 .tabularNum {
   font-variant-numeric: tabular-nums;
+}
+
+.statusStack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 /* ---- Export history filter & table pagination ---- */

@@ -89,6 +89,9 @@ function seedRuns(): ExportRun[] {
       status: 'SUCCESS',
       approvalStatus: 'PENDING',
       triggeredBy: 'Scheduled job',
+      overlapFlag: true,
+      overlapRefs: ['ACC-002'],
+      overlapReason: 'Included late November cost journals after initial batch.',
       fileName: 'timbertrack-ACC-003-2026-11.csv',
       mappingSnapshot: snapshot,
     },
@@ -135,6 +138,26 @@ function nextRef(runs: ExportRun[]): string {
   return `ACC-${String(max + 1).padStart(3, '0')}`;
 }
 
+function detectOverlapRefs(
+  runs: ExportRun[],
+  periodStart: string,
+  periodEnd: string,
+  scopes: ExportScopeKey[],
+): string[] {
+  if (!periodStart || !periodEnd || scopes.length === 0) return [];
+  const scopeSet = new Set(scopes);
+  return runs
+    .filter(
+      (r) =>
+        r.status === 'SUCCESS' &&
+        Boolean(r.periodStart && r.periodEnd) &&
+        r.periodStart <= periodEnd &&
+        r.periodEnd >= periodStart &&
+        r.scopes.some((s) => scopeSet.has(s)),
+    )
+    .map((r) => r.reference);
+}
+
 export async function mockGetWorkspace(): Promise<AccountingExportWorkspace> {
   await mockDelay(180);
   return {
@@ -171,6 +194,7 @@ export async function mockRunExport(
   actorName: string,
   actorId?: string,
   idempotencyKey?: string,
+  overlapReason?: string,
 ): Promise<ExportRun> {
   await mockDelay(360);
   const snapshot = toMappingSnapshot(readMock(MAPPINGS_KEY, seedMappings));
@@ -186,6 +210,9 @@ export async function mockRunExport(
   const recordCount = config.scopes.reduce((sum, scope) => sum + SCOPE_WEIGHT[scope], 0);
   const monthTag = config.periodStart.slice(0, 7) || 'batch';
   const ext = config.mode === 'API_SYNC' ? 'json' : 'csv';
+  const overlapRefs = detectOverlapRefs(runs, config.periodStart, config.periodEnd, config.scopes);
+  const hasOverlap = overlapRefs.length > 0;
+  const cleanedReason = overlapReason?.trim().slice(0, 200) || undefined;
 
   const run: ExportRun = {
     id: `run-${Date.now()}`,
@@ -202,6 +229,7 @@ export async function mockRunExport(
     triggeredBy: actorName,
     triggeredById: actorId,
     idempotencyKey,
+    ...(hasOverlap ? { overlapFlag: true, overlapRefs, overlapReason: cleanedReason } : {}),
     fileName: `timbertrack-${reference}-${monthTag}.${ext}`,
     mappingSnapshot: snapshot,
   };
@@ -234,6 +262,7 @@ export async function mockRetryRun(
   const recordCount = target.scopes.reduce((sum, scope) => sum + SCOPE_WEIGHT[scope], 0);
   const monthTag = target.periodStart.slice(0, 7) || 'batch';
   const ext = target.mode === 'API_SYNC' ? 'json' : 'csv';
+  const overlapRefs = detectOverlapRefs(runs, target.periodStart, target.periodEnd, target.scopes);
 
   const retryRun: ExportRun = {
     id: `run-${Date.now()}`,
@@ -250,6 +279,7 @@ export async function mockRetryRun(
     triggeredBy: actorName,
     triggeredById: actorId,
     idempotencyKey,
+    ...(overlapRefs.length > 0 ? { overlapFlag: true, overlapRefs } : {}),
     fileName: `timbertrack-${reference}-${monthTag}.${ext}`,
     mappingSnapshot: snapshot,
   };
@@ -272,7 +302,7 @@ export async function mockApproveRun(
     if (run.status !== 'SUCCESS' || run.approvalStatus !== 'PENDING') {
       throw new MockApiError('RUN_NOT_APPROVABLE', 409);
     }
-    if (actorId && run.triggeredById && run.triggeredById === actorId) {
+    if (run.overlapFlag && actorId && run.triggeredById && run.triggeredById === actorId) {
       throw new MockApiError('SELF_APPROVAL_FORBIDDEN', 403);
     }
     updated = {
