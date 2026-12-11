@@ -13,6 +13,8 @@ import type { AccountingConnectionConfig, ExportDownloadFormat } from '../types/
 import styles from './AccountingExportPage.module.css';
 import { buildConfigFingerprint, createIdempotencyKey, formatPeriodRange, type OverlapSummary } from './status';
 
+const OVERLAP_REASON_MAX = 200;
+
 export interface RunExportConfirmDialogProps {
   open: boolean;
   config: AccountingConnectionConfig | null;
@@ -32,8 +34,10 @@ export function RunExportConfirmDialog({
 }: RunExportConfirmDialogProps) {
   const t = useT();
   const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const submittingRef = useRef(false);
 
   const [wasOpen, setWasOpen] = useState(open);
+  const [frozenOverlap, setFrozenOverlap] = useState<OverlapSummary>(overlap);
   const [acknowledged, setAcknowledged] = useState(false);
   const [overlapReason, setOverlapReason] = useState('');
   const [downloadCsv, setDownloadCsv] = useState(false);
@@ -44,6 +48,7 @@ export function RunExportConfirmDialog({
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
+      setFrozenOverlap(overlap);
       setAcknowledged(false);
       setOverlapReason('');
       setDownloadCsv(false);
@@ -52,21 +57,28 @@ export function RunExportConfirmDialog({
     }
   }
 
-  const hasOverlap = overlap.runs.length > 0;
-  const overlapRefs = overlap.runs
+  const hasOverlap = frozenOverlap.runs.length > 0;
+  const visibleRefs = frozenOverlap.runs
     .slice(0, 3)
     .map((r) => r.reference)
     .join(', ');
-  const overlapScopes = overlap.scopes.map((s) => t(`accountingExport.scopes.${s}`)).join(', ');
+  const hiddenRefCount = Math.max(0, frozenOverlap.runs.length - 3);
+  const overlapRefs = hiddenRefCount > 0 ? `${visibleRefs} (+${hiddenRefCount})` : visibleRefs;
+  const overlapScopes = frozenOverlap.scopes.map((s) => t(`accountingExport.scopes.${s}`)).join(', ');
+  const overlapWarningKey =
+    frozenOverlap.runs.length === 1
+      ? 'accountingExport.runConfirm.overlapWarningOne'
+      : 'accountingExport.runConfirm.overlapWarningMany';
 
   function handleClose() {
-    if (busy) return;
+    if (busy || submittingRef.current) return;
     idempotencyKeyRef.current = null;
     onClose();
   }
 
   async function handleConfirm() {
-    if (!config || busy || (hasOverlap && !acknowledged)) return;
+    if (!config || busy || submittingRef.current || (hasOverlap && !acknowledged)) return;
+    submittingRef.current = true;
     setBusy(true);
     setFailed(false);
     const fingerprint = buildConfigFingerprint(config);
@@ -77,13 +89,15 @@ export function RunExportConfirmDialog({
       ...(downloadCsv ? (['csv'] as const) : []),
       ...(downloadJson ? (['json'] as const) : []),
     ];
+    const trimmedReason = hasOverlap ? overlapReason.trim() || undefined : undefined;
     try {
-      await onConfirm(idempotencyKeyRef.current.key, downloadFormats, hasOverlap ? overlapReason : undefined);
+      await onConfirm(idempotencyKeyRef.current.key, downloadFormats, trimmedReason);
       idempotencyKeyRef.current = null;
       onClose();
     } catch {
       setFailed(true);
     } finally {
+      submittingRef.current = false;
       setBusy(false);
     }
   }
@@ -115,7 +129,7 @@ export function RunExportConfirmDialog({
 
           {hasOverlap && (
             <Callout tone="warn" title={t('accountingExport.runConfirm.overlapTitle')}>
-              {t('accountingExport.runConfirm.overlapWarning', { refs: overlapRefs, scopes: overlapScopes })}
+              {t(overlapWarningKey, { refs: overlapRefs, scopes: overlapScopes })}
             </Callout>
           )}
 
@@ -165,7 +179,7 @@ export function RunExportConfirmDialog({
                 placeholder={t('accountingExport.runConfirm.overlapReasonPlaceholder')}
                 value={overlapReason}
                 disabled={busy}
-                onChange={(e) => setOverlapReason(e.target.value)}
+                onChange={(e) => setOverlapReason(e.target.value.slice(0, OVERLAP_REASON_MAX))}
               />
               <Checkbox
                 label={t('accountingExport.runConfirm.overlapAcknowledge')}
