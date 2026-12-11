@@ -2,6 +2,7 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useBreadcrumbExtra } from '@/shared/components/layout/Breadcrumbs';
 import {
   getZoneStockItems,
   getZoneSubBays,
@@ -75,6 +76,8 @@ function getStatusTone(status: StockItem['status']): BadgeTone {
 }
 
 export function StorageLocationsPage() {
+  // Adds this page to the shell's breadcrumb line (Home / Reports / Inventory ageing / Storage locations).
+  useBreadcrumbExtra([{ label: 'Reports' }, { label: 'Inventory ageing' }, { label: 'Storage locations' }]);
   const [selectedZoneId, setSelectedZoneId] = useState<string>('yard-a');
   const [highlightedBracket, setHighlightedBracket] = useState<AgeBucketId | null>(null);
   const [selectedSubBay, setSelectedSubBay] = useState<string>('ALL');
@@ -242,15 +245,6 @@ export function StorageLocationsPage() {
 
   return (
     <div className={styles.container}>
-      {/* Breadcrumb */}
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/reports">Reports</Link>
-        <span>/</span>
-        <Link href="/reports/inventory-ageing">Inventory & Ageing</Link>
-        <span>/</span>
-        <span className={styles.breadcrumbCurrent}>Storage locations</span>
-      </nav>
-
       {/* Header */}
       <div className={styles.headerRow}>
         <div className={styles.titleArea}>

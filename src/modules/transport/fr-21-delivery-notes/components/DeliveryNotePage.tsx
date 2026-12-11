@@ -34,10 +34,9 @@ export function DeliveryNotePage() {
       <div className={styles.noPrint}>
         <PageHeader
           breadcrumb={[
-            { label: t('dashboard.home'), href: '/dashboard' },
             { label: t('fr21.breadcrumb.transport') },
-            { label: note?.tripCode ?? noteNo, href: '/transport/trips' },
-            { label: t('fr21.breadcrumb.deliveryNotes') },
+            { label: t('fr21.breadcrumb.deliveryNotes'), href: '/transport/delivery-notes' },
+            { label: noteNo },
           ]}
           title={t('fr21.preview.title', { no: noteNo })}
           actions={

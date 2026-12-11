@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useRef, useState } from 'react';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 
@@ -14,7 +15,6 @@ import { InspectionTable } from './InspectionTable';
 import { InspectionToast, type ToastMessage } from './InspectionToast';
 import { NewInspectionModal } from './NewInspectionModal';
 
-import styles from '../styles/quality-grading.module.css';
 
 /**
  * FR-28 Quality grading & inspection – the page. Frontend only: all data is mock data held in
@@ -34,28 +34,16 @@ export function QualityGradingDashboard() {
   const { wizard } = inspections;
 
   return (
-    <section className={styles.page} aria-labelledby="qi-title">
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-        <ol>
-          <li>
-            <Link href="/dashboard">Home</Link>
-          </li>
-          <li>Production</li>
-          <li aria-current="page">Quality Inspection</li>
-        </ol>
-      </nav>
-
-      <header className={styles.head}>
-        <div>
-          <h1 id="qi-title" className={styles.title}>
-            Quality Inspection
-          </h1>
-          <p className={styles.subtitle}>Inspect, grade and manage timber quality records.</p>
-        </div>
-        <Button leftIcon={<Icon name="plus" />} onClick={inspections.openNewInspection} disabled={inspections.loading}>
-          New Inspection
-        </Button>
-      </header>
+    <PageBody>
+      <PageHeader
+        title="Quality Inspection"
+        description="Inspect, grade and manage timber quality records."
+        actions={
+          <Button leftIcon={<Icon name="plus" />} onClick={inspections.openNewInspection} disabled={inspections.loading}>
+            New Inspection
+          </Button>
+        }
+      />
 
       <InspectionStats stats={inspections.stats} loading={inspections.loading} />
 
@@ -99,6 +87,6 @@ export function QualityGradingDashboard() {
       )}
 
       <InspectionToast toast={toast} onDismiss={dismissToast} />
-    </section>
+    </PageBody>
   );
 }

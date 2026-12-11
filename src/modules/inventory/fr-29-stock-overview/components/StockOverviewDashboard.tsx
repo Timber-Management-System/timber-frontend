@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-
+import { PageBody } from '@/shared/components/layout/PageBody';
+import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
 
 import { useStockOverview } from '../hooks/useStockOverview';
@@ -23,36 +23,16 @@ export function StockOverviewDashboard() {
   const s = useStockOverview();
 
   return (
-    <section className={styles.page} aria-labelledby="stock-overview-title">
-      {/* <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-        <Link href="/dashboard">Home</Link>
-        <span aria-hidden="true"> / </span>
-        <span aria-current="page">Inventory</span>
-      </nav> */}
-
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-        <ol>
-          <li>
-            <Link href="/dashboard">Home</Link>
-          </li>
-          <li>Inventory</li>
-          <li aria-current="page">Stock overview</li>
-        </ol>
-      </nav>
-
-      <header className={styles.head}>
-        <div>
-          <h1 id="stock-overview-title" className={styles.title}>
-            Inventory Management
-          </h1>
-          <p className={styles.subtitle}>
-            Monitor timber stock, availability and inventory movements.{' '}
-          </p>
-        </div>
-        <Button variant="secondary" leftIcon={<StockIcon name="download" />} onClick={s.exportCsv}>
-          Export
-        </Button>
-      </header>
+    <PageBody>
+      <PageHeader
+        title="Inventory Management"
+        description="Monitor timber stock, availability and inventory movements."
+        actions={
+          <Button variant="secondary" leftIcon={<StockIcon name="download" />} onClick={s.exportCsv}>
+            Export
+          </Button>
+        }
+      />
 
       <StockSummaryStats stats={s.stats} />
 
@@ -125,6 +105,6 @@ export function StockOverviewDashboard() {
       )}
 
       <StockToast toast={s.toast} onDismiss={s.dismissToast} />
-    </section>
+    </PageBody>
   );
 }

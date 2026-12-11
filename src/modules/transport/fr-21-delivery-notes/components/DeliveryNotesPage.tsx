@@ -24,7 +24,6 @@ export function DeliveryNotesPage() {
     <div className={styles.page}>
       <PageHeader
         breadcrumb={[
-          { label: t('dashboard.home'), href: '/dashboard' },
           { label: t('fr21.breadcrumb.transport') },
           { label: t('fr21.breadcrumb.deliveryNotes') },
         ]}

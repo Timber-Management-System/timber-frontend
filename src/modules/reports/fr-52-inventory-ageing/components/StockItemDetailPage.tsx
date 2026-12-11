@@ -1,5 +1,6 @@
 'use client';
 
+import { useBreadcrumbExtra } from '@/shared/components/layout/Breadcrumbs';
 import Link from 'next/link';
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
@@ -13,6 +14,8 @@ interface StockItemDetailPageProps {
 
 export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
   const item = getStockItemById(itemId);
+  // Adds the item to the shell's breadcrumb line (Home / Reports / Inventory ageing / item).
+  useBreadcrumbExtra([{ label: 'Reports' }, { label: 'Inventory ageing' }, { label: item?.itemCode ?? itemId }]);
 
   if (!item) {
     return (
@@ -73,19 +76,8 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
 
   return (
     <div className={styles.pageContainer}>
-      {/* Top Breadcrumb & Timestamp */}
+      {/* Timestamp (the app shell draws the breadcrumb line: Home / Reports / Inventory ageing / item) */}
       <div className={styles.topBar}>
-        <div className={styles.breadcrumb}>
-          <Link href="/reports" className={styles.crumbLink}>
-            Reports
-          </Link>
-          <span className={styles.crumbSep}>/</span>
-          <Link href="/reports/inventory-ageing" className={styles.crumbLink}>
-            Inventory &amp; Ageing
-          </Link>
-          <span className={styles.crumbSep}>/</span>
-          <span className={styles.crumbActive}>{item.itemCode}</span>
-        </div>
         <div className={styles.timestampBadge}>
           Updated 13 Nov 2026, 10:32
         </div>

@@ -141,7 +141,6 @@ export function TripCreatePage() {
     <div className={styles.page}>
       <PageHeader
         breadcrumb={[
-          { label: t('dashboard.home'), href: '/dashboard' },
           { label: t('fr20.breadcrumb.transport') },
           { label: t('fr20.breadcrumb.trips'), href: '/transport/trips' },
           { label: t('fr20.breadcrumb.new') },
