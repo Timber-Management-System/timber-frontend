@@ -25,6 +25,8 @@ export const SESSION_TIMEOUT_MINUTES = Number(process.env.NEXT_PUBLIC_SESSION_TI
 export const PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password', '/mfa', '/contact', '/api/health'];
 
 export function isPublicPath(pathname: string): boolean {
+  // "/" is the public website's home page (WR-10); signed-in users are sent on to their dashboard.
+  if (pathname === '/') return true;
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 

@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/shared/components/layout/PagePlaceholder';
+import { ContactPage } from '@/site';
 
 export default function Page() {
-  return <PagePlaceholder title="Contact us" requirement="WR-10" codeFolder="src/site" />;
+  return <ContactPage />;
 }
