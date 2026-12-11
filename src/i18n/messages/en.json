@@ -6526,5 +6526,134 @@
       "PROTECTED": "Protected",
       "DISPATCHED": "Dispatched"
     }
+  },
+  "site": {
+    "homeAria": "TimberTrack home",
+    "navAria": "Website",
+    "signIn": "Sign in",
+    "backToSite": "Back to website",
+    "nav": {
+      "features": "Features",
+      "flow": "How it works",
+      "contact": "Contact"
+    },
+    "hero": {
+      "eyebrow": "Timber management system",
+      "title": "Every log traced, from the tree to the sale.",
+      "lead": "TimberTrack keeps permits, felling, transport, the sawmill, stock and sales in one place, so every piece of timber can be followed back to the permit it was cut under.",
+      "signIn": "Sign in to TimberTrack",
+      "how": "See how it works"
+    },
+    "trace": {
+      "title": "Trace a log",
+      "permit": "Felling permit",
+      "tree": "Approved tree",
+      "log": "Tagged log",
+      "trip": "Delivered to the sawmill",
+      "order": "Sold to a customer",
+      "note": "Demo data. Scan a log tag in the app to see its real history."
+    },
+    "features": {
+      "kicker": "What it covers",
+      "title": "One system for the whole timber chain",
+      "permits": {
+        "title": "Licences & permits",
+        "text": "Felling permits with volume quotas that stop felling once the quota is used."
+      },
+      "felling": {
+        "title": "Felling & log tags",
+        "text": "Record felled trees in the field, even offline, and print QR tags for every log."
+      },
+      "transport": {
+        "title": "Transport",
+        "text": "Trips, delivery notes and a check that what arrived matches what was loaded."
+      },
+      "sawmill": {
+        "title": "Sawmill",
+        "text": "Log receipts, processing orders, yield, machine time and quality grading."
+      },
+      "inventory": {
+        "title": "Inventory",
+        "text": "Stock by location, stock takes, valuation and full traceability."
+      },
+      "sales": {
+        "title": "Sales & finance",
+        "text": "Quotations, orders, invoices, credit control and a portal for customers."
+      }
+    },
+    "flow": {
+      "kicker": "How it works",
+      "title": "From the forest to the customer, step by step",
+      "felling": {
+        "title": "Tree felling",
+        "text": "Only approved trees on a valid permit can be felled."
+      },
+      "transport": {
+        "title": "Transport",
+        "text": "Logs travel on trips with a delivery note."
+      },
+      "sawmill": {
+        "title": "Sawmill",
+        "text": "Logs are received, cut and graded."
+      },
+      "product": {
+        "title": "Product",
+        "text": "Timber goes into stock with its origin attached."
+      },
+      "sales": {
+        "title": "Sales",
+        "text": "Orders, dispatch and invoices close the loop."
+      }
+    },
+    "points": {
+      "title": "Built for the field and the office",
+      "offline": {
+        "title": "Works offline",
+        "text": "Field teams keep recording without a signal; data syncs later."
+      },
+      "languages": {
+        "title": "English, Sinhala and Tamil",
+        "text": "Everyone works in the language they prefer."
+      },
+      "roles": {
+        "title": "Role-based access",
+        "text": "Each role sees and changes only what it is allowed to."
+      },
+      "audit": {
+        "title": "Full audit trail",
+        "text": "Every change is recorded; nothing is silently deleted."
+      }
+    },
+    "cta": {
+      "title": "Ready to get to work?",
+      "text": "Staff sign in with their company account. Customers use the same sign-in to reach the customer portal.",
+      "contact": "Contact us"
+    },
+    "contact": {
+      "title": "Get in touch",
+      "lead": "Questions about TimberTrack, access for your team or a demo? Send us a message.",
+      "staffTitle": "Staff",
+      "staffText": "Already have an account?",
+      "customerTitle": "Customers",
+      "customerText": "Sign in to the customer portal to see your orders, deliveries and invoices.",
+      "name": "Your name",
+      "email": "Email",
+      "company": "Company (optional)",
+      "message": "Message",
+      "send": "Send message",
+      "sentTitle": "Message received",
+      "sentText": "Thank you. This is a demo website, so your message was not sent anywhere.",
+      "demoNote": "Demo website: messages are not sent or stored.",
+      "errors": {
+        "name": "Enter your name.",
+        "email": "Enter a valid email address.",
+        "message": "Write at least 10 characters."
+      }
+    },
+    "footer": {
+      "tagline": "Timber management system",
+      "navAria": "Website links",
+      "demo": "Demo website for the TimberTrack project."
+    }
   }
 }
