@@ -4009,7 +4009,14 @@
       "approvedMsg": "Overlapping export {ref} signed off.",
       "downloadCsv": "Download CSV",
       "downloadJson": "Download JSON",
-      "actionError": "Action could not be completed. Try again."
+      "actionError": "Action could not be completed. Try again.",
+      "overlapNoticeBodyNoRefs": "This batch overlaps a previously exported period and scope. Post-export sign-off is required to confirm no duplicate ledger postings.",
+      "overlapSignedOffTitle": "Overlapping export (signed off)",
+      "overlapSignedOffBody": "This batch overlapped previously exported batch(es): {refs}, and has been reviewed and signed off.",
+      "overlapSignedOffBodyNoRefs": "This overlapping export batch has been reviewed and signed off.",
+      "confirmSignOffPrompt": "Sign off this overlapping export batch? This action is recorded permanently in the audit log.",
+      "confirmReconcilePrompt": "Confirm this export batch as reconciled? This action is recorded permanently in the audit log.",
+      "confirmAction": "Confirm"
     },
     "validation": {
       "required": "This field is required.",
