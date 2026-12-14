@@ -3975,6 +3975,7 @@
       "startedMsg": "Export {ref} completed ({count} records).",
       "downloadAfterLabel": "Download a copy after export (optional)",
       "downloadCsv": "CSV",
+      "overlapReasonCount": "{count} / {max} characters",
       "downloadJson": "JSON"
     },
     "details": {
@@ -4020,6 +4021,11 @@
       "overlapSignedOffBodyNoRefs": "This overlapping export batch has been reviewed and signed off.",
       "confirmSignOffPrompt": "Sign off this overlapping export batch? This action is recorded permanently in the audit log.",
       "confirmReconcilePrompt": "Confirm this export batch as reconciled? This action is recorded permanently in the audit log.",
+      "overlapNoticeBodyOne": "This batch overlaps previously exported batch {refs}. Post-export sign-off is required to confirm no duplicate ledger postings.",
+      "overlapNoticeBodyMany": "This batch overlaps previously exported batches {refs}. Post-export sign-off is required to confirm no duplicate ledger postings.",
+      "overlapSignedOffBodyOne": "This batch overlapped previously exported batch {refs}, and has been reviewed and signed off.",
+      "overlapSignedOffBodyMany": "This batch overlapped previously exported batches {refs}, and has been reviewed and signed off.",
+      "confirmRetryPrompt": "Retry this failed export? A new export batch will be created using the current active account mappings.",
       "confirmAction": "Confirm"
     },
     "validation": {

@@ -177,6 +177,11 @@ export function RunExportConfirmDialog({
               <TextField
                 label={t('accountingExport.runConfirm.overlapReasonLabel')}
                 placeholder={t('accountingExport.runConfirm.overlapReasonPlaceholder')}
+                hint={t('accountingExport.runConfirm.overlapReasonCount', {
+                  count: overlapReason.length,
+                  max: OVERLAP_REASON_MAX,
+                })}
+                maxLength={OVERLAP_REASON_MAX}
                 value={overlapReason}
                 disabled={busy}
                 onChange={(e) => setOverlapReason(e.target.value.slice(0, OVERLAP_REASON_MAX))}

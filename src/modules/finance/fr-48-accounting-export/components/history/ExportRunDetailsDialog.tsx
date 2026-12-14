@@ -22,6 +22,8 @@ import {
   runStatusTone,
 } from '../status';
 
+type PendingConfirmAction = 'approve' | 'retry' | null;
+
 export interface ExportRunDetailsDialogProps {
   run: ExportRun | null;
   currentUserId?: string;
@@ -53,7 +55,7 @@ export function ExportRunDetailsDialog({
 
   const [lastKey, setLastKey] = useState(key);
   const [approvalNote, setApprovalNote] = useState('');
-  const [confirmingApprove, setConfirmingApprove] = useState(false);
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmAction>(null);
   const [failed, setFailed] = useState(false);
   const [downloadingFormat, setDownloadingFormat] = useState<ExportDownloadFormat | null>(null);
   const [downloadFailed, setDownloadFailed] = useState(false);
@@ -61,7 +63,7 @@ export function ExportRunDetailsDialog({
   if (key !== lastKey) {
     setLastKey(key);
     setApprovalNote('');
-    setConfirmingApprove(false);
+    setPendingConfirm(null);
     setFailed(false);
     setDownloadFailed(false);
   }
@@ -69,7 +71,8 @@ export function ExportRunDetailsDialog({
   const isOverlap = Boolean(run?.overlapFlag);
   const isSignedOff = run?.approvalStatus === 'APPROVED';
   const showOverlapNotice = Boolean(run && run.status === 'SUCCESS' && isOverlap);
-  const overlapRefsText = run?.overlapRefs?.length ? run.overlapRefs.join(', ') : null;
+  const overlapRefCount = run?.overlapRefs?.length ?? 0;
+  const overlapRefsText = overlapRefCount > 0 ? run!.overlapRefs!.join(', ') : null;
   const { canSignOff, selfApprovalBlocked } = evaluateRunApproval(run, canApprove, currentUserId);
   const showRetryAction = Boolean(run && run.status === 'FAILED' && canRetry);
   const isBusy = busy || downloadingFormat !== null;
@@ -96,6 +99,7 @@ export function ExportRunDetailsDialog({
     try {
       await onRetry(run.id, retryKeyRef.current.key);
       retryKeyRef.current = null;
+      setPendingConfirm(null);
     } catch {
       setFailed(true);
     }
@@ -106,7 +110,7 @@ export function ExportRunDetailsDialog({
     setFailed(false);
     try {
       await onApprove(run.id, approvalNote);
-      setConfirmingApprove(false);
+      setPendingConfirm(null);
     } catch {
       setFailed(true);
     }
@@ -130,15 +134,26 @@ export function ExportRunDetailsDialog({
   const overlapTitle = t(
     isSignedOff ? 'accountingExport.details.overlapSignedOffTitle' : 'accountingExport.details.overlapNoticeTitle',
   );
-  const overlapBody = overlapRefsText
-    ? t(isSignedOff ? 'accountingExport.details.overlapSignedOffBody' : 'accountingExport.details.overlapNoticeBody', {
-        refs: overlapRefsText,
-      })
-    : t(
-        isSignedOff
-          ? 'accountingExport.details.overlapSignedOffBodyNoRefs'
-          : 'accountingExport.details.overlapNoticeBodyNoRefs',
-      );
+  const overlapBodyKey = overlapRefsText
+    ? isSignedOff
+      ? overlapRefCount === 1
+        ? 'accountingExport.details.overlapSignedOffBodyOne'
+        : 'accountingExport.details.overlapSignedOffBodyMany'
+      : overlapRefCount === 1
+        ? 'accountingExport.details.overlapNoticeBodyOne'
+        : 'accountingExport.details.overlapNoticeBodyMany'
+    : isSignedOff
+      ? 'accountingExport.details.overlapSignedOffBodyNoRefs'
+      : 'accountingExport.details.overlapNoticeBodyNoRefs';
+  const overlapBody = overlapRefsText ? t(overlapBodyKey, { refs: overlapRefsText }) : t(overlapBodyKey);
+  const confirmPrompt =
+    pendingConfirm === 'retry'
+      ? t('accountingExport.details.confirmRetryPrompt')
+      : isOverlap
+        ? t('accountingExport.details.confirmSignOffPrompt')
+        : t('accountingExport.details.confirmReconcilePrompt');
+  const showConfirmBar =
+    (pendingConfirm === 'retry' && showRetryAction) || (pendingConfirm === 'approve' && canSignOff);
 
   return (
     <Dialog
@@ -180,21 +195,20 @@ export function ExportRunDetailsDialog({
                 </Button>
               </>
             )}
-            {showRetryAction && (
+            {showRetryAction && pendingConfirm !== 'retry' && (
               <Button
                 leftIcon={<Icon name="refresh" size={16} />}
-                loading={busy}
                 disabled={isBusy}
-                onClick={handleRetry}
+                onClick={() => setPendingConfirm('retry')}
               >
                 {t('accountingExport.details.retry')}
               </Button>
             )}
-            {canSignOff && !confirmingApprove && (
+            {canSignOff && pendingConfirm !== 'approve' && (
               <Button
                 leftIcon={<Icon name="check" size={16} />}
                 disabled={isBusy}
-                onClick={() => setConfirmingApprove(true)}
+                onClick={() => setPendingConfirm('approve')}
               >
                 {isOverlap ? t('accountingExport.details.approve') : t('accountingExport.details.reconcile')}
               </Button>
@@ -320,32 +334,26 @@ export function ExportRunDetailsDialog({
                   />
                 </FullWidth>
               )}
-
-              {canSignOff && confirmingApprove && (
-                <FullWidth>
-                  <div className={styles.dirtyBar} role="alert">
-                    <span className={styles.dirtyText}>
-                      {isOverlap
-                        ? t('accountingExport.details.confirmSignOffPrompt')
-                        : t('accountingExport.details.confirmReconcilePrompt')}
-                    </span>
-                    <div className={styles.dirtyActions}>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={isBusy}
-                        onClick={() => setConfirmingApprove(false)}
-                      >
-                        {t('accountingExport.mapping.cancel')}
-                      </Button>
-                      <Button size="sm" loading={busy} disabled={downloadingFormat !== null} onClick={handleApprove}>
-                        {t('accountingExport.details.confirmAction')}
-                      </Button>
-                    </div>
-                  </div>
-                </FullWidth>
-              )}
             </FormSection>
+          )}
+
+          {showConfirmBar && (
+            <div className={styles.dirtyBar} role="alert">
+              <span className={styles.dirtyText}>{confirmPrompt}</span>
+              <div className={styles.dirtyActions}>
+                <Button variant="secondary" size="sm" disabled={isBusy} onClick={() => setPendingConfirm(null)}>
+                  {t('accountingExport.mapping.cancel')}
+                </Button>
+                <Button
+                  size="sm"
+                  loading={busy}
+                  disabled={downloadingFormat !== null}
+                  onClick={pendingConfirm === 'retry' ? handleRetry : handleApprove}
+                >
+                  {t('accountingExport.details.confirmAction')}
+                </Button>
+              </div>
+            </div>
           )}
         </div>
       )}

@@ -87,7 +87,7 @@ export function AccountMappingCard({
             <th scope="col">{t('accountingExport.mapping.colSystemItem')}</th>
             <th scope="col">{t('accountingExport.mapping.colAccountCode')}</th>
             <th scope="col">{t('accountingExport.mapping.colAccountName')}</th>
-            {hasInactive && <th scope="col">{t('accountingExport.mapping.colStatus')}</th>}
+            <th scope="col">{t('accountingExport.mapping.colStatus')}</th>
             {canEdit && (
               <th scope="col" className={tableStyles.actions}>
                 {t('accountingExport.mapping.colActions')}
@@ -116,15 +116,13 @@ export function AccountMappingCard({
                 </td>
                 <td className={tableStyles.mono}>{mapping.accountCode}</td>
                 <td>{mapping.accountName}</td>
-                {hasInactive && (
-                  <td>
-                    <Badge tone={mappingStatusTone(mapping.active)}>
-                      {mapping.active ? t('accountingExport.mapping.active') : t('accountingExport.mapping.inactive')}
-                    </Badge>
-                  </td>
-                )}
+                <td>
+                  <Badge tone={mappingStatusTone(mapping.active)}>
+                    {mapping.active ? t('accountingExport.mapping.active') : t('accountingExport.mapping.inactive')}
+                  </Badge>
+                </td>
                 {canEdit && (
-                  <td className={tableStyles.actions}>
+                  <td className={`${tableStyles.actions} ${styles.mappingActionsCell}`}>
                     <RowMenu
                       label={t('accountingExport.mapping.moreActions', { item: mapping.systemItem })}
                       items={buildMenuItems(mapping)}
