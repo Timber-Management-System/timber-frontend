@@ -51,12 +51,6 @@
   grid-area: history;
 }
 
-/* Overrides shared Card .flush overflow:hidden so RowMenu on the last row is never clipped. */
-.mainColumn .mappingCard,
-.mappingArea .mappingCard {
-  overflow: visible;
-}
-
 .calloutInline {
   display: flex;
   align-items: center;
@@ -325,10 +319,9 @@
 
 @media (max-width: 480px) {
   .page {
-    padding: 12px 14px 28px;
     gap: 14px;
   }
-
+  
   .dirtyBar,
   .discardBar {
     flex-direction: column;
