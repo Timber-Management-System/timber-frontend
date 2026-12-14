@@ -14,11 +14,12 @@ export function proxy(request: NextRequest) {
   if (!signedIn && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    url.search = pathname === '/' ? '' : `?next=${encodeURIComponent(pathname + search)}`;
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(url);
   }
 
-  if (signedIn && pathname === '/login') {
+  // Signed in: the login page and the website's home page both lead to the dashboard (WR-02).
+  if (signedIn && (pathname === '/login' || pathname === '/')) {
     const url = request.nextUrl.clone();
     url.pathname = '/dashboard';
     url.search = '';

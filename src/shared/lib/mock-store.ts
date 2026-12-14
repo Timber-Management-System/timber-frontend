@@ -16,6 +16,17 @@ function isBrowser() {
   return typeof window !== 'undefined';
 }
 
+/** Read a stored value without seeding it: null when nothing (or nothing readable) is stored. */
+export function peekMock<T>(key: string): T | null {
+  if (!isBrowser()) return null;
+  try {
+    const raw = window.localStorage.getItem(PREFIX + key);
+    return raw ? (JSON.parse(raw) as T | null) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Read a stored collection, or seed it the first time. */
 export function readMock<T>(key: string, seed: () => T): T {
   if (!isBrowser()) return seed();
