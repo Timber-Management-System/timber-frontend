@@ -2559,7 +2559,8 @@
     "status": {
       "ACTIVE": "Active",
       "QUOTA_USED": "Quota used",
-      "SURVEY_PENDING": "Survey pending"
+      "SURVEY_PENDING": "Survey pending",
+      "CLOSED": "Closed"
     },
     "step": {
       "details": "Site details",
@@ -2602,7 +2603,13 @@
     "errors": {
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
-      "longitude": "Longitude must be between -180 and 180."
+      "longitude": "Longitude must be between -180 and 180.",
+      "districtMismatch": "This site's other lots are in another district.",
+      "permitNotLinkable": "This permit can't take new lots (it must be draft, pending or active).",
+      "permitOtherSite": "This permit covers another site.",
+      "permitLinked": "This lot is on a felling permit. Change the permit's lots on the permit.",
+      "notEditable": "This lot can't be changed: it is closed, or it has trees or a permit and can't move to another site.",
+      "versionConflict": "Someone else saved this lot first. Close the form, reload and try again."
     },
     "intro": "Every site and lot the company may fell in, with its felling permit (FR-05) and location. Select a lot for details or directions.",
     "tilesLabel": "Sites and lots by status",
