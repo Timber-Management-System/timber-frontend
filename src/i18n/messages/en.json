@@ -5320,7 +5320,9 @@
     "error": {
       "duplicate": "This species is already on the list.",
       "notFound": "This species was not found.",
-      "reason": "Write a reason of at least {min} characters."
+      "reason": "Write a reason of at least {min} characters.",
+      "unknownSpecies": "This species is not in the species master data. Add it there first.",
+      "versionConflict": "Someone else changed this species first. Close the form, reload and try again."
     }
   },
   "replanting": {

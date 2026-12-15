@@ -31,6 +31,10 @@ export interface ProtectedSpecies {
   updatedAt: string;
   updatedBy: string;
   history: SpeciesEvent[];
+  /** Set by the backend: the master data species code. */
+  code?: string;
+  /** Set by the backend (optimistic lock). */
+  version?: number;
 }
 
 /** What the add / edit form saves. */
