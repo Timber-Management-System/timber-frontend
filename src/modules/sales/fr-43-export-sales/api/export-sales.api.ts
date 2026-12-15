@@ -37,7 +37,7 @@ import {
   seedExportSales,
 } from './export-sales.mock';
 
-const ENDPOINT = '/sales/fr43_export_sales'; // TODO: confirm exact path in docs/api/
+const ENDPOINT = '/sales/export-sales'; // SDD 10.10
 
 /** `draft: true` = "Save as draft" (not submitted for document clearance yet). */
 export interface SaveOptions {
