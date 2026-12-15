@@ -38,6 +38,12 @@ export interface ReplantingRecord {
   createdBy: string;
   createdAt: string;
   history: ReplantingEvent[];
+  /** Why it was cancelled (CANCELLED only). */
+  cancelReason?: string;
+  /** Alive at the last check as a % of planted, worked out by the backend. */
+  survivalPct?: number | null;
+  /** Optimistic-lock version from the backend; sent back on update. */
+  version?: number;
 }
 
 /** What the form sends; the rest is set by the system. */
