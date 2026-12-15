@@ -4,15 +4,28 @@
   gap: 20px;
 }
 
-/* ---- Urgency board: one section per band, most urgent first ---- */
+/* ---- Page header actions ---- */
+.refreshAction {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  align-self: stretch;
+  flex: 1 1 100%;
+  width: 100%;
+  margin-left: auto;
+}
+
+/* ---- Urgency board ---- */
 .group {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
+
 .group + .group {
   margin-top: 24px;
 }
+
 .groupTitle {
   display: flex;
   align-items: center;
@@ -23,6 +36,7 @@
   font-weight: 700;
   color: var(--tt-text-primary);
 }
+
 .groupCount {
   min-width: 24px;
   padding: 0 8px;
@@ -42,12 +56,14 @@
   padding: 0;
   list-style: none;
 }
+
 @media (max-width: 640px) {
   .cards {
     grid-template-columns: 1fr;
   }
 }
 
+/* ---- Document cards ---- */
 .card {
   display: flex;
   flex-direction: column;
@@ -60,12 +76,15 @@
   background: var(--tt-surface-card);
   box-shadow: var(--shadow-card);
 }
+
 .card_crit {
   border-left-color: var(--crit-solid);
 }
+
 .card_warn {
   border-left-color: var(--warn-solid);
 }
+
 .card_neutral {
   border-left-color: var(--tt-border-strong);
 }
@@ -76,9 +95,11 @@
   align-items: flex-start;
   gap: 8px 12px;
 }
+
 .cardHead > :last-child {
   margin-left: auto;
 }
+
 .kindIcon {
   display: inline-grid;
   place-items: center;
@@ -87,41 +108,51 @@
   height: 40px;
   border-radius: var(--radius-control);
 }
+
 .tone_crit {
   color: var(--crit-fg);
 }
+
 .tone_warn {
   color: var(--warn-fg);
 }
+
 .tone_neutral {
   color: var(--tt-text-secondary);
 }
+
 .kindIcon.tone_crit {
   background: var(--crit-bg);
 }
+
 .kindIcon.tone_warn {
   background: var(--warn-bg);
 }
+
 .kindIcon.tone_neutral {
   background: var(--tt-surface-muted);
 }
+
 .cardTitle {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
   gap: 2px;
 }
+
 .cardTitle .mono {
   white-space: nowrap;
   font-size: 15px;
   font-weight: 700;
   color: var(--tt-text-primary);
 }
+
 .holder {
   margin: 0;
   color: var(--tt-text-secondary);
   overflow-wrap: anywhere;
 }
+
 .cardFoot {
   display: flex;
   flex-direction: column;
@@ -131,6 +162,7 @@
   padding-top: 12px;
   border-top: 1px solid var(--tt-divider);
 }
+
 .cardActions {
   display: flex;
   flex-wrap: wrap;
@@ -138,13 +170,38 @@
   gap: 6px;
   width: 100%;
 }
+
 .cardActions > a:last-child {
   margin-left: auto;
 }
+
 .error {
   margin: 0;
   color: var(--crit-fg);
   font-size: 13px;
+}
+
+/* ---- Export CSV placement ---- */
+
+/* Desktop: Export CSV stays in the FilterBar actions */
+.desktopExport {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Mobile-only export buttons: hidden on desktop */
+.mobileExportSide,
+.mobileExportInline {
+  display: none;
+}
+
+/* Desktop: wrappers don't affect the layout */
+.boardFilterRow {
+  display: block;
+}
+
+.alertFilterRow {
+  display: contents;
 }
 
 /* ---- Shared bits ---- */
@@ -152,20 +209,24 @@
   font-family: var(--font-mono);
   font-size: 13px;
 }
+
 .sub {
   display: block;
   font-size: 12.5px;
   color: var(--tt-text-muted);
 }
+
 .docCell {
   display: inline-flex;
   align-items: flex-start;
   gap: 8px;
 }
+
 .docCell > svg {
   margin-top: 2px;
   color: var(--tt-text-muted);
 }
+
 .ruleNote {
   display: flex;
   align-items: flex-start;
@@ -174,7 +235,96 @@
   color: var(--tt-text-muted);
   font-size: 13px;
 }
+
 .ruleNote > svg {
   flex: none;
   margin-top: 2px;
+}
+
+/* ---- Mobile adjustments ---- */
+@media (max-width: 640px) {
+  /* Refresh button on the right */
+  .refreshAction {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    align-self: stretch;
+    flex: 1 1 100%;
+    width: 100%;
+    margin-left: auto;
+  }
+
+  /* Hide the Export CSV that lives in the FilterBar actions */
+  .desktopExport {
+    display: none;
+  }
+
+  /* BOARD: filter section on the left, Export CSV on the right, same row */
+  .boardFilterRow {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .boardFilterRow > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .mobileExportSide {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .mobileExportSide > button {
+    white-space: nowrap;
+  }
+
+  /* HISTORY: Alert dropdown on the left, Export CSV on the right, same row */
+  .alertFilterRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10px;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .alertFilterRow > :first-child {
+    min-width: 0;
+  }
+
+  .mobileExportInline {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    justify-self: end;
+    min-width: 0;
+  }
+
+  .mobileExportInline > button {
+    white-space: nowrap;
+  }
+
+  /* Smaller dropdown text */
+  .stack :global(select) {
+    font-size: 13px;
+  }
+
+  .stack :global(select option) {
+    font-size: 13px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .cardActions {
+    gap: 8px;
+  }
 }
