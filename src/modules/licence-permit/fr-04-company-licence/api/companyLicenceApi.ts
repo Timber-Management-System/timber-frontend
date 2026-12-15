@@ -142,7 +142,7 @@ function assertUnique(rows: Stored[], licenceNumber: string, exceptId?: string) 
 // ── API ─────────────────────────────────────────────────────────────────────────────────────────
 
 export async function getCompanyLicences(): Promise<CompanyLicence[]> {
-  if (!USE_MOCK_API) return (await api.get<Stored[]>(ENDPOINT.list)).map(withStatus);
+  if (!USE_MOCK_API) return (await api.list<Stored>(ENDPOINT.list)).map(withStatus);
   await mockDelay();
   return load().map(withStatus);
 }
