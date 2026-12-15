@@ -7,7 +7,7 @@
  * browser Back button closes them.
  */
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -32,9 +32,9 @@ import { formatDate } from '@/shared/lib/format';
 import { directionsUrl, hasLocation } from '@/web-requirements/wr-06-map-view';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { changeWorkOrderStatus, FELLING_TEAMS } from '../api/work-orders.api';
+import { changeWorkOrderStatus, listTeams, workOrderActionError } from '../api/work-orders.api';
 import { useWorkOrders } from '../hooks/useWorkOrders';
-import type { FellingWorkOrder, WorkOrderStatus } from '../types/work-orders.types';
+import type { FellingTeam, FellingWorkOrder, WorkOrderStatus } from '../types/work-orders.types';
 
 import { isOpen, STATUS_ICON, STATUS_TONE, WORK_ORDER_STATUSES } from './status';
 import { WorkOrderDetailsDialog } from './WorkOrderDetailsDialog';
@@ -42,6 +42,8 @@ import { WorkOrderFormDialog } from './WorkOrderFormDialog';
 import styles from './WorkOrders.module.css';
 
 const AREA: Area = 'trees-felling';
+/** BR-09: same minimum as the backend. */
+const CANCEL_REASON_MIN = 10;
 
 type Decision = { kind: 'start' | 'complete' | 'cancel'; order: FellingWorkOrder } | null;
 
@@ -52,6 +54,8 @@ export function WorkOrdersPage() {
   const { user } = useSession();
   const canCreate = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
+  /** Cancelling is a supervisor decision (approve right). */
+  const canCancel = usePermission(AREA, 'A');
   const { items, loading, error, reload } = useWorkOrders();
   const today = companyToday();
 
@@ -62,6 +66,20 @@ export function WorkOrdersPage() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [message, setMessage] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [teams, setTeams] = useState<FellingTeam[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    listTeams()
+      .then((list) => {
+        if (active) setTeams(list);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const [decision, setDecision] = useState<Decision>(null);
   const [openId, setOpenId] = useUrlParam('order');
   const [form, setForm] = useUrlParam('form');
@@ -132,7 +150,7 @@ export function WorkOrdersPage() {
         onSelect: () => window.open(directionsUrl(latitude, longitude), '_blank', 'noopener,noreferrer'),
       });
     }
-    if (canEdit && isOpen(o.status)) {
+    if (canCancel && isOpen(o.status)) {
       actions.push({
         label: t('workOrders.cancel'),
         icon: 'blocked',
@@ -150,9 +168,17 @@ export function WorkOrdersPage() {
       complete: 'COMPLETED',
       cancel: 'CANCELLED',
     };
-    const saved = await changeWorkOrderStatus(decision.order.id, next[decision.kind], me, reason.trim());
+    // Too short a reason keeps the dialog open; a refusal from the server closes it and is shown on the page.
+    if (decision.kind === 'cancel' && reason.trim().length < CANCEL_REASON_MIN) throw new Error('REASON');
+    setActionError('');
+    try {
+      const saved = await changeWorkOrderStatus(decision.order.id, next[decision.kind], me, reason.trim());
+      setMessage(t(`workOrders.done.${decision.kind}`, { id: saved.workOrderId }));
+    } catch (error) {
+      setMessage('');
+      setActionError(t(workOrderActionError(error), { min: CANCEL_REASON_MIN }));
+    }
     reload();
-    setMessage(t(`workOrders.done.${decision.kind}`, { id: saved.workOrderId }));
   }
 
   function exportCsv() {
@@ -204,6 +230,7 @@ export function WorkOrdersPage() {
 
       <div aria-live="polite" className={styles.message}>
         {message && <Callout tone="ok">{message}</Callout>}
+        {actionError && <Callout tone="crit">{actionError}</Callout>}
       </div>
 
       <StatTiles
@@ -253,7 +280,7 @@ export function WorkOrdersPage() {
           value={team}
           onChange={(e) => setTeam(e.target.value)}
           placeholder={t('common.all')}
-          options={FELLING_TEAMS.map((x) => ({ value: x.id, label: x.name }))}
+          options={teams.map((x) => ({ value: x.id, label: x.name }))}
         />
         <SelectField
           label={t('workOrders.field.coordinator')}
@@ -382,7 +409,15 @@ export function WorkOrdersPage() {
         }
         confirmLabel={decision ? t(`workOrders.${decision.kind}`) : ''}
         tone={decision?.kind === 'cancel' ? 'danger' : 'primary'}
-        reason={decision?.kind === 'cancel' ? { label: t('common.reason'), required: true } : undefined}
+        reason={
+          decision?.kind === 'cancel'
+            ? {
+                label: t('common.reason'),
+                required: true,
+                hint: t('workOrders.confirm.reasonHint', { min: CANCEL_REASON_MIN }),
+              }
+            : undefined
+        }
       />
     </PageBody>
   );

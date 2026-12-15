@@ -4848,7 +4848,8 @@
       "teamHint": "Leader {leader} · {members} people",
       "coordinatorHint": "The supervisor who plans the work and answers for it.",
       "notesHint": "Access, safety or timing notes for the team",
-      "addedBy": "Added by {name}"
+      "addedBy": "Added by {name}",
+      "permitNotReady": "Felling permit {permit} is not active or has expired: work cannot be planned (BR-06)."
     },
     "equipment": {
       "Chainsaw": "Chainsaw",
@@ -4876,7 +4877,8 @@
       "cancel": {
         "title": "Cancel {id}?",
         "text": "The order for {site} stops and stays on record with your reason."
-      }
+      },
+      "reasonHint": "At least {min} characters; kept in the history."
     },
     "done": {
       "created": "{id} added.",
@@ -4889,7 +4891,20 @@
       "pastDate": "A new work order cannot start in the past.",
       "equipment": "Choose at least one piece of equipment.",
       "target": "Enter a whole number from 1 to 500.",
-      "range": "The end date is before the start date."
+      "range": "The end date is before the start date.",
+      "unknownLot": "This lot is not on the system any more. Pick another.",
+      "lotClosed": "This lot is closed: no more felling work can be planned on it.",
+      "noPermit": "This lot has no felling permit yet. Link one in Site & lot (FR-10).",
+      "permitNotValid": "The lot's felling permit is not active or has expired (BR-06).",
+      "lotLocked": "The lot cannot be changed once felling has started.",
+      "unknownTeam": "This team does not exist or is not active.",
+      "unknownCoordinator": "This person cannot coordinate felling work.",
+      "invalid": "Check this value.",
+      "closed": "A completed or cancelled work order cannot be changed.",
+      "badStatus": "The work order has moved on. Refresh the list.",
+      "notFound": "This work order was not found. Refresh the list.",
+      "versionConflict": "Someone else changed this work order. Close the form, refresh and try again.",
+      "reason": "Write a reason of at least {min} characters."
     },
     "recordFelled": "Record felled tree"
   },
