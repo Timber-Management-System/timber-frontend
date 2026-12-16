@@ -23,7 +23,7 @@ import {
 } from './accounting-export.mock';
 
 // TODO (FR-48): confirm exact backend endpoints in docs/api/ when backend contract is published.
-const ENDPOINT = '/finance/fr48-accounting-export';
+const ENDPOINT = '/finance/accounting-export'; // SDD 10.12
 const DOWNLOAD_TIMEOUT_MS = 30_000;
 
 function sanitizeFileName(raw: string | undefined, fallback: string): string {
