@@ -5450,7 +5450,16 @@
       "futureCheck": "The check date cannot be in the future.",
       "checkBeforePlanting": "The check cannot be before planting.",
       "reason": "Write a reason of at least {min} characters.",
-      "range": "The 'from' date is after the 'to' date."
+      "range": "The 'from' date is after the 'to' date.",
+      "unknownLot": "This lot is not on the system any more. Pick another.",
+      "unknownSpecies": "This species is not on the species list.",
+      "unknownTeam": "This team does not exist or is not active.",
+      "unknownSupervisor": "This person cannot supervise replanting.",
+      "invalid": "Check this value.",
+      "cancelled": "This job is cancelled and cannot be changed.",
+      "completed": "A completed job cannot be cancelled.",
+      "notFound": "This record was not found. Refresh the list.",
+      "versionConflict": "Someone else changed this record. Close the form, refresh and try again."
     }
   },
   "productionOutput": {
