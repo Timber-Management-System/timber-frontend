@@ -24,12 +24,8 @@ import { companyToday } from '@/shared/lib/dates';
 import { formatDate } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import {
-  decideTransportPermit,
-  dispatchTransportPermitTrip,
-  PARENT_FELLING_PERMITS,
-} from '../api/transport-permit.api';
-import { useTransportPermits } from '../hooks/useTransportPermits';
+import { decideTransportPermit, dispatchTransportPermitTrip } from '../api/transport-permit.api';
+import { useTransportFormOptions, useTransportPermits } from '../hooks/useTransportPermits';
 import type {
   PermitScope,
   TransportPermit,
@@ -62,6 +58,7 @@ export function TransportPermitsPage() {
   const session = useSession();
   const actor = session?.user?.fullName ?? '';
   const { items, loading, error, replace } = useTransportPermits();
+  const { options, reload: reloadOptions } = useTransportFormOptions();
 
   const canCreate = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
@@ -89,6 +86,8 @@ export function TransportPermitsPage() {
   const saved = (item: TransportPermit, text: string) => {
     replace(item);
     setMessage(text);
+    // Logs on a saved permit are no longer free for another one.
+    reloadOptions();
   };
 
   async function decide(item: TransportPermit, decision: TransportPermitDecision, reason: string) {
@@ -358,7 +357,7 @@ export function TransportPermitsPage() {
             onChange={(e) => setParent(e.target.value)}
             options={[
               { value: '', label: t('common.all') },
-              ...PARENT_FELLING_PERMITS.map((p) => ({ value: p.value, label: `${p.value} · ${p.siteName}` })),
+              ...options.parentPermits.map((p) => ({ value: p.value, label: `${p.value} · ${p.siteName}` })),
             ]}
           />
           <SelectField
@@ -407,7 +406,7 @@ export function TransportPermitsPage() {
             </thead>
             <tbody>
               {rows.map((p) => {
-                const parentInfo = PARENT_FELLING_PERMITS.find((f) => f.value === p.parentFellingPermit);
+                const parentInfo = options.parentPermits.find((f) => f.value === p.parentFellingPermit);
                 const trips = p.scheduledTripsCount ?? 1;
                 const done = p.completedTripsCount ?? 0;
                 const blocked = isBlocked(p);
@@ -483,6 +482,7 @@ export function TransportPermitsPage() {
           permit={editing ?? undefined}
           actorName={actor}
           canIssue={canApprove}
+          options={options}
           nextPermitNumber={nextPermitNumber}
           nextDeliveryNoteNumber={nextDeliveryNoteNumber}
           onClose={() => setForm(null)}
