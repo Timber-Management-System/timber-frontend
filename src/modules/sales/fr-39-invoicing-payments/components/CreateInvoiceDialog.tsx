@@ -5,7 +5,7 @@
  * Start from a ready / dispatched order that has no invoice yet; the lines are filled in from the
  * order and VAT comes from master data (S-12.10). Save as draft to check it, or issue straight away.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -27,7 +27,8 @@ import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import {
   createInvoice,
-  CURRENT_VAT_RATE as VAT_RATE,
+  CURRENT_VAT_RATE,
+  getVatRate,
   invoiceableOrders,
   invoicingErrorKey,
 } from '../api/invoicing.api';
@@ -35,8 +36,8 @@ import {
 import styles from './Invoicing.module.css';
 
 /** Lines for an order: the order value is VAT-inclusive, so the unit price is taken back out of VAT. */
-function linesFromOrder(order: SalesLedger['orders'][number]): InvoiceLine[] {
-  const net = order.amount / (1 + VAT_RATE / 100);
+function linesFromOrder(order: SalesLedger['orders'][number], vatRate: number): InvoiceLine[] {
+  const net = order.amount / (1 + vatRate / 100);
   return [
     {
       description: order.summary,
@@ -64,11 +65,22 @@ export function CreateInvoiceDialog({
   const [issueDate, setIssueDate] = useState(companyToday());
   const [saving, setSaving] = useState<'draft' | 'issue' | null>(null);
   const [error, setError] = useState('');
+  const [vatRate, setVatRate] = useState(CURRENT_VAT_RATE);
+
+  useEffect(() => {
+    let cancelled = false;
+    getVatRate()
+      .then((rate) => !cancelled && setVatRate(rate))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const order = orders.find((o) => o.ref === orderRef);
   const customer = ledger.customers.find((c) => c.code === order?.customerCode);
-  const lines = order ? linesFromOrder(order) : [];
-  const totals = invoiceTotals({ lines, taxRate: VAT_RATE });
+  const lines = order ? linesFromOrder(order, vatRate) : [];
+  const totals = invoiceTotals({ lines, taxRate: vatRate });
   const lkr = (n: number) => formatLkr(n, locale);
 
   async function save(issue: boolean) {
@@ -191,7 +203,7 @@ export function CreateInvoiceDialog({
                   </tr>
                   <tr>
                     <th scope="row" colSpan={3}>
-                      {t('invoicing.vat', { rate: VAT_RATE })}
+                      {t('invoicing.vat', { rate: vatRate })}
                     </th>
                     <td className={tableStyles.num}>{lkr(totals.tax)}</td>
                   </tr>

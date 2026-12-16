@@ -1110,7 +1110,13 @@
       "HAS_PAYMENTS": "This invoice has payments. Correct it with a credit note instead.",
       "REASON_REQUIRED": "Give a reason of at least 10 characters.",
       "NOT_EDITABLE": "This invoice can't be changed in its current status.",
-      "NOT_FOUND": "Not found. Refresh the page."
+      "NOT_FOUND": "Not found. Refresh the page.",
+      "UNKNOWN_CUSTOMER": "That customer was not found. Refresh the page.",
+      "UNKNOWN_ORDER": "That order was not found. Refresh the page.",
+      "ORDER_CUSTOMER_MISMATCH": "This order belongs to another customer.",
+      "ORDER_NOT_READY": "Only orders that are ready, dispatched or delivered can be invoiced.",
+      "INVALID_INPUT": "Check the date and amounts. The date can't be in the future.",
+      "HAS_CREDIT_NOTES": "This invoice has credit notes, so it can't be voided."
     }
   },
   "profile": {

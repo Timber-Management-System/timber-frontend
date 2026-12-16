@@ -2,18 +2,21 @@
  * FR-39 invoices and payments API (sequence diagrams H "Generate invoice / Record payment" and
  * J "Record payment"). Components call these functions, never fetch.
  *
+ * Backend: GET /sales/ledger, GET /sales/invoices/vat-rate, POST /sales/invoices (+ /{id}/issue, /{id}/void),
+ * POST /sales/payments (+ /{id}/clear, /{id}/bounce). Ids are strings; amounts LKR.
+ *
  * Mock mode works on the shared customer ledger (src/shared/lib/mock/sales-ledger.mock.ts), so
  * credit control (FR-40), returns (FR-41) and the customer portal (FR-42) see the same balances.
  * Issued invoices are never deleted or edited (BR-09): they are voided with a reason or corrected
  * with a credit note (FR-41).
  */
 import { checkAdjustmentReason } from '@/business-rules/br-09-no-delete-adjust-only';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError } from '@/shared/lib/mock-store';
 import { nextNumber, readLedger, updateLedger, VAT_RATE } from '@/shared/lib/mock/sales-ledger.mock';
 
-/** VAT % applied to new invoices (master data S-12.10). TODO: read from master data when the API exists. */
+/** VAT % used until the backend's rate (finance settings) has loaded, and in mock mode. */
 export const CURRENT_VAT_RATE = VAT_RATE;
 import {
   invoiceBalance,
@@ -26,18 +29,34 @@ import {
   type SalesLedger,
 } from '@/shared/types/sales-ledger';
 
-const ENDPOINT = '/sales/invoices'; // TODO: confirm with docs/api/ when published
+const ENDPOINT = '/sales/invoices';
 const PAYMENTS = '/sales/payments';
 
-export type InvoicingErrorCode =
-  | 'ORDER_ALREADY_INVOICED'
-  | 'OVER_ALLOCATED'
-  | 'ALLOCATION_EXCEEDS_BALANCE'
-  | 'REFERENCE_REQUIRED'
-  | 'HAS_PAYMENTS'
-  | 'REASON_REQUIRED'
-  | 'NOT_EDITABLE'
-  | 'NOT_FOUND';
+/** Error codes the backend (and the mock) answer with; each has an invoicing.errors.<code> message. */
+export const INVOICING_ERROR_CODES = [
+  'UNKNOWN_CUSTOMER',
+  'UNKNOWN_ORDER',
+  'ORDER_CUSTOMER_MISMATCH',
+  'ORDER_NOT_READY',
+  'ORDER_ALREADY_INVOICED',
+  'INVALID_INPUT',
+  'OVER_ALLOCATED',
+  'ALLOCATION_EXCEEDS_BALANCE',
+  'REFERENCE_REQUIRED',
+  'HAS_PAYMENTS',
+  'HAS_CREDIT_NOTES',
+  'REASON_REQUIRED',
+  'NOT_EDITABLE',
+  'NOT_FOUND',
+] as const;
+export type InvoicingErrorCode = (typeof INVOICING_ERROR_CODES)[number];
+
+/** VAT % applied to new invoices (finance settings, master data S-12.10). */
+export async function getVatRate(): Promise<number> {
+  if (!USE_MOCK_API) return (await api.get<{ vatRatePct: number }>(`${ENDPOINT}/vat-rate`)).vatRatePct;
+  await mockDelay();
+  return VAT_RATE;
+}
 
 /** Everything the invoices & payments page needs, in one call. */
 export type InvoicingData = SalesLedger;
@@ -189,7 +208,10 @@ export async function setChequeStatus(id: string, status: 'CLEARED' | 'BOUNCED')
   });
 }
 
+/** The i18n key for a failed save: the code's own message when there is one, else the generic one. */
 export function invoicingErrorKey(error: unknown): string {
-  const code = error instanceof MockApiError ? error.code : (error as { body?: { code?: string } })?.body?.code;
-  return code ? `invoicing.errors.${code}` : 'common.saveError';
+  const code = error instanceof MockApiError ? error.code : error instanceof ApiError ? error.code : undefined;
+  return code && (INVOICING_ERROR_CODES as readonly string[]).includes(code)
+    ? `invoicing.errors.${code}`
+    : 'common.saveError';
 }
