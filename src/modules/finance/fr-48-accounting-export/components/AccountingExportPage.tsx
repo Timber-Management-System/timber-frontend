@@ -30,7 +30,7 @@ import { ExportRunDetailsDialog } from './history/ExportRunDetailsDialog';
 import { AccountMappingCard } from './mapping/AccountMappingCard';
 import { AccountMappingDialog } from './mapping/AccountMappingDialog';
 import { RunExportConfirmDialog } from './RunExportConfirmDialog';
-import { ACCOUNTING_EXPORT_AREA, findOverlapSummary, isConnectionDirty } from './status';
+import { ACCOUNTING_EXPORT_AREA, findOverlapSummary, isConnectionDirty, isPendingExceptionRun } from './status';
 
 export function AccountingExportPage() {
   const t = useT();
@@ -71,25 +71,22 @@ export function AccountingExportPage() {
 
   useEffect(() => {
     if (!dirty) return;
-    function handleBeforeUnload(e: BeforeUnloadEvent) {
-      e.preventDefault();
-    }
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
   }, [dirty]);
 
   useEffect(() => {
     if (!isModalOpen) return;
-    const previousOverflow = document.body.style.overflow;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = prev;
     };
   }, [isModalOpen]);
 
   const latestRun = workspace?.runs[0] ?? null;
-  const pendingApprovalCount =
-    workspace?.runs.filter((r) => r.status === 'SUCCESS' && r.approvalStatus === 'PENDING').length ?? 0;
+  const pendingExceptions = workspace?.runs.filter(isPendingExceptionRun) ?? [];
   const selectedRun = popup.type === 'run-details' ? (workspace?.runs.find((r) => r.id === popup.runId) ?? null) : null;
   const editingMapping =
     popup.type === 'mapping-form' && popup.mappingId
@@ -112,7 +109,7 @@ export function AccountingExportPage() {
   }
 
   async function handleSaveConfig() {
-    if (!activeConfig || !validateActiveConfig()) return;
+    if (!activeConfig || busyAction || !validateActiveConfig()) return;
     setFeedback(null);
     try {
       await saveConfig(activeConfig);
@@ -124,7 +121,7 @@ export function AccountingExportPage() {
   }
 
   async function handleTestConnection() {
-    if (!activeConfig || !validateActiveConfig()) return;
+    if (!activeConfig || busyAction || !validateActiveConfig()) return;
     setFeedback(null);
     try {
       await testConnection(activeConfig);
@@ -134,6 +131,7 @@ export function AccountingExportPage() {
   }
 
   function handleOpenRunConfirm() {
+    if (busyAction) return;
     if (activeMappingCount === 0) {
       setFeedback({ tone: 'crit', text: t('accountingExport.noActiveMappingsAlert') });
       return;
@@ -143,9 +141,13 @@ export function AccountingExportPage() {
     setPopup({ type: 'run-confirm' });
   }
 
-  async function handleConfirmRun(idempotencyKey: string, downloadFormats: ExportDownloadFormat[]) {
+  async function handleConfirmRun(
+    idempotencyKey: string,
+    downloadFormats: ExportDownloadFormat[],
+    overlapReason?: string,
+  ) {
     if (!activeConfig) return;
-    const created = await runExport(activeConfig, idempotencyKey);
+    const created = await runExport(activeConfig, idempotencyKey, overlapReason);
     setDraftConfig(null);
     let downloadError = false;
     for (let i = 0; i < downloadFormats.length; i += 1) {
@@ -201,7 +203,10 @@ export function AccountingExportPage() {
 
   async function handleApproveRun(runId: string, note: string) {
     const approved = await approveRun(runId, note);
-    setFeedback({ tone: 'ok', text: t('accountingExport.details.approvedMsg', { ref: approved.reference }) });
+    const key = approved.overlapFlag
+      ? 'accountingExport.details.approvedMsg'
+      : 'accountingExport.details.reconciledMsg';
+    setFeedback({ tone: 'ok', text: t(key, { ref: approved.reference }) });
   }
 
   return (
@@ -219,7 +224,7 @@ export function AccountingExportPage() {
                 <Button
                   variant="secondary"
                   loading={busyAction === 'test'}
-                  disabled={loading || !activeConfig}
+                  disabled={loading || !activeConfig || (busyAction !== null && busyAction !== 'test')}
                   onClick={handleTestConnection}
                 >
                   {t('accountingExport.testConnection')}
@@ -229,7 +234,9 @@ export function AccountingExportPage() {
                 <Button
                   variant="primary"
                   loading={busyAction === 'run'}
-                  disabled={loading || !activeConfig || activeMappingCount === 0}
+                  disabled={
+                    loading || !activeConfig || activeMappingCount === 0 || (busyAction !== null && busyAction !== 'run')
+                  }
                   onClick={handleOpenRunConfirm}
                 >
                   {t('accountingExport.runExport')}
@@ -249,7 +256,8 @@ export function AccountingExportPage() {
         canApprove={canApprove}
         activeMappingCount={activeMappingCount}
         latestRun={latestRun}
-        pendingApprovalCount={pendingApprovalCount}
+        pendingExceptionCount={pendingExceptions.length}
+        firstPendingExceptionId={pendingExceptions[0]?.id ?? null}
         onReload={reload}
         onInspectRun={(runId) => setPopup({ type: 'run-details', runId })}
       />
@@ -258,7 +266,7 @@ export function AccountingExportPage() {
 
       {!loading && workspace && activeConfig && (
         <div className={styles.workspaceGrid}>
-          <div className={styles.mainColumn}>
+          <div className={styles.connectionArea}>
             <ConnectionCard
               config={activeConfig}
               canEdit={canEdit}
@@ -273,7 +281,14 @@ export function AccountingExportPage() {
               }}
               onSave={handleSaveConfig}
             />
-
+          </div>
+          <div className={styles.historyArea}>
+            <ExportHistoryCard
+              runs={workspace.runs}
+              onSelectRun={(runId) => setPopup({ type: 'run-details', runId })}
+            />
+          </div>
+          <div className={styles.mappingArea}>
             <AccountMappingCard
               mappings={workspace.mappings}
               canCreate={canCreate}
@@ -281,13 +296,6 @@ export function AccountingExportPage() {
               onAdd={() => setPopup({ type: 'mapping-form' })}
               onEdit={(mapping) => setPopup({ type: 'mapping-form', mappingId: mapping.id })}
               onToggleStatus={(mapping) => setPopup({ type: 'mapping-toggle', mappingId: mapping.id })}
-            />
-          </div>
-
-          <div className={styles.sideColumn}>
-            <ExportHistoryCard
-              runs={workspace.runs}
-              onSelectRun={(runId) => setPopup({ type: 'run-details', runId })}
             />
           </div>
         </div>
@@ -315,27 +323,24 @@ export function AccountingExportPage() {
         onClose={() => setPopup({ type: 'none' })}
         title={
           togglingMapping
-            ? togglingMapping.active
-              ? t('accountingExport.mapping.deactivateTitle', {
-                  item: togglingMapping.systemItem,
-                  code: togglingMapping.accountCode,
-                })
-              : t('accountingExport.mapping.reactivateTitle', {
-                  item: togglingMapping.systemItem,
-                  code: togglingMapping.accountCode,
-                })
+            ? t(
+                togglingMapping.active
+                  ? 'accountingExport.mapping.deactivateTitle'
+                  : 'accountingExport.mapping.reactivateTitle',
+                { item: togglingMapping.systemItem, code: togglingMapping.accountCode },
+              )
             : ''
         }
-        description={
+        description={t(
           togglingMapping?.active
-            ? t('accountingExport.mapping.deactivateDesc')
-            : t('accountingExport.mapping.reactivateDesc')
-        }
-        confirmLabel={
+            ? 'accountingExport.mapping.deactivateDesc'
+            : 'accountingExport.mapping.reactivateDesc',
+        )}
+        confirmLabel={t(
           togglingMapping?.active
-            ? t('accountingExport.mapping.deactivateAction')
-            : t('accountingExport.mapping.reactivateAction')
-        }
+            ? 'accountingExport.mapping.deactivateAction'
+            : 'accountingExport.mapping.reactivateAction',
+        )}
         tone={togglingMapping?.active ? 'danger' : 'primary'}
         reason={{
           label: t('accountingExport.mapping.reasonLabel'),
