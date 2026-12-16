@@ -15,6 +15,10 @@
 .workspaceGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'connection history'
+    'mapping history';
   gap: 18px;
   align-items: start;
   width: 100%;
@@ -29,9 +33,22 @@
   min-width: 0;
 }
 
-/* Overrides shared Card .flush overflow:hidden so RowMenu on the last row is never clipped. */
-.mainColumn .mappingCard {
-  overflow: visible;
+.connectionArea,
+.mappingArea,
+.historyArea {
+  min-width: 0;
+}
+
+.connectionArea {
+  grid-area: connection;
+}
+
+.mappingArea {
+  grid-area: mapping;
+}
+
+.historyArea {
+  grid-area: history;
 }
 
 .calloutInline {
@@ -143,7 +160,6 @@
 }
 
 /* ---- Tables (Account mapping & Export history) ---- */
-
 .inactiveRow td {
   color: var(--tt-text-muted);
 }
@@ -157,6 +173,13 @@
 
 .tabularNum {
   font-variant-numeric: tabular-nums;
+}
+
+.statusStack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 /* ---- Export history filter & table pagination ---- */
@@ -264,6 +287,11 @@
 @media (max-width: 1080px) {
   .workspaceGrid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'connection'
+      'history'
+      'mapping';
   }
 }
 
@@ -291,10 +319,9 @@
 
 @media (max-width: 480px) {
   .page {
-    padding: 12px 14px 28px;
     gap: 14px;
   }
-
+  
   .dirtyBar,
   .discardBar {
     flex-direction: column;
