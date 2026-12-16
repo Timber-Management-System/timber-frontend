@@ -2,7 +2,6 @@
 
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
-import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -35,8 +34,6 @@ export function AccountMappingCard({
 }: AccountMappingCardProps) {
   const t = useT();
 
-  const hasInactive = mappings.some((m) => !m.active);
-
   function buildMenuItems(mapping: AccountMapping): RowMenuItem[] {
     if (!canEdit) return [];
     const items: RowMenuItem[] = [];
@@ -61,7 +58,6 @@ export function AccountMappingCard({
   return (
     <Card
       title={t('accountingExport.mapping.title')}
-      className={styles.mappingCard}
       actions={
         canCreate ? (
           <Button variant="secondary" size="sm" leftIcon={<Icon name="plus" size={16} />} onClick={onAdd}>
@@ -70,15 +66,9 @@ export function AccountMappingCard({
         ) : undefined
       }
     >
-      {canEdit && hasInactive && (
-        <div className={styles.historyToolbar}>
-          <Callout tone="info">{t('accountingExport.mapping.inactiveLockedNotice')}</Callout>
-        </div>
-      )}
-
       <DataTable
         caption={t('accountingExport.mapping.title')}
-        minWidth={620}
+        minWidth={480}
         pageSize={PAGE_SIZE}
         empty={<EmptyState icon="sliders" title={t('accountingExport.mapping.empty')} />}
       >
@@ -87,7 +77,7 @@ export function AccountMappingCard({
             <th scope="col">{t('accountingExport.mapping.colSystemItem')}</th>
             <th scope="col">{t('accountingExport.mapping.colAccountCode')}</th>
             <th scope="col">{t('accountingExport.mapping.colAccountName')}</th>
-            {hasInactive && <th scope="col">{t('accountingExport.mapping.colStatus')}</th>}
+            <th scope="col">{t('accountingExport.mapping.colStatus')}</th>
             {canEdit && (
               <th scope="col" className={tableStyles.actions}>
                 {t('accountingExport.mapping.colActions')}
@@ -116,13 +106,11 @@ export function AccountMappingCard({
                 </td>
                 <td className={tableStyles.mono}>{mapping.accountCode}</td>
                 <td>{mapping.accountName}</td>
-                {hasInactive && (
-                  <td>
-                    <Badge tone={mappingStatusTone(mapping.active)}>
-                      {mapping.active ? t('accountingExport.mapping.active') : t('accountingExport.mapping.inactive')}
-                    </Badge>
-                  </td>
-                )}
+                <td>
+                  <Badge tone={mappingStatusTone(mapping.active)}>
+                    {mapping.active ? t('accountingExport.mapping.active') : t('accountingExport.mapping.inactive')}
+                  </Badge>
+                </td>
                 {canEdit && (
                   <td className={tableStyles.actions}>
                     <RowMenu
