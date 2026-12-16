@@ -30,6 +30,7 @@ import styles from './styles.module.css';
 
 type Tab = 'all' | ItemType;
 const TABS: Tab[] = ['all', ...ITEM_TYPES];
+
 /** `held` = any line with timber reserved (part or all of it). */
 type StatusFilter = StockStatusKey | 'held' | '';
 const STATUSES: Exclude<StatusFilter, ''>[] = [
@@ -231,9 +232,11 @@ export function StockByLocationPage() {
           onClear={activeCount || q ? clearFilters : undefined}
           summary={tr('ui.showing', { count: rows.length, total: items.length })}
           actions={
-            <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv} disabled={!rows.length}>
-              {tr('ui.exportCsv')}
-            </Button>
+            canAdd && (
+              <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv} disabled={!rows.length}>
+                {tr('ui.exportCsv')}
+              </Button>
+            )
           }
         >
           <SelectField
@@ -277,78 +280,78 @@ export function StockByLocationPage() {
           }
         >
           <thead>
-            <tr>
-              <th scope="col">{t.cols.code}</th>
-              <th scope="col">{t.cols.type}</th>
-              <th scope="col">{t.cols.species}</th>
-              <th scope="col">{t.cols.grade}</th>
-              <th scope="col">{t.cols.size}</th>
-              <th scope="col">{t.cols.location}</th>
-              <th scope="col" className={tableStyles.num}>
-                {t.cols.onHand}
-              </th>
-              <th scope="col" className={tableStyles.num}>
-                {t.cols.available}
-              </th>
-              <th scope="col">{t.cols.status}</th>
-              <th scope="col" className={tableStyles.actions}>
-                <span className="sr-only">{t.cols.actions}</span>
-              </th>
-            </tr>
+          <tr>
+            <th scope="col">{t.cols.code}</th>
+            <th scope="col">{t.cols.type}</th>
+            <th scope="col">{t.cols.species}</th>
+            <th scope="col">{t.cols.grade}</th>
+            <th scope="col">{t.cols.size}</th>
+            <th scope="col">{t.cols.location}</th>
+            <th scope="col" className={tableStyles.num}>
+              {t.cols.onHand}
+            </th>
+            <th scope="col" className={tableStyles.num}>
+              {t.cols.available}
+            </th>
+            <th scope="col">{t.cols.status}</th>
+            <th scope="col" className={tableStyles.actions}>
+              <span className="sr-only">{t.cols.actions}</span>
+            </th>
+          </tr>
           </thead>
           <tbody>
-            {rows.map((i) => {
-              const st = stockStatus(i);
-              return (
-                <tr key={i.id} className={st.tone === 'crit' ? tableStyles.rowCrit : undefined}>
-                  <td>
-                    <button type="button" className={tableStyles.ref} onClick={() => setDetailId(i.id)}>
-                      {i.code}
-                    </button>
-                  </td>
-                  <td>{copy.itemType[i.type]}</td>
-                  <td>{i.species}</td>
-                  <td>{i.grade ?? '-'}</td>
-                  <td>{i.size}</td>
-                  <td>{i.location}</td>
-                  <td className={tableStyles.num}>{fmt(i.onHandM3)}</td>
-                  <td className={tableStyles.num}>{fmt(availableM3(i))}</td>
-                  <td>
-                    <Badge tone={st.tone}>{copy.stockStatus[st.key]}</Badge>
-                  </td>
-                  <td className={tableStyles.actions}>
-                    <div className={styles.rowActions}>
-                      <Button size="sm" variant="secondary" onClick={() => setDetailId(i.id)}>
-                        {t.view}
-                      </Button>
-                      {canEdit &&
-                        (i.type === 'finished' ? (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              disabled={availableM3(i) <= 0}
-                              title={availableM3(i) <= 0 ? t.noneAvailable : undefined}
-                              onClick={() => setReserveId(i.id)}
-                            >
-                              {t.reserve}
-                            </Button>
-                            {i.reservedM3 > 0 && (
-                              <Button size="sm" variant="secondary" onClick={() => setReleaseId(i.id)}>
-                                {t.release}
-                              </Button>
-                            )}
-                          </>
-                        ) : (
-                          <Button size="sm" variant="secondary" onClick={() => setEditId(i.id)}>
-                            {t.edit}
+          {rows.map((i) => {
+            const st = stockStatus(i);
+            return (
+              <tr key={i.id} className={st.tone === 'crit' ? tableStyles.rowCrit : undefined}>
+                <td>
+                  <button type="button" className={tableStyles.ref} onClick={() => setDetailId(i.id)}>
+                    {i.code}
+                  </button>
+                </td>
+                <td>{copy.itemType[i.type]}</td>
+                <td>{i.species}</td>
+                <td>{i.grade ?? '-'}</td>
+                <td>{i.size}</td>
+                <td>{i.location}</td>
+                <td className={tableStyles.num}>{fmt(i.onHandM3)}</td>
+                <td className={tableStyles.num}>{fmt(availableM3(i))}</td>
+                <td>
+                  <Badge tone={st.tone}>{copy.stockStatus[st.key]}</Badge>
+                </td>
+                <td className={tableStyles.actions}>
+                  <div className={styles.rowActions}>
+                    <Button size="sm" variant="secondary" onClick={() => setDetailId(i.id)}>
+                      {t.view}
+                    </Button>
+                    {canEdit &&
+                      (i.type === 'finished' ? (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={availableM3(i) <= 0}
+                            title={availableM3(i) <= 0 ? t.noneAvailable : undefined}
+                            onClick={() => setReserveId(i.id)}
+                          >
+                            {t.reserve}
                           </Button>
-                        ))}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                          {i.reservedM3 > 0 && (
+                            <Button size="sm" variant="secondary" onClick={() => setReleaseId(i.id)}>
+                              {t.release}
+                            </Button>
+                          )}
+                        </>
+                      ) : (
+                        <Button size="sm" variant="secondary" onClick={() => setEditId(i.id)}>
+                          {t.edit}
+                        </Button>
+                      ))}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
           </tbody>
         </DataTable>
       </TabPanel>

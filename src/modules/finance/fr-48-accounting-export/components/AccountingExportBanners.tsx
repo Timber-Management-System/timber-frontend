@@ -21,7 +21,8 @@ export interface AccountingExportBannersProps {
   canApprove: boolean;
   activeMappingCount: number;
   latestRun: ExportRun | null;
-  pendingApprovalCount: number;
+  pendingExceptionCount: number;
+  firstPendingExceptionId?: string | null;
   onReload: () => void;
   onInspectRun: (runId: string) => void;
 }
@@ -35,11 +36,17 @@ export function AccountingExportBanners({
   canApprove,
   activeMappingCount,
   latestRun,
-  pendingApprovalCount,
+  pendingExceptionCount,
+  firstPendingExceptionId,
   onReload,
   onInspectRun,
 }: AccountingExportBannersProps) {
   const t = useT();
+
+  const pendingAlertText =
+    pendingExceptionCount === 1
+      ? t('accountingExport.pendingApprovalAlertOne')
+      : t('accountingExport.pendingApprovalAlertMany', { count: pendingExceptionCount });
 
   return (
     <>
@@ -64,8 +71,17 @@ export function AccountingExportBanners({
         </Callout>
       )}
 
-      {!loading && !error && canApprove && !canCreate && pendingApprovalCount > 0 && (
-        <Callout tone="warn">{t('accountingExport.pendingApprovalAlert', { count: pendingApprovalCount })}</Callout>
+      {!loading && !error && canApprove && !canCreate && pendingExceptionCount > 0 && (
+        <Callout tone="warn">
+          <div className={styles.calloutInline}>
+            <span>{pendingAlertText}</span>
+            {firstPendingExceptionId && (
+              <Button variant="ghost" size="sm" onClick={() => onInspectRun(firstPendingExceptionId)}>
+                {t('accountingExport.reviewFlaggedBatch')}
+              </Button>
+            )}
+          </div>
+        </Callout>
       )}
 
       {error && (
