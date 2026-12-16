@@ -1,22 +1,30 @@
 /**
  * FR-54 traceability & audit API. Components call these functions, never fetch.
  *
- * The trace graph links permits, trees, logs, production orders, batches, invoices and customers.
- * Invoices and customers come from the shared sales ledger, so numbers match FR-39 to FR-42.
- * Permit numbers and sites match FR-06.
+ * Backend (REPORTS read):
+ *   GET /reports/traceability -> { nodes, tolerancePercent, rows }
+ *     nodes: PERMIT → TREE → LOG → PRODUCTION → BATCH → INVOICE → CUSTOMER, each with its parents.
+ *       LOG receivedM3 is absent until the log is received at the mill. Ids are the record numbers.
+ *     tolerancePercent: the BR-11 transport tolerance from the FR-58 transport settings.
+ *     rows: the server's permit-to-sale reconciliation (the same rules as utils/trace.ts).
+ *   GET /reports/traceability?format=csv|pdf -> the reconciliation and the BR-03 broken logs.
  *
- * TODO: endpoints are not in docs/api/ yet; paths are placeholders to confirm with the backend.
- * TODO: the BR-11 tolerance comes from configuration (FR-58).
+ * Shares (permit or sales approvers, never the Auditor; others get 403):
+ *   GET  /reports/traceability/shared-links -> SharedLink[] (newest first)
+ *   POST /reports/traceability/shared-links { recipient, email, scope, expiresOn } -> 201 SharedLink
+ *     422 INVALID_RECIPIENT, INVALID_EXPIRY (after today, at most 30 days), INVALID_SCOPE (ALL or a
+ *     permit number)
+ *   POST /reports/traceability/shared-links/{id}/revoke -> SharedLink; 409 ALREADY_REVOKED, 404
  */
 import { DEFAULT_TOLERANCE_PERCENT } from '@/business-rules/br-11-transport-tolerance';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { readLedger } from '@/shared/lib/mock/sales-ledger.mock';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 
 import type { TraceNode } from '../utils/trace';
 
-const ENDPOINT = { graph: '/reports/traceability', links: '/reports/traceability/shared-links' }; // TODO: confirm
+const ENDPOINT = { graph: '/reports/traceability', links: '/reports/traceability/shared-links' };
 const LINKS_KEY = 'fr54-shared-links-v1';
 
 export interface TraceabilityData {
@@ -260,9 +268,13 @@ export async function createSharedLink(input: SharedLinkInput, by: string): Prom
   if (!input.recipient.trim() || !EMAIL.test(input.email.trim())) fail('INVALID_RECIPIENT');
   const today = companyToday();
   if (input.expiresOn <= today || input.expiresOn > addDays(today, MAX_LINK_DAYS)) fail('INVALID_EXPIRY');
+  const scope = input.scope.trim().toUpperCase();
+  const permit = PERMITS.find((p) => p.id.toUpperCase() === scope);
+  if (scope !== 'ALL' && !permit) fail('INVALID_SCOPE');
   const links = readMock(LINKS_KEY, seedLinks);
   const link: SharedLink = {
     ...input,
+    scope: permit?.id ?? 'ALL',
     recipient: input.recipient.trim(),
     email: input.email.trim(),
     id: `sl-${Date.now().toString(36)}`,
@@ -281,14 +293,15 @@ export async function revokeSharedLink(id: string, by: string): Promise<void> {
   await mockDelay();
   const links = readMock(LINKS_KEY, seedLinks);
   const link = links.find((l) => l.id === id) ?? fail('NOT_FOUND', 404);
+  if (link.revokedAt) fail('ALREADY_REVOKED', 409);
   link.revokedAt = new Date().toISOString();
   link.revokedBy = by;
   writeMock(LINKS_KEY, links);
 }
 
 export function traceErrorKey(err: unknown): string {
-  const code = err instanceof MockApiError ? err.code : (err as { body?: { code?: string } })?.body?.code;
-  return ['INVALID_RECIPIENT', 'INVALID_EXPIRY', 'NOT_FOUND'].includes(code ?? '')
+  const code = err instanceof MockApiError ? err.code : err instanceof ApiError ? err.code : undefined;
+  return ['INVALID_RECIPIENT', 'INVALID_EXPIRY', 'INVALID_SCOPE', 'ALREADY_REVOKED', 'NOT_FOUND'].includes(code ?? '')
     ? `traceAudit.errors.${code}`
     : 'common.saveError';
 }

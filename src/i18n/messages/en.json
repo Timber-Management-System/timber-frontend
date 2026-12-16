@@ -2931,7 +2931,9 @@
     "errors": {
       "INVALID_RECIPIENT": "Enter the recipient's name and a valid email address.",
       "INVALID_EXPIRY": "A link can be valid for at most 30 days.",
-      "NOT_FOUND": "This link no longer exists. Refresh the page."
+      "NOT_FOUND": "This link no longer exists. Refresh the page.",
+      "INVALID_SCOPE": "Choose all permits or an approved felling permit.",
+      "ALREADY_REVOKED": "This link was already revoked. Refresh the page."
     }
   },
   "exports": {
