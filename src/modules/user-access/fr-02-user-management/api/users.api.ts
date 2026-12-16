@@ -2,6 +2,10 @@
  * FR-02 user management calls. Mock mode shares its data with FR-01 sign-in
  * (src/shared/lib/mock/users.mock.ts), so a user added here can sign in with Timber@123.
  * Users are never deleted: they are deactivated and can be reactivated (S-13.9).
+ *
+ * Backend (USERS_SETTINGS): GET /users (paged), POST /users, PUT /users/{id},
+ * POST /users/{id}/deactivate | /reactivate { reason }, POST /users/{id}/reset-password,
+ * GET /users/{id}/open-items. Lock and unlock, and roles, are /users/{id}/lock, /unlock and /roles.
  */
 import { passwordMeetsPolicy } from '@/modules/user-access/fr-01-authentication';
 import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
@@ -24,7 +28,6 @@ import type {
   UserPage,
 } from '../types/user.types';
 
-/** TODO: confirm paths with the backend contract (docs/api/). */
 const ENDPOINT = '/users';
 
 function toUser(r: MockUserRecord): User {

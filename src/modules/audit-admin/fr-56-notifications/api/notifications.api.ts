@@ -1,7 +1,11 @@
 /**
  * FR-56 notifications API: the notification centre, the top-bar bell, sidebar counts and each
- * person's preferences. Mock data until the backend contract exists.
- * TODO (FR-56): confirm endpoints with the backend contract (docs/api/).
+ * person's preferences.
+ *
+ * Backend (signed-in user, own notifications only): GET /notifications (paged), GET
+ * /notifications/unread-count, GET /notifications/menu-counts, POST /notifications/read { ids },
+ * POST /notifications/read-all, POST /notifications/clear, GET | PUT /notifications/preferences/me,
+ * GET /notifications/{id}, POST /notifications/{id}/read.
  *
  * The bell (src/shared/lib/notifications.api.ts re-exports this file) and the notification centre
  * page stay in step through the NOTIFICATIONS_CHANGED browser event.
