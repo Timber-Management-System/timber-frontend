@@ -10,8 +10,20 @@ import styles from './AuditFilterBar.module.css';
 
 const ICONS = { search: 'search', filters: 'sliders' } as const satisfies Record<string, IconName>;
 
-// TODO: confirm the module list with the backend team.
-const MODULES = ['Felling', 'Inventory', 'Permits', 'Production', 'Sales', 'System', 'Users'];
+// The backend's module for each database schema (timber-backend admin/fr03_audit_log README).
+const MODULES = [
+  'Felling',
+  'Finance',
+  'Inventory',
+  'Permits',
+  'Procurement',
+  'Production',
+  'Reports',
+  'Sales',
+  'System',
+  'Transport',
+  'Users',
+];
 
 // The tab labels come from i18n: auditLog.filters.all and auditLog.actions.<ACTION>.
 const ACTION_TABS: string[] = ['', ...AUDIT_ACTIONS];

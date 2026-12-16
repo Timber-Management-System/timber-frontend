@@ -7,17 +7,17 @@
  * Decisions are never deleted (BR-09): a rejected tree, or an approved tree that is not felled yet,
  * can be re-opened with a reason and decided again. Every step is kept in the tree's history.
  *
- * PROPOSED endpoints (not in docs/api yet – confirm with the backend team):
- *   GET  /site-tree/tree-approvals                 the joined queue below
- *   POST /site-tree/trees/{id}/approve  { note }
- *   POST /site-tree/trees/{id}/reject   { reason }
- *   POST /site-tree/trees/{id}/reopen   { reason }
+ * Backend (site/fr12_tree_approval, TreeApprovalController), which runs the same checks again:
+ *   GET  /site-tree/tree-approvals                       the joined queue below (paged)
+ *   POST /site-tree/tree-approvals/{treeId}/approve  { note }
+ *   POST /site-tree/tree-approvals/{treeId}/reject   { reason }
+ *   POST /site-tree/tree-approvals/{treeId}/reopen   { reason }
  */
 import { listQuotaPermits } from '@/modules/licence-permit/fr-06-quota-tracking';
 import { listAllSiteLots } from '@/modules/site-tree/fr-10-site-lot';
 import { listAllTrees, setTreeStatus, type SurveyTree, type TreeStatus } from '@/modules/site-tree/fr-11-tree-survey';
 import { getSpecies } from '@/modules/site-tree/fr-13-protected-species';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { ApiError, api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
@@ -40,6 +40,32 @@ export class ApprovalError extends Error {
     readonly failed: ApprovalCheckKey[] = [],
   ) {
     super(code);
+  }
+}
+
+/** Backend error codes as the page's ApprovalError codes. */
+const SERVER_CODES: Record<string, ApprovalError['code']> = {
+  NOT_FOUND: 'NOT_FOUND',
+  NOT_PENDING: 'NOT_PENDING',
+  NOT_DECIDED: 'NOT_DECIDED',
+  APPROVAL_CHECKS_FAILED: 'CHECKS',
+  SELF_APPROVAL_NOT_ALLOWED: 'CHECKS',
+  REASON_REQUIRED: 'REASON',
+};
+
+/** Calls the backend and turns its errors into ApprovalError, so the page shows the same messages. */
+async function decideOnServer(path: string, body: object): Promise<Tree> {
+  try {
+    return await api.post<Tree>(`${ENDPOINT}/${path}`, body);
+  } catch (e) {
+    const code = e instanceof ApiError && e.code ? SERVER_CODES[e.code] : undefined;
+    if (!code) throw e;
+    const details = (e as ApiError).body as { details?: { failed?: ApprovalCheckKey[] } } | undefined;
+    const failed =
+      (e as ApiError).code === 'SELF_APPROVAL_NOT_ALLOWED'
+        ? (['independentReviewer'] as ApprovalCheckKey[])
+        : (details?.details?.failed ?? []);
+    throw new ApprovalError(code, failed);
   }
 }
 
@@ -149,7 +175,7 @@ async function buildQueue(): Promise<Tree[]> {
 
 /** The whole queue, pending trees first, then newest survey first. */
 export async function getTrees(): Promise<Tree[]> {
-  if (!USE_MOCK_API) return api.get<Tree[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<Tree>(ENDPOINT);
   await mockDelay();
   const order: ApprovalStatus[] = ['PENDING', 'PROTECTED', 'APPROVED', 'REJECTED', 'FELLED'];
   return (await buildQueue()).sort(
@@ -176,7 +202,7 @@ async function decide(tree: Tree, status: TreeStatus, action: ApprovalAction, by
 }
 
 export async function approveTree(id: string, by: string, note = ''): Promise<Tree> {
-  if (!USE_MOCK_API) return api.post<Tree>(`/site-tree/trees/${id}/approve`, { note });
+  if (!USE_MOCK_API) return decideOnServer(`${encodeURIComponent(id)}/approve`, { note });
   await mockDelay();
   const tree = await findTree(id);
   if (tree.status !== 'PENDING') throw new ApprovalError('NOT_PENDING');
@@ -192,7 +218,7 @@ export async function approveTree(id: string, by: string, note = ''): Promise<Tr
 }
 
 export async function rejectTree(id: string, reason: string, by: string): Promise<Tree> {
-  if (!USE_MOCK_API) return api.post<Tree>(`/site-tree/trees/${id}/reject`, { reason });
+  if (!USE_MOCK_API) return decideOnServer(`${encodeURIComponent(id)}/reject`, { reason });
   await mockDelay();
   if (!reasonOk(reason)) throw new ApprovalError('REASON');
   const tree = await findTree(id);
@@ -203,7 +229,7 @@ export async function rejectTree(id: string, reason: string, by: string): Promis
 
 /** Back to the queue: a rejected tree, or an approved tree that has not been felled. */
 export async function reopenTree(id: string, reason: string, by: string): Promise<Tree> {
-  if (!USE_MOCK_API) return api.post<Tree>(`/site-tree/trees/${id}/reopen`, { reason });
+  if (!USE_MOCK_API) return decideOnServer(`${encodeURIComponent(id)}/reopen`, { reason });
   await mockDelay();
   if (!reasonOk(reason)) throw new ApprovalError('REASON');
   const tree = await findTree(id);

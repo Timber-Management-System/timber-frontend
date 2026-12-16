@@ -38,11 +38,7 @@ export interface UploadErrors extends FieldErrors<UploadFormValues> {
   file?: string;
 }
 
-export function validateUpload(
-  values: UploadFormValues,
-  file: File | null,
-  permitExpired = false,
-): UploadErrors {
+export function validateUpload(values: UploadFormValues, file: File | null, permitExpired = false): UploadErrors {
   const errors: UploadErrors = {};
   if (!values.category) errors.category = 'validation.required';
   if (!values.linkedRef) errors.linkedRef = 'validation.required';

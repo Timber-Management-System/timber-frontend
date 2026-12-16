@@ -9,6 +9,7 @@ export const STATUS_TONE: Record<SiteStatus, BadgeTone> = {
   ACTIVE: 'ok',
   QUOTA_USED: 'warn',
   SURVEY_PENDING: 'neutral',
+  CLOSED: 'neutral',
 };
 
 export const statusKey = (status: SiteStatus) => `siteLot.status.${status}`;
