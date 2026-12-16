@@ -35,6 +35,11 @@ export function mappingStatusTone(active: boolean): BadgeTone {
   return active ? 'ok' : 'neutral';
 }
 
+/** True for completed runs flagged with an overlap exception that still need sign-off. */
+export function isPendingExceptionRun(run: ExportRun): boolean {
+  return run.status === 'SUCCESS' && run.approvalStatus === 'PENDING' && Boolean(run.overlapFlag);
+}
+
 function toIntlLocale(locale: string): string {
   if (locale === 'si') return 'si-LK';
   if (locale === 'ta') return 'ta-LK';
@@ -118,7 +123,11 @@ export function findOverlapSummary(runs: ExportRun[], config: AccountingConnecti
   };
 }
 
-/** Maker-checker evaluation: blocks self-approval on manually triggered runs while allowing scheduled runs. */
+/**
+ * reconciliation & exception sign-off evaluation:
+ * - Routine non-overlapping runs can be confirmed reconciled directly by any approver (Accountant/Owner).
+ * - Flagged overlap exceptions enforce maker-checker separation of duties so another approver signs off.
+ */
 export function evaluateRunApproval(
   run: ExportRun | null,
   canApprove: boolean,
@@ -127,7 +136,9 @@ export function evaluateRunApproval(
   if (!run || run.status !== 'SUCCESS' || run.approvalStatus !== 'PENDING' || !canApprove) {
     return { canSignOff: false, selfApprovalBlocked: false };
   }
-  const selfTriggered = Boolean(currentUserId && run.triggeredById && run.triggeredById === currentUserId);
+  const requiresSecondApprover = Boolean(run.overlapFlag);
+  const selfTriggered =
+    requiresSecondApprover && Boolean(currentUserId && run.triggeredById && run.triggeredById === currentUserId);
   return { canSignOff: !selfTriggered, selfApprovalBlocked: selfTriggered };
 }
 

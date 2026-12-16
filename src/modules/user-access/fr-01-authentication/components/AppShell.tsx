@@ -122,20 +122,24 @@ function Shell({ children }: { children: ReactNode }) {
   const onTimeout = useCallback(() => void signOut('timeout'), [signOut]);
 
   return (
-    <div className={styles.shell}>
-      <Sidebar groups={groups} user={shellUser ?? undefined} badges={menuCounts} t={tOr} />
+    <div className={`${styles.shell} ${pathname === '/reports/sales-receivables' ? styles.printSalesReport : ''}`}>
+      <div className={styles.sidebar}>
+        <Sidebar groups={groups} user={shellUser ?? undefined} badges={menuCounts} t={tOr} />
+      </div>
       <div className={styles.main}>
-        <Topbar
-          user={shellUser}
-          t={tOr}
-          languageSwitcher={<LanguageSwitcher />}
-          notifications={<NotificationCenter t={t} />}
-          pages={pages}
-          quickLinks={QUICK_LINKS}
-          showSearch={!portal}
-          showNotifications={!portal}
-          onSignOut={() => void signOut('signedOut')}
-        />
+        <div className={styles.topbar}>
+          <Topbar
+            user={shellUser}
+            t={tOr}
+            languageSwitcher={<LanguageSwitcher />}
+            notifications={<NotificationCenter t={t} />}
+            pages={pages}
+            quickLinks={QUICK_LINKS}
+            showSearch={!portal}
+            showNotifications={!portal}
+            onSignOut={() => void signOut('signedOut')}
+          />
+        </div>
         <main className={styles.content} id="main-content">
           <BreadcrumbProvider groups={groups} t={tOr} home={portal ? '/portal' : '/dashboard'}>
             <RouteGuard>{settingsLoaded ? children : null}</RouteGuard>
@@ -146,4 +150,3 @@ function Shell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
