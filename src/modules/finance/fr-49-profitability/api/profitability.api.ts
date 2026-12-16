@@ -1,11 +1,15 @@
 /**
  * FR-49 profitability API. Components call these functions, never fetch.
  *
- * The backend should return one profit line per invoice line: revenue before VAT less credit
- * notes, and cost from the approved cost per m³ (FR-46) of the source site (FR-33 traceability).
- *
- * TODO: the endpoint is not in docs/api/ yet; the path is a placeholder to confirm with the backend.
- * TODO: margin target and floor come from master data (S-28.7) once FR-57 exposes them.
+ * Backend (INVOICES_PAYMENTS create or approve, CUSTOMERS_SALES approve, or the auditor):
+ *   GET /finance/profitability -> { lines, rates, settings }
+ *     lines: one per line of an issued invoice in the last two years. revenue is before VAT, less
+ *       its share of approved credit notes; cost is m³ x the approved cost per m³ (FR-46) in force
+ *       on the invoice date; site is traced through dispatch, stock and felling (FR-33), or
+ *       "Not traced".
+ *     rates: the cost per m³ by part. site and species are "*" while rates are company-wide.
+ *     settings: targetPct and floorPct from the latest finance margin setting (default 20 / 10).
+ *   Margin settings are kept at /finance/profitability/margin-settings (list, get, POST, PUT).
  */
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { readLedger } from '@/shared/lib/mock/sales-ledger.mock';
@@ -13,7 +17,7 @@ import { mockDelay } from '@/shared/lib/mock-store';
 
 import { profitLines, type CostRate, type MarginSettings, type ProfitLine } from '../utils/profitability';
 
-const ENDPOINT = '/finance/profitability'; // TODO: confirm with docs/api/
+const ENDPOINT = '/finance/profitability';
 
 export interface ProfitabilityData {
   lines: ProfitLine[];
