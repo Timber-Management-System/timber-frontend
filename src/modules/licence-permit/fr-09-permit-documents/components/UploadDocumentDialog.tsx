@@ -12,7 +12,7 @@ import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { listLinkablePermits, NOT_READY, permitsFor, uploadPermitDocument } from '../api/permit-documents.api';
+import { documentErrorCode, listLinkablePermits, permitsFor, uploadPermitDocument } from '../api/permit-documents.api';
 import {
   ACCEPTED_FILES,
   MAX_FILE_MB,
@@ -38,6 +38,13 @@ function titleFromFile(name: string): string {
     .trim()
     .slice(0, TITLE_MAX);
 }
+
+/** Server error codes with their own message (BR-06 expiry, wrong file type). */
+const UPLOAD_ERRORS: Record<string, string> = {
+  BR06_PERMIT_EXPIRED: 'permitDocs.br06.title',
+  INVALID_FILE: 'permitDocs.upload.fileType',
+  FILE_TYPE_NOT_ALLOWED: 'permitDocs.upload.fileType',
+};
 
 export function UploadDocumentDialog({
   actor,
@@ -139,7 +146,7 @@ export function UploadDocumentDialog({
       onSaved(doc);
       onClose();
     } catch (err) {
-      setFailed(err instanceof Error && err.message === NOT_READY ? 'permitDocs.notReady' : 'common.saveError');
+      setFailed(UPLOAD_ERRORS[documentErrorCode(err) ?? ''] ?? 'common.saveError');
     } finally {
       setSaving(false);
     }
@@ -159,7 +166,9 @@ export function UploadDocumentDialog({
       eyebrow={t('permitDocs.eyebrow')}
       title={replacesDoc ? t('permitDocs.replace.title', { ref: replacesDoc.docId }) : t('permitDocs.upload.title')}
       description={
-        replacesDoc ? t('permitDocs.replace.description', { ref: replacesDoc.docId }) : t('permitDocs.upload.description')
+        replacesDoc
+          ? t('permitDocs.replace.description', { ref: replacesDoc.docId })
+          : t('permitDocs.upload.description')
       }
       closeLabel={t('common.close')}
       dismissible={!saving}
@@ -228,11 +237,7 @@ export function UploadDocumentDialog({
           <div>
             <label
               htmlFor={fileId}
-              className={[
-                styles.dropzone,
-                dragging && styles.dropzoneActive,
-                errors.file && styles.dropzoneInvalid,
-              ]
+              className={[styles.dropzone, dragging && styles.dropzoneActive, errors.file && styles.dropzoneInvalid]
                 .filter(Boolean)
                 .join(' ')}
               onDragOver={(e) => {

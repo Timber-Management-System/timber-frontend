@@ -20,7 +20,7 @@ import type {
   SpeciesUsage,
 } from '../types/species.types';
 
-const ENDPOINT = '/master-data/species'; // TODO: real path from docs/api/
+const ENDPOINT = '/master-data/species'; // SDD 10.3
 const MOCK_KEY = 'master-data-species';
 
 const GRADES = ['A', 'B', 'C', 'Reject'];
@@ -115,7 +115,7 @@ export function filterSpecies(items: Species[], f: SpeciesFilters): Species[] {
 
 /** All species, A to Z. Deactivated ones are included (they stay in reports). */
 export async function listSpecies(): Promise<Species[]> {
-  if (!USE_MOCK_API) return api.get<Species[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<Species>(ENDPOINT);
   await mockDelay(200);
   return [...readAll()].sort((a, b) => a.nameEn.localeCompare(b.nameEn));
 }

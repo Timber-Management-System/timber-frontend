@@ -7,7 +7,7 @@
  * page stay in step through the NOTIFICATIONS_CHANGED browser event.
  */
 import type { RoleKey } from '@/shared/lib/auth/roles';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, itemsOf, type Page, USE_MOCK_API } from '@/shared/lib/api-client';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
 import { defaultPreferences, notifiesRole, validateQuietHours } from '../schemas/notification.schema';
@@ -166,7 +166,14 @@ function changed() {
  * uses it to show only the notifications meant for that role.
  */
 export async function listNotifications(role?: RoleKey): Promise<AppNotification[]> {
-  if (!USE_MOCK_API) return api.get<AppNotification[]>('/notifications');
+  if (!USE_MOCK_API) {
+    // The backend answers with the signed-in user's page, newest first (FR-56.2).
+    const page = await api.get<Page<AppNotification>>('/notifications', {
+      query: { pageSize: 100 },
+      cache: 'no-store',
+    });
+    return itemsOf(page);
+  }
   await mockDelay(150);
   return visible(stored())
     .filter((n) => notifiesRole(n.event, role))

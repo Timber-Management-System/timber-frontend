@@ -3,8 +3,6 @@
 /** FR-14 · Add a replanting job, or update one (progress, survival check) with a reason. */
 import { useEffect, useState, type FormEvent } from 'react';
 
-import { FELLING_TEAMS, listCoordinators } from '@/modules/felling/fr-15-work-orders';
-import { listAllSiteLots, siteLotName, type SiteLot } from '@/modules/site-tree/fr-10-site-lot';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
@@ -16,15 +14,14 @@ import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { companyToday } from '@/shared/lib/dates';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { createReplantingRecord, updateReplantingRecord } from '../api/replanting.api';
 import {
-  REASON_MIN,
-  REPLANT_SPECIES,
-  toFormValues,
-  TREE_MAX,
-  validateReplanting,
-  type FieldErrors,
-} from '../schemas/replanting.schema';
+  createReplantingRecord,
+  getReplantingFormOptions,
+  replantingSaveError,
+  updateReplantingRecord,
+  type ReplantingFormOptions,
+} from '../api/replanting.api';
+import { REASON_MIN, toFormValues, TREE_MAX, validateReplanting, type FieldErrors } from '../schemas/replanting.schema';
 import type { ReplantingFormValues, ReplantingRecord, ReplantingStatus } from '../types/replanting.types';
 
 import styles from './Replanting.module.css';
@@ -52,18 +49,20 @@ export function ReplantingFormDialog({
   const today = companyToday();
   const [values, setValues] = useState<ReplantingFormValues>(() => toFormValues(item));
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [lots, setLots] = useState<SiteLot[]>([]);
-  const [coordinators, setCoordinators] = useState<string[]>([]);
+  const [options, setOptions] = useState<ReplantingFormOptions>({ lots: [], teams: [], species: [], supervisors: [] });
+  const { lots, teams, supervisors: coordinators } = options;
 
   useEffect(() => {
     let active = true;
-    Promise.all([listAllSiteLots(), listCoordinators()]).then(([l, c]) => {
-      if (!active) return;
-      setLots(l);
-      setCoordinators(c);
-    });
+    getReplantingFormOptions()
+      .then((o) => {
+        if (active) setOptions(o);
+      })
+      .catch(() => {
+        if (active) setFailed('common.loadError');
+      });
     return () => {
       active = false;
     };
@@ -82,32 +81,34 @@ export function ReplantingFormDialog({
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     const lot = lots.find((l) => l.id === values.siteLotId);
-    const team = FELLING_TEAMS.find((x) => x.id === values.teamId);
+    const team = teams.find((x) => x.id === values.teamId);
     const input = {
       plantingDate: values.plantingDate,
       siteLotId: values.siteLotId,
-      siteLot: lot ? siteLotName(lot) : (item?.siteLot ?? ''),
+      siteLot: lot ? lot.label : (item?.siteLot ?? ''),
       species: values.species,
       treeCount: Number(values.treeCount),
       survivingCount: values.survivingCount.trim() === '' ? null : Number(values.survivingCount),
       lastCheckDate: values.lastCheckDate || null,
       teamId: values.teamId,
-      teamName: team?.name ?? '',
+      teamName: team?.name ?? item?.teamName ?? '',
       supervisor: values.supervisor,
       notes: values.notes.trim(),
       status: values.status as ReplantingStatus,
     };
     setSaving(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const by = user?.fullName ?? '';
       const saved = item
-        ? await updateReplantingRecord(item.id, input, values.reason, by)
+        ? await updateReplantingRecord(item.id, input, values.reason, by, item.version)
         : await createReplantingRecord(input, by);
       onSaved(saved, !item);
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      const { fields, message } = replantingSaveError(error);
+      setErrors(fields);
+      setFailed(message);
       setSaving(false);
     }
   }
@@ -118,6 +119,12 @@ export function ReplantingFormDialog({
     : 0;
   const statuses = REPLANT_STATUSES.filter((s) => s !== 'CANCELLED');
   const coordinatorOptions = [...new Set([...coordinators, ...(item ? [item.supervisor] : [])])];
+  const speciesOptions = [...new Set([...options.species, ...(item ? [item.species] : [])])];
+  const lotOptions = lots.map((l) => ({ value: l.id, label: l.label }));
+  if (item && !lots.some((l) => l.id === item.siteLotId))
+    lotOptions.push({ value: item.siteLotId, label: item.siteLot });
+  const teamOptions = teams.map((x) => ({ value: x.id, label: x.name }));
+  if (item && !teams.some((x) => x.id === item.teamId)) teamOptions.push({ value: item.teamId, label: item.teamName });
 
   return (
     <Dialog
@@ -142,7 +149,7 @@ export function ReplantingFormDialog({
       }
     >
       <form id={FORM_ID} onSubmit={submit} noValidate className={styles.form}>
-        {failed && <Callout tone="crit">{t('replanting.form.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{t(failed, { min: REASON_MIN })}</Callout>}
 
         <FormSection number="01" title={t('replanting.section.planting')}>
           <SelectField
@@ -150,7 +157,7 @@ export function ReplantingFormDialog({
             value={values.siteLotId}
             onChange={set('siteLotId')}
             placeholder={t('common.select')}
-            options={lots.map((l) => ({ value: l.id, label: siteLotName(l) }))}
+            options={lotOptions}
             error={err('siteLotId')}
             hint={
               values.siteLotId
@@ -181,7 +188,7 @@ export function ReplantingFormDialog({
             value={values.species}
             onChange={set('species')}
             placeholder={t('common.select')}
-            options={REPLANT_SPECIES.map((s) => ({ value: s, label: s }))}
+            options={speciesOptions.filter(Boolean).map((s) => ({ value: s, label: s }))}
             error={err('species')}
             required
           />
@@ -201,11 +208,11 @@ export function ReplantingFormDialog({
             value={values.teamId}
             onChange={set('teamId')}
             placeholder={t('common.select')}
-            options={FELLING_TEAMS.map((x) => ({ value: x.id, label: x.name }))}
+            options={teamOptions}
             hint={
               values.teamId
                 ? t('replanting.form.teamHint', {
-                    leader: FELLING_TEAMS.find((x) => x.id === values.teamId)?.leader ?? '',
+                    leader: teams.find((x) => x.id === values.teamId)?.leader ?? '',
                   })
                 : undefined
             }
