@@ -3,17 +3,19 @@
  * While NEXT_PUBLIC_USE_MOCK_API is on, records are kept in the shared mock store (browser storage).
  * No delete: a work order is cancelled with a reason and stays on record (BR-09).
  *
- * PROPOSED endpoints (not in docs/api yet – confirm with the backend team):
- *   GET  /felling/work-orders             POST /felling/work-orders
- *   PUT  /felling/work-orders/{id}        POST /felling/work-orders/{id}/status { status, note }
- *   GET  /felling/teams                   GET  /felling/coordinators
+ * Backend (felling module, FR-15):
+ *   GET  /felling/work-orders (paged)       GET  /felling/work-orders/form-options
+ *   POST /felling/work-orders               PUT  /felling/work-orders/{id}  { ...input, version }
+ *   POST /felling/work-orders/{id}/start | complete | cancel  { note }  (cancel needs APPROVE)
+ *   GET  /felling/teams                     GET  /felling/coordinators
  */
 import { listAllSiteLots, siteLotName } from '@/modules/site-tree/fr-10-site-lot';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { readMockUsers } from '@/shared/lib/mock/users.mock';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 
+import type { WorkOrderErrors } from '../schemas/work-orders.schema';
 import type {
   FellingTeam,
   FellingWorkOrder,
@@ -46,9 +48,120 @@ export async function listCoordinators(): Promise<string[]> {
     .map((u) => u.fullName);
 }
 
+/** Active felling teams. */
 export async function listTeams(): Promise<FellingTeam[]> {
   if (!USE_MOCK_API) return api.get<FellingTeam[]>('/felling/teams');
   return FELLING_TEAMS;
+}
+
+/** A lot the form can pick, with its current felling permit. `ready`: the permit is ACTIVE and in date (BR-06). */
+export interface WorkOrderLotOption {
+  id: string;
+  label: string;
+  permitId: string;
+  ready: boolean;
+  latitude?: number;
+  longitude?: number;
+}
+
+export interface WorkOrderFormOptions {
+  lots: WorkOrderLotOption[];
+  teams: FellingTeam[];
+  coordinators: string[];
+  equipment: string[];
+}
+
+/** Drop-downs of the form: open lots with their permit, active teams, coordinators and equipment. */
+export async function getWorkOrderFormOptions(): Promise<WorkOrderFormOptions> {
+  if (!USE_MOCK_API) return api.get<WorkOrderFormOptions>(`${ENDPOINT}/form-options`);
+  const [lots, coordinators] = await Promise.all([listAllSiteLots(), listCoordinators()]);
+  return {
+    lots: lots.map((l) => ({
+      id: l.id,
+      label: siteLotName(l),
+      permitId: l.permit,
+      ready: Boolean(l.permit),
+      latitude: l.latitude,
+      longitude: l.longitude,
+    })),
+    teams: FELLING_TEAMS,
+    coordinators,
+    equipment: EQUIPMENT,
+  };
+}
+
+/** What the backend sends: empty optional text is left out. */
+type WorkOrderView = Omit<FellingWorkOrder, 'notes' | 'teamLeader' | 'coordinator' | 'createdBy'> & {
+  notes?: string;
+  teamLeader?: string;
+  coordinator?: string;
+  createdBy?: string;
+};
+
+function fromView(v: WorkOrderView): FellingWorkOrder {
+  return {
+    ...v,
+    notes: v.notes ?? '',
+    teamLeader: v.teamLeader ?? '',
+    coordinator: v.coordinator ?? '',
+    createdBy: v.createdBy ?? '',
+    equipment: v.equipment ?? [],
+    history: v.history ?? [],
+  };
+}
+
+const FIELD_CODES: Record<string, { field: keyof WorkOrderErrors; key: string }> = {
+  UNKNOWN_LOT: { field: 'siteLotId', key: 'workOrders.error.unknownLot' },
+  LOT_CLOSED: { field: 'siteLotId', key: 'workOrders.error.lotClosed' },
+  NO_PERMIT: { field: 'siteLotId', key: 'workOrders.error.noPermit' },
+  PERMIT_NOT_VALID: { field: 'siteLotId', key: 'workOrders.error.permitNotValid' },
+  LOT_LOCKED: { field: 'siteLotId', key: 'workOrders.error.lotLocked' },
+  UNKNOWN_TEAM: { field: 'teamId', key: 'workOrders.error.unknownTeam' },
+  UNKNOWN_COORDINATOR: { field: 'coordinator', key: 'workOrders.error.unknownCoordinator' },
+};
+
+const MESSAGE_CODES: Record<string, string> = {
+  CLOSED: 'workOrders.error.closed',
+  BAD_STATUS: 'workOrders.error.badStatus',
+  NOT_FOUND: 'workOrders.error.notFound',
+  VERSION_CONFLICT: 'workOrders.error.versionConflict',
+  PERMIT_NOT_VALID: 'workOrders.error.permitNotValid',
+  NO_PERMIT: 'workOrders.error.noPermit',
+  LOT_CLOSED: 'workOrders.error.lotClosed',
+  REASON_REQUIRED: 'workOrders.error.reason',
+};
+
+const FORM_FIELDS = ['scheduledDate', 'siteLotId', 'teamId', 'coordinator', 'equipment', 'targetTrees', 'notes'];
+const isFormField = (name: unknown): name is keyof WorkOrderErrors =>
+  typeof name === 'string' && FORM_FIELDS.includes(name);
+
+function errorCode(error: unknown): string | undefined {
+  if (error instanceof ApiError) return error.code;
+  if (error instanceof MockApiError) return error.code;
+  return undefined;
+}
+
+/** A failed save as field errors and/or a form message (i18n keys); unknown failures give `common.saveError`. */
+export function workOrderSaveError(error: unknown): { fields: WorkOrderErrors; message: string | null } {
+  const code = errorCode(error);
+  if (!code) return { fields: {}, message: 'common.saveError' };
+  const mapped = FIELD_CODES[code];
+  if (mapped) return { fields: { [mapped.field]: mapped.key }, message: null };
+  if (MESSAGE_CODES[code]) return { fields: {}, message: MESSAGE_CODES[code] };
+  if (error instanceof ApiError) {
+    const details = (error.body as { details?: { field?: unknown } } | undefined)?.details;
+    const fields: WorkOrderErrors = {};
+    if (isFormField(details?.field)) fields[details.field] = 'workOrders.error.invalid';
+    for (const f of error.fieldErrors) if (isFormField(f.field)) fields[f.field] = 'workOrders.error.invalid';
+    if (Object.keys(fields).length > 0) return { fields, message: null };
+  }
+  return { fields: {}, message: 'common.saveError' };
+}
+
+/** The message (i18n key) for a failed start / complete / cancel. */
+export function workOrderActionError(error: unknown): string {
+  const code = errorCode(error);
+  return (code && MESSAGE_CODES[code]) || 'common.saveError';
 }
 
 function seed(): FellingWorkOrder[] {
@@ -151,7 +264,7 @@ const read = () => readMock(MOCK_KEY, seed);
 const write = (items: FellingWorkOrder[]) => writeMock(MOCK_KEY, items);
 
 export async function listWorkOrders(): Promise<FellingWorkOrder[]> {
-  if (!USE_MOCK_API) return api.get<FellingWorkOrder[]>(ENDPOINT);
+  if (!USE_MOCK_API) return (await api.list<WorkOrderView>(ENDPOINT)).map(fromView);
   await mockDelay();
   return read().sort((a, b) => b.scheduledDate.localeCompare(a.scheduledDate));
 }
@@ -173,7 +286,7 @@ async function resolve(input: WorkOrderInput) {
 }
 
 export async function createWorkOrder(input: WorkOrderInput, by: string): Promise<FellingWorkOrder> {
-  if (!USE_MOCK_API) return api.post<FellingWorkOrder>(ENDPOINT, input);
+  if (!USE_MOCK_API) return fromView(await api.post<WorkOrderView>(ENDPOINT, input));
   await mockDelay();
   const all = read();
   const n = all.reduce((max, o) => Math.max(max, Number(o.id) || 0), 0) + 1;
@@ -192,8 +305,13 @@ export async function createWorkOrder(input: WorkOrderInput, by: string): Promis
   return created;
 }
 
-export async function updateWorkOrder(id: string, input: WorkOrderInput, by: string): Promise<FellingWorkOrder> {
-  if (!USE_MOCK_API) return api.put<FellingWorkOrder>(`${ENDPOINT}/${id}`, input);
+export async function updateWorkOrder(
+  id: string,
+  input: WorkOrderInput,
+  by: string,
+  version?: number,
+): Promise<FellingWorkOrder> {
+  if (!USE_MOCK_API) return fromView(await api.put<WorkOrderView>(`${ENDPOINT}/${id}`, { ...input, version }));
   await mockDelay();
   const all = read();
   const current = all.find((o) => o.id === id);
@@ -231,7 +349,15 @@ export async function changeWorkOrderStatus(
   by: string,
   note = '',
 ): Promise<FellingWorkOrder> {
-  if (!USE_MOCK_API) return api.post<FellingWorkOrder>(`${ENDPOINT}/${id}/status`, { status, note });
+  if (!USE_MOCK_API) {
+    const path: Partial<Record<WorkOrderStatus, string>> = {
+      IN_PROGRESS: 'start',
+      COMPLETED: 'complete',
+      CANCELLED: 'cancel',
+    };
+    if (!path[status]) throw new MockApiError('BAD_STATUS', 409);
+    return fromView(await api.post<WorkOrderView>(`${ENDPOINT}/${id}/${path[status]}`, { note }));
+  }
   await mockDelay();
   const all = read();
   const current = all.find((o) => o.id === id);
