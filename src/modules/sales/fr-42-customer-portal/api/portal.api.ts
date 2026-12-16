@@ -8,10 +8,17 @@
  *
  * Staff side (S-24.9): invite a customer, resend, suspend / reactivate their portal access.
  *
- * TODO: endpoints are not in docs/api/ yet; the paths below are placeholders to confirm with the backend.
+ * Backend (timber-backend, lk.timbertrack.sales.fr42_customer_portal):
+ *   GET  /portal/account                              the signed-in customer's scoped account
+ *   POST /portal/cases                                raise a complaint or return (channel PORTAL)
+ *   POST /portal/cases/{id}/messages                  customer reply on their own case
+ *   GET  /sales/portal-access                         customers with their portal access
+ *   POST /sales/portal-access/{code}/invite           send or resend the invite (24-hour code by e-mail)
+ *   POST /sales/portal-access/{code}/suspend          stop access, with a reason
+ *   POST /sales/portal-access/{code}/reactivate       restore access, with a reason
  */
 import { checkAdjustmentReason } from '@/business-rules/br-09-no-delete-adjust-only';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError } from '@/shared/lib/mock-store';
 import { nextNumber, readLedger, updateLedger } from '@/shared/lib/mock/sales-ledger.mock';
@@ -20,7 +27,16 @@ import type { CaseCategory, CaseType, LedgerCase, LedgerCustomer } from '@/share
 import { findCustomerByEmail, scopeLedger, type PortalAccount } from '../utils/portal';
 
 export type PortalErrorCode =
-  'NOT_LINKED' | 'SUSPENDED' | 'TEXT_REQUIRED' | 'REASON_REQUIRED' | 'NO_EMAIL' | 'WRONG_STATUS' | 'NOT_FOUND';
+  | 'NOT_LINKED'
+  | 'SUSPENDED'
+  | 'TEXT_REQUIRED'
+  | 'REASON_REQUIRED'
+  | 'NO_EMAIL'
+  | 'EMAIL_IN_USE'
+  | 'INVOICE_REQUIRED'
+  | 'WRONG_INVOICE'
+  | 'WRONG_STATUS'
+  | 'NOT_FOUND';
 
 const fail = (code: PortalErrorCode, status = 422): never => {
   throw new MockApiError(code, status);
@@ -60,8 +76,10 @@ export async function raisePortalCase(email: string, input: PortalCaseInput): Pr
   await mockDelay();
   if (input.description.trim().length < 10) fail('TEXT_REQUIRED');
   const customer = customerFor(email);
+  if (input.type === 'RETURN' && !input.invoiceId) fail('INVOICE_REQUIRED');
   return updateLedger((ledger) => {
     const invoice = ledger.invoices.find((i) => i.id === input.invoiceId && i.customerCode === customer.code);
+    if (input.invoiceId && invoice?.status !== 'ISSUED') fail('WRONG_INVOICE');
     const ref = nextNumber(
       ledger.cases.map((c) => c.ref),
       'RC',
@@ -127,7 +145,7 @@ export async function loadPortalAccess(): Promise<PortalAccessRow[]> {
   }));
 }
 
-/** Send (or resend) the invite to the customer's contact email. TODO: sent by notifications (FR-52). */
+/** Send (or resend) the invite: a 24-hour code to set the password goes to the customer's contact email. */
 export async function invitePortalUser(customerCode: string): Promise<PortalAccessRow> {
   if (!USE_MOCK_API) return api.post<PortalAccessRow>(`/sales/portal-access/${customerCode}/invite`);
   await mockDelay();
@@ -159,12 +177,15 @@ const CODES: PortalErrorCode[] = [
   'TEXT_REQUIRED',
   'REASON_REQUIRED',
   'NO_EMAIL',
+  'EMAIL_IN_USE',
+  'INVOICE_REQUIRED',
+  'WRONG_INVOICE',
   'WRONG_STATUS',
   'NOT_FOUND',
 ];
 
 /** i18n key for an error from this API. */
 export function portalErrorKey(err: unknown): string {
-  const code = err instanceof MockApiError ? err.code : (err as { body?: { code?: string } })?.body?.code;
+  const code = err instanceof MockApiError ? err.code : err instanceof ApiError ? err.code : undefined;
   return CODES.includes(code as PortalErrorCode) ? `portal.errors.${code}` : 'common.saveError';
 }

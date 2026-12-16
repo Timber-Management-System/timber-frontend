@@ -2159,7 +2159,10 @@
       "REASON_REQUIRED": "Give a reason of at least 10 characters.",
       "NO_EMAIL": "This customer has no contact email. Add one on the customer record first.",
       "WRONG_STATUS": "This can't be changed now. Refresh the page.",
-      "NOT_FOUND": "Not found. Refresh the page."
+      "NOT_FOUND": "Not found. Refresh the page.",
+      "EMAIL_IN_USE": "This contact email already belongs to another user. Use a different email on the customer record.",
+      "INVOICE_REQUIRED": "For a return, choose the invoice the goods were billed on.",
+      "WRONG_INVOICE": "Choose one of your issued invoices."
     }
   },
   "dashboard": {
