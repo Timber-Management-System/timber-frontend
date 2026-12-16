@@ -2781,7 +2781,8 @@
       "notesHint": "Condition, defects, access…",
       "offline": "No connection. Records are saved on this phone and sync later.",
       "protectedInfo": "Choosing a protected species saves the tree as Protected and blocks it from felling (BR-02).",
-      "protectedChosen": "This species is protected. The tree will be saved as Protected and blocked from felling (BR-02)."
+      "protectedChosen": "This species is protected. The tree will be saved as Protected and blocked from felling (BR-02).",
+      "autoAssigned": "Given when you save"
     },
     "view": {
       "edit": "Edit tree",
@@ -2789,7 +2790,12 @@
     },
     "errors": {
       "latitude": "Latitude must be between -90 and 90.",
-      "longitude": "Longitude must be between -180 and 180."
+      "longitude": "Longitude must be between -180 and 180.",
+      "lotClosed": "This lot is closed. Trees can't be added to it.",
+      "unknownSpecies": "This species is not in the active species list.",
+      "unknownLot": "This site / lot no longer exists.",
+      "notEditable": "Approved and felled trees can't be edited.",
+      "versionConflict": "Someone else saved this tree first. Close the form, reload and try again."
     },
     "map": {
       "title": "Tree map",
