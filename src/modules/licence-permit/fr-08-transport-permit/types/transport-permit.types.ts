@@ -1,12 +1,6 @@
 export type PermitScope = 'PER_TRIP' | 'PER_CONSIGNMENT';
 
-export type TransportPermitStatus =
-  | 'DRAFT'
-  | 'PENDING'
-  | 'ACTIVE'
-  | 'IN_TRANSIT'
-  | 'EXPIRED'
-  | 'REJECTED';
+export type TransportPermitStatus = 'DRAFT' | 'PENDING' | 'ACTIVE' | 'IN_TRANSIT' | 'EXPIRED' | 'REJECTED';
 
 export type TransportPermitDecision = 'ACTIVE' | 'REJECTED';
 
@@ -48,6 +42,8 @@ export interface TransportPermit {
   volumeM3: number;
   qrLogCount: number;
   selectedLogIds?: string[];
+  /** The QR-tagged logs the permit covers (from the server; the mock reads them from its sample logs). */
+  logs?: TraceableQrLog[];
   traceableLogsSummary: string;
   scheduledTripsCount?: number;
   completedTripsCount?: number;
@@ -59,6 +55,12 @@ export interface TransportPermit {
   decisionReason?: string;
   auditTrail: PermitAuditEntry[];
   updatedAt: string;
+}
+
+/** Choices for the record dialog: ACTIVE felling permits, and the QR-tagged logs still at the site. */
+export interface TransportFormOptions {
+  parentPermits: ParentFellingPermitOption[];
+  logs: TraceableQrLog[];
 }
 
 export interface TransportPermitInput {

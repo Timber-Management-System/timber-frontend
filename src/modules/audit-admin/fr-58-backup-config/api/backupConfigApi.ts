@@ -1,4 +1,4 @@
-import { ApiError, USE_MOCK_API, api } from '@/shared/lib/api-client';
+import { ApiError, USE_MOCK_API, api, buildUrl } from '@/shared/lib/api-client';
 import { MockApiError } from '@/shared/lib/mock-store';
 import {
   BACKUP_ERROR_CODES,
@@ -14,7 +14,6 @@ import {
 } from '../types/backupConfig';
 import { mockBackend } from './backupConfig.mock';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 const RESTORE_TIMEOUT_MS = 5 * 60_000;
 const NO_STORE = { cache: 'no-store' } as const;
 
@@ -25,7 +24,7 @@ const realBackend: BackupBackend = {
   runBackup: () => api.post<BackupRecord>('/backups'),
   restoreBackup: (id, request) =>
     api.post<void>(`/backups/${id}/restore`, request, { signal: AbortSignal.timeout(RESTORE_TIMEOUT_MS) }),
-  backupDownloadUrl: (id) => `${API_URL}/backups/${id}/download`,
+  backupDownloadUrl: (id) => buildUrl(`/backups/${id}/download`).toString(),
   fetchBackupSchedule: () => api.get<BackupSchedule>('/backups/schedule', NO_STORE),
   saveBackupSchedule: (schedule) => api.put<BackupSchedule>('/backups/schedule', schedule),
   fetchSettings: <S extends SettingsSection>(section: S) =>
@@ -41,7 +40,7 @@ const toErrorCode = (code: unknown): BackupErrorCode =>
 
 function toBackupError(error: unknown): BackupApiError {
   if (error instanceof BackupApiError) return error;
-  if (error instanceof ApiError) return new BackupApiError(toErrorCode((error.body as { code?: unknown } | undefined)?.code), error.status);
+  if (error instanceof ApiError) return new BackupApiError(toErrorCode(error.code), error.status);
   if (error instanceof MockApiError) return new BackupApiError(toErrorCode(error.code), error.status);
   return new BackupApiError('UNKNOWN');
 }
@@ -57,9 +56,11 @@ async function call<T>(run: () => Promise<T>): Promise<T> {
 export const fetchBackups: BackupBackend['fetchBackups'] = (query) => call(() => backend.fetchBackups(query));
 export const fetchBackupSummary: BackupBackend['fetchBackupSummary'] = () => call(() => backend.fetchBackupSummary());
 export const runBackup: BackupBackend['runBackup'] = () => call(() => backend.runBackup());
-export const restoreBackup: BackupBackend['restoreBackup'] = (id, request) => call(() => backend.restoreBackup(id, request));
+export const restoreBackup: BackupBackend['restoreBackup'] = (id, request) =>
+  call(() => backend.restoreBackup(id, request));
 export const backupDownloadUrl: BackupBackend['backupDownloadUrl'] = (id) => backend.backupDownloadUrl(id);
-export const fetchBackupSchedule: BackupBackend['fetchBackupSchedule'] = () => call(() => backend.fetchBackupSchedule());
+export const fetchBackupSchedule: BackupBackend['fetchBackupSchedule'] = () =>
+  call(() => backend.fetchBackupSchedule());
 export const saveBackupSchedule: BackupBackend['saveBackupSchedule'] = (schedule) =>
   call(() => backend.saveBackupSchedule(schedule));
 export const fetchSettings: BackupBackend['fetchSettings'] = (section) => call(() => backend.fetchSettings(section));
