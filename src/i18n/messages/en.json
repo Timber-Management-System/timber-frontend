@@ -2559,7 +2559,8 @@
     "status": {
       "ACTIVE": "Active",
       "QUOTA_USED": "Quota used",
-      "SURVEY_PENDING": "Survey pending"
+      "SURVEY_PENDING": "Survey pending",
+      "CLOSED": "Closed"
     },
     "step": {
       "details": "Site details",
@@ -2602,7 +2603,13 @@
     "errors": {
       "duplicate": "This site already has a lot with this number.",
       "latitude": "Latitude must be between -90 and 90.",
-      "longitude": "Longitude must be between -180 and 180."
+      "longitude": "Longitude must be between -180 and 180.",
+      "districtMismatch": "This site's other lots are in another district.",
+      "permitNotLinkable": "This permit can't take new lots (it must be draft, pending or active).",
+      "permitOtherSite": "This permit covers another site.",
+      "permitLinked": "This lot is on a felling permit. Change the permit's lots on the permit.",
+      "notEditable": "This lot can't be changed: it is closed, or it has trees or a permit and can't move to another site.",
+      "versionConflict": "Someone else saved this lot first. Close the form, reload and try again."
     },
     "intro": "Every site and lot the company may fell in, with its felling permit (FR-05) and location. Select a lot for details or directions.",
     "tilesLabel": "Sites and lots by status",
@@ -2774,7 +2781,8 @@
       "notesHint": "Condition, defects, access…",
       "offline": "No connection. Records are saved on this phone and sync later.",
       "protectedInfo": "Choosing a protected species saves the tree as Protected and blocks it from felling (BR-02).",
-      "protectedChosen": "This species is protected. The tree will be saved as Protected and blocked from felling (BR-02)."
+      "protectedChosen": "This species is protected. The tree will be saved as Protected and blocked from felling (BR-02).",
+      "autoAssigned": "Given when you save"
     },
     "view": {
       "edit": "Edit tree",
@@ -2782,7 +2790,12 @@
     },
     "errors": {
       "latitude": "Latitude must be between -90 and 90.",
-      "longitude": "Longitude must be between -180 and 180."
+      "longitude": "Longitude must be between -180 and 180.",
+      "lotClosed": "This lot is closed. Trees can't be added to it.",
+      "unknownSpecies": "This species is not in the active species list.",
+      "unknownLot": "This site / lot no longer exists.",
+      "notEditable": "Approved and felled trees can't be edited.",
+      "versionConflict": "Someone else saved this tree first. Close the form, reload and try again."
     },
     "map": {
       "title": "Tree map",
@@ -3558,7 +3571,11 @@
       "Production": "Production",
       "Sales": "Sales",
       "System": "System",
-      "Users": "Users"
+      "Users": "Users",
+      "Transport": "Transport",
+      "Procurement": "Procurement",
+      "Finance": "Finance",
+      "Reports": "Reports"
     },
     "pagination": {
       "label": "Audit log pages",
@@ -5354,7 +5371,9 @@
     "error": {
       "duplicate": "This species is already on the list.",
       "notFound": "This species was not found.",
-      "reason": "Write a reason of at least {min} characters."
+      "reason": "Write a reason of at least {min} characters.",
+      "unknownSpecies": "This species is not in the species master data. Add it there first.",
+      "versionConflict": "Someone else changed this species first. Close the form, reload and try again."
     }
   },
   "replanting": {

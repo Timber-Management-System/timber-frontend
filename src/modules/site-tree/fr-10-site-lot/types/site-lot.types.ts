@@ -1,11 +1,14 @@
 /**
  * FR-10 · Sites and lots – types. One record is one lot of a site (wireframe S-03.1 "Site / Lot").
- * Field names are a first guess until the backend (sitetree/fr10_site_lot) publishes its DTO in docs/api/.
+ * Same shape as the backend's SiteLotView (GET /site-tree/site-lots).
  */
 export type OwnershipType = 'STATE' | 'PRIVATE' | 'LEASED';
 
-/** Active = surveyed and workable, QUOTA_USED = linked permit quota is used up, SURVEY_PENDING = no trees yet. */
-export type SiteStatus = 'ACTIVE' | 'QUOTA_USED' | 'SURVEY_PENDING';
+/**
+ * Worked out by the backend on every read: Active = surveyed and workable, QUOTA_USED = linked permit quota is
+ * used up, SURVEY_PENDING = no trees yet, CLOSED = work on the lot is finished.
+ */
+export type SiteStatus = 'ACTIVE' | 'QUOTA_USED' | 'SURVEY_PENDING' | 'CLOSED';
 
 export interface SiteLot {
   id: string;
@@ -25,10 +28,16 @@ export interface SiteLot {
   status: SiteStatus;
   /** Trees surveyed on this lot (filled by FR-11 Tree survey). */
   treeCount: number;
+  /** Set by the backend: the site's code (SITE-yyyy-nnnnnn). */
+  siteCode?: string;
+  /** Why the lot was closed. */
+  closedReason?: string;
+  /** Optimistic lock: sent back on edit so a save over someone else's change is refused. */
+  version?: number;
 }
 
 /** What the register / edit form sends. Status and tree count are set by the system. */
-export type SiteLotInput = Omit<SiteLot, 'id' | 'status' | 'treeCount'>;
+export type SiteLotInput = Omit<SiteLot, 'id' | 'status' | 'treeCount' | 'siteCode' | 'closedReason' | 'version'>;
 
 export interface SiteLotFilters {
   search: string;
