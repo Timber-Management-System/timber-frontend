@@ -6,11 +6,17 @@
  * balances match invoices & payments (FR-39). Holds, limit changes and reminders are also written
  * to a credit activity log kept by this module.
  *
- * TODO: endpoints are not in docs/api/ yet; the paths below are placeholders to confirm with the backend.
+ * Backend (timber-backend, lk.timbertrack.sales.fr40_credit_control):
+ *   GET  /sales/credit-control                               ledger + credit activity log
+ *   POST /sales/credit-control/overrides                     request an over-limit override
+ *   POST /sales/credit-control/overrides/{id}/decision       approve / reject (not the requester)
+ *   POST /sales/credit-control/customers/{code}/hold         set or release a credit hold
+ *   PUT  /sales/credit-control/customers/{code}/limit        change the credit limit
+ *   POST /sales/credit-control/customers/{code}/reminders    e-mail a payment reminder
  */
 import { checkCanApprove } from '@/business-rules/br-07-approvals';
 import { checkAdjustmentReason } from '@/business-rules/br-09-no-delete-adjust-only';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 import { readLedger, updateLedger } from '@/shared/lib/mock/sales-ledger.mock';
@@ -19,7 +25,7 @@ import type { CreditOverrideRequest, SalesLedger } from '@/shared/types/sales-le
 import type { CreditEvent, CreditEventType } from '../types/credit-control.types';
 import { orderCreditCheck } from '../utils/credit';
 
-const ENDPOINT = '/sales/credit-control'; // TODO: confirm with docs/api/ when published
+const ENDPOINT = '/sales/credit-control';
 const EVENTS_KEY = 'fr40-credit-events-v1';
 
 export type CreditErrorCode =
@@ -28,9 +34,12 @@ export type CreditErrorCode =
   | 'NOT_AN_APPROVER'
   | 'NOT_PENDING'
   | 'NOT_NEEDED'
+  | 'NO_CHANGE'
   | 'CUSTOMER_ON_HOLD'
   | 'ALREADY_REQUESTED'
+  | 'ORDER_NOT_ELIGIBLE'
   | 'INVALID_LIMIT'
+  | 'NO_EMAIL'
   | 'NOT_FOUND';
 
 export interface CreditControlData {
@@ -167,6 +176,7 @@ export async function setCreditHold(customerCode: string, onHold: boolean, reaso
   updateLedger((ledger) => {
     const customer = ledger.customers.find((c) => c.code === customerCode);
     if (!customer) throw new MockApiError('NOT_FOUND', 404);
+    if (customer.onHold === onHold) throw new MockApiError('NO_CHANGE', 409);
     customer.onHold = onHold;
     customer.holdReason = onHold ? reason.trim() : undefined;
   });
@@ -187,6 +197,7 @@ export async function changeCreditLimit(
   const from = updateLedger((ledger) => {
     const customer = ledger.customers.find((c) => c.code === customerCode);
     if (!customer) throw new MockApiError('NOT_FOUND', 404);
+    if (customer.creditLimit === creditLimit) throw new MockApiError('NO_CHANGE', 409);
     const old = customer.creditLimit;
     customer.creditLimit = creditLimit;
     return old;
@@ -194,12 +205,13 @@ export async function changeCreditLimit(
   logEvent({ customerCode, type: 'LIMIT', by: by.name, note: reason.trim(), from, to: creditLimit });
 }
 
-/** Send a payment reminder with the statement. TODO: goes out through notifications (FR-52). */
+/** E-mail a payment reminder listing the customer's open invoices. */
 export async function sendReminder(customerCode: string, note: string, by: Actor): Promise<void> {
   if (!USE_MOCK_API) return api.post(`${ENDPOINT}/customers/${customerCode}/reminders`, { note });
   await mockDelay();
   const customer = readLedger().customers.find((c) => c.code === customerCode);
   if (!customer) throw new MockApiError('NOT_FOUND', 404);
+  if (!customer.contactEmail) throw new MockApiError('NO_EMAIL', 422);
   logEvent({ customerCode, type: 'REMINDER', by: by.name, note: note.trim() || customer.contactEmail });
 }
 
@@ -209,15 +221,18 @@ const CODES: CreditErrorCode[] = [
   'NOT_AN_APPROVER',
   'NOT_PENDING',
   'NOT_NEEDED',
+  'NO_CHANGE',
   'CUSTOMER_ON_HOLD',
   'ALREADY_REQUESTED',
+  'ORDER_NOT_ELIGIBLE',
   'INVALID_LIMIT',
+  'NO_EMAIL',
   'NOT_FOUND',
 ];
 
 /** i18n key for an error from this API. */
 export function creditErrorKey(err: unknown): string {
-  const code = err instanceof MockApiError ? err.code : (err as { body?: { code?: string } })?.body?.code;
+  const code = err instanceof MockApiError ? err.code : err instanceof ApiError ? err.code : undefined;
   return CODES.includes(code as CreditErrorCode) ? `creditControl.errors.${code}` : 'common.saveError';
 }
 

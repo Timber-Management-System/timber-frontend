@@ -1324,7 +1324,10 @@
       "CUSTOMER_ON_HOLD": "The customer is on credit hold. Release the hold before asking for an override.",
       "ALREADY_REQUESTED": "This order already has an override request.",
       "INVALID_LIMIT": "Enter a credit limit of 0 or more.",
-      "NOT_FOUND": "Not found. Refresh the page."
+      "NOT_FOUND": "Not found. Refresh the page.",
+      "NO_CHANGE": "Nothing to change: the customer already has this hold status or credit limit.",
+      "ORDER_NOT_ELIGIBLE": "This order is already invoiced, delivered or cancelled, so it needs no override.",
+      "NO_EMAIL": "This customer has no e-mail address, so a reminder can't be sent."
     }
   },
   "users": {
