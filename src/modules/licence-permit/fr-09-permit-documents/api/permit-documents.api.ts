@@ -8,7 +8,7 @@
  * There is no delete function on purpose (BR-09): permit documents are kept for 7+ years and are
  * only corrected by a logged adjustment (a rejected scan stays in the archive; upload a new one).
  */
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 
@@ -28,14 +28,22 @@ import type {
   UploadInput,
 } from '../types/permit-document.types';
 
-const ENDPOINT = '/licence-permit/permit-documents'; // TODO: real path from docs/api/
+const ENDPOINT = '/licence-permit/permit-documents';
 const MOCK_KEY = 'fr09-permit-documents-v3';
 
-/** Error code thrown until the backend contract for file upload / download exists. */
-export const NOT_READY = 'ENDPOINT_NOT_READY';
+/** Error code of a failed call, from the mock or the backend (e.g. BR06_PERMIT_EXPIRED, CHECKSUM_MISMATCH). */
+export function documentErrorCode(error: unknown): string | undefined {
+  return error instanceof MockApiError || error instanceof ApiError ? error.code : undefined;
+}
 
 /** In-memory File objects uploaded in the current browser session (never stored in localStorage). */
 const PREVIEW_FILES = new Map<string, File>();
+
+/** The stored file of a document, for the preview (backend only; the mock keeps files in memory). */
+export async function fetchDocumentFile(doc: PermitDocument): Promise<Blob | undefined> {
+  if (USE_MOCK_API || !doc.fileUrl) return getUploadedPreviewFile(doc.id);
+  return api.download(`${ENDPOINT}/${encodeURIComponent(doc.id)}/file`);
+}
 
 export function getUploadedPreviewFile(docId: string): File | undefined {
   return PREVIEW_FILES.get(docId);
@@ -569,14 +577,14 @@ export interface Actor {
 }
 
 export async function listPermitDocuments(): Promise<PermitDocument[]> {
-  if (!USE_MOCK_API) return api.get<PermitDocument[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<PermitDocument>(ENDPOINT);
   await mockDelay();
   return readDocs();
 }
 
 /** Permits and licences a document can be linked to. */
 export async function listLinkablePermits(): Promise<LinkablePermit[]> {
-  if (!USE_MOCK_API) return api.get<LinkablePermit[]>(`${ENDPOINT}/linkable-permits`); // TODO: confirm path
+  if (!USE_MOCK_API) return api.get<LinkablePermit[]>(`${ENDPOINT}/linkable-permits`);
   await mockDelay(150);
   return sourcePermits();
 }
@@ -584,9 +592,15 @@ export async function listLinkablePermits(): Promise<LinkablePermit[]> {
 /** Uploads a scan. It starts as PENDING_REVIEW until the Compliance Officer verifies it. */
 export async function uploadPermitDocument(input: UploadInput, { actor }: Actor): Promise<PermitDocument> {
   if (!USE_MOCK_API) {
-    // TODO: needs multipart/form-data support in src/shared/lib/api-client.ts (shared file: ask an
-    // admin) and the upload path from docs/api/. Until then the real upload is not available.
-    throw new Error(NOT_READY);
+    const form = new FormData();
+    form.append('file', input.file);
+    form.append('category', input.category);
+    form.append('linkedRef', input.linkedRef);
+    form.append('title', input.title);
+    form.append('checksumSha256', input.checksumSha256);
+    if (input.note) form.append('note', input.note);
+    if (input.replacesId) form.append('replacesId', input.replacesId);
+    return api.upload<PermitDocument>(ENDPOINT, form);
   }
   await mockDelay(600);
   const permit = (await sourcePermits()).find((p) => p.ref === input.linkedRef);
@@ -652,7 +666,7 @@ export async function decidePermitDocument(
 ): Promise<PermitDocument> {
   if (!USE_MOCK_API) {
     const action = decision === 'VERIFIED' ? 'verify' : 'reject';
-    return api.post<PermitDocument>(`${ENDPOINT}/${id}/${action}`, { reason }); // TODO: confirm path
+    return api.post<PermitDocument>(`${ENDPOINT}/${id}/${action}`, { reason });
   }
   await mockDelay();
   return changeMockDoc(id, (doc) => {
@@ -675,7 +689,7 @@ export async function setDocumentLegalHold(
   { actor }: Actor,
 ): Promise<PermitDocument> {
   if (!USE_MOCK_API) {
-    return api.post<PermitDocument>(`${ENDPOINT}/${id}/legal-hold`, { active, reason }); // TODO: confirm path
+    return api.post<PermitDocument>(`${ENDPOINT}/${id}/legal-hold`, { active, reason });
   }
   await mockDelay();
   const now = new Date().toISOString();
@@ -694,7 +708,7 @@ export async function setDocumentLegalHold(
  * its permit / licence ID, so the regulator can trace it (BR-03, BR-09).
  */
 export async function generateComplianceReport(input: ReportInput, { actor }: Actor): Promise<PermitDocument> {
-  if (!USE_MOCK_API) return api.post<PermitDocument>(`${ENDPOINT}/compliance-reports`, input); // TODO: confirm path
+  if (!USE_MOCK_API) return api.post<PermitDocument>(`${ENDPOINT}/compliance-reports`, input);
   await mockDelay(700);
   const docs = readDocs();
   const day = (iso: string) => iso.slice(0, 10);
@@ -751,8 +765,10 @@ export async function downloadComplianceReport(
   { actor }: Actor,
 ): Promise<ReportDownload> {
   if (!USE_MOCK_API) {
-    // TODO: binary download path from docs/api/ (the api client only handles JSON today).
-    throw new Error(NOT_READY);
+    // The backend returns the report PDF and logs the download; reload the report for its audit trail.
+    const blob = await api.download(`${ENDPOINT}/${encodeURIComponent(report.id)}/file`);
+    const doc = await api.get<PermitDocument>(`${ENDPOINT}/${encodeURIComponent(report.id)}`);
+    return { blob, fileName: report.fileName, doc };
   }
   await mockDelay();
   const docs = readDocs();
