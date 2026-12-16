@@ -12,16 +12,11 @@ import type {
 } from '../types/quota.types';
 import { recordFellingEntry, type QuotaServerState } from '../utils/quota-server';
 
-/**
- * PROPOSED endpoints: no backend contract is published yet (docs/api/README.md).
- * Confirm or change them here, in this one place, when the backend team publishes theirs.
- * See docs/api/fr-06-fr-07-proposed-contract.md.
- */
+/** Backend FR-06 endpoints (timber-backend licence/fr06_quota_tracking). Lists are paged; api.list reads every page. */
 const ENDPOINT = {
   permits: '/licence-permit/quota/permits',
   entries: (permitId: string) => `/licence-permit/quota/permits/${encodeURIComponent(permitId)}/felling-entries`,
   record: '/licence-permit/quota/felling-entries',
-  blocked: '/licence-permit/quota/felling-entries?status=BLOCKED',
 };
 
 /** Thrown by this module's functions so the UI never has to read raw HTTP errors. */
@@ -41,17 +36,21 @@ const CODES: QuotaErrorCode[] = [
   'INVALID_INPUT',
 ];
 
-/** Turns an ApiError body of the proposed shape { code, message, availableM3?, requestedM3? } into a failure. */
+/**
+ * Turns an ApiError body { code, message, details: { availableM3?, requestedM3? } } into a failure.
+ * The figures are also read from the top level, the shape the first proposal used.
+ */
 function toFailure(error: unknown): QuotaApiFailure {
   if (error instanceof QuotaApiError) return error.failure;
   if (error instanceof ApiError) {
-    const body = (error.body ?? {}) as Partial<QuotaApiFailure>;
+    const body = (error.body ?? {}) as Partial<QuotaApiFailure> & { details?: Partial<QuotaApiFailure> };
+    const figures = { ...body, ...(body.details ?? {}) };
     const code = CODES.includes(body.code as QuotaErrorCode) ? (body.code as QuotaErrorCode) : 'UNKNOWN';
     return {
       code,
       message: typeof body.message === 'string' ? body.message : 'The server could not process this request.',
-      availableM3: typeof body.availableM3 === 'number' ? body.availableM3 : undefined,
-      requestedM3: typeof body.requestedM3 === 'number' ? body.requestedM3 : undefined,
+      availableM3: typeof figures.availableM3 === 'number' ? figures.availableM3 : undefined,
+      requestedM3: typeof figures.requestedM3 === 'number' ? figures.requestedM3 : undefined,
     };
   }
   return { code: 'UNKNOWN', message: 'Could not reach the server. Check your connection and try again.' };
@@ -207,7 +206,7 @@ export async function listQuotaPermits(): Promise<QuotaPermit[]> {
     await mockDelay();
     return load().permits;
   }
-  return api.get<QuotaPermit[]>(ENDPOINT.permits);
+  return api.list<QuotaPermit>(ENDPOINT.permits);
 }
 
 /** Every blocked felling attempt on any permit, newest first (BR-01 / BR-06 register). */
@@ -218,7 +217,7 @@ export async function listBlockedFellingAttempts(): Promise<FellingEntry[]> {
       .entries.filter((e) => e.status === 'BLOCKED')
       .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
   }
-  return api.get<FellingEntry[]>(ENDPOINT.blocked);
+  return api.list<FellingEntry>(ENDPOINT.record, { status: 'BLOCKED' });
 }
 
 export async function listFellingEntries(permitId: string): Promise<FellingEntry[]> {
@@ -226,7 +225,7 @@ export async function listFellingEntries(permitId: string): Promise<FellingEntry
     await mockDelay();
     return load().entries.filter((e) => e.permitId === permitId);
   }
-  return api.get<FellingEntry[]>(ENDPOINT.entries(permitId));
+  return api.list<FellingEntry>(ENDPOINT.entries(permitId));
 }
 
 /**
@@ -242,9 +241,8 @@ export async function recordFelling(input: FellingEntryInput, officerName: strin
     return outcome.result;
   }
   try {
-    return await api.post<RecordFellingResult>(ENDPOINT.record, input, {
-      headers: { 'Idempotency-Key': input.idempotencyKey },
-    });
+    const { idempotencyKey, ...body } = input;
+    return await api.post<RecordFellingResult>(ENDPOINT.record, body, { idempotencyKey });
   } catch (error) {
     throw new QuotaApiError(toFailure(error));
   }

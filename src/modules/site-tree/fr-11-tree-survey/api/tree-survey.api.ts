@@ -3,17 +3,36 @@
  * While NEXT_PUBLIC_USE_MOCK_API is on, records are kept in the shared mock store (browser storage).
  * No delete: survey records are corrected, never removed (BR-09).
  */
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { listAllSiteLots, siteLotName } from '@/modules/site-tree/fr-10-site-lot';
+import { ApiError, api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
-import type { SurveyTree, SurveyTreeInput, TreeStatus, TreeSurveyFilters } from '../types/tree-survey.types';
+import type {
+  SurveyTree,
+  SurveyTreeInput,
+  TreeFormValues,
+  TreeStatus,
+  TreeSurveyFilters,
+} from '../types/tree-survey.types';
 
-/** TODO: confirm the path with the backend contract (docs/api/). */
+/** Backend: site/fr11_tree_survey (TreeSurveyController). */
 const ENDPOINT = '/site-tree/trees';
 const MOCK_KEY = 'site-tree.fr11.trees.v3';
 
-/** TODO: load species and the protected list from master data (FR-57) / FR-13 when they are ready. */
-export const SPECIES: { name: string; protected?: boolean }[] = [
+export interface SpeciesOption {
+  name: string;
+  protected?: boolean;
+}
+
+export interface TreeFormOptions {
+  /** Active species from master data (FR-57) with the BR-02 protected flag. */
+  species: SpeciesOption[];
+  /** Open FR-10 lots: value = lot id, label = "Site / Lot". */
+  lots: { value: string; label: string }[];
+}
+
+/** Mock species list; the backend sends the master data list through getTreeFormOptions(). */
+export const SPECIES: SpeciesOption[] = [
   { name: 'Teak' },
   { name: 'Mahogany' },
   { name: 'Hora' },
@@ -24,11 +43,28 @@ export const SPECIES: { name: string; protected?: boolean }[] = [
   { name: 'Satinwood (Burutha)', protected: true },
 ];
 
-export const isProtected = (species: string) => SPECIES.some((s) => s.name === species && s.protected);
+export const isProtected = (species: string, list: SpeciesOption[] = SPECIES) =>
+  list.some((s) => s.name === species && s.protected);
+
+/** Species and open lots for the form and the filters. */
+export async function getTreeFormOptions(): Promise<TreeFormOptions> {
+  if (!USE_MOCK_API) {
+    const options = await api.get<{
+      species: { name: string; protectedSpecies: boolean }[];
+      lots: { id: string; label: string }[];
+    }>(`${ENDPOINT}/form-options`);
+    return {
+      species: options.species.map((s) => ({ name: s.name, protected: s.protectedSpecies })),
+      lots: options.lots.map((l) => ({ value: l.id, label: l.label })),
+    };
+  }
+  const lots = await listAllSiteLots();
+  return { species: SPECIES, lots: lots.map((s) => ({ value: s.id, label: siteLotName(s) })) };
+}
 
 /**
- * Estimated volume (m³) = girth² × height ÷ 4π × form factor 0.5.
- * TODO: use the method set in master data (BR-13) when FR-57 provides it.
+ * Estimated volume (m³) = girth² × height ÷ 4π × form factor 0.5: the same estimate the backend saves
+ * (BR-13 rounding there; two decimals here for the preview).
  */
 export function estimateVolume(girthCm: number, heightM: number): number {
   const girthM = girthCm / 100;
@@ -206,8 +242,46 @@ function matches(t: SurveyTree, f: TreeSurveyFilters): boolean {
 /** A protected species is saved as Protected and blocked from felling (BR-02); others wait for approval (FR-12). */
 const statusFor = (species: string): TreeStatus => (isProtected(species) ? 'PROTECTED' : 'PENDING_APPROVAL');
 
+/** What the backend sends: empty text fields are left out of the JSON. */
+type TreeView = Omit<SurveyTree, 'photo' | 'notes' | 'surveyedBy'> & {
+  photo?: string;
+  notes?: string;
+  surveyedBy?: string;
+};
+
+function fromView(v: TreeView): SurveyTree {
+  return { ...v, photo: v.photo ?? '', notes: v.notes ?? '', surveyedBy: v.surveyedBy ?? '' };
+}
+
+/** Only the fields the backend takes (TreeInput). */
+function toBody(input: SurveyTreeInput, version?: number) {
+  const { siteLotId, species, girth, height, latitude, longitude, photo, notes } = input;
+  return { siteLotId, species, girth, height, latitude, longitude, photo, notes, version };
+}
+
+/** Backend codes that belong to one form field: [field, i18n key]. */
+const FIELD_ERRORS: Record<string, [keyof TreeFormValues, string]> = {
+  UNKNOWN_LOT: ['siteLotId', 'treeSurvey.errors.unknownLot'],
+  LOT_CLOSED: ['siteLotId', 'treeSurvey.errors.lotClosed'],
+  UNKNOWN_SPECIES: ['species', 'treeSurvey.errors.unknownSpecies'],
+};
+
+/** Backend codes shown above the form. */
+const FORM_ERRORS: Record<string, string> = {
+  NOT_EDITABLE: 'treeSurvey.errors.notEditable',
+  VERSION_CONFLICT: 'treeSurvey.errors.versionConflict',
+};
+
+/** Turns a failed save into a field error, a form message, or the general save error. */
+export function treeSaveError(error: unknown): { field?: keyof TreeFormValues; key: string } {
+  const code = error instanceof ApiError ? error.code : undefined;
+  const field = code ? FIELD_ERRORS[code] : undefined;
+  if (field) return { field: field[0], key: field[1] };
+  return { key: (code && FORM_ERRORS[code]) || 'common.saveError' };
+}
+
 export async function listTrees(filters: TreeSurveyFilters): Promise<SurveyTree[]> {
-  if (!USE_MOCK_API) return api.get<SurveyTree[]>(ENDPOINT, { query: { ...filters } });
+  if (!USE_MOCK_API) return (await api.list<TreeView>(ENDPOINT, { ...filters })).map(fromView);
   await mockDelay();
   return readMock(MOCK_KEY, seed).filter((t) => matches(t, filters));
 }
@@ -217,7 +291,7 @@ export async function listAllTrees(): Promise<SurveyTree[]> {
 }
 
 export async function createTree(input: SurveyTreeInput, surveyedBy: string): Promise<SurveyTree> {
-  if (!USE_MOCK_API) return api.post<SurveyTree>(ENDPOINT, input);
+  if (!USE_MOCK_API) return fromView(await api.post<TreeView>(ENDPOINT, toBody(input)));
   await mockDelay();
   const all = readMock(MOCK_KEY, seed);
   const id = String(all.reduce((max, t) => Math.max(max, Number(t.id) || 0), 0) + 1);
@@ -234,9 +308,11 @@ export async function createTree(input: SurveyTreeInput, surveyedBy: string): Pr
   return created;
 }
 
-/** Editing a rejected tree sends it back for approval. */
-export async function updateTree(id: string, input: SurveyTreeInput): Promise<SurveyTree> {
-  if (!USE_MOCK_API) return api.put<SurveyTree>(`${ENDPOINT}/${id}`, input);
+/** Editing a rejected tree sends it back for approval. `version` = the version the user loaded. */
+export async function updateTree(id: string, input: SurveyTreeInput, version?: number): Promise<SurveyTree> {
+  if (!USE_MOCK_API) {
+    return fromView(await api.put<TreeView>(`${ENDPOINT}/${encodeURIComponent(id)}`, toBody(input, version)));
+  }
   await mockDelay();
   const all = readMock(MOCK_KEY, seed);
   const current = all.find((t) => t.id === id);
@@ -255,12 +331,13 @@ export async function updateTree(id: string, input: SurveyTreeInput): Promise<Su
 }
 
 /**
- * FR-16 marks a tree felled when its felling is recorded (and back to approved when that record is
- * voided). Only the status changes; the survey record itself is never altered (BR-09).
- * PROPOSED endpoint: PATCH /site-tree/trees/{id}/status – confirm with the backend contract.
+ * FR-12 approves / rejects and FR-16 marks a tree felled (and back to approved when that record is voided).
+ * Only the status changes; the survey record itself is never altered (BR-09).
+ * With the backend, those modules change the status themselves (TreeSurveyService.changeStatus), so this
+ * only reads the tree back; there is no endpoint that sets a status directly.
  */
 export async function setTreeStatus(id: string, status: TreeStatus): Promise<SurveyTree> {
-  if (!USE_MOCK_API) return api.patch<SurveyTree>(`${ENDPOINT}/${id}/status`, { status });
+  if (!USE_MOCK_API) return fromView(await api.get<TreeView>(`${ENDPOINT}/${encodeURIComponent(id)}`));
   await mockDelay();
   const all = readMock(MOCK_KEY, seed);
   const current = all.find((t) => t.id === id);

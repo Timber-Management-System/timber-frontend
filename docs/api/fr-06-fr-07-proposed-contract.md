@@ -1,6 +1,8 @@
 # FR-06 / FR-07: proposed API contract
 
-**Status: PROPOSAL from the frontend. Nothing here exists in the backend yet.**
+**Status: implemented by the backend** (`licence/fr06_quota_tracking`, `licence/fr07_expiry_alerts`). Differences from
+the first proposal: lists are paged (`{ items, page, pageSize, totalItems }`, read with `api.list`), and the figures of a
+quota error are in `details` (`{ code, message, details: { availableM3, requestedM3 } }`).
 `docs/api/README.md` says no contract is published, so the frontend invented no calls beyond this
 list. Backend team: confirm or change the paths. The frontend keeps every path in one place
 (`api/quota.api.ts` and `api/expiry.api.ts`), so changing them is a one-line edit.

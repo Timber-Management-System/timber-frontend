@@ -4,16 +4,16 @@
  * No delete: permit-linked records are corrected, never removed (BR-09).
  */
 import { listFellingPermits } from '@/modules/licence-permit/fr-05-felling-permit';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { ApiError, api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
-import type { SiteLot, SiteLotFilters, SiteLotInput } from '../types/site-lot.types';
+import type { SiteLot, SiteLotFilters, SiteLotFormValues, SiteLotInput } from '../types/site-lot.types';
 
-/** TODO: confirm the path with the backend contract (sitetree/fr10_site_lot, docs/api/). */
-const ENDPOINT = '/site-tree/sites';
+/** Backend: site/fr10_site_lot (SiteLotController). */
+const ENDPOINT = '/site-tree/site-lots';
 const MOCK_KEY = 'site-tree.fr10.site-lots.v3';
 
-/** TODO: load from the district master data (FR-57) when it exists. */
+/** The 25 districts; the backend accepts the same list (SiteLotService.DISTRICTS). */
 export const DISTRICTS = [
   'Ampara',
   'Anuradhapura',
@@ -42,11 +42,49 @@ export const DISTRICTS = [
   'Vavuniya',
 ];
 
+/** What the backend sends: empty text fields are left out of the JSON. */
+type SiteLotView = Omit<SiteLot, 'permit' | 'accessNotes' | 'gnDivision'> & {
+  permit?: string;
+  accessNotes?: string;
+  gnDivision?: string;
+};
+
+function fromView(v: SiteLotView): SiteLot {
+  return { ...v, permit: v.permit ?? '', accessNotes: v.accessNotes ?? '', gnDivision: v.gnDivision ?? '' };
+}
+
+/** Backend codes that belong to one form field: [field, i18n key]. */
+const FIELD_ERRORS: Record<string, [keyof SiteLotFormValues, string]> = {
+  DUPLICATE_LOT: ['lotNumber', 'siteLot.errors.duplicate'],
+  SITE_DISTRICT_MISMATCH: ['district', 'siteLot.errors.districtMismatch'],
+  PERMIT_NOT_LINKABLE: ['permit', 'siteLot.errors.permitNotLinkable'],
+  PERMIT_OTHER_SITE: ['permit', 'siteLot.errors.permitOtherSite'],
+  PERMIT_LINKED: ['permit', 'siteLot.errors.permitLinked'],
+};
+
+/** Backend codes shown above the form: i18n key. */
+const FORM_ERRORS: Record<string, string> = {
+  NOT_EDITABLE: 'siteLot.errors.notEditable',
+  VERSION_CONFLICT: 'siteLot.errors.versionConflict',
+};
+
+/** Turns a failed save into a field error, a form message, or the general save error. */
+export function siteLotSaveError(error: unknown): { field?: keyof SiteLotFormValues; key: string } {
+  const code = error instanceof ApiError ? error.code : undefined;
+  const field = code ? FIELD_ERRORS[code] : undefined;
+  if (field) return { field: field[0], key: field[1] };
+  return { key: (code && FORM_ERRORS[code]) || 'common.saveError' };
+}
+
 /**
  * Felling permits a site can be linked to: the permits recorded in FR-05, so both screens use the
- * same numbers. Expired and rejected permits are left out (a new lot cannot be worked under them).
+ * same numbers. Only draft, pending and active permits can take new lots.
  */
 export async function listPermitOptions(): Promise<string[]> {
+  if (!USE_MOCK_API) {
+    const options = await api.get<{ permits: { permitNo: string }[] }>(`${ENDPOINT}/form-options`);
+    return options.permits.map((p) => p.permitNo);
+  }
   const permits = await listFellingPermits();
   return permits.filter((p) => p.status === 'ACTIVE' || p.status === 'PENDING').map((p) => p.permitNo);
 }
@@ -197,13 +235,21 @@ function matches(s: SiteLot, f: SiteLotFilters): boolean {
 }
 
 export async function listSiteLots(filters: SiteLotFilters): Promise<SiteLot[]> {
-  if (!USE_MOCK_API) return api.get<SiteLot[]>(ENDPOINT, { query: { ...filters } });
+  if (!USE_MOCK_API) {
+    const rows = await api.list<SiteLotView>(ENDPOINT, {
+      q: filters.search.trim(),
+      district: filters.district,
+      ownershipType: filters.ownershipType,
+      permit: filters.permit,
+    });
+    return rows.map(fromView);
+  }
   await mockDelay();
   return readMock(MOCK_KEY, seed).filter((s) => matches(s, filters));
 }
 
 export async function createSiteLot(input: SiteLotInput): Promise<SiteLot> {
-  if (!USE_MOCK_API) return api.post<SiteLot>(ENDPOINT, input);
+  if (!USE_MOCK_API) return fromView(await api.post<SiteLotView>(ENDPOINT, input));
   await mockDelay();
   const all = readMock(MOCK_KEY, seed);
   const id = String(all.reduce((max, s) => Math.max(max, Number(s.id) || 0), 0) + 1);
@@ -212,8 +258,10 @@ export async function createSiteLot(input: SiteLotInput): Promise<SiteLot> {
   return site;
 }
 
-export async function updateSiteLot(id: string, input: SiteLotInput): Promise<SiteLot> {
-  if (!USE_MOCK_API) return api.put<SiteLot>(`${ENDPOINT}/${id}`, input);
+/** `version` = the version the user loaded; the backend refuses the save if someone saved in between. */
+export async function updateSiteLot(id: string, input: SiteLotInput, version?: number): Promise<SiteLot> {
+  if (!USE_MOCK_API)
+    return fromView(await api.put<SiteLotView>(`${ENDPOINT}/${encodeURIComponent(id)}`, { ...input, version }));
   await mockDelay();
   const all = readMock(MOCK_KEY, seed);
   const current = all.find((s) => s.id === id);
@@ -226,7 +274,7 @@ export async function updateSiteLot(id: string, input: SiteLotInput): Promise<Si
   return site;
 }
 
-/** For the duplicate check in the form (mock reads everything; the backend checks too). */
+/** For the duplicate check in the form (the backend checks too). */
 export async function listAllSiteLots(): Promise<SiteLot[]> {
   return listSiteLots({ search: '', district: '', ownershipType: '', permit: '' });
 }
