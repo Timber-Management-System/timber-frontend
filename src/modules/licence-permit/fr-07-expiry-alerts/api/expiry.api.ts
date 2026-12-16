@@ -8,11 +8,7 @@ import { listTransportPermits } from '../../fr-08-transport-permit/api/transport
 import type { ExpiringDocument, ExpiryAlert } from '../types/expiry.types';
 import { acknowledgeAlert, generateAlerts, type ExpiryServerState } from '../utils/alert-server';
 
-/**
- * PROPOSED endpoints: no backend contract is published yet (docs/api/README.md).
- * Change them here, in this one place, when the backend team publishes theirs.
- * See docs/api/fr-06-fr-07-proposed-contract.md.
- */
+/** Backend FR-07 endpoints (timber-backend licence/fr07_expiry_alerts). Alerts are paged; api.list reads every page. */
 const ENDPOINT = {
   documents: '/licence-permit/expiry/documents',
   alerts: '/licence-permit/expiry/alerts',
@@ -91,7 +87,7 @@ export async function loadExpiryOverview(): Promise<ExpiryServerState> {
   }
   const [documents, alerts] = await Promise.all([
     api.get<ExpiringDocument[]>(ENDPOINT.documents),
-    api.get<ExpiryAlert[]>(ENDPOINT.alerts),
+    api.list<ExpiryAlert>(ENDPOINT.alerts),
   ]);
   return { documents, alerts };
 }

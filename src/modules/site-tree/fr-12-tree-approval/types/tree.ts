@@ -58,6 +58,8 @@ export interface Tree {
   /** FR-13 "RESTRICTED": allowed with a permit, shown as a warning. */
   isRestricted: boolean;
   history: ApprovalEvent[];
+  /** Set by the backend (optimistic lock). */
+  version?: number;
 }
 
 export type ApprovalCheckKey =

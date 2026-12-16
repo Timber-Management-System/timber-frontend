@@ -15,3 +15,29 @@
   flex: 1;
   min-width: 0;
 }
+
+.sidebar {
+  flex: 0 0 auto;
+}
+
+@media print {
+  .printSalesReport {
+    display: block;
+    width: auto;
+    min-height: 0;
+  }
+
+  .printSalesReport .sidebar,
+  .printSalesReport .topbar {
+    display: none !important;
+  }
+
+  .printSalesReport .main {
+    display: block;
+    width: 100%;
+  }
+
+  .printSalesReport .content {
+    width: 100%;
+  }
+}

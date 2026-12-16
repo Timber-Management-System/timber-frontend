@@ -72,10 +72,16 @@ export interface ExportRun {
   status: ExportRunStatus;
   approvalStatus: ExportApprovalStatus;
   triggeredBy: string;
-  /** Session user ID for maker-checker enforcement; undefined for scheduled runs. */
+  /** Session user ID for exception maker-checker enforcement; undefined for scheduled runs. */
   triggeredById?: string;
   /** Client-generated key to prevent duplicate batch creation on double-submit/retry. */
   idempotencyKey?: string;
+  /** True when the run overlapped a prior SUCCESS batch's period and ledger scope(s). */
+  overlapFlag?: boolean;
+  /** Prior batch references overlapped at execution time. */
+  overlapRefs?: string[];
+  /** Optional accountant note explaining why an overlapping batch was re-exported. */
+  overlapReason?: string;
   approvedBy?: string;
   approvedById?: string;
   approvedAt?: string;

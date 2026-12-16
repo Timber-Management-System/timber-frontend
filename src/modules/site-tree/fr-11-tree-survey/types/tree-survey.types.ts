@@ -19,13 +19,19 @@ export interface SurveyTree {
   volume: number;
   latitude: number;
   longitude: number;
-  /** Photo file name. TODO: upload the file when the backend endpoint exists. */
+  /** Photo file name. The file itself goes to POST /site-tree/trees/{id}/photo. */
   photo: string;
   notes: string;
   surveyedBy: string;
   /** ISO date-time. */
   surveyedAt: string;
   status: TreeStatus;
+  /** Set by the backend: the species is protected (BR-02). */
+  protectedSpecies?: boolean;
+  /** Set by the backend once a photo file is uploaded (GET /site-tree/trees/{id}/photo). */
+  photoFileId?: string;
+  /** Optimistic lock: sent back on edit. */
+  version?: number;
 }
 
 /** What the form sends; the rest is filled in by the system. */

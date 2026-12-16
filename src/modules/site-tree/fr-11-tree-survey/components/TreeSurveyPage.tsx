@@ -31,8 +31,7 @@ import { directionsUrl, hasLocation, OsmMap, type MapMarker } from '@/web-requir
 import { downloadQrTags, type QrTag } from '@/web-requirements/wr-07-printing';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { SPECIES } from '../api/tree-survey.api';
-import { useSiteLotOptions } from '../hooks/useSiteLotOptions';
+import { useTreeFormOptions } from '../hooks/useTreeFormOptions';
 import { useTrees } from '../hooks/useTrees';
 import type { SurveyTree, TreeStatus, TreeSurveyFilters } from '../types/tree-survey.types';
 
@@ -50,7 +49,7 @@ export function TreeSurveyPage() {
   const locale = useLocale();
   const canCreate = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
-  const siteLots = useSiteLotOptions();
+  const { species: speciesOptions, siteLots } = useTreeFormOptions();
   const { items, loading, error, reload } = useTrees(ALL);
 
   const [search, setSearch] = useState('');
@@ -315,7 +314,7 @@ export function TreeSurveyPage() {
           value={species}
           onChange={(e) => setSpecies(e.target.value)}
           placeholder={t('common.all')}
-          options={SPECIES.map((s) => ({ value: s.name, label: s.name }))}
+          options={speciesOptions.map((s) => ({ value: s.name, label: s.name }))}
         />
         <SelectField
           label={t('treeSurvey.col.status')}
@@ -460,6 +459,7 @@ export function TreeSurveyPage() {
         <TreeFormDialog
           tree={editTree}
           siteLots={siteLots}
+          species={speciesOptions}
           defaultSiteLotId={site}
           onClose={() => setForm(null)}
           onSaved={(tree, created) => {

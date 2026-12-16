@@ -15,21 +15,23 @@ import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
 import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import {
-  SPECIES,
   createTree,
   estimateVolume,
   isProtected,
   listAllTrees,
   nextTreeId,
+  treeSaveError,
   updateTree,
+  type SpeciesOption,
 } from '../api/tree-survey.api';
 import { useOnline } from '../hooks/useOnline';
-import type { SiteLotOption } from '../hooks/useSiteLotOptions';
+import type { SiteLotOption } from '../hooks/useTreeFormOptions';
 import { toFormValues, toTreeInput, validateTree, type TreeErrors } from '../schemas/tree-survey.schema';
 import type { SurveyTree, TreeFormValues } from '../types/tree-survey.types';
 
@@ -42,6 +44,7 @@ type GpsState = { status: 'idle' | 'loading' | 'ok' | 'error'; accuracy?: number
 export function TreeFormDialog({
   tree,
   siteLots,
+  species,
   defaultSiteLotId,
   onClose,
   onSaved,
@@ -49,6 +52,8 @@ export function TreeFormDialog({
   /** The tree to edit; leave out to add a new one. */
   tree?: SurveyTree;
   siteLots: SiteLotOption[];
+  /** Species from master data, with the BR-02 protected flag. */
+  species: SpeciesOption[];
   /** Site/lot picked in the page filter, so new trees start there. */
   defaultSiteLotId?: string;
   onClose: () => void;
@@ -69,12 +74,13 @@ export function TreeFormDialog({
   const [newId, setNewId] = useState('');
   const [gps, setGps] = useState<GpsState>({ status: 'idle' });
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  /** i18n key of the message shown above the form when a save fails. */
+  const [failed, setFailed] = useState<string | null>(null);
   const [added, setAdded] = useState('');
 
   // The next Tree ID, shown as "TREE-035 (auto)".
   useEffect(() => {
-    if (tree) return;
+    if (tree || !USE_MOCK_API) return; // the backend gives the tag when the tree is saved
     listAllTrees()
       .then((all) => setNewId(nextTreeId(all)))
       .catch(() => setNewId(''));
@@ -96,10 +102,12 @@ export function TreeFormDialog({
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     setSaving(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const input = toTreeInput(values, siteLotLabel);
-      const result = tree ? await updateTree(tree.id, input) : await createTree(input, user?.fullName ?? '');
+      const result = tree
+        ? await updateTree(tree.id, input, tree.version)
+        : await createTree(input, user?.fullName ?? '');
       onSaved(result, !tree);
       if (addAnother) {
         // Same site/lot and species, ready for the next tree.
@@ -109,8 +117,10 @@ export function TreeFormDialog({
       } else {
         onClose();
       }
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      const { field, key } = treeSaveError(error);
+      if (field) setErrors({ [field]: key });
+      else setFailed(key);
     } finally {
       setSaving(false);
     }
@@ -181,7 +191,7 @@ export function TreeFormDialog({
       <form id={FORM_ID} onSubmit={onSubmit} noValidate className={styles.form}>
         {!online && <Callout tone="warn">{t('treeSurvey.form.offline')}</Callout>}
         {added && <Callout tone="ok">{t('treeSurvey.createdMsg', { id: added })}</Callout>}
-        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{t(failed)}</Callout>}
 
         <FormSection number="01" title={t('treeSurvey.section.tree')}>
           <SelectField
@@ -195,7 +205,15 @@ export function TreeFormDialog({
           />
           <TextField
             label={t('treeSurvey.field.treeId')}
-            value={tree ? tree.treeId : newId ? t('treeSurvey.form.auto', { id: newId }) : '…'}
+            value={
+              tree
+                ? tree.treeId
+                : newId
+                  ? t('treeSurvey.form.auto', { id: newId })
+                  : USE_MOCK_API
+                    ? '…'
+                    : t('treeSurvey.form.autoAssigned')
+            }
             readOnly
           />
           <SelectField
@@ -203,7 +221,7 @@ export function TreeFormDialog({
             value={values.species}
             onChange={(e) => set('species', e.target.value)}
             placeholder={t('treeSurvey.form.selectSpecies')}
-            options={SPECIES.map((s) => ({
+            options={species.map((s) => ({
               value: s.name,
               label: s.protected ? `${s.name} – ${t('treeSurvey.form.protected')}` : s.name,
             }))}
@@ -233,7 +251,7 @@ export function TreeFormDialog({
             error={err('height')}
             required
           />
-          {isProtected(values.species) && (
+          {isProtected(values.species, species) && (
             <FullWidth>
               <Callout tone="crit">{t('treeSurvey.form.protectedChosen')}</Callout>
             </FullWidth>
@@ -329,7 +347,7 @@ export function TreeFormDialog({
             />
           </FullWidth>
         </FormSection>
-        {!isProtected(values.species) && <Callout tone="info">{t('treeSurvey.form.protectedInfo')}</Callout>}
+        {!isProtected(values.species, species) && <Callout tone="info">{t('treeSurvey.form.protectedInfo')}</Callout>}
       </form>
     </Dialog>
   );
