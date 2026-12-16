@@ -12,7 +12,7 @@ import { getCompanyLicences } from '@/modules/licence-permit/fr-04-company-licen
 import { checkNoProtectedSpecies } from '@/business-rules/br-02-protected-species';
 import { checkDocumentNotExpired } from '@/business-rules/br-06-expired-licence-block';
 import { checkAdjustmentReason } from '@/business-rules/br-09-no-delete-adjust-only';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 
@@ -24,7 +24,7 @@ import type {
   PermitFormOptions,
 } from '../types/felling-permit.types';
 
-const ENDPOINT = '/licence-permit/felling-permits'; // TODO: confirm with docs/api/ when published
+const ENDPOINT = '/licence-permit/felling-permits';
 const MOCK_KEY = 'fr05-felling-permits-v1';
 
 /** Error codes the API answers with. Shown with t(`fellingPermit.errors.${code}`). */
@@ -194,7 +194,7 @@ const writePermits = (permits: FellingPermit[]) => writeMock(MOCK_KEY, permits);
 const now = () => new Date().toISOString();
 
 export async function listFellingPermits(): Promise<FellingPermit[]> {
-  if (!USE_MOCK_API) return api.get<FellingPermit[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<FellingPermit>(ENDPOINT);
   await mockDelay();
   return readPermits();
 }
@@ -363,6 +363,6 @@ function change(id: string, fn: (p: FellingPermit) => FellingPermit): FellingPer
 
 /** i18n key for an API error (falls back to the generic save error). */
 export function permitErrorKey(error: unknown): string {
-  const code = error instanceof MockApiError ? error.code : (error as { body?: { code?: string } })?.body?.code;
+  const code = error instanceof MockApiError || error instanceof ApiError ? error.code : undefined;
   return code ? `fellingPermit.errors.${code}` : 'common.saveError';
 }

@@ -42,11 +42,11 @@ export function emptySpeciesValues(): SpeciesFormValues {
 export function valuesFromSpecies(s: Species): SpeciesFormValues {
   return {
     code: s.code,
-    scientificName: s.scientificName,
+    scientificName: s.scientificName ?? '',
     nameEn: s.nameEn,
-    nameSi: s.nameSi,
-    nameTa: s.nameTa,
-    tradeGroup: s.tradeGroup,
+    nameSi: s.nameSi ?? '',
+    nameTa: s.nameTa ?? '',
+    tradeGroup: s.tradeGroup ?? '',
     airDryDensity: s.airDryDensity === undefined ? '' : String(s.airDryDensity),
     yieldTargetPct: s.yieldTargetPct === undefined ? '' : String(s.yieldTargetPct),
     allowedGrades: s.allowedGrades,
