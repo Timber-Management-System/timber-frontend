@@ -12,6 +12,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -22,7 +23,12 @@ import { companyToday } from '@/shared/lib/dates';
 import { formatDate, formatNumber } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { loadFellingProduction, type FellingProductionData } from '../api/felling-production.api';
+import {
+  downloadFellingProduction,
+  loadFellingProduction,
+  type FellingProductionData,
+  type FellingReportFormat,
+} from '../api/felling-production.api';
 import { checkRun, fellingGroups, inRange, WASTAGE_KINDS, yieldGroup, yieldGroups, yieldTone } from '../utils/report';
 
 import { PeriodSelect } from '@/shared/components/ui/PeriodSelect';
@@ -31,6 +37,17 @@ import { periodRange, type Period } from '@/shared/lib/period';
 import styles from './FellingProduction.module.css';
 
 type Tab = 'yield' | 'felling' | 'runs';
+
+function saveFile(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export function FellingProductionPage() {
   const t = useT();
@@ -42,6 +59,8 @@ export function FellingProductionPage() {
   const [tab, setTab] = useState<Tab>('yield');
   const [yieldBy, setYieldBy] = useState<'species' | 'machine'>('species');
   const [fellBy, setFellBy] = useState<'site' | 'species' | 'permitRef'>('site');
+  const [downloading, setDownloading] = useState<FellingReportFormat | null>(null);
+  const [downloadError, setDownloadError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +73,19 @@ export function FellingProductionPage() {
   }, []);
 
   const { from, to } = periodRange(period, today);
+
+  async function download(format: FellingReportFormat) {
+    setDownloading(format);
+    setDownloadError(false);
+    try {
+      const file = await downloadFellingProduction(format, from, to);
+      saveFile(file.blob, file.fileName);
+    } catch {
+      setDownloadError(true);
+    } finally {
+      setDownloading(null);
+    }
+  }
   const m3 = (n: number, dp = 2) => `${formatNumber(n, locale, dp)} m³`;
   const pct = (n: number) => `${formatNumber(n, locale, 1)} %`;
   const settings = data?.settings ?? { method: 'SMALIAN', yieldTargetPct: 50, yieldLowPct: 42 };
@@ -83,6 +115,21 @@ export function FellingProductionPage() {
         breadcrumb={[{ label: t('fellingReport.breadcrumb'), href: '/reports' }, { label: t('fellingReport.title') }]}
         title={t('fellingReport.title')}
         description={t('fellingReport.description')}
+        actions={
+          <>
+            {(['csv', 'pdf'] as const).map((format) => (
+              <Button
+                key={format}
+                variant="secondary"
+                loading={downloading === format}
+                disabled={downloading !== null}
+                onClick={() => void download(format)}
+              >
+                {t(`fellingReport.download.${format}`)}
+              </Button>
+            ))}
+          </>
+        }
       />
 
       <div className={styles.toolbar}>
@@ -97,6 +144,7 @@ export function FellingProductionPage() {
 
       {!data && !error && <p className={styles.muted}>{t('common.loading')}</p>}
       {error && <Callout tone="crit">{t('common.loadError')}</Callout>}
+      {downloadError && <Callout tone="crit">{t('fellingReport.download.error')}</Callout>}
 
       {data && felling.length === 0 && checked.length === 0 && (
         <EmptyState icon="chart" title={t('fellingReport.empty')} text={t('fellingReport.emptyHint')} />

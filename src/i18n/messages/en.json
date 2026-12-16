@@ -2702,6 +2702,11 @@
       "SLABS": "Slabs & edgings",
       "TRIMMINGS": "Trimmings",
       "DEFECTS": "Defects"
+    },
+    "download": {
+      "csv": "Download CSV",
+      "pdf": "Download PDF",
+      "error": "The report could not be downloaded. Try again."
     }
   },
   "treeSurvey": {

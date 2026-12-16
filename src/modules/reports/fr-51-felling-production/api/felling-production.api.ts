@@ -1,20 +1,28 @@
 /**
  * FR-51 felling, production & yield report API. Components call these functions, never fetch.
  *
- * The backend should build this from approved felling records (FR-16/FR-06) and saved production
- * outputs (FR-26). Volumes are m³ with their bark basis (BR-15) and volume method (BR-13).
+ * Backend (REPORTS read):
+ *   GET /reports/felling-production?from&to -> { from, to, felling, runs, settings }
+ *     from and to are yyyy-MM-dd (default: the last two years, so the page can switch periods).
+ *     felling: trees felled (FR-16, not voided) by day, site, permit and species, with their logs
+ *       (FR-17) and m³.
+ *     runs: one per processing order (FR-25) with saved output (FR-26): logs and m³ issued, m³
+ *       produced, wastage by kind and the by-product sold or reused.
+ *     settings: the volume method and bark basis in force (FR-57, BR-13, BR-15) and the yield
+ *       target and low limit (production settings, default 50 and 42).
+ *   GET /reports/felling-production?format=csv|pdf&from&to -> the file. A bad date or format is
+ *     400 VALIDATION_FAILED.
  *
- * TODO: the endpoint is not in docs/api/ yet; the path is a placeholder to confirm with the backend.
- * TODO: yield target and low limit come from master data (S-26.7) once FR-57 exposes them.
+ * The mock seeds its own records and downloads a CSV for both formats.
  */
 import type { VolumeMethod } from '@/business-rules/br-13-volume-method';
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay } from '@/shared/lib/mock-store';
 
-import type { FellingRecord, ProductionRun } from '../utils/report';
+import { checkRun, type FellingRecord, type ProductionRun } from '../utils/report';
 
-const ENDPOINT = '/reports/felling-production'; // TODO: confirm with docs/api/
+const ENDPOINT = '/reports/felling-production';
 
 export interface ReportSettings {
   method: VolumeMethod;
@@ -93,4 +101,40 @@ export async function loadFellingProduction(): Promise<FellingProductionData> {
   if (!USE_MOCK_API) return api.get<FellingProductionData>(ENDPOINT);
   await mockDelay();
   return seed();
+}
+
+export type FellingReportFormat = 'csv' | 'pdf';
+
+export interface FellingReportFile {
+  blob: Blob;
+  fileName: string;
+}
+
+/** The report for from..to (yyyy-MM-dd) as a file. */
+export async function downloadFellingProduction(
+  format: FellingReportFormat,
+  from: string,
+  to: string,
+): Promise<FellingReportFile> {
+  const today = companyToday();
+  if (!USE_MOCK_API) {
+    const blob = await api.download(ENDPOINT, { format, from, to });
+    return { blob, fileName: `felling-production-${today}.${format}` };
+  }
+  const data = await loadFellingProduction();
+  const cell = (v: string | number) => {
+    const s = String(v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const rows = data.runs
+    .filter((r) => r.date >= from && r.date <= to)
+    .map(checkRun)
+    .map((c) =>
+      [c.run.orderId, c.run.date, c.run.machine, c.run.species, c.run.inputM3, c.run.outputM3, c.yieldPct]
+        .map(cell)
+        .join(','),
+    );
+  const head = 'Order,Date,Machine,Species,Input m³,Output m³,Yield %';
+  const csv = '\uFEFF' + [head, ...rows].join('\r\n') + '\r\n';
+  return { blob: new Blob([csv], { type: 'text/csv' }), fileName: `felling-production-${today}.csv` };
 }
