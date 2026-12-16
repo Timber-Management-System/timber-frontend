@@ -5,7 +5,16 @@
  * approved credit note lowers the invoice balance on invoices & payments (FR-39), credit control
  * (FR-40) and the customer portal (FR-42) straight away.
  *
- * TODO: endpoints are not in docs/api/ yet; the paths below are placeholders to confirm with the backend.
+ * Backend (timber-backend, lk.timbertrack.sales.fr41_returns_complaints); every call returns the case:
+ *   GET  /sales/ledger                         customer ledger with the cases
+ *   POST /sales/cases                          raise a return or complaint
+ *   POST /sales/cases/{id}/inspection          yard inspection
+ *   POST /sales/cases/{id}/resolution          propose a resolution (credit note raised as pending)
+ *   POST /sales/cases/{id}/resolution/decision approve / reject (not the proposer, BR-07)
+ *   POST /sales/cases/{id}/messages            reply to the customer or internal note
+ *   POST /sales/cases/{id}/reject              reject the claim with a reason
+ *   POST /sales/cases/{id}/close               close a resolved or rejected case
+ *
  * Stock (FR-31): accepted timber in RESTOCK condition goes back into stock when the inspection is
  * saved; RE-GRADE goes back as grade C once the write-off / re-grade is approved (BR-07); WRITE-OFF
  * never re-enters stock. Each receipt is a posted ledger movement, so BR-05 and BR-09 hold.
@@ -13,7 +22,7 @@
 import { checkCanApprove } from '@/business-rules/br-07-approvals';
 import { checkAdjustmentReason } from '@/business-rules/br-09-no-delete-adjust-only';
 import { postReturnReceipt } from '@/modules/inventory/fr-31-stock-movements';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError } from '@/shared/lib/mock-store';
 import { nextNumber, readLedger, updateLedger } from '@/shared/lib/mock/sales-ledger.mock';
@@ -31,7 +40,7 @@ import type {
 
 import { CASE_SLA_DAYS, creditableAmount, resolutionNeedsApproval, returnItemProblems } from '../utils/cases';
 
-const ENDPOINT = '/sales/cases'; // TODO: confirm with docs/api/ when published
+const ENDPOINT = '/sales/cases';
 
 export type ReturnsErrorCode =
   | 'REASON_REQUIRED'
@@ -42,6 +51,8 @@ export type ReturnsErrorCode =
   | 'AMOUNT_TOO_HIGH'
   | 'AMOUNT_REQUIRED'
   | 'INVOICE_REQUIRED'
+  | 'WRONG_INVOICE'
+  | 'UNKNOWN_CUSTOMER'
   | 'WRONG_STATUS'
   | 'SELF_APPROVAL'
   | 'NOT_AN_APPROVER'
@@ -90,6 +101,9 @@ export async function createCase(input: NewCaseInput, by: Actor): Promise<Ledger
   if (input.description.trim().length < 5) fail('TEXT_REQUIRED');
   return updateLedger((ledger) => {
     const invoice = input.invoiceId ? ledger.invoices.find((i) => i.id === input.invoiceId) : undefined;
+    if (input.invoiceId && (invoice?.customerCode !== input.customerCode || invoice.status !== 'ISSUED')) {
+      fail('WRONG_INVOICE');
+    }
     if (input.type === 'RETURN') {
       if (!invoice) fail('INVOICE_REQUIRED');
       const problems = returnItemProblems(input.items, invoice!);
@@ -315,6 +329,8 @@ const CODES: ReturnsErrorCode[] = [
   'AMOUNT_TOO_HIGH',
   'AMOUNT_REQUIRED',
   'INVOICE_REQUIRED',
+  'WRONG_INVOICE',
+  'UNKNOWN_CUSTOMER',
   'WRONG_STATUS',
   'SELF_APPROVAL',
   'NOT_AN_APPROVER',
@@ -323,6 +339,6 @@ const CODES: ReturnsErrorCode[] = [
 
 /** i18n key for an error from this API. */
 export function returnsErrorKey(err: unknown): string {
-  const code = err instanceof MockApiError ? err.code : (err as { body?: { code?: string } })?.body?.code;
+  const code = err instanceof MockApiError ? err.code : err instanceof ApiError ? err.code : undefined;
   return CODES.includes(code as ReturnsErrorCode) ? `returns.errors.${code}` : 'common.saveError';
 }

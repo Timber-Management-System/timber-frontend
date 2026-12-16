@@ -1682,7 +1682,9 @@
       "WRONG_STATUS": "This case has moved on. Refresh the page.",
       "SELF_APPROVAL": "You proposed this fix, so someone else must approve it (BR-07).",
       "NOT_AN_APPROVER": "Your role can't approve this (BR-07).",
-      "NOT_FOUND": "Not found. Refresh the page."
+      "NOT_FOUND": "Not found. Refresh the page.",
+      "WRONG_INVOICE": "Pick an issued invoice of this customer.",
+      "UNKNOWN_CUSTOMER": "No customer with this code. Refresh the page."
     },
     "stock": {
       "label": "Stock",
