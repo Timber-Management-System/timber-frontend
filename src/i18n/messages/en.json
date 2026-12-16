@@ -2516,6 +2516,11 @@
       "d14": "14 days or less",
       "d30": "30 days or less",
       "valid": "Valid"
+    },
+    "download": {
+      "csv": "Download CSV",
+      "pdf": "Download PDF",
+      "error": "The report could not be downloaded. Try again."
     }
   },
   "siteLot": {

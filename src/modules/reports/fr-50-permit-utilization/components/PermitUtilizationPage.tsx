@@ -15,7 +15,7 @@ import { daysRemaining, thresholdFor } from '@/modules/licence-permit/fr-07-expi
 import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
-import { buttonClassName } from '@/shared/components/ui/Button';
+import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -28,7 +28,12 @@ import { companyToday } from '@/shared/lib/dates';
 import { formatDate, formatNumber } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { loadPermitReport, type PermitReportData } from '../api/permit-report.api';
+import {
+  downloadPermitReport,
+  loadPermitReport,
+  type PermitReportData,
+  type PermitReportFormat,
+} from '../api/permit-report.api';
 import {
   NEAR_FULL_PERCENT,
   OUTLOOK_ORDER,
@@ -58,6 +63,17 @@ function documentHref(kind: string, reference: string): string {
   return kind in DOCUMENT_PAGES ? DOCUMENT_PAGES[kind as keyof typeof DOCUMENT_PAGES] : fellingPermitHref(reference);
 }
 
+function saveFile(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function PermitUtilizationPage() {
   const t = useT();
   const locale = useLocale();
@@ -67,6 +83,21 @@ export function PermitUtilizationPage() {
   const [tab, setTab] = useState<'usage' | 'expiry'>('usage');
   const [outlook, setOutlook] = useState<'' | Outlook>('');
   const [query, setQuery] = useState('');
+  const [downloading, setDownloading] = useState<PermitReportFormat | null>(null);
+  const [downloadError, setDownloadError] = useState(false);
+
+  async function download(format: PermitReportFormat) {
+    setDownloading(format);
+    setDownloadError(false);
+    try {
+      const file = await downloadPermitReport(format);
+      saveFile(file.blob, file.fileName);
+    } catch {
+      setDownloadError(true);
+    } finally {
+      setDownloading(null);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -133,6 +164,17 @@ export function PermitUtilizationPage() {
         description={t('permitReport.description')}
         actions={
           <>
+            {(['csv', 'pdf'] as const).map((format) => (
+              <Button
+                key={format}
+                variant="secondary"
+                loading={downloading === format}
+                disabled={downloading !== null}
+                onClick={() => void download(format)}
+              >
+                {t(`permitReport.download.${format}`)}
+              </Button>
+            ))}
             <Link className={buttonClassName({ variant: 'secondary' })} href="/licence-permit/expiry-alerts">
               {t('permitReport.toAlerts')}
             </Link>
@@ -145,6 +187,7 @@ export function PermitUtilizationPage() {
 
       {!data && !error && <p className={styles.muted}>{t('common.loading')}</p>}
       {error && <Callout tone="crit">{t('common.loadError')}</Callout>}
+      {downloadError && <Callout tone="crit">{t('permitReport.download.error')}</Callout>}
 
       {data && (
         <>
