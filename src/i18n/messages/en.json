@@ -3558,7 +3558,11 @@
       "Production": "Production",
       "Sales": "Sales",
       "System": "System",
-      "Users": "Users"
+      "Users": "Users",
+      "Transport": "Transport",
+      "Procurement": "Procurement",
+      "Finance": "Finance",
+      "Reports": "Reports"
     },
     "pagination": {
       "label": "Audit log pages",
