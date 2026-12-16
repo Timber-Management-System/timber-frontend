@@ -269,7 +269,7 @@ function seed(): TransportPermit[] {
           id: 'aud-4b',
           timestamp: '2026-11-18T23:59:00+05:30',
           actor: 'BR-06 Auto-Lock',
-          action: 'Permit expired — dispatch & trip start automatically blocked.',
+          action: 'Permit expired - dispatch & trip start automatically blocked.',
         },
       ],
       updatedAt: '2026-11-18T23:59:00Z',

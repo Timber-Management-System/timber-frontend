@@ -334,57 +334,9 @@
 }
 
 /* ---------- Table ---------- */
-.tableScroll {
-  position: relative;
-  overflow-x: auto;
-  border: 1px solid var(--tt-border-default);
-  border-radius: var(--radius-card);
-}
-.tableScroll:focus-visible {
-  outline: 3px solid var(--tt-green-400);
-  outline-offset: 2px;
-}
-.table {
-  width: 100%;
-  min-width: 1040px;
-  border-collapse: collapse;
-  text-align: left;
-}
-.table th {
-  padding: 11px 14px;
-  background: var(--tt-surface-header);
-  color: var(--tt-text-secondary);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.table td {
-  padding: 12px 14px;
-  border-top: 1px solid var(--tt-divider);
-  color: var(--tt-text-secondary);
-  font-size: var(--text-sm);
-  vertical-align: middle;
-}
-.table tbody tr:hover {
-  background: var(--tt-surface-subtle);
-}
-.num {
-  text-align: right !important;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .strong {
   color: var(--tt-text-primary);
   font-weight: 700;
-}
-.code {
-  color: var(--tt-text-primary);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: nowrap;
 }
 .species {
   display: block;
@@ -447,60 +399,6 @@
 .statusLow {
   background: var(--crit-bg);
   color: var(--crit-fg);
-}
-
-/* ---------- Pagination ---------- */
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 14px;
-}
-.paginationInfo {
-  margin: 0;
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
-}
-.pageList {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pageButton {
-  min-width: 36px;
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--tt-text-secondary);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-.pageButton:hover:not(:disabled) {
-  background: var(--tt-surface-muted);
-}
-.pageButton:focus-visible {
-  outline: 3px solid var(--tt-green-400);
-  outline-offset: 1px;
-}
-.pageButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.pageButtonActive {
-  border-color: var(--tt-green-700);
-  background: var(--tt-green-700);
-  color: var(--tt-text-on-primary);
-}
-.pageGap {
-  padding: 0 4px;
-  color: var(--tt-text-muted);
 }
 
 /* ---------- Inventory actions ---------- */
@@ -842,8 +740,7 @@
   }
   .head,
   .panelHead,
-  .actionsPanel,
-  .pagination {
+  .actionsPanel {
     flex-direction: column;
     align-items: flex-start;
   }

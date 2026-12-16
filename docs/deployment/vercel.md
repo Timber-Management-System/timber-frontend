@@ -154,6 +154,7 @@ A full run (CI, then build, then deploy) takes about 6–10 minutes.
 | You want to…                                                                          | Do this                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Put a change live                                                                     | Merge its pull request into `main`. CI, then Deploy to Vercel, runs by itself.                                                                                                                                                                                                                                                                                    |
+| See which commit is live                                                              | **Actions → CI** (latest run on `main`) → the **Deploy to production** job summary lists the commit and the deployment URL. On **Vercel → Deployments**, each production deployment shows its commit and message too; the source says "CLI" because GitHub Actions uploads it.                                                                                    |
 | Redeploy `main` without a code change (e.g. after changing a `NEXT_PUBLIC_` variable) | **Actions → Deploy to Vercel → Run workflow**, branch `main`. `NEXT_PUBLIC_` values are fixed at build time, so a change only shows after a redeploy.                                                                                                                                                                                                             |
 | Undo a bad release quickly                                                            | **Vercel → Deployments**. Open the last good production deployment, then use **⋯ → Instant Rollback**. Then fix or revert the change on `main` with a normal pull request. After a rollback, Vercel stops making new deploys live by itself. When the fix is deployed, click **Undo Rollback**, or **Promote** the new deployment, so automatic updates continue. |
 | Use your own domain                                                                   | **Vercel → Settings → Domains → Add**, then follow the DNS instructions. Update `NEXT_PUBLIC_APP_URL` and redeploy.                                                                                                                                                                                                                                               |
@@ -186,13 +187,17 @@ The project follows the same rules as `ci.yml`.
 **The Vercel token**
 
 - It is stored only in the `production` environment, which only `main` can use.
+- `ci.yml` calls `deploy-vercel.yml` with `secrets: inherit`. GitHub hands a called workflow only the secrets its caller passes on, the environment's token included. Without that line, the automatic deploy finds no token, though a manual run does.
 - The build job, the only one that runs project code and dependencies, has no secrets.
 - The deploy job, which has the token, never checks out or runs project code.
 
 **Public repo**
 
 - Anyone signed in to GitHub can download a public repo's workflow artifacts.
-- So only the built site, which is public once deployed, is passed between jobs. `.env` files and tokens never are.
+- So only the built site, which is public once deployed, is passed between jobs. Tokens never are.
+- The built site includes the files its server functions read from `node_modules` and `.next`. Vercel's build does not copy these into `.vercel/output`, and `vercel deploy --prebuilt` uploads them from the working folder. The build job packs exactly the files listed in each function's `.vc-config.json` (`filePathMap`).
+- The only `.env` file that can travel with them is `.env.production.local`. The build job writes it from the `NEXT_PUBLIC_*` repository variables, which end up in the browser anyway, so it never holds a secret.
+- If a deploy fails, the job shows Vercel's error as an annotation. You can read the reason on the run page without the job log.
 
 **Avoiding double deploys**
 

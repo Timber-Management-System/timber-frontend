@@ -20,7 +20,7 @@ export function DetailList({
         .map((item) => (
           <div key={item.label} className={styles.row}>
             <dt>{item.label}</dt>
-            <dd>{item.value ?? '—'}</dd>
+            <dd>{item.value ?? '-'}</dd>
           </div>
         ))}
     </dl>

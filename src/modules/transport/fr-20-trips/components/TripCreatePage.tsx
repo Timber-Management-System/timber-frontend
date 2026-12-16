@@ -9,6 +9,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Card } from '@/shared/components/ui/Card';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
@@ -280,47 +281,47 @@ export function TripCreatePage() {
               {selectedLogs.length === 0 ? (
                 <p className={styles.emptyRow}>{errors.logIds ? t(errors.logIds) : t('fr20.logs.empty')}</p>
               ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th>{t('fr20.logs.col.logId')}</th>
-                        <th>{t('fr20.logs.col.tree')}</th>
-                        <th>{t('fr20.logs.col.permit')}</th>
-                        <th>{t('fr20.logs.col.species')}</th>
-                        <th className={styles.numCell}>{t('fr20.logs.col.volume')}</th>
-                        <th />
+                <DataTable caption={t('fr20.logs.title')} minWidth={640} pageSize={false}>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('fr20.logs.col.logId')}</th>
+                      <th scope="col">{t('fr20.logs.col.tree')}</th>
+                      <th scope="col">{t('fr20.logs.col.permit')}</th>
+                      <th scope="col">{t('fr20.logs.col.species')}</th>
+                      <th scope="col" className={tableStyles.num}>
+                        {t('fr20.logs.col.volume')}
+                      </th>
+                      <th scope="col" className={tableStyles.actions} aria-label={t('fr20.col.actions')} />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedLogs.map((l) => (
+                      <tr key={l.logId}>
+                        <td className={tableStyles.mono}>{l.logId}</td>
+                        <td className={tableStyles.mono}>{l.treeId}</td>
+                        <td className={tableStyles.mono}>
+                          {l.fellingPermitRef}
+                          {!l.fellingPermitValid && (
+                            <div className={styles.warnText}>{t('fr20.logs.invalidPermit')}</div>
+                          )}
+                        </td>
+                        <td>{l.species}</td>
+                        <td className={tableStyles.num}>{l.volumeM3.toFixed(3)}</td>
+                        <td className={tableStyles.actions}>
+                          <Button
+                            iconOnly
+                            size="sm"
+                            variant="ghost"
+                            aria-label={t('fr20.logs.remove', { id: l.logId })}
+                            onClick={() => setLogIds((prev) => prev.filter((x) => x !== l.logId))}
+                          >
+                            <Icon name="close" size={14} />
+                          </Button>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {selectedLogs.map((l) => (
-                        <tr key={l.logId}>
-                          <td className={styles.mono}>{l.logId}</td>
-                          <td className={styles.mono}>{l.treeId}</td>
-                          <td className={styles.mono}>
-                            {l.fellingPermitRef}
-                            {!l.fellingPermitValid && (
-                              <div className={styles.warnText}>{t('fr20.logs.invalidPermit')}</div>
-                            )}
-                          </td>
-                          <td>{l.species}</td>
-                          <td className={styles.numCell}>{l.volumeM3.toFixed(3)}</td>
-                          <td>
-                            <Button
-                              iconOnly
-                              size="sm"
-                              variant="ghost"
-                              aria-label={t('fr20.logs.remove', { id: l.logId })}
-                              onClick={() => setLogIds((prev) => prev.filter((x) => x !== l.logId))}
-                            >
-                              <Icon name="close" size={14} />
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </DataTable>
               )}
               <p className={styles.tableFoot}>
                 {t('fr20.logs.total', { count: selectedLogs.length, volume: sumVolume(selectedLogs).toFixed(3) })}

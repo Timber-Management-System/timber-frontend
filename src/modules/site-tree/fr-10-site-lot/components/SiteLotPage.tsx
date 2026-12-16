@@ -312,7 +312,7 @@ export function SiteLotPage() {
                     <span className={tableStyles.sub}>{t(`siteLot.ownership.${s.ownershipType}`)}</span>
                   </td>
                   <td className={tableStyles.num}>{s.area}</td>
-                  <td className={tableStyles.mono}>{s.permit || '—'}</td>
+                  <td className={tableStyles.mono}>{s.permit || '-'}</td>
                   <td className={tableStyles.num}>{s.treeCount}</td>
                   <td>
                     <Badge tone={STATUS_TONE[s.status]}>{t(statusKey(s.status))}</Badge>

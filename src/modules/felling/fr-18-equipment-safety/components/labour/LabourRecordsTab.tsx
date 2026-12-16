@@ -16,7 +16,6 @@ import type { Fr18User } from '../../types/user.types';
 import { filterLabourRecords, summariseLabourRecords } from '../../utils/filter-labour-records';
 import { formatNumber } from '../../utils/time';
 import {
-  hasActiveFilters,
   RecordFilterBar,
   RecordListBody,
   type RecordTabHandle,
@@ -51,8 +50,18 @@ export function LabourRecordsTab({ user, ref }: { user: Fr18User; ref?: Ref<Reco
         label={t('page.tabs.labour')}
         tiles={[
           { id: 'workers', label: t('labour.summary.workers'), value: summary.workers },
-          { id: 'hours', label: t('labour.summary.hours'), value: formatNumber(summary.hours) },
-          { id: 'overtime', label: t('labour.summary.overtime'), value: formatNumber(summary.overtime) },
+          {
+            id: 'hours',
+            label: t('labour.summary.hours'),
+            value: formatNumber(summary.hours),
+            unit: t('common.unitHours'),
+          },
+          {
+            id: 'overtime',
+            label: t('labour.summary.overtime'),
+            value: formatNumber(summary.overtime),
+            unit: t('common.unitHours'),
+          },
           {
             id: 'pending',
             label: t('labour.summary.pending'),
@@ -71,7 +80,7 @@ export function LabourRecordsTab({ user, ref }: { user: Fr18User; ref?: Ref<Reco
         onSearch={(search) => setFilters({ ...filters, search })}
         shown={filtered.length}
         total={records.length}
-        active={hasActiveFilters({ ...filters })}
+        filters={filters}
         onClear={clearFilters}
       >
         <LabourRecordFilters filters={filters} sites={sites} onChange={setFilters} />

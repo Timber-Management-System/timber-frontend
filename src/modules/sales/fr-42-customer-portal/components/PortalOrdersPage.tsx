@@ -80,7 +80,7 @@ export function PortalOrdersPage() {
                         <span className={tableStyles.sub}>{formatM3(o.quantityM3, locale)}</span>
                       </td>
                       <td className={tableStyles.num}>{formatLkr(o.amount, locale)}</td>
-                      <td>{o.expectedDate ? formatDate(o.expectedDate, locale) : '—'}</td>
+                      <td>{o.expectedDate ? formatDate(o.expectedDate, locale) : '-'}</td>
                       <td>
                         <Badge tone={ORDER_TONE[o.status]}>{t(`portal.orderStatus.${o.status}`)}</Badge>
                       </td>
@@ -143,7 +143,7 @@ export function PortalOrderPage({ orderRef }: { orderRef: string }) {
                   { label: t('portal.field.ordered'), value: formatDate(order.date, locale) },
                   {
                     label: t('portal.field.expected'),
-                    value: order.expectedDate ? formatDate(order.expectedDate, locale) : '—',
+                    value: order.expectedDate ? formatDate(order.expectedDate, locale) : '-',
                   },
                   { label: t('portal.field.quantity'), value: formatM3(order.quantityM3, locale) },
                   { label: t('portal.field.value'), value: formatLkr(order.amount, locale) },

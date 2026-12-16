@@ -378,11 +378,11 @@ export function ProductionOutputForm() {
             <div className={styles.results}>
               <div>
                 <div className={styles.label}>{t('productionOutput.summary.yield')}</div>
-                <div className={styles.big}>{showResults ? `${results.yieldPercent.toFixed(1)}%` : '—'}</div>
+                <div className={styles.big}>{showResults ? `${results.yieldPercent.toFixed(1)}%` : '-'}</div>
               </div>
               <div>
                 <div className={styles.label}>{t('productionOutput.summary.wastage')}</div>
-                <div className={styles.big}>{showResults ? `${results.wastagePercent.toFixed(1)}%` : '—'}</div>
+                <div className={styles.big}>{showResults ? `${results.wastagePercent.toFixed(1)}%` : '-'}</div>
               </div>
             </div>
             {!hasLines ? (

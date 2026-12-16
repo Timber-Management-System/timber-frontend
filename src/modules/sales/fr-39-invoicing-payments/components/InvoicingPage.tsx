@@ -336,14 +336,14 @@ export function InvoicingPage() {
                     <Link className={tableStyles.ref} href={invoiceHref(r.invoice.id)}>
                       {r.invoice.number}
                     </Link>
-                    <span className={tableStyles.sub}>{r.invoice.orderRef ?? '—'}</span>
+                    <span className={tableStyles.sub}>{r.invoice.orderRef ?? '-'}</span>
                   </td>
                   <td className={tableStyles.strong}>{nameOf(r.invoice.customerCode)}</td>
                   <td>{formatDate(r.invoice.issueDate, locale)}</td>
                   <td className={tableStyles.num}>{lkr(r.total)}</td>
                   <td className={tableStyles.num}>{lkr(r.paid)}</td>
                   <td className={`${tableStyles.num} ${tableStyles.strong}`}>{lkr(r.balance)}</td>
-                  <td>{r.invoice.status === 'ISSUED' ? formatDate(r.invoice.dueDate, locale) : '—'}</td>
+                  <td>{r.invoice.status === 'ISSUED' ? formatDate(r.invoice.dueDate, locale) : '-'}</td>
                   <td>
                     <Badge tone={INVOICE_TONE[r.status]}>{t(`invoicing.status.${r.status}`)}</Badge>
                   </td>

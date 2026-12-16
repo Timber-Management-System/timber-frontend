@@ -161,7 +161,7 @@ export function DefectsResultStep({ form, errors, onChange }: DefectsResultStepP
           <ResultItem label="Inspection status">
             <StatusBadge status={getStatusForGrade(form.grade)} />
           </ResultItem>
-          <ResultItem label="Inspection date">{form.inspectionDate ? formatDate(form.inspectionDate) : '—'}</ResultItem>
+          <ResultItem label="Inspection date">{form.inspectionDate ? formatDate(form.inspectionDate) : '-'}</ResultItem>
           <ResultItem label="Inspector">{getInspectorLabel(form.inspector)}</ResultItem>
         </dl>
         <p className={styles.sectionIntro}>

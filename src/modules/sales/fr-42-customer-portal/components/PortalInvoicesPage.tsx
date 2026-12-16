@@ -48,7 +48,7 @@ export function PortalInvoicesPage() {
         const rows = invoiceRows(account, today).sort((a, b) => b.invoice.issueDate.localeCompare(a.invoice.issueDate));
         const summary = portalSummary(account, today);
         const payments = [...account.payments].sort((a, b) => b.date.localeCompare(a.date));
-        const numberOf = (id: string) => account.invoices.find((i) => i.id === id)?.number ?? '—';
+        const numberOf = (id: string) => account.invoices.find((i) => i.id === id)?.number ?? '-';
         return (
           <>
             <PageHeader title={t('portal.invoices.title')} description={t('portal.invoices.description')} />

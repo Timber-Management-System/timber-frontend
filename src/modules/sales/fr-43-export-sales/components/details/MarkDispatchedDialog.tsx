@@ -124,31 +124,31 @@ export function MarkDispatchedDialog({
             </div>
             <div>
               <dt>{t('exportSales.field.destinationCountry')}</dt>
-              <dd>{[item.destinationCountry, item.incoterm].filter(Boolean).join(' · ') || '—'}</dd>
+              <dd>{[item.destinationCountry, item.incoterm].filter(Boolean).join(' · ') || '-'}</dd>
             </div>
             <div>
               <dt>{t('exportSales.field.container')}</dt>
-              <dd>{item.container || '—'}</dd>
+              <dd>{item.container || '-'}</dd>
             </div>
             <div>
               <dt>{t('exportSales.field.orderDate')}</dt>
-              <dd>{item.orderDate ? formatDate(item.orderDate, locale) : '—'}</dd>
+              <dd>{item.orderDate ? formatDate(item.orderDate, locale) : '-'}</dd>
             </div>
             <div>
               <dt>{t('exportSales.field.etd')}</dt>
-              <dd>{item.etd ? formatDate(item.etd, locale) : '—'}</dd>
+              <dd>{item.etd ? formatDate(item.etd, locale) : '-'}</dd>
             </div>
             <div>
               <dt>{t('exportSales.field.volume')}</dt>
               <dd>
                 {item.volumeM3 !== undefined
                   ? `${item.volumeM3.toFixed(2)} m³ ${item.speciesGrade}`.trim()
-                  : item.speciesGrade || '—'}
+                  : item.speciesGrade || '-'}
               </dd>
             </div>
             <div>
               <dt>{t('exportSales.field.contractValue')}</dt>
-              <dd>{item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '—'}</dd>
+              <dd>{item.totalValue !== undefined ? formatMoney(item.totalValue, item.currency) : '-'}</dd>
             </div>
           </dl>
         </section>

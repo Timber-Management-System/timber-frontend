@@ -97,21 +97,22 @@ import { NAVIGATION } from '@/shared/config/navigation';
 
 All in `src/shared/components/` and built on the tokens. Text is passed in already translated with `t()`.
 
-| Component                  | Use for                                               | Example                                                                                                                                                                                    |
-| -------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `TextField`                | Text, email, password (`revealable` adds show/hide)   | `<TextField label={t('users.form.email')} type="email" error={errors.email} required />`                                                                                                   |
-| `SelectField`              | Drop-downs                                            | `<SelectField label={t('users.col.role')} options={roleOptions} placeholder={t('common.all')} />`                                                                                          |
-| `Checkbox`, `RadioGroup`   | Yes/no and one-of-many                                | `<RadioGroup legend={t('users.reset.method')} name="m" options={…} value={v} onChange={setV} />`                                                                                           |
-| `Dialog`                   | Popups (wireframe section 18)                         | `<Dialog open={open} onClose={close} title={…} footer={<Button>…</Button>}>…</Dialog>`                                                                                                     |
-| `Stepper`                  | Steps in a long popup or form (Information → Review)  | `<Stepper steps={[…]} current={step} label={t('common.progress')} completedLabel={t('common.completed')} onStepClick={setStep} />`                                                         |
-| `FormSection`, `FullWidth` | Numbered group of fields ("01 Record information")    | `<FormSection number="01" title={…}><TextField …/><FullWidth><TextField …/></FullWidth></FormSection>`                                                                                     |
-| `ConfirmDialog`            | Approve / reject / cancel, with an optional reason    | `<ConfirmDialog open onClose={close} title={…} confirmLabel={t('common.reject')} tone="danger" reason={{ label: t('common.reason'), required: true }} onConfirm={(r) => reject(id, r)} />` |
-| `RowMenu`                  | The ••• actions menu on a table row                   | `<RowMenu label={t('common.moreActions', { name: ref })} items={[{ label: t('common.view'), icon: 'eye', onSelect }]} />`                                                                  |
-| `Badge`                    | Status pills                                          | `<Badge tone="ok">{t('users.status.ACTIVE')}</Badge>`                                                                                                                                      |
-| `Callout`                  | Error / warning / success messages                    | `<Callout tone="crit">{t('auth.errors.ACCOUNT_LOCKED')}</Callout>`                                                                                                                         |
-| `Card`                     | Content boxes                                         | `<Card title={t('profile.details')}>…</Card>`                                                                                                                                              |
-| `LinkTabs`                 | Tabs that are separate pages                          | `<LinkTabs label="…" tabs={[{ href, label }]} />`                                                                                                                                          |
-| `PageHeader`               | Breadcrumb + title + actions at the top of every page | `<PageHeader breadcrumb={[…]} title={t('users.title')} actions={…} />`                                                                                                                     |
+| Component                  | Use for                                                       | Example                                                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TextField`                | Text, email, password (`revealable` adds show/hide)           | `<TextField label={t('users.form.email')} type="email" error={errors.email} required />`                                                                                                   |
+| `SelectField`              | Drop-downs                                                    | `<SelectField label={t('users.col.role')} options={roleOptions} placeholder={t('common.all')} />`                                                                                          |
+| `Checkbox`, `RadioGroup`   | Yes/no and one-of-many                                        | `<RadioGroup legend={t('users.reset.method')} name="m" options={…} value={v} onChange={setV} />`                                                                                           |
+| `Dialog`                   | Popups (wireframe section 18)                                 | `<Dialog open={open} onClose={close} title={…} footer={<Button>…</Button>}>…</Dialog>`                                                                                                     |
+| `Stepper`                  | Steps in a long popup or form (Information → Review)          | `<Stepper steps={[…]} current={step} label={t('common.progress')} completedLabel={t('common.completed')} onStepClick={setStep} />`                                                         |
+| `FormSection`, `FullWidth` | Numbered group of fields ("01 Record information")            | `<FormSection number="01" title={…}><TextField …/><FullWidth><TextField …/></FullWidth></FormSection>`                                                                                     |
+| `ConfirmDialog`            | Approve / reject / cancel, with an optional reason            | `<ConfirmDialog open onClose={close} title={…} confirmLabel={t('common.reject')} tone="danger" reason={{ label: t('common.reason'), required: true }} onConfirm={(r) => reject(id, r)} />` |
+| `RowMenu`                  | The ••• actions menu on a table row                           | `<RowMenu label={t('common.moreActions', { name: ref })} items={[{ label: t('common.view'), icon: 'eye', onSelect }]} />`                                                                  |
+| `HelpTip`                  | A "?" next to a heading that explains what the feature is for | `<HelpTip label={t('ui.whatIsThis')}>{t('x.help')}</HelpTip>`                                                                                                                              |
+| `Badge`                    | Status pills                                                  | `<Badge tone="ok">{t('users.status.ACTIVE')}</Badge>`                                                                                                                                      |
+| `Callout`                  | Error / warning / success messages                            | `<Callout tone="crit">{t('auth.errors.ACCOUNT_LOCKED')}</Callout>`                                                                                                                         |
+| `Card`                     | Content boxes                                                 | `<Card title={t('profile.details')}>…</Card>`                                                                                                                                              |
+| `LinkTabs`                 | Tabs that are separate pages                                  | `<LinkTabs label="…" tabs={[{ href, label }]} />`                                                                                                                                          |
+| `PageHeader`               | Breadcrumb + title + actions at the top of every page         | `<PageHeader breadcrumb={[…]} title={t('users.title')} actions={…} />`                                                                                                                     |
 
 ### List and report pages (one layout everywhere)
 
@@ -120,32 +121,51 @@ where to look: **PageHeader → StatTiles → Tabs (if any) → FilterBar → Da
 How these pages should behave (urgent rows first, status words, roles, wording, mobile) is in
 [`docs/ux-guidelines.md`](ux-guidelines.md).
 
-| Component                                   | Use for                                                       | Example                                                                                                             |
-| ------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `PageBody`, `Stack`, `SplitLayout` (layout) | Standard page padding / section spacing / main + side panel   | `<PageBody><PageHeader …/>…</PageBody>`                                                                             |
-| `StatTiles`                                 | Summary numbers at the top; a tile can filter the list        | `<StatTiles label={t('ui.summary')} tiles={[{ id: 'overdue', label, value: 3, tone: 'crit', onClick }]} />`         |
-| `Tabs`                                      | In-page tabs (`LinkTabs` is for tabs that are separate pages) | `<Tabs label={t('ui.tabs')} tabs={[{ id: 'open', label, count: 4 }]} value={tab} onChange={setTab} />`              |
-| `FilterBar`                                 | Search + filters that apply at once, "Clear filters", count   | `<FilterBar search={{ label, value: q, onChange: setQ }} summary={t('ui.showing', { count, total })}>…</FilterBar>` |
-| `DataTable`, `tableStyles`                  | The list table; `num`, `mono`, `ref`, `actions`, `rowCrit`    | `<DataTable caption={…}><thead>…</thead><tbody>…</tbody></DataTable>`                                               |
-| `EmptyState`                                | Empty list or no filter match, with the next step             | `<EmptyState title={t('ui.noMatch')} text={t('ui.noMatchHint')} />`                                                 |
-| `Meter`                                     | Quota / credit / utilisation bar (number always shown)        | `<Meter value={80} label={…} warnAt={80} critAt={100} />`                                                           |
-| `DetailList`                                | Label / value pairs in a details popup or side panel          | `<DetailList items={[{ label: t('x.permit'), value: 'FP-2026-001' }]} />`                                           |
-| `PrintButton`, `PrintSheet` (WR-07)         | Invoices, credit notes, statements, report print / PDF        | `<PrintButton label={t('ui.printOrPdf')} /><PrintSheet title={…}>…</PrintSheet>`                                    |
-| `PdfDocument` (WR-07)                       | Download a ready-to-print A4 PDF (delivery note, tags)        | `await new PdfDocument({ title }).heading(…).fields(…).table(…).download('DN-2026-088')`                            |
-| `Pagination`                                | Pager for card grids (DataTable has its own)                  | `<Pagination page={p} pageSize={12} total={n} onPage={setP} />`                                                     |
+| Component                                   | Use for                                                            | Example                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `PageBody`, `Stack`, `SplitLayout` (layout) | Standard page padding / section spacing / main + side panel        | `<PageBody><PageHeader …/>…</PageBody>`                                                                             |
+| `StatTiles`                                 | Summary numbers at the top; a tile can filter the list             | `<StatTiles label={t('ui.summary')} tiles={[{ id: 'overdue', label, value: 3, tone: 'crit', onClick }]} />`         |
+| `Tabs`                                      | In-page tabs (`LinkTabs` is for tabs that are separate pages)      | `<Tabs label={t('ui.tabs')} tabs={[{ id: 'open', label, count: 4 }]} value={tab} onChange={setTab} />`              |
+| `FilterBar`                                 | Search + filters that apply at once, "Clear filters", count        | `<FilterBar search={{ label, value: q, onChange: setQ }} summary={t('ui.showing', { count, total })}>…</FilterBar>` |
+| `DataTable`, `tableStyles`                  | The list table; `num`, `mono`, `ref`, `link`, `actions`, `rowCrit` | `<DataTable caption={…}><thead>…</thead><tbody>…</tbody></DataTable>`                                               |
+| `EmptyState`                                | Empty list or no filter match, with the next step                  | `<EmptyState title={t('ui.noMatch')} text={t('ui.noMatchHint')} />`                                                 |
+| `Meter`                                     | Quota / credit / utilisation bar (number always shown)             | `<Meter value={80} label={…} warnAt={80} critAt={100} />`                                                           |
+| `DetailList`                                | Label / value pairs in a details popup or side panel               | `<DetailList items={[{ label: t('x.permit'), value: 'FP-2026-001' }]} />`                                           |
+| `PrintButton`, `PrintSheet` (WR-07)         | Invoices, credit notes, statements, report print / PDF             | `<PrintButton label={t('ui.printOrPdf')} /><PrintSheet title={…}>…</PrintSheet>`                                    |
+| `PdfDocument` (WR-07)                       | Download a ready-to-print A4 PDF (delivery note, tags)             | `await new PdfDocument({ title }).heading(…).fields(…).table(…).download('DN-2026-088')`                            |
+| `Pagination`                                | Pager for card grids (DataTable has its own)                       | `<Pagination page={p} pageSize={12} total={n} onPage={setP} />`                                                     |
 
 **What the shared list parts do for you (don't rebuild these in a module):**
 
 - **Breadcrumbs:** the app shell draws `Home / Section / Page` from the sidebar menu on every page.
+  Every level except the current page is a link; the section opens its first page in the menu.
   Pass `breadcrumb` to `PageHeader` only to add deeper levels (a record's name, as the 3rd item onwards).
 - **`DataTable`:** pages of 10 rows with a pager (rows per page 10/25/50/100), back to page 1 when a
-  filter changes. On phones every row becomes a card with the column names as labels. Use
+  filter changes. On phones every row becomes a card with the column names as labels, 5 cards a page
+  so the pager is close (until someone picks another "Rows per page"). Use
   `pageSize={false}` for short fixed tables (document lines, totals), `mobile="scroll"` for wide
   number grids, and `empty={<EmptyState …/>}` for the empty state.
-- **`FilterBar`:** with more than two filters they fold behind a **Filters (n)** button. Pass
+  Give the row-buttons cell `className={tableStyles.actions}`: on phones it then takes a full line at the
+  bottom of the card. Buttons in a card never break inside a word, and a row of them wraps.
+  A list the server pages (FR-02 users) uses `pageSize={false}` and the shared `Pagination` under it.
+- **`FilterBar`:** the search and up to two filters share one row (they wrap only when the screen is
+  too narrow). With more than two filters they fold behind a **Filters (n)** button. The bar counts its
+  direct children, so when the filters come from one component of your own, pass `collapsible`. Pass
   `activeCount` (how many are set), `onClear` (only when something is set) and `actions` (e.g. Export CSV).
+  Filters apply as they change; there is no "Apply" button. A switch such as "All · Unread · Critical"
+  goes in as a child with `data-fit="content"` so it keeps its width.
 - **`StatTiles` and `Card`:** every tile shows a related icon (chosen from the tile id / label by
-  `iconFor`, or pass `icon`). `Card` takes `icon` for its heading.
+  `iconFor`, or pass `icon`). `Card` takes `icon` for its heading. A tile can also have a
+  `subtitle` (under the label: "This month"), a `unit` after the value ("m³", "L", "h"), a
+  `progress` bar (`{ value, max, label }`, the shared `Meter`: green, amber, red) and a `hint` line.
+  `onClick` makes a tile filter the list; `href` makes it a link to the page behind the number
+  (dashboards). The role dashboards use the same `StatTiles` for "At a glance".
+- **Dashboard charts (WR-02 widgets):** `bars` (columns over time; a legend only with two or more
+  series), `hbars` (ranked bars with the name and value above each bar; pass `tone` for a status
+  breakdown, which adds its icon so colour is never the only sign) and `donut` (part of a whole, at
+  most six slices). Each can take `viewAllHref`. Prefer a chart over a second table on a dashboard.
+- **Top bar:** typing in the search lists the menu pages the role can open (Enter opens the first);
+  the empty search shows quick links. The online state is the dot on the avatar; offline shows a pill.
 - **`PeriodSelect`** (`src/shared/lib/period.ts`): the one "This month / Last 3 months / This year /
   Last year" picker for reports.
 - **`useUrlParam('view')`** (`src/shared/hooks`): keep the open record, tab or form in the address so the

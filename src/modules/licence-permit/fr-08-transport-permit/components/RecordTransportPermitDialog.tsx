@@ -543,27 +543,27 @@ export function RecordTransportPermitDialog({
           >
             <dl className={styles.details}>
               {[
-                [t('transportPermit.col.permit'), values.permitId || '—'],
+                [t('transportPermit.col.permit'), values.permitId || '-'],
                 [
                   t('transportPermit.col.scope'),
                   values.scope === 'PER_CONSIGNMENT'
                     ? `${t('transportPermit.scope.PER_CONSIGNMENT')} · ${t('transportPermit.form.tripsCount', { n: values.scheduledTripsCount })}`
                     : t('transportPermit.scope.PER_TRIP'),
                 ],
-                [t('transportPermit.col.parent'), values.parentFellingPermit || '—'],
-                [t('transportPermit.col.trip'), values.tripOrConsignmentRef || '—'],
-                [t('transportPermit.col.deliveryNote'), values.deliveryNoteRef || '—'],
-                [t('transportPermit.col.volume'), values.volumeM3 ? `${values.volumeM3} m³` : '—'],
+                [t('transportPermit.col.parent'), values.parentFellingPermit || '-'],
+                [t('transportPermit.col.trip'), values.tripOrConsignmentRef || '-'],
+                [t('transportPermit.col.deliveryNote'), values.deliveryNoteRef || '-'],
+                [t('transportPermit.col.volume'), values.volumeM3 ? `${values.volumeM3} m³` : '-'],
                 [
                   t('transportPermit.col.logs'),
                   values.selectedLogIds.length > 0
                     ? `${values.selectedLogIds.join(', ')} (${t('transportPermit.logsCount', { n: values.selectedLogIds.length })})`
                     : t('transportPermit.form.logsAuto'),
                 ],
-                [t('transportPermit.col.vehicle'), values.vehicleAndRoute || '—'],
-                [t('transportPermit.col.driver'), values.driverName || '—'],
-                [t('transportPermit.col.expires'), values.expiryDate || '—'],
-                [t('transportPermit.col.document'), values.documentName || '—'],
+                [t('transportPermit.col.vehicle'), values.vehicleAndRoute || '-'],
+                [t('transportPermit.col.driver'), values.driverName || '-'],
+                [t('transportPermit.col.expires'), values.expiryDate || '-'],
+                [t('transportPermit.col.document'), values.documentName || '-'],
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>

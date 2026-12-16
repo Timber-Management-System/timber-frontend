@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+
 import type { GroupByOption, StockGroupSummary } from '../types';
 import styles from './StockGroupSummarySection.module.css';
 
@@ -41,67 +43,57 @@ export function StockGroupSummarySection({
         </div>
       </div>
 
-      <div className={styles.tableResponsive}>
-        <table className={styles.table}>
-          <colgroup>
-            <col style={{ width: '25%' }} />
-            <col style={{ width: '13%' }} />
-            <col style={{ width: '16%' }} />
-            <col style={{ width: '15%' }} />
-            <col style={{ width: '16%' }} />
-            <col style={{ width: '15%' }} />
-          </colgroup>
-          <thead>
-            <tr>
-              <th className={styles.alignLeft}>{groupBy}</th>
-              <th className={styles.alignRight}>Items</th>
-              <th className={styles.alignRight}>Volume (m³)</th>
-              <th className={styles.alignRight}>% of stock</th>
-              <th className={styles.alignRight}>Avg age (days)</th>
-              <th className={styles.alignRight}>Oldest (days)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading
-              ? Array.from({ length: 4 }).map((_, idx) => (
-                  <tr key={`skel-${idx}`}>
-                    <td>
-                      <div className={styles.skeletonCell} style={{ width: '90px' }} />
-                    </td>
-                    <td className={styles.alignRight}>
-                      <div className={styles.skeletonCell} style={{ width: '40px', marginLeft: 'auto' }} />
-                    </td>
-                    <td className={styles.alignRight}>
-                      <div className={styles.skeletonCell} style={{ width: '50px', marginLeft: 'auto' }} />
-                    </td>
-                    <td className={styles.alignRight}>
-                      <div className={styles.skeletonCell} style={{ width: '45px', marginLeft: 'auto' }} />
-                    </td>
-                    <td className={styles.alignRight}>
-                      <div className={styles.skeletonCell} style={{ width: '35px', marginLeft: 'auto' }} />
-                    </td>
-                    <td className={styles.alignRight}>
-                      <div className={styles.skeletonCell} style={{ width: '40px', marginLeft: 'auto' }} />
-                    </td>
-                  </tr>
-                ))
-              : summaries.map((row) => (
-                  <tr key={row.groupKey}>
-                    <td className={styles.keyText}>{row.groupKey}</td>
-                    <td className={`${styles.alignRight} ${styles.tabularNum}`}>{row.itemCount}</td>
-                    <td className={`${styles.alignRight} ${styles.tabularNum}`}>{row.volumeM3.toFixed(1)}</td>
-                    <td className={`${styles.alignRight} ${styles.tabularNum}`}>{row.percentage}%</td>
-                    <td className={`${styles.alignRight} ${styles.tabularNum}`}>{row.avgAgeDays}</td>
-                    <td className={`${styles.alignRight} ${styles.tabularNum}`}>
-                      <span className={row.oldestAgeDays > 90 ? styles.critAge : ''}>
-                        {row.oldestAgeDays}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable caption={`Stock by ${groupBy.toLowerCase()}`} minWidth={620} pageSize={false}>
+        <thead>
+          <tr>
+            <th scope="col">{groupBy}</th>
+            <th scope="col" className={tableStyles.num}>Items</th>
+            <th scope="col" className={tableStyles.num}>Volume (m³)</th>
+            <th scope="col" className={tableStyles.num}>% of stock</th>
+            <th scope="col" className={tableStyles.num}>Avg age (days)</th>
+            <th scope="col" className={tableStyles.num}>Oldest (days)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {isLoading
+            ? Array.from({ length: 4 }).map((_, idx) => (
+                <tr key={`skel-${idx}`}>
+                  <td>
+                    <div className={styles.skeletonCell} style={{ width: '90px' }} />
+                  </td>
+                  <td className={tableStyles.num}>
+                    <div className={styles.skeletonCell} style={{ width: '40px', marginLeft: 'auto' }} />
+                  </td>
+                  <td className={tableStyles.num}>
+                    <div className={styles.skeletonCell} style={{ width: '50px', marginLeft: 'auto' }} />
+                  </td>
+                  <td className={tableStyles.num}>
+                    <div className={styles.skeletonCell} style={{ width: '45px', marginLeft: 'auto' }} />
+                  </td>
+                  <td className={tableStyles.num}>
+                    <div className={styles.skeletonCell} style={{ width: '35px', marginLeft: 'auto' }} />
+                  </td>
+                  <td className={tableStyles.num}>
+                    <div className={styles.skeletonCell} style={{ width: '40px', marginLeft: 'auto' }} />
+                  </td>
+                </tr>
+              ))
+            : summaries.map((row) => (
+                <tr key={row.groupKey}>
+                  <td className={tableStyles.strong}>{row.groupKey}</td>
+                  <td className={tableStyles.num}>{row.itemCount}</td>
+                  <td className={tableStyles.num}>{row.volumeM3.toFixed(1)}</td>
+                  <td className={tableStyles.num}>{row.percentage}%</td>
+                  <td className={tableStyles.num}>{row.avgAgeDays}</td>
+                  <td className={tableStyles.num}>
+                    <span className={row.oldestAgeDays > 90 ? styles.critAge : ''}>
+                      {row.oldestAgeDays}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+        </tbody>
+      </DataTable>
     </section>
   );
 }

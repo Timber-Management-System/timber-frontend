@@ -99,7 +99,7 @@ const EN: Dictionary = {
   'fr20.checks.licence': 'Driver licence valid',
   'fr20.checks.service': 'Vehicle service up to date',
   'fr20.checks.logs': 'All logs linked to a valid felling permit',
-  'fr20.checks.note': 'NOTE — BR-04: Dispatch stays disabled until all checks pass.',
+  'fr20.checks.note': 'NOTE - BR-04: Dispatch stays disabled until all checks pass.',
 
   'fr20.error.vehicleRequired': 'Select a vehicle.',
   'fr20.error.driverRequired': 'Select a driver.',

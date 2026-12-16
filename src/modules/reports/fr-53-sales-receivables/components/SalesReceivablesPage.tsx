@@ -78,7 +78,8 @@ export function SalesReceivablesPage() {
 
   if (!canSee) {
     return (
-      <PageBody narrow>
+      <PageBody>
+        <PageHeader title={t('salesReport.title')} />
         <EmptyState icon="lock" title={t('salesReport.private.title')} text={t('salesReport.private.text')} />
       </PageBody>
     );
@@ -146,102 +147,155 @@ export function SalesReceivablesPage() {
   }
 
   return (
-    <PageBody>
-      <PageHeader
-        breadcrumb={[{ label: t('salesReport.breadcrumb'), href: '/reports' }, { label: t('salesReport.title') }]}
-        title={t('salesReport.title')}
-        description={t('salesReport.description')}
-        actions={
-          ledger ? (
-            <>
-              <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv}>
-                {t('salesReport.csv')}
-              </Button>
-              <Button variant="secondary" leftIcon={<Icon name="file" />} onClick={() => window.print()}>
-                {t('ui.print')}
-              </Button>
-            </>
-          ) : undefined
-        }
-      />
+    <div className={styles.printReport}>
+      <PageBody>
+        <PageHeader
+          breadcrumb={[{ label: t('salesReport.breadcrumb'), href: '/reports' }, { label: t('salesReport.title') }]}
+          title={t('salesReport.title')}
+          description={t('salesReport.description')}
+          actions={
+            ledger ? (
+              <>
+                <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv}>
+                  {t('salesReport.csv')}
+                </Button>
+                <Button variant="secondary" leftIcon={<Icon name="file" />} onClick={() => window.print()}>
+                  {t('ui.print')}
+                </Button>
+              </>
+            ) : undefined
+          }
+        />
 
-      <div className={styles.toolbar}>
-        <PeriodSelect value={period} onChange={(p) => setPeriodParam(p === 'QUARTER' ? null : p)} today={today} />
-        <p className={styles.muted}>{t('salesReport.basis', { today: formatDate(today, locale) })}</p>
-      </div>
+        <div className={styles.toolbar}>
+          <PeriodSelect value={period} onChange={(p) => setPeriodParam(p === 'QUARTER' ? null : p)} today={today} />
+          <p className={styles.muted}>{t('salesReport.basis', { today: formatDate(today, locale) })}</p>
+        </div>
 
-      {!ledger && !error && <p className={styles.muted}>{t('common.loading')}</p>}
-      {error && (
-        <Callout tone="crit">
-          {t('common.loadError')}{' '}
-          <Button variant="secondary" size="sm" onClick={retry}>
-            {t('salesReport.retry')}
-          </Button>
-        </Callout>
-      )}
+        {!ledger && !error && <p className={styles.muted}>{t('common.loading')}</p>}
+        {error && (
+          <Callout tone="crit">
+            {t('common.loadError')}{' '}
+            <Button variant="secondary" size="sm" onClick={retry}>
+              {t('salesReport.retry')}
+            </Button>
+          </Callout>
+        )}
 
-      {ledger && sum && (
-        <>
-          <StatTiles
-            label={t('ui.summary')}
-            tiles={[
-              {
-                id: 'sales',
-                label: t('salesReport.kpi.sales'),
-                value: compact(sum.sales),
-                icon: 'trendUp',
-                hint: t('salesReport.kpi.salesHint', { count: sum.invoices, m3: m3(sum.quantityM3) }),
-              },
-              {
-                id: 'collected',
-                label: t('salesReport.kpi.collected'),
-                value: compact(sum.collected),
-                icon: 'wallet',
-                hint: t('salesReport.kpi.collectedHint'),
-              },
-              {
-                id: 'outstanding',
-                label: t('salesReport.kpi.outstanding'),
-                value: compact(sum.outstanding),
-                icon: 'file',
-                hint: t('salesReport.kpi.outstandingHint', { count: sum.openInvoices }),
-                onClick: () => showInvoices({ status: 'OPEN' }),
-                active: filters.status === 'OPEN',
-              },
-              {
-                id: 'overdue',
-                label: t('salesReport.kpi.overdue'),
-                value: compact(sum.overdue),
-                icon: 'warning',
-                tone: sum.overdue > 0 ? 'crit' : 'ok',
-                hint: t('salesReport.kpi.overdueHint', { count: sum.overdueInvoices }),
-                onClick: () => showInvoices({ status: 'OVERDUE' }),
-                active: filters.status === 'OVERDUE',
-              },
-            ]}
-          />
+        {ledger && sum && (
+          <>
+            <StatTiles
+              label={t('ui.summary')}
+              tiles={[
+                {
+                  id: 'sales',
+                  label: t('salesReport.kpi.sales'),
+                  value: compact(sum.sales),
+                  icon: 'trendUp',
+                  hint: t('salesReport.kpi.salesHint', { count: sum.invoices, m3: m3(sum.quantityM3) }),
+                },
+                {
+                  id: 'collected',
+                  label: t('salesReport.kpi.collected'),
+                  value: compact(sum.collected),
+                  icon: 'wallet',
+                  hint: t('salesReport.kpi.collectedHint'),
+                },
+                {
+                  id: 'outstanding',
+                  label: t('salesReport.kpi.outstanding'),
+                  value: compact(sum.outstanding),
+                  icon: 'file',
+                  hint: t('salesReport.kpi.outstandingHint', { count: sum.openInvoices }),
+                  onClick: () => showInvoices({ status: 'OPEN' }),
+                  active: filters.status === 'OPEN',
+                },
+                {
+                  id: 'overdue',
+                  label: t('salesReport.kpi.overdue'),
+                  value: compact(sum.overdue),
+                  icon: 'warning',
+                  tone: sum.overdue > 0 ? 'crit' : 'ok',
+                  hint: t('salesReport.kpi.overdueHint', { count: sum.overdueInvoices }),
+                  onClick: () => showInvoices({ status: 'OVERDUE' }),
+                  active: filters.status === 'OVERDUE',
+                },
+              ]}
+            />
 
-          <div className={styles.split}>
-            <Card title={t('salesReport.trend.title')} icon="chart">
-              {inPeriod.length === 0 ? (
-                <p className={styles.muted}>{t('salesReport.noSales')}</p>
-              ) : (
-                <SalesTrendChart points={monthlyTrend(rows, from, to)} />
-              )}
-            </Card>
-            <Card title={t('salesReport.top.title')} icon="users" flush>
+            <div className={styles.split}>
+              <Card title={t('salesReport.trend.title')} icon="chart">
+                {inPeriod.length === 0 ? (
+                  <p className={styles.muted}>{t('salesReport.noSales')}</p>
+                ) : (
+                  <SalesTrendChart points={monthlyTrend(rows, from, to)} />
+                )}
+              </Card>
+              <Card title={t('salesReport.top.title')} icon="users" flush>
+                <DataTable
+                  caption={t('salesReport.top.title')}
+                  pageSize={false}
+                  minWidth={280}
+                  mobile="scroll"
+                  empty={<p className={styles.pad}>{t('salesReport.noSales')}</p>}
+                >
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('salesReport.col.customer')}</th>
+                      <th scope="col" className={tableStyles.num}>
+                        {t('salesReport.col.sales')}
+                      </th>
+                      <th scope="col" className={tableStyles.num}>
+                        {t('salesReport.col.share')}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {top.map((c) => (
+                      <tr key={c.key}>
+                        <td>
+                          <Link href={customerHref(c.key)} className={styles.link}>
+                            {c.label}
+                          </Link>
+                        </td>
+                        <td className={tableStyles.num}>{lkr(c.sales)}</td>
+                        <td className={tableStyles.num}>{formatNumber(c.sharePct, locale, 1)} %</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </DataTable>
+              </Card>
+            </div>
+
+            <section className={styles.section} aria-labelledby="by-heading">
+              <h2 id="by-heading" className={styles.h2}>
+                {t('salesReport.by.title')}
+              </h2>
+              <Tabs
+                label={t('salesReport.by.title')}
+                value={by}
+                onChange={(d) => setByParam(d === 'product' ? null : d, { replace: true })}
+                tabs={DIMENSIONS.map((d) => ({ id: d, label: t(`salesReport.by.${d}`) }))}
+              />
               <DataTable
-                caption={t('salesReport.top.title')}
-                pageSize={false}
-                minWidth={280}
-                mobile="scroll"
-                empty={<p className={styles.pad}>{t('salesReport.noSales')}</p>}
+                caption={t(`salesReport.by.${by}`)}
+                minWidth={720}
+                empty={<EmptyState icon="chart" title={t('salesReport.noSales')} text={t('salesReport.noSalesHint')} />}
               >
                 <thead>
                   <tr>
-                    <th scope="col">{t('salesReport.col.customer')}</th>
+                    <th scope="col">{t(`salesReport.col.${by}`)}</th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('salesReport.col.invoices')}
+                    </th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('salesReport.col.quantity')}
+                    </th>
                     <th scope="col" className={tableStyles.num}>
                       {t('salesReport.col.sales')}
+                    </th>
+                    <th scope="col" className={tableStyles.num}>
+                      {t('salesReport.col.pricePerM3')}
                     </th>
                     <th scope="col" className={tableStyles.num}>
                       {t('salesReport.col.share')}
@@ -249,132 +303,81 @@ export function SalesReceivablesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {top.map((c) => (
-                    <tr key={c.key}>
+                  {groups.map((g) => (
+                    <tr key={g.key}>
                       <td>
-                        <Link href={customerHref(c.key)} className={styles.link}>
-                          {c.label}
-                        </Link>
+                        {by === 'customer' ? (
+                          <Link href={customerHref(g.key)} className={styles.link}>
+                            {g.label}
+                          </Link>
+                        ) : (
+                          <span className={tableStyles.strong}>{g.label}</span>
+                        )}
+                        {g.detail && (
+                          <span className={`${tableStyles.sub} ${by === 'customer' ? tableStyles.mono : ''}`}>
+                            {g.detail}
+                          </span>
+                        )}
                       </td>
-                      <td className={tableStyles.num}>{lkr(c.sales)}</td>
-                      <td className={tableStyles.num}>{formatNumber(c.sharePct, locale, 1)} %</td>
+                      <td className={tableStyles.num}>{g.invoices}</td>
+                      <td className={tableStyles.num}>{m3(g.quantityM3)}</td>
+                      <td className={tableStyles.num}>{lkr(g.sales)}</td>
+                      <td className={tableStyles.num}>{lkr(g.pricePerM3)}</td>
+                      <td className={tableStyles.num}>{formatNumber(g.sharePct, locale, 1)} %</td>
                     </tr>
                   ))}
                 </tbody>
+                {groups.length > 1 && (
+                  <tfoot>
+                    <tr>
+                      <td>{t('salesReport.total')}</td>
+                      <td className={tableStyles.num}>{sum.invoices}</td>
+                      <td className={tableStyles.num}>{m3(sum.quantityM3)}</td>
+                      <td className={tableStyles.num}>{lkr(sum.sales)}</td>
+                      <td className={tableStyles.num}>{lkr(sum.quantityM3 ? sum.sales / sum.quantityM3 : 0)}</td>
+                      <td className={tableStyles.num}>100 %</td>
+                    </tr>
+                  </tfoot>
+                )}
               </DataTable>
-            </Card>
-          </div>
+            </section>
 
-          <section className={styles.section} aria-labelledby="by-heading">
-            <h2 id="by-heading" className={styles.h2}>
-              {t('salesReport.by.title')}
-            </h2>
-            <Tabs
-              label={t('salesReport.by.title')}
-              value={by}
-              onChange={(d) => setByParam(d === 'product' ? null : d, { replace: true })}
-              tabs={DIMENSIONS.map((d) => ({ id: d, label: t(`salesReport.by.${d}`) }))}
-            />
-            <DataTable
-              caption={t(`salesReport.by.${by}`)}
-              minWidth={720}
-              empty={<EmptyState icon="chart" title={t('salesReport.noSales')} text={t('salesReport.noSalesHint')} />}
-            >
-              <thead>
-                <tr>
-                  <th scope="col">{t(`salesReport.col.${by}`)}</th>
-                  <th scope="col" className={tableStyles.num}>
-                    {t('salesReport.col.invoices')}
-                  </th>
-                  <th scope="col" className={tableStyles.num}>
-                    {t('salesReport.col.quantity')}
-                  </th>
-                  <th scope="col" className={tableStyles.num}>
-                    {t('salesReport.col.sales')}
-                  </th>
-                  <th scope="col" className={tableStyles.num}>
-                    {t('salesReport.col.pricePerM3')}
-                  </th>
-                  <th scope="col" className={tableStyles.num}>
-                    {t('salesReport.col.share')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {groups.map((g) => (
-                  <tr key={g.key}>
-                    <td>
-                      {by === 'customer' ? (
-                        <Link href={customerHref(g.key)} className={styles.link}>
-                          {g.label}
-                        </Link>
-                      ) : (
-                        <span className={tableStyles.strong}>{g.label}</span>
-                      )}
-                      {g.detail && (
-                        <span className={`${tableStyles.sub} ${by === 'customer' ? tableStyles.mono : ''}`}>
-                          {g.detail}
-                        </span>
-                      )}
-                    </td>
-                    <td className={tableStyles.num}>{g.invoices}</td>
-                    <td className={tableStyles.num}>{m3(g.quantityM3)}</td>
-                    <td className={tableStyles.num}>{lkr(g.sales)}</td>
-                    <td className={tableStyles.num}>{lkr(g.pricePerM3)}</td>
-                    <td className={tableStyles.num}>{formatNumber(g.sharePct, locale, 1)} %</td>
-                  </tr>
-                ))}
-              </tbody>
-              {groups.length > 1 && (
-                <tfoot>
-                  <tr>
-                    <td>{t('salesReport.total')}</td>
-                    <td className={tableStyles.num}>{sum.invoices}</td>
-                    <td className={tableStyles.num}>{m3(sum.quantityM3)}</td>
-                    <td className={tableStyles.num}>{lkr(sum.sales)}</td>
-                    <td className={tableStyles.num}>{lkr(sum.quantityM3 ? sum.sales / sum.quantityM3 : 0)}</td>
-                    <td className={tableStyles.num}>100 %</td>
-                  </tr>
-                </tfoot>
-              )}
-            </DataTable>
-          </section>
+            <section className={styles.section} aria-labelledby="ageing-heading">
+              <h2 id="ageing-heading" className={styles.h2}>
+                {t('salesReport.ageing.title')}
+              </h2>
+              <p className={styles.muted}>{t('salesReport.ageing.note', { amount: lkr(sum.outstanding) })}</p>
+              <StatTiles
+                label={t('salesReport.ageing.title')}
+                tiles={ageing.map((a) => ({
+                  id: a.bucket,
+                  label: t(`salesReport.bucket.${a.bucket}`),
+                  value: compact(a.amount),
+                  icon: false,
+                  tone: a.amount > 0 ? BUCKET_TONE[a.bucket] : undefined,
+                  hint: t('salesReport.invoiceCount', { count: a.invoices }),
+                  onClick: a.invoices ? () => showInvoices({ age: a.bucket }) : undefined,
+                  active: filters.age === a.bucket,
+                }))}
+              />
+            </section>
 
-          <section className={styles.section} aria-labelledby="ageing-heading">
-            <h2 id="ageing-heading" className={styles.h2}>
-              {t('salesReport.ageing.title')}
-            </h2>
-            <p className={styles.muted}>{t('salesReport.ageing.note', { amount: lkr(sum.outstanding) })}</p>
-            <StatTiles
-              label={t('salesReport.ageing.title')}
-              tiles={ageing.map((a) => ({
-                id: a.bucket,
-                label: t(`salesReport.bucket.${a.bucket}`),
-                value: compact(a.amount),
-                icon: false,
-                tone: a.amount > 0 ? BUCKET_TONE[a.bucket] : undefined,
-                hint: t('salesReport.invoiceCount', { count: a.invoices }),
-                onClick: a.invoices ? () => showInvoices({ age: a.bucket }) : undefined,
-                active: filters.age === a.bucket,
-              }))}
-            />
-          </section>
-
-          <section className={styles.section} aria-labelledby="invoices-heading">
-            <h2 id="invoices-heading" className={styles.h2}>
-              {t('salesReport.invoices.title')}
-            </h2>
-            <InvoicesTable
-              rows={shown}
-              all={rows.length}
-              filters={filters}
-              onChange={changeFilters}
-              onClear={clearFilters}
-              speciesOptions={speciesOptions}
-            />
-          </section>
-        </>
-      )}
-    </PageBody>
+            <section className={styles.section} aria-labelledby="invoices-heading">
+              <h2 id="invoices-heading" className={styles.h2}>
+                {t('salesReport.invoices.title')}
+              </h2>
+              <InvoicesTable
+                rows={shown}
+                all={rows.length}
+                filters={filters}
+                onChange={changeFilters}
+                onClear={clearFilters}
+                speciesOptions={speciesOptions}
+              />
+            </section>
+          </>
+        )}
+      </PageBody>
+    </div>
   );
 }

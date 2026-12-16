@@ -71,7 +71,7 @@ export function LicenceDetailDialog({
       ? formatDate(value, locale)
       : field === 'licenceType'
         ? t(`licences.type.${value}`)
-        : value || '—';
+        : value || '-';
 
   return (
     <Dialog
@@ -127,7 +127,7 @@ export function LicenceDetailDialog({
             { label: t('licences.field.issued'), value: formatDate(licence.issueDate, locale) },
             { label: t('licences.field.expires'), value: formatDate(licence.expiryDate, locale) },
             { label: t('licences.field.updated'), value: formatDateTime(licence.updatedAt, locale) },
-            { label: t('licences.field.remarks'), value: licence.remarks || '—' },
+            { label: t('licences.field.remarks'), value: licence.remarks || '-' },
           ]}
         />
       )}

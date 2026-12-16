@@ -378,7 +378,7 @@ export function CreditControlPage() {
                       key={b}
                       className={`${tableStyles.num} ${(b === 'D61_90' || b === 'D90_PLUS') && r.ageing[b] > 0 ? styles.critText : ''}`}
                     >
-                      {r.ageing[b] > 0 ? lkr(r.ageing[b]) : '—'}
+                      {r.ageing[b] > 0 ? lkr(r.ageing[b]) : '-'}
                     </td>
                   ))}
                   <td className={`${tableStyles.num} ${tableStyles.strong}`}>{lkr(r.outstanding)}</td>

@@ -50,14 +50,15 @@ export function CustomerDetailPage({ customerId }: { customerId: string }) {
 
   if (!canSee) {
     return (
-      <PageBody narrow>
+      <PageBody>
+        <PageHeader title={t('salesReport.title')} />
         <EmptyState icon="lock" title={t('salesReport.private.title')} text={t('salesReport.private.text')} />
       </PageBody>
     );
   }
   if (error) {
     return (
-      <PageBody narrow>
+      <PageBody>
         <Callout tone="crit">{t('common.loadError')}</Callout>
       </PageBody>
     );
@@ -71,7 +72,7 @@ export function CustomerDetailPage({ customerId }: { customerId: string }) {
   }
   if (!customer) {
     return (
-      <PageBody narrow>
+      <PageBody>
         <EmptyState
           icon="users"
           title={t('salesReport.customer.notFound')}
@@ -232,7 +233,7 @@ export function CustomerDetailPage({ customerId }: { customerId: string }) {
                 <td>{o.summary}</td>
                 <td className={tableStyles.num}>{m3(o.quantityM3)}</td>
                 <td className={tableStyles.num}>{lkr(o.amount)}</td>
-                <td className={tableStyles.mono}>{o.invoiceId ? numberOf(o.invoiceId) : '—'}</td>
+                <td className={tableStyles.mono}>{o.invoiceId ? numberOf(o.invoiceId) : '-'}</td>
                 <td>
                   <Badge tone={o.status === 'CANCELLED' ? 'neutral' : o.status === 'DELIVERED' ? 'ok' : 'warn'}>
                     {t(`salesReport.order.${o.status}`)}

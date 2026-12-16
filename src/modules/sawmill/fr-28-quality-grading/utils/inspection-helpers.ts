@@ -438,9 +438,9 @@ export function formDataToRecord(
     evidence: form.evidence,
     stockType: base?.stockType ?? 'Processed timber',
     traceability: base?.traceability ?? {
-      originalTreeId: '—',
-      permitId: '—',
-      logId: '—',
+      originalTreeId: '-',
+      permitId: '-',
+      logId: '-',
       productionOrderId: form.productionOrderId,
     },
     stock: base?.stock ?? {

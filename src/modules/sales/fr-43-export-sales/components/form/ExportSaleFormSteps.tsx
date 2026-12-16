@@ -228,23 +228,23 @@ export function ExportSaleFormSteps({
         >
           <dl className={styles.details}>
             {[
-              [t('exportSales.field.orderDate'), values.orderDate ? formatDate(values.orderDate, locale) : '—'],
-              [t('exportSales.field.etd'), values.etd ? formatDate(values.etd, locale) : '—'],
-              [t('exportSales.field.customerName'), values.customerName.trim() || '—'],
-              [t('exportSales.field.destinationCountry'), values.destinationCountry || '—'],
-              [t('exportSales.field.incoterm'), values.incoterm || '—'],
-              [t('exportSales.field.container'), values.container || '—'],
+              [t('exportSales.field.orderDate'), values.orderDate ? formatDate(values.orderDate, locale) : '-'],
+              [t('exportSales.field.etd'), values.etd ? formatDate(values.etd, locale) : '-'],
+              [t('exportSales.field.customerName'), values.customerName.trim() || '-'],
+              [t('exportSales.field.destinationCountry'), values.destinationCountry || '-'],
+              [t('exportSales.field.incoterm'), values.incoterm || '-'],
+              [t('exportSales.field.container'), values.container || '-'],
               [
                 t('exportSales.field.volume'),
                 hasValidVolume
                   ? `${parsedVolume.toFixed(2)} m³ ${values.speciesGrade}`.trim()
-                  : values.speciesGrade || '—',
+                  : values.speciesGrade || '-',
               ],
-              [t('exportSales.field.contractValue'), hasValidValue ? formatMoney(parsedValue, values.currency) : '—'],
+              [t('exportSales.field.contractValue'), hasValidValue ? formatMoney(parsedValue, values.currency) : '-'],
               ...(unitRate !== null
                 ? [[t('exportSales.field.unitRate'), `${formatMoney(unitRate, values.currency)} / m³`]]
                 : []),
-              [t('exportSales.field.note'), values.note.trim() || '—'],
+              [t('exportSales.field.note'), values.note.trim() || '-'],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>

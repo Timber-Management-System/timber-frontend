@@ -60,7 +60,7 @@ export function WorkOrderDetailsDialog({
             },
             { label: t('workOrders.field.scheduledDate'), value: formatDate(order.scheduledDate, locale) },
             { label: t('workOrders.field.siteLot'), value: order.siteLot },
-            { label: t('workOrders.col.permit'), value: <span className={styles.mono}>{order.permitId || '—'}</span> },
+            { label: t('workOrders.col.permit'), value: <span className={styles.mono}>{order.permitId || '-'}</span> },
             { label: t('workOrders.field.team'), value: order.teamName },
             { label: t('workOrders.col.leader'), value: order.teamLeader },
             { label: t('workOrders.field.coordinator'), value: order.coordinator },
@@ -73,7 +73,7 @@ export function WorkOrderDetailsDialog({
               label: t('workOrders.field.equipment'),
               value: order.equipment.map((e) => t(`workOrders.equipment.${e}`)).join(', '),
             },
-            { label: t('workOrders.field.notes'), value: order.notes || '—' },
+            { label: t('workOrders.field.notes'), value: order.notes || '-' },
           ]}
         />
       </FormSection>

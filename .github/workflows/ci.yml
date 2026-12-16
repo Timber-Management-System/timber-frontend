@@ -123,3 +123,7 @@ jobs:
     needs: [build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy-vercel.yml
+    # A called workflow only gets secrets the caller passes on, and that includes the
+    # "production" environment's VERCEL_TOKEN. Only deploy-vercel.yml (same commit, read-only)
+    # receives them, and only its deploy job, which never runs project code, reads one.
+    secrets: inherit

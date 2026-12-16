@@ -622,7 +622,7 @@ export async function uploadPermitDocument(input: UploadInput, { actor }: Actor)
         at: now,
         action: 'UPLOADED',
         by: actor,
-        note: superseded ? `${superseded.docId}${input.note ? ` — ${input.note}` : ''}` : input.note,
+        note: superseded ? `${superseded.docId}${input.note ? ` - ${input.note}` : ''}` : input.note,
       },
     ],
   };

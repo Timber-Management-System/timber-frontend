@@ -57,7 +57,7 @@ export function TreeReviewDialog({
   const passed = allPassed(checks);
   // Dates in the check text follow the admin's date format.
   const checkValues = (check: ApprovalCheck) =>
-    check.values?.date && check.values.date !== '—'
+    check.values?.date && check.values.date !== '-'
       ? { ...check.values, date: formatDate(String(check.values.date), locale) }
       : (check.values ?? {});
 
@@ -160,18 +160,18 @@ export function TreeReviewDialog({
             { label: t('treeApprovalPage.col.lot'), value: tree.lot },
             {
               label: t('treeApprovalPage.col.permit'),
-              value: <span className={styles.mono}>{tree.permitId || '—'}</span>,
+              value: <span className={styles.mono}>{tree.permitId || '-'}</span>,
             },
             { label: t('treeApprovalPage.review.girth'), value: `${tree.girthCm} cm` },
             { label: t('treeApprovalPage.review.height'), value: `${tree.heightM} m` },
             { label: t('treeApprovalPage.col.volume'), value: m3(tree.volumeM3) },
-            { label: t('treeApprovalPage.review.quotaLeft'), value: tree.permit ? m3(tree.quotaLeftM3) : '—' },
+            { label: t('treeApprovalPage.review.quotaLeft'), value: tree.permit ? m3(tree.quotaLeftM3) : '-' },
             {
               label: t('treeApprovalPage.col.surveyedBy'),
               value: `${tree.surveyedBy} · ${formatDate(tree.surveyedAt, locale)}`,
             },
-            { label: t('treeApprovalPage.review.photo'), value: tree.photo || '—' },
-            { label: t('treeApprovalPage.review.notes'), value: tree.notes || '—' },
+            { label: t('treeApprovalPage.review.photo'), value: tree.photo || '-' },
+            { label: t('treeApprovalPage.review.notes'), value: tree.notes || '-' },
           ]}
         />
         <FullWidth>

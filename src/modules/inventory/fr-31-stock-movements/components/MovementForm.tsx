@@ -9,20 +9,13 @@ import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 
-import { copy } from '../copy';
+import { useMovementCopy } from '../copy';
 import type { RecordResult } from '../hooks/useStockMovements';
-import {
-  needsApproval,
-  stockViolation,
-  validateMovement,
-  violationText,
-  type MovementErrors,
-} from '../schemas/movement';
+import { needsApproval, stockViolation, validateMovement, type MovementErrors } from '../schemas/movement';
 import type { MovementInput, MovementType, StockLine, Violation } from '../types';
 import { MOVEMENT_TYPES, availableM3, fmt } from '../utils';
 import styles from './styles.module.css';
 
-const t = copy.form;
 const FORM_ID = 'movement-form';
 
 /** Record a receive, transfer, issue, adjust or scrap entry. */
@@ -35,6 +28,8 @@ export function MovementForm({
   onSubmit: (input: MovementInput) => RecordResult;
   onClose: () => void;
 }) {
+  const copy = useMovementCopy();
+  const t = copy.form;
   const [type, setType] = useState<MovementType>('receive');
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState('');
@@ -94,12 +89,12 @@ export function MovementForm({
       <form id={FORM_ID} onSubmit={submit} noValidate className={styles.formStack}>
         {blocked && (
           <Callout tone="crit">
-            {t.blockedPrefix} {violationText(blocked)} {t.blockedSuffix}
+            {t.blockedPrefix} {copy.violation(blocked)} {t.blockedSuffix}
           </Callout>
         )}
         {live && !blocked && (
           <Callout tone="warn">
-            {violationText(live)} {t.willBeBlocked}
+            {copy.violation(live)} {t.willBeBlocked}
           </Callout>
         )}
 

@@ -13,8 +13,8 @@ import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { SelectField } from '@/shared/components/ui/SelectField';
-import { TextField } from '@/shared/components/ui/TextField';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { useNotifications } from '../hooks/useNotifications';
@@ -91,8 +91,30 @@ export function NotificationCentrePage() {
 
       <NotificationsNav />
 
-      <div className={styles.tools}>
-        <div className={styles.tabs} role="group" aria-label={t('notifications.filter')}>
+      <FilterBar
+        search={{
+          label: t('common.search'),
+          value: query,
+          onChange: (value) => {
+            setQuery(value);
+            setVisibleCount(PAGE_SIZE);
+          },
+          placeholder: t('notifications.centre.searchPlaceholder'),
+        }}
+        activeCount={(module ? 1 : 0) + (filter !== 'all' ? 1 : 0)}
+        onClear={
+          module || query || filter !== 'all'
+            ? () => {
+                setModule('');
+                setQuery('');
+                setFilter('all');
+                setVisibleCount(PAGE_SIZE);
+              }
+            : undefined
+        }
+        clearLabel={t('ui.clearFilters')}
+      >
+        <div className={styles.tabs} role="group" aria-label={t('notifications.filter')} data-fit="content">
           {(['all', 'unread', 'critical'] as Filter[]).map((f) => (
             <button
               key={f}
@@ -120,17 +142,7 @@ export function NotificationCentrePage() {
             setVisibleCount(PAGE_SIZE);
           }}
         />
-        <TextField
-          label={t('common.search')}
-          type="search"
-          value={query}
-          placeholder={t('notifications.centre.searchPlaceholder')}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setVisibleCount(PAGE_SIZE);
-          }}
-        />
-      </div>
+      </FilterBar>
 
       {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}
       {loading && <p className={styles.muted}>{t('common.loading')}</p>}

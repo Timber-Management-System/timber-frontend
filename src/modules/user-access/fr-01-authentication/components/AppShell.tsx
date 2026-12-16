@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { BreadcrumbProvider } from '@/shared/components/layout/Breadcrumbs';
 import { NotificationCenter } from '@/shared/components/layout/NotificationCenter';
 import { Sidebar } from '@/shared/components/layout/Sidebar';
-import { Topbar } from '@/shared/components/layout/Topbar';
+import { Topbar, type TopbarPage } from '@/shared/components/layout/Topbar';
 import { SessionProvider, useSession, type SignOutReason } from '@/shared/lib/auth/SessionProvider';
 import { initialsOf } from '@/shared/lib/auth/session';
 import { loadSystemSettings } from '@/shared/lib/system-settings';
@@ -21,6 +21,9 @@ import styles from './AppShell.module.css';
 import { RouteGuard } from './RouteGuard';
 import { SessionTimeoutDialog } from './SessionTimeoutDialog';
 import { useRoleLabel } from './useRoleLabel';
+
+/** Shown as chips while the top-bar search is empty; pages the role cannot open are skipped. */
+const QUICK_LINKS = ['licence.felling-permit', 'felling.log-tags', 'sales.customers', 'sales.quotations-orders'];
 
 /**
  * The signed-in part of the app (FR-01): session, role-filtered sidebar, top bar,
@@ -95,24 +98,48 @@ function Shell({ children }: { children: ReactNode }) {
     () => (portal ? PORTAL_NAVIGATION : filterNavigation(NAVIGATION, user?.permissions)),
     [portal, user?.permissions],
   );
+  // Every page in that menu, translated, for the top bar's "jump to page" search.
+  const pages = useMemo<TopbarPage[]>(() => {
+    const name = (id: string, fallback: string) => tOr(`nav.${id}.label`, fallback);
+    return groups.flatMap((g) =>
+      g.items.flatMap((item) =>
+        item.children?.length
+          ? item.children.map((c) => ({
+              id: c.id,
+              label: name(c.id, c.label),
+              href: c.href,
+              section: name(item.id, item.label),
+            }))
+          : item.href
+            ? [{ id: item.id, label: name(item.id, item.label), href: item.href }]
+            : [],
+      ),
+    );
+  }, [groups, tOr]);
   const shellUser = user
     ? { name: user.fullName, role: roleLabel, initials: initialsOf(user.fullName), site: user.siteTeam }
     : null;
   const onTimeout = useCallback(() => void signOut('timeout'), [signOut]);
 
   return (
-    <div className={styles.shell}>
-      <Sidebar groups={groups} user={shellUser ?? undefined} badges={menuCounts} t={tOr} />
+    <div className={`${styles.shell} ${pathname === '/reports/sales-receivables' ? styles.printSalesReport : ''}`}>
+      <div className={styles.sidebar}>
+        <Sidebar groups={groups} user={shellUser ?? undefined} badges={menuCounts} t={tOr} />
+      </div>
       <div className={styles.main}>
-        <Topbar
-          user={shellUser}
-          t={tOr}
-          languageSwitcher={<LanguageSwitcher />}
-          notifications={<NotificationCenter t={t} />}
-          showSearch={!portal}
-          showNotifications={!portal}
-          onSignOut={() => void signOut('signedOut')}
-        />
+        <div className={styles.topbar}>
+          <Topbar
+            user={shellUser}
+            t={tOr}
+            languageSwitcher={<LanguageSwitcher />}
+            notifications={<NotificationCenter t={t} />}
+            pages={pages}
+            quickLinks={QUICK_LINKS}
+            showSearch={!portal}
+            showNotifications={!portal}
+            onSignOut={() => void signOut('signedOut')}
+          />
+        </div>
         <main className={styles.content} id="main-content">
           <BreadcrumbProvider groups={groups} t={tOr} home={portal ? '/portal' : '/dashboard'}>
             <RouteGuard>{settingsLoaded ? children : null}</RouteGuard>
@@ -123,4 +150,3 @@ function Shell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-

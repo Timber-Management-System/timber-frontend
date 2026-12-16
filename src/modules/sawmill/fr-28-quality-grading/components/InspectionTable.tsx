@@ -1,4 +1,5 @@
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 
 import type { InspectionRecord } from '../types';
@@ -56,13 +57,11 @@ export function InspectionTable({
   onInspect,
 }: InspectionTableProps) {
   return (
-    <div className={styles.tableScroll} role="region" aria-label="Inspection records" tabIndex={0}>
-      <table className={styles.table}>
-        <caption className={styles.srOnly}>Quality inspection records</caption>
+    <DataTable caption="Quality inspection records" minWidth={960}>
         <thead>
           <tr>
             {COLUMNS.map((column) => (
-              <th key={column} scope="col" className={NUMERIC_COLUMNS.has(column) ? styles.numeric : undefined}>
+              <th key={column} scope="col" className={NUMERIC_COLUMNS.has(column) ? tableStyles.num : undefined}>
                 {column}
               </th>
             ))}
@@ -115,14 +114,14 @@ export function InspectionTable({
                 <td className={styles.idCell}>{record.id}</td>
                 <td className={styles.idCell}>{record.information.productionBatchId}</td>
                 <td>
-                  <span className={styles.timberName}>{record.timber.species || '—'}</span>
-                  <span className={styles.timberType}>{record.timber.timberType || '—'}</span>
+                  <span className={styles.timberName}>{record.timber.species || '-'}</span>
+                  <span className={styles.timberType}>{record.timber.timberType || '-'}</span>
                 </td>
-                <td className={styles.numeric}>
-                  {record.timber.quantity > 0 ? formatQuantity(record.timber.quantity) : '—'}
+                <td className={tableStyles.num}>
+                  {record.timber.quantity > 0 ? formatQuantity(record.timber.quantity) : '-'}
                 </td>
-                <td className={styles.numeric}>
-                  {record.timber.volume > 0 ? formatVolume(record.timber.volume) : '—'}
+                <td className={tableStyles.num}>
+                  {record.timber.volume > 0 ? formatVolume(record.timber.volume) : '-'}
                 </td>
                 <td>
                   <GradeBadge grade={record.grade} />
@@ -134,7 +133,7 @@ export function InspectionTable({
                 <td>
                   <StatusBadge status={record.status} />
                 </td>
-                <td>
+                <td className={tableStyles.actions}>
                   <div className={styles.rowActions}>
                     <button
                       type="button"
@@ -163,7 +162,6 @@ export function InspectionTable({
               </tr>
             ))}
         </tbody>
-      </table>
-    </div>
+    </DataTable>
   );
 }
