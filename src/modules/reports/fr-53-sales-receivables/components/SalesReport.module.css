@@ -122,3 +122,40 @@
     display: none;
   }
 }
+
+@media print {
+  .printReport {
+    width: 100%;
+  }
+
+  .printReport .toolbar > :first-child,
+  .printReport :global(button),
+  .printReport :global(input),
+  .printReport :global(select),
+  .printReport :global(label),
+  .printReport :global([role='tablist']) {
+    display: none !important;
+  }
+
+  .printReport .split {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    break-inside: avoid;
+  }
+
+  .printReport .chart,
+  .printReport .bars {
+    break-inside: avoid;
+  }
+
+  .printReport .bars {
+    height: 200px !important;
+    min-height: 200px;
+  }
+
+  .printReport .bar {
+    background-color: var(--tt-green-400) !important;
+    border: 1px solid var(--tt-green-700);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

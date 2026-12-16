@@ -10,7 +10,7 @@ import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-
 
 import { LOCKED_FIELDS, type VolumeSettings, type VolumeSettingsInput } from '../types/volume-settings.types';
 
-const ENDPOINT = '/master-data/volume-settings'; // TODO: real path from docs/api/
+const ENDPOINT = '/master-data/volume-settings'; // SDD 10.3
 const MOCK_KEY = 'master-data-volume-settings';
 
 /** SAMPLE values for development only: logs already exist, so the method is locked. */
