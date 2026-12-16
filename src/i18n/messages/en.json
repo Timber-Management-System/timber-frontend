@@ -709,7 +709,7 @@
   "fellingPermit": {
     "breadcrumb": "Licence & permit",
     "title": "Felling permits",
-    "description": "Permits from the Forest Department, their quota and what has been felled against them.",
+    "description": "Track felling permit quotas, validity and approval status.",
     "new": "New permit",
     "newCrumb": "New",
     "createTitle": "New felling permit",
@@ -4284,7 +4284,7 @@
   },
   "licences": {
     "title": "Company licences",
-    "description": "The licences the company trades, saws and transports timber under: when each one expires, its documents, and every renewal or correction.",
+    "description": "Track company licences, expiry dates and renewals in one place.",
     "readOnly": "You can view licences. Adding, renewing or correcting them is done by the compliance officer.",
     "searchHint": "Licence number, authority or remark",
     "allStatuses": "All statuses",
@@ -4413,7 +4413,7 @@
   },
   "quota": {
     "title": "Felling quota tracking",
-    "description": "How much of each felling permit's quota is used and how much is left. Felling above what is left is blocked (BR-01).",
+    "description": "Track allocated, used and remaining felling volume for each permit.",
     "permit": "Permit",
     "record": "Record felling entry",
     "recordFirst": "Record the first felling entry",
@@ -4522,7 +4522,7 @@
     },
     "blocked": {
       "title": "Blocked felling attempts",
-      "text": "Felling entries the system refused because the permit did not have enough quota left (BR-01). They are kept as a record and never count towards the quota.",
+      "text": "Felling entries refused for insufficient permit quota, kept for audit checks.",
       "searchHint": "Entry, permit, site, species or person",
       "period": "Period",
       "none": "No blocked attempts",
@@ -4537,7 +4537,7 @@
   },
   "expiry": {
     "title": "Licence & permit expiry alerts",
-    "description": "Every licence and permit that runs out within 30 days, most urgent first. Alerts are raised 30, 14 and 7 days before expiry, and once on expiry.",
+    "description": "Monitor licences and permits nearing expiry and acknowledge alerts before they lapse.",
     "refresh": "Refresh",
     "loadFailed": "Could not load the latest alerts",
     "loadFailedText": "What you see may be out of date.",
