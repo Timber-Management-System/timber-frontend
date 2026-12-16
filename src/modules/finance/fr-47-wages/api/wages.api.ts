@@ -5,19 +5,24 @@
  * (Accountant, Owner, Auditor). Approved records are never edited or deleted (BR-09): a correction
  * is an adjustment with a reason, kept in the record's history. Approval is four-eyes (BR-07).
  *
- * TODO: endpoints are not in docs/api/ yet; paths are placeholders to confirm with the backend.
- * TODO: approved weekly totals feed labour cost in FR-46 costing.
+ * Approved weekly totals feed labour cost in FR-46 costing.
+ *
+ * Backend (timber-backend, lk.timbertrack.finance.fr47_wages):
+ *   GET  /finance/wages                     workers, records of the last 52 weeks, crew output per week
+ *   POST /finance/wages                     add one worker's week (stored as the Monday)
+ *   POST /finance/wages/{id}/adjustments    correct a record with a reason (needs approval again)
+ *   POST /finance/wages/approve             approve submitted records; returns how many were approved
  */
 import { checkCanApprove } from '@/business-rules/br-07-approvals';
 import { checkAdjustmentReason } from '@/business-rules/br-09-no-delete-adjust-only';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 
 import type { WageData, WageInput, WageRecord, Worker } from '../types/wages.types';
 import { checkWageDeadline, wageProblems, weekEnd, weekStart, type Crew } from '../utils/wages';
 
-const ENDPOINT = '/finance/wages'; // TODO: confirm with docs/api/
+const ENDPOINT = '/finance/wages';
 const KEY = 'fr47-wages-v1';
 
 export type WageErrorCode =
@@ -196,7 +201,7 @@ const CODES: WageErrorCode[] = [
 ];
 
 export function wagesErrorKey(err: unknown): string {
-  const code = err instanceof MockApiError ? err.code : (err as { body?: { code?: string } })?.body?.code;
+  const code = err instanceof MockApiError ? err.code : err instanceof ApiError ? err.code : undefined;
   return CODES.includes(code as WageErrorCode) ? `wages.errors.${code}` : 'common.saveError';
 }
 
