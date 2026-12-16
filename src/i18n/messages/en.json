@@ -3015,7 +3015,9 @@
     },
     "runError": {
       "MAILBOX_FULL": "A recipient's mailbox was full. Retry, or remove that address.",
-      "RENDER_FAILED": "The report could not be produced. Retry later."
+      "RENDER_FAILED": "The report could not be produced. Retry later.",
+      "NOT_AVAILABLE": "The server cannot produce this report yet.",
+      "MAIL_FAILED": "The email could not be sent. Retry later."
     },
     "schedule": {
       "new": "New schedule",
@@ -3133,7 +3135,8 @@
       "INVALID_EMAIL": "One of the email addresses is not valid.",
       "RECIPIENT_REQUIRED": "Add at least one email address.",
       "TOO_MANY_RECIPIENTS": "Send to 10 addresses or fewer; use a group mailbox for more.",
-      "NOT_FOUND": "This schedule no longer exists. Refresh the page."
+      "NOT_FOUND": "This schedule no longer exists. Refresh the page.",
+      "INVALID_REPORT": "Choose a report from the list."
     },
     "pdf": {
       "period": "Period",

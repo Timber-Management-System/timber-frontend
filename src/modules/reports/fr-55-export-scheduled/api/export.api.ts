@@ -3,13 +3,25 @@
  *
  * Schedules and their run history are server-side jobs: the server renders the file (PDF, Excel or
  * CSV) and emails it. "Export now" for reports whose data the browser already has builds the CSV
- * or PDF in the browser, so it works before the export endpoints exist.
+ * or PDF in the browser.
  *
- * TODO: endpoints are not in docs/api/ yet; paths are placeholders to confirm with the backend.
+ * Backend (REPORTS read; create for a new schedule; update to change, pause, resume or run):
+ *   GET  /reports/schedules -> Schedule[] (last changed first)
+ *   POST /reports/schedules (ScheduleInput) -> 201 Schedule
+ *   PUT  /reports/schedules/{id} (ScheduleInput) -> Schedule (the owner stays)
+ *     422 NAME_REQUIRED, INVALID_TIME, INVALID_DAY, INVALID_EMAIL, RECIPIENT_REQUIRED,
+ *     TOO_MANY_RECIPIENTS, INVALID_REPORT; 404 NOT_FOUND
+ *   POST /reports/schedules/{id}/pause | /resume -> Schedule
+ *   POST /reports/schedules/{id}/run -> ExportRun: DELIVERED, or FAILED with error NOT_AVAILABLE,
+ *     RENDER_FAILED, MAILBOX_FULL or MAIL_FAILED
+ *   GET  /reports/runs -> ExportRun[] (newest first, at most 200)
+ *   GET  /reports/runs/{id}/file -> the file the run produced
+ *   POST /reports/runs/{id}/share { days } -> { token, path, expiresAt } (path needs a signed-in user)
+ * The server runs due schedules every 5 minutes and retries failed runs (3 attempts in all).
  */
 import { listQuotaPermits } from '@/modules/licence-permit/fr-06-quota-tracking/api/quota.api';
 import { listExpiringDocuments } from '@/modules/licence-permit/fr-07-expiry-alerts/api/expiry.api';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday, diffDays } from '@/shared/lib/dates';
 import { readLedger } from '@/shared/lib/mock/sales-ledger.mock';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
@@ -18,7 +30,7 @@ import { invoiceBalance, invoiceDisplayStatus, invoicePaid, invoiceTotals } from
 import type { ExportSource } from '../utils/catalog';
 import { scheduleProblems, toCsv, type Coverage, type ExportFormat, type Frequency } from '../utils/schedule';
 
-const ENDPOINT = { schedules: '/reports/schedules', runs: '/reports/runs' }; // TODO: confirm with docs/api/
+const ENDPOINT = { schedules: '/reports/schedules', runs: '/reports/runs' };
 const KEY = 'fr55-schedules-v1';
 
 export interface Schedule {
@@ -335,9 +347,10 @@ const CODES = [
   'INVALID_EMAIL',
   'RECIPIENT_REQUIRED',
   'TOO_MANY_RECIPIENTS',
+  'INVALID_REPORT',
   'NOT_FOUND',
 ];
 export function exportErrorKey(err: unknown): string {
-  const code = err instanceof MockApiError ? err.code : (err as { body?: { code?: string } })?.body?.code;
+  const code = err instanceof MockApiError ? err.code : err instanceof ApiError ? err.code : undefined;
   return CODES.includes(code ?? '') ? `exports.errors.${code}` : 'common.saveError';
 }
