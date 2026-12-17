@@ -1,6 +1,6 @@
 /**
  * Backend calls for FR-18 labour records. Components never call fetch directly; they use these functions.
- * USE_MOCK and the placeholder-path rule are in ./config.ts.
+ * USE_MOCK is in ./config.ts; the backend shapes and their mapping are in ./backend-mappers.ts.
  * There is no delete (BR-09): records are voided with a reason instead.
  */
 import { api } from '@/shared/lib/api-client';
@@ -9,11 +9,22 @@ import type { LabourRecord, LabourRecordInput } from '../types/labour-record.typ
 import type { Fr18User } from '../types/user.types';
 import { hoursBetween } from '../utils/time';
 
+import { type BackendLabourRecord, labourRecordBody, toLabourRecord } from './backend-mappers';
 import { mockDelay as delay, nextMockReference, USE_MOCK } from './config';
 import { createMockStore, mockApprove, mockReturn, mockSubmit, mockVoid, requireStatus } from './mock-workflow';
-import { mockWorkOrder } from './work-orders.api';
+import { rememberVersion, versionOf } from './versions';
+import { mockWorkOrder, workOrderIdOf } from './work-orders.api';
 
-const ENDPOINT = '/felling/labour-records'; // TODO: real path from docs/api/
+const ENDPOINT = '/felling/labour-records';
+
+/** Maps a backend answer and remembers its version for the next change. */
+const received = (record: BackendLabourRecord) => toLabourRecord(rememberVersion(ENDPOINT, record));
+
+/** POST /{id}/{step} with the version and, for return and void, the reason. */
+async function step(id: string, name: string, reason?: string): Promise<LabourRecord> {
+  const version = await versionOf(ENDPOINT, id);
+  return received(await api.post<BackendLabourRecord>(`${ENDPOINT}/${id}/${name}`, { version, reason }));
+}
 
 // ---------------------------------------------------------------------------------------------
 // Mock data (in memory, resets on page reload)
@@ -146,7 +157,8 @@ export async function listLabourRecords(): Promise<LabourRecord[]> {
     await delay();
     return mockStore.all();
   }
-  return api.get<LabourRecord[]>(ENDPOINT);
+  const rows = await api.list<BackendLabourRecord>(ENDPOINT, { sort: 'workDate,desc' });
+  return rows.map(received);
 }
 
 /** New records start as DRAFT. */
@@ -170,7 +182,8 @@ export async function createLabourRecord(input: LabourRecordInput, user: Fr18Use
       }),
     );
   }
-  return api.post<LabourRecord>(ENDPOINT, input);
+  const workOrderId = await workOrderIdOf(input.workOrderRef);
+  return received(await api.post<BackendLabourRecord>(ENDPOINT, labourRecordBody(input, workOrderId)));
 }
 
 /** Updates the details; the status is kept. */
@@ -182,7 +195,10 @@ export async function updateLabourRecord(id: string, input: LabourRecordInput, u
       return withDerived({ ...r, ...input, lastEditedBy: user.name });
     });
   }
-  return api.put<LabourRecord>(`${ENDPOINT}/${id}`, input);
+  const [workOrderId, version] = await Promise.all([workOrderIdOf(input.workOrderRef), versionOf(ENDPOINT, id)]);
+  return received(
+    await api.put<BackendLabourRecord>(`${ENDPOINT}/${id}`, labourRecordBody(input, workOrderId, version)),
+  );
 }
 
 export async function submitLabourRecord(id: string): Promise<LabourRecord> {
@@ -190,7 +206,7 @@ export async function submitLabourRecord(id: string): Promise<LabourRecord> {
     await delay();
     return mockStore.update(id, mockSubmit);
   }
-  return api.post<LabourRecord>(`${ENDPOINT}/${id}/submit`);
+  return step(id, 'submit');
 }
 
 export async function approveLabourRecord(id: string, user: Fr18User): Promise<LabourRecord> {
@@ -198,7 +214,7 @@ export async function approveLabourRecord(id: string, user: Fr18User): Promise<L
     await delay();
     return mockStore.update(id, (r) => mockApprove(r, user));
   }
-  return api.post<LabourRecord>(`${ENDPOINT}/${id}/approve`);
+  return step(id, 'approve');
 }
 
 export async function returnLabourRecord(id: string, note: string, user: Fr18User): Promise<LabourRecord> {
@@ -206,7 +222,7 @@ export async function returnLabourRecord(id: string, note: string, user: Fr18Use
     await delay();
     return mockStore.update(id, (r) => mockReturn(r, note, user));
   }
-  return api.post<LabourRecord>(`${ENDPOINT}/${id}/return`, { note });
+  return step(id, 'return', note);
 }
 
 export async function voidLabourRecord(id: string, reason: string, user: Fr18User): Promise<LabourRecord> {
@@ -214,5 +230,5 @@ export async function voidLabourRecord(id: string, reason: string, user: Fr18Use
     await delay();
     return mockStore.update(id, (r) => mockVoid(r, reason, user));
   }
-  return api.post<LabourRecord>(`${ENDPOINT}/${id}/void`, { reason });
+  return step(id, 'void', reason);
 }
