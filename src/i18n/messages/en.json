@@ -3292,7 +3292,8 @@
       "traceBtn": "Trace Record",
       "resetBtn": "Reset",
       "quickPicks": "Recent Trace Records:",
-      "notFound": "No traceability record matched \"{query}\". Try LOG-001, FT-0102, or PER-010."
+      "notFound": "No traceability record matched \"{query}\". Try LOG-001, FT-0102, or PER-010.",
+      "notFoundLive": "No log, QR code, batch, invoice, permit or tree matched \"{query}\"."
     },
     "custody": {
       "heading": "End-to-End Chain of Custody",
@@ -3321,7 +3322,8 @@
       "officer": "Approving Forestry Officer",
       "complianceBadge": "Verified Legal Origin",
       "viewTreeBtn": "View Tree Photo & GPS",
-      "auditReportBtn": "Generate Audit Report"
+      "auditReportBtn": "Generate Audit Report",
+      "complianceBroken": "BR-03: chain to the permit is broken"
     },
     "timeline": {
       "heading": "Lifecycle Event History",
@@ -3333,6 +3335,18 @@
         "actor": "Recorded By",
         "reference": "Reference ID",
         "volume": "Volume / Yield"
+      },
+      "stage": {
+        "permitValid": "Felling permit valid from",
+        "surveyed": "Tree surveyed",
+        "felled": "Tree felled",
+        "departed": "Left the site",
+        "arrived": "Arrived",
+        "received": "Received at the yard",
+        "processing": "Sawmill processing planned",
+        "produced": "Output batch produced",
+        "dispatched": "Dispatched",
+        "invoiced": "Invoiced"
       }
     },
     "dialog": {
