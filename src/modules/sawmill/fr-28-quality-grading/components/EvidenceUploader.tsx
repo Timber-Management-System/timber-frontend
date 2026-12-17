@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useRef, useState, useSyncExternalStore, type ChangeEvent, type DragEvent } from 'react';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type { InspectionEvidence } from '../types';
 import { formatFileSize } from '../utils/inspection-helpers';
@@ -29,11 +30,11 @@ const cameraAvailable = () =>
 
 let evidenceCounter = 0;
 
-function validateFile(file: File): string | null {
+function validateFile(file: File, t: ReturnType<typeof useT>): string | null {
   const isImage = (EVIDENCE_ACCEPTED_TYPES as readonly string[]).includes(file.type);
-  if (!isImage) return `${file.name}: unsupported format. Use PNG or JPG images only.`;
+  if (!isImage) return t('qualityGrading.evidence.badType', { name: file.name });
   if (file.size > EVIDENCE_MAX_BYTES) {
-    return `${file.name}: ${formatFileSize(file.size)} is larger than the ${MAX_MB} MB limit.`;
+    return t('qualityGrading.evidence.tooLarge', { name: file.name, size: formatFileSize(file.size), mb: MAX_MB });
   }
   return null;
 }
@@ -43,6 +44,7 @@ function validateFile(file: File): string | null {
  * are released when the wizard is discarded or the screen closes (see useQualityInspections).
  */
 export function EvidenceUploader({ items, onChange }: EvidenceUploaderProps) {
+  const t = useT();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const [problems, setProblems] = useState<string[]>([]);
@@ -54,7 +56,7 @@ export function EvidenceUploader({ items, onChange }: EvidenceUploaderProps) {
     const added: InspectionEvidence[] = [];
     const rejected: string[] = [];
     for (const file of Array.from(fileList)) {
-      const problem = validateFile(file);
+      const problem = validateFile(file, t);
       if (problem) {
         rejected.push(problem);
         continue;
@@ -92,7 +94,7 @@ export function EvidenceUploader({ items, onChange }: EvidenceUploaderProps) {
         multiple
         hidden
         onChange={handleInput}
-        aria-label="Choose inspection photographs"
+        aria-label={t('qualityGrading.evidence.chooseAria')}
       />
       <input
         ref={cameraInputRef}
@@ -101,7 +103,7 @@ export function EvidenceUploader({ items, onChange }: EvidenceUploaderProps) {
         capture="environment"
         hidden
         onChange={handleInput}
-        aria-label="Take an inspection photograph"
+        aria-label={t('qualityGrading.evidence.cameraAria')}
       />
 
       <button
@@ -116,16 +118,16 @@ export function EvidenceUploader({ items, onChange }: EvidenceUploaderProps) {
         onDrop={handleDrop}
       >
         <Glyph name="camera" size={22} />
-        <span className={styles.dropTitle}>Upload inspection photographs</span>
+        <span className={styles.dropTitle}>{t('qualityGrading.evidence.upload')}</span>
         <span className={styles.dropHint}>
-          PNG or JPG up to {MAX_MB} MB each{hasCamera ? ' · Camera supported' : ''}
+          {t('qualityGrading.evidence.hint', { mb: MAX_MB })}{hasCamera ? t('qualityGrading.evidence.cameraSupported') : ''}
         </span>
       </button>
 
       {hasCamera && (
         <button type="button" className={styles.cameraButton} onClick={() => cameraInputRef.current?.click()}>
           <Glyph name="camera" size={16} />
-          Take photo
+          {t('qualityGrading.evidence.takePhoto')}
         </button>
       )}
 
@@ -138,12 +140,12 @@ export function EvidenceUploader({ items, onChange }: EvidenceUploaderProps) {
       )}
 
       {items.length > 0 && (
-        <ul className={styles.evidenceList} aria-label="Uploaded photographs">
+        <ul className={styles.evidenceList} aria-label={t('qualityGrading.evidence.listAria')}>
           {items.map((item) => (
             <li key={item.id} className={styles.evidenceItem}>
               <Image
                 src={item.previewUrl}
-                alt={`Preview of ${item.name}`}
+                alt={t('qualityGrading.evidence.previewAlt', { name: item.name })}
                 width={56}
                 height={56}
                 unoptimized
@@ -157,7 +159,7 @@ export function EvidenceUploader({ items, onChange }: EvidenceUploaderProps) {
                 type="button"
                 className={styles.iconButton}
                 onClick={() => onChange(items.filter((other) => other.id !== item.id))}
-                aria-label={`Remove photograph ${item.name}`}
+                aria-label={t('qualityGrading.evidence.removeAria', { name: item.name })}
               >
                 <Glyph name="trash" size={15} />
               </button>
