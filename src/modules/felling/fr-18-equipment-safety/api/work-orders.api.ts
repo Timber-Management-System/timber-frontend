@@ -6,9 +6,10 @@ import { api } from '@/shared/lib/api-client';
 
 import type { WorkOrderOption } from '../types/workflow.types';
 
+import { type BackendWorkOrder, OPEN_WORK_ORDER_STATUSES, toWorkOrderOption } from './backend-mappers';
 import { USE_MOCK } from './config';
 
-const WORK_ORDERS_ENDPOINT = '/felling/work-orders'; // TODO: real path from docs/api/ (owned by FR-15)
+const WORK_ORDERS_ENDPOINT = '/felling/work-orders'; // FR-15
 
 export const MOCK_WORK_ORDERS: WorkOrderOption[] = [
   { reference: 'WO-2026-038', siteRef: 'SITE-03', siteName: 'Kanneliya Lot 3' },
@@ -22,8 +23,21 @@ export function mockWorkOrder(reference: string): WorkOrderOption {
   return MOCK_WORK_ORDERS.find((w) => w.reference === reference) ?? MOCK_WORK_ORDERS[0];
 }
 
-/** Open felling work orders a record can be linked to (FR-15 data). */
+/** Last options read from the backend, so a save can turn the chosen work order number into its id. */
+let lastOptions: WorkOrderOption[] = [];
+
+/** Open felling work orders a record can be linked to (FR-15 data: PLANNED or IN_PROGRESS). */
 export async function listWorkOrderOptions(): Promise<WorkOrderOption[]> {
   if (USE_MOCK) return [...MOCK_WORK_ORDERS];
-  return api.get<WorkOrderOption[]>(WORK_ORDERS_ENDPOINT, { query: { status: 'OPEN' } });
+  const rows = await api.list<BackendWorkOrder>(WORK_ORDERS_ENDPOINT);
+  lastOptions = rows.filter((w) => OPEN_WORK_ORDER_STATUSES.includes(w.status)).map(toWorkOrderOption);
+  return [...lastOptions];
+}
+
+/** Backend id of an open work order, by its number (e.g. 'WO-2026-0041'). */
+export async function workOrderIdOf(reference: string): Promise<number> {
+  let option = lastOptions.find((w) => w.reference === reference);
+  if (!option) option = (await listWorkOrderOptions()).find((w) => w.reference === reference);
+  if (!option?.id) throw new Error(`Work order ${reference} is not open for field records`);
+  return Number(option.id);
 }

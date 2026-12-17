@@ -29,6 +29,8 @@ export interface WorkflowRecord {
 
 /** Felling work order a record can be linked to (owned by FR-15; read-only here). */
 export interface WorkOrderOption {
+  /** Backend id of the work order; set when the options come from the backend. */
+  id?: string;
   reference: string;
   siteRef: string;
   siteName: string;
