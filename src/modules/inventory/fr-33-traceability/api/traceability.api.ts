@@ -1,5 +1,6 @@
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
-import type { TimberTraceRecord, TraceableEntityType } from '../types/traceability.types';
+import type { ApiTraceSearchResponse, TimberTraceRecord, TraceableEntityType } from '../types/traceability.types';
+import { toTraceRecord } from './trace-mapper';
 
 const ENDPOINT = '/inventory/traceability';
 
@@ -412,7 +413,7 @@ export const MOCK_TRACE_RECORDS: TimberTraceRecord[] = [
 
 export async function searchTraceRecord(
   query: string,
-  entityType: TraceableEntityType | 'ALL' = 'ALL'
+  entityType: TraceableEntityType | 'ALL' = 'ALL',
 ): Promise<TimberTraceRecord | null> {
   if (USE_MOCK_API) {
     const q = query.trim().toLowerCase();
@@ -435,10 +436,12 @@ export async function searchTraceRecord(
     );
   }
 
-  return api.get<TimberTraceRecord | null>(`${ENDPOINT}/search`, {
-    query: {
-      q: query.trim(),
-      type: entityType === 'ALL' ? undefined : entityType,
-    },
-  });
+  // GET /api/v1/inventory/traceability/search?q= : partial match on log no, QR code, batch, invoice, felling
+  // permit or tree tag; up to 50 chains, newest log first. The page shows the first one.
+  const res = await api.get<ApiTraceSearchResponse>(`${ENDPOINT}/search`, { query: { q: query.trim() } });
+  const chains = res.results ?? [];
+  if (chains.length === 0) return null;
+  const q = query.trim().toLowerCase();
+  const exact = chains.find((c) => c.log.logNo.toLowerCase() === q || c.log.qrCode?.toLowerCase() === q);
+  return toTraceRecord(exact ?? chains[0], query, entityType);
 }
