@@ -142,9 +142,9 @@ export function ExamplePage() {
                       </button>
                     </td>
                     <td>{item.name}</td>
-                    <td>{item.site || '—'}</td>
-                    <td className={styles.num}>{item.quantity ?? '—'}</td>
-                    <td>{item.date ? formatDate(item.date, locale) : '—'}</td>
+                    <td>{item.site || '-'}</td>
+                    <td className={styles.num}>{item.quantity ?? '-'}</td>
+                    <td>{item.date ? formatDate(item.date, locale) : '-'}</td>
                     <td>
                       <Badge tone={STATUS_TONE[item.status]}>{t(statusKey(item.status))}</Badge>
                     </td>

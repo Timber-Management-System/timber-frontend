@@ -2,14 +2,6 @@
   padding: 24px 28px 36px;
 }
 
-.tools {
-  display: grid;
-  grid-template-columns: auto minmax(160px, 220px) minmax(180px, 280px);
-  align-items: end;
-  gap: 16px;
-  margin: 16px 0;
-}
-
 .tabs {
   display: inline-flex;
   gap: 4px;
@@ -178,10 +170,6 @@
 @media (max-width: 760px) {
   .page {
     padding: 16px 16px 28px;
-  }
-
-  .tools {
-    grid-template-columns: 1fr;
   }
 
   .tabs {

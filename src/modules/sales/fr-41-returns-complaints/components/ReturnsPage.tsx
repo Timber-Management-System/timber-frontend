@@ -246,7 +246,7 @@ export function ReturnsPage() {
                       </td>
                       <td>
                         <span className={tableStyles.strong}>{nameOf(c.customerCode)}</span>
-                        <span className={tableStyles.sub}>{invoiceNo(c.invoiceId) ?? c.orderRef ?? '—'}</span>
+                        <span className={tableStyles.sub}>{invoiceNo(c.invoiceId) ?? c.orderRef ?? '-'}</span>
                       </td>
                       <td>
                         {t(`returns.category.${c.category}`)}
@@ -257,7 +257,7 @@ export function ReturnsPage() {
                         <span className={tableStyles.sub}>{t(`returns.channel.${c.channel}`)}</span>
                       </td>
                       <td className={overdue ? styles.critText : undefined}>
-                        {isActive(c) ? formatDate(c.dueBy, locale) : '—'}
+                        {isActive(c) ? formatDate(c.dueBy, locale) : '-'}
                         {overdue && <span className={tableStyles.sub}>{t('returns.late')}</span>}
                       </td>
                       <td>
@@ -265,7 +265,7 @@ export function ReturnsPage() {
                       </td>
                       <td>
                         {step === 'NONE' ? (
-                          <span className={styles.muted}>—</span>
+                          <span className={styles.muted}>-</span>
                         ) : (
                           <Link className={styles.nextLink} href={caseHref(c.id)}>
                             {t(`returns.next.${step}`)}

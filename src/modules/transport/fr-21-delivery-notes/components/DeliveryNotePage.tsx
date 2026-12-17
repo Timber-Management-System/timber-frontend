@@ -91,7 +91,7 @@ export function DeliveryNotePage() {
               <p className={styles.boxLabel}>{t('fr21.doc.from')}</p>
               <p className={styles.boxLine}>{note.originSite}</p>
               <p className={styles.boxLine}>
-                {t('fr21.doc.fellingPermit', { ref: note.fellingPermits.join(', ') || '—' })}
+                {t('fr21.doc.fellingPermit', { ref: note.fellingPermits.join(', ') || '-' })}
               </p>
             </div>
             <div className={styles.box}>
@@ -113,7 +113,7 @@ export function DeliveryNotePage() {
               </p>
               <p className={styles.kv}>
                 <span className={styles.kvLabel}>{t('fr21.doc.permit')}</span>
-                <span className={styles.mono}>{note.permitRef || '—'}</span>
+                <span className={styles.mono}>{note.permitRef || '-'}</span>
               </p>
             </div>
           </section>

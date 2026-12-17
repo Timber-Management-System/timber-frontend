@@ -5,16 +5,17 @@ import { useEffect, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Callout } from '@/shared/components/ui/Callout';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { USE_MOCK_API } from '@/shared/lib/api-client';
 import { canOpenPath } from '@/shared/lib/auth/permissions';
 import { useSession } from '@/shared/lib/auth/SessionProvider';
-import { useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
+import { useLocale, useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 
 import { getDashboard } from '../api/dashboard.api';
 import type { Dashboard } from '../types/dashboard.types';
 
 import styles from './Dashboard.module.css';
-import { KpiTile, WelcomeBanner, WidgetCard, type Label, type WidgetWords } from './Widgets';
+import { kpiTiles, WelcomeBanner, WidgetCard, type Label, type WidgetWords } from './Widgets';
 
 const slug = (text: string) =>
   text
@@ -30,9 +31,22 @@ function partOfDay(): 'morning' | 'afternoon' | 'evening' {
   return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
 }
 
+/** "Thursday 10 December" in the user's language, Sri Lanka time. */
+function todayLabel(locale: string): string {
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : `${locale}-LK`, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Asia/Colombo',
+  }).format(new Date());
+}
+
+/** The welcome banner's panel shows this many of the role's figures; the rest stay in "At a glance". */
+const BANNER_FIGURES = 3;
+
 /**
  * WR-02 Role-based dashboard on login, laid out like the approved Option B example:
- * welcome banner → "At a glance" figures → charts, alerts and tables → quick actions.
+ * welcome banner (with the first figures) → "At a glance" figures → charts, alerts and tables → quick actions.
  * Widgets change per role (S-01.4 note): Compliance sees permits & quota, Yard sees receipts
  * & stock, Sales sees orders & receivables, and so on. Customers use the portal instead (FR-42).
  */
@@ -40,6 +54,7 @@ export function RoleDashboard() {
   const t = useT();
   const tOr = useTranslateOr();
   const router = useRouter();
+  const locale = useLocale();
   const { user } = useSession();
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [failed, setFailed] = useState(false);
@@ -101,6 +116,8 @@ export function RoleDashboard() {
   // Only offer shortcuts to pages this role may open (FR-01).
   const quickActions = (dashboard.quickActions ?? []).filter((a) => canOpenPath(user.permissions, a.href));
   const firstName = user.fullName.split(/\s+/)[0];
+  const highlights = dashboard.kpis.slice(0, BANNER_FIGURES);
+  const glance = dashboard.kpis.slice(BANNER_FIGURES);
 
   return (
     <div className={styles.page}>
@@ -110,6 +127,9 @@ export function RoleDashboard() {
         greeting={t(`dashboard.greeting.${partOfDay()}`, { name: firstName })}
         intro={dashboard.intro}
         action={quickActions[0]}
+        secondaryAction={quickActions[1]}
+        today={todayLabel(locale)}
+        highlights={highlights}
         label={label}
       />
 
@@ -119,17 +139,13 @@ export function RoleDashboard() {
         </div>
       )}
 
-      {dashboard.kpis.length > 0 && (
+      {glance.length > 0 && (
         <section aria-labelledby="at-a-glance">
           <div className={styles.sectionTitle}>
             <h2 id="at-a-glance">{t('dashboard.atAGlance')}</h2>
             {USE_MOCK_API && <span className={styles.sampleTag}>{t('dashboard.sampleData')}</span>}
           </div>
-          <div className={styles.kpis} data-count={Math.min(dashboard.kpis.length, 6)}>
-            {dashboard.kpis.map((k) => (
-              <KpiTile key={k.label} kpi={k} label={label} />
-            ))}
-          </div>
+          <StatTiles label={t('dashboard.atAGlance')} tiles={kpiTiles(glance, label)} />
         </section>
       )}
 

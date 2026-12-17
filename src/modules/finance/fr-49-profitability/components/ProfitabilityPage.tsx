@@ -71,7 +71,8 @@ export function ProfitabilityPage() {
 
   if (!canSee) {
     return (
-      <PageBody narrow>
+      <PageBody>
+        <PageHeader title={t('profit.title')} />
         <EmptyState icon="lock" title={t('profit.private.title')} text={t('profit.private.text')} />
       </PageBody>
     );
@@ -95,9 +96,12 @@ export function ProfitabilityPage() {
 
       <div className={styles.toolbar}>
         <PeriodSelect value={period} onChange={setPeriod} today={today} />
-        <p className={styles.target}>
+      </div>
+
+      <div className={styles.attention}>
+        <Callout tone="info">
           {t('profit.targetNote', { target: settings.targetPct, floor: settings.floorPct })}
-        </p>
+        </Callout>
       </div>
 
       {!data && !error && <p className={styles.muted}>{t('common.loading')}</p>}

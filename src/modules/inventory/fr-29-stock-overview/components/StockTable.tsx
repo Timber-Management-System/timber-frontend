@@ -1,10 +1,10 @@
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type { StockRecord } from '../types';
 import {
-  formatGrade,
   formatQuantity,
-  formatStockType,
   formatVolumeNumber,
   getAvailableVolume,
   getReservedVolume,
@@ -25,32 +25,31 @@ export interface StockTableProps {
 const COLUMN_COUNT = 11;
 
 export function StockTable({ records, locationName, hasActiveFilters, onView, onReset }: StockTableProps) {
+  const t = useT();
   return (
-    <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Current stock table (scrollable)">
-      <table className={styles.table}>
-        <caption className={styles.srOnly}>Current stock across raw logs, work-in-progress and finished timber</caption>
+    <DataTable caption={t('stockOverview.table.caption')} minWidth={1040}>
         <thead>
           <tr>
-            <th scope="col">Item Code</th>
-            <th scope="col">Type</th>
-            <th scope="col">Species / Grade</th>
-            <th scope="col">Size</th>
-            <th scope="col">Location</th>
-            <th scope="col" className={styles.num}>
-              Quantity
+            <th scope="col">{t('stockOverview.table.itemCode')}</th>
+            <th scope="col">{t('stockOverview.table.type')}</th>
+            <th scope="col">{t('stockOverview.table.speciesGrade')}</th>
+            <th scope="col">{t('stockOverview.table.size')}</th>
+            <th scope="col">{t('stockOverview.table.location')}</th>
+            <th scope="col" className={tableStyles.num}>
+              {t('stockOverview.table.quantity')}
             </th>
-            <th scope="col" className={styles.num}>
-              Volume
+            <th scope="col" className={tableStyles.num}>
+              {t('stockOverview.table.volume')}
             </th>
-            <th scope="col" className={styles.num}>
-              Available
+            <th scope="col" className={tableStyles.num}>
+              {t('stockOverview.table.available')}
             </th>
-            <th scope="col" className={styles.num}>
-              Reserved
+            <th scope="col" className={tableStyles.num}>
+              {t('stockOverview.table.reserved')}
             </th>
-            <th scope="col">Status</th>
-            <th scope="col">
-              <span className={styles.srOnly}>Actions</span>
+            <th scope="col">{t('stockOverview.table.status')}</th>
+            <th scope="col" className={tableStyles.actions}>
+              <span className="sr-only">{t('stockOverview.table.actions')}</span>
             </th>
           </tr>
         </thead>
@@ -58,11 +57,11 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
           {records.length === 0 ? (
             <tr>
               <td colSpan={COLUMN_COUNT} className={styles.empty}>
-                <p className={styles.emptyTitle}>No stock records match</p>
-                <p className={styles.emptyText}>Try a different search or clear the filters.</p>
+                <p className={styles.emptyTitle}>{t('stockOverview.table.empty')}</p>
+                <p className={styles.emptyText}>{t('stockOverview.table.emptyHint')}</p>
                 {hasActiveFilters && (
                   <Button variant="secondary" size="sm" onClick={onReset}>
-                    Reset filters
+                    {t('stockOverview.table.resetFilters')}
                   </Button>
                 )}
               </td>
@@ -70,29 +69,29 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
           ) : (
             records.map((record) => (
               <tr key={record.id}>
-                <td className={styles.code}>{record.itemCode}</td>
-                <td>{formatStockType(record.type)}</td>
+                <td className={tableStyles.mono}>{record.itemCode}</td>
+                <td>{t(`stockOverview.type.${record.type}`)}</td>
                 <td>
                   <span className={styles.species}>{record.species}</span>
-                  <span className={styles.grade}>{formatGrade(record.grade)}</span>
+                  <span className={styles.grade}>{t(`stockOverview.grade.${record.grade}`)}</span>
                 </td>
                 <td>{record.size}</td>
-                <td>{locationName.get(record.locationId) ?? '—'}</td>
-                <td className={styles.num}>{formatQuantity(record.quantity)}</td>
-                <td className={styles.num}>{formatVolumeNumber(record.volume)} m³</td>
-                <td className={`${styles.num} ${styles.strong}`}>
+                <td>{locationName.get(record.locationId) ?? '-'}</td>
+                <td className={tableStyles.num}>{formatQuantity(record.quantity)}</td>
+                <td className={tableStyles.num}>{formatVolumeNumber(record.volume)} m³</td>
+                <td className={`${tableStyles.num} ${styles.strong}`}>
                   {formatVolumeNumber(getAvailableVolume(record))} m³
                 </td>
-                <td className={styles.num}>{formatVolumeNumber(getReservedVolume(record))} m³</td>
+                <td className={tableStyles.num}>{formatVolumeNumber(getReservedVolume(record))} m³</td>
                 <td>
                   <StockStatusBadge status={record.status} />
                 </td>
-                <td>
+                <td className={tableStyles.actions}>
                   <Button
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    aria-label={`View details for ${record.itemCode}`}
+                    aria-label={t('stockOverview.table.viewDetailsAria', { itemCode: record.itemCode })}
                     onClick={() => onView(record.id)}
                   >
                     <StockIcon name="eye" />
@@ -102,7 +101,6 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
             ))
           )}
         </tbody>
-      </table>
-    </div>
+    </DataTable>
   );
 }

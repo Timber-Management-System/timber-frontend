@@ -161,8 +161,22 @@
 
 .nodeSub,
 .more {
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--tt-text-link);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.more:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--tt-green-400);
+  outline-offset: 2px;
 }
 
 .statusCell {

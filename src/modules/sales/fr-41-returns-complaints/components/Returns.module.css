@@ -115,6 +115,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A quantity box and its unit stay on one line, also in the phone cards. */
+.qtyWithUnit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .amountInput:disabled {
   background: var(--tt-surface-subtle);
   color: var(--tt-text-muted);

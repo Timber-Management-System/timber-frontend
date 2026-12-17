@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import styles from './PurchaseOrderDetailsPage.module.css';
@@ -95,14 +96,13 @@ export function PurchaseOrderDetailsPage() {
 
       <Card className={styles.card}>
         <h2 className={styles.sectionTitle}>Order Items</h2>
-        <div className={styles.tableScroll}>
-          <table className={styles.table}>
+        <DataTable caption="Order items" minWidth={560} pageSize={false}>
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Quantity</th>
-                <th>Unit Price</th>
-                <th className={styles.amount}>Amount</th>
+                <th scope="col">Item</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Unit Price</th>
+                <th scope="col" className={tableStyles.num}>Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -111,18 +111,17 @@ export function PurchaseOrderDetailsPage() {
                   <td>{item.name}</td>
                   <td>{item.quantity}</td>
                   <td>{money(item.unitPrice)}</td>
-                  <td className={styles.amount}>{money(item.unitPrice)}</td>
+                  <td className={tableStyles.num}>{money(item.unitPrice)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
                 <td colSpan={3}>Total Amount</td>
-                <td className={styles.amount}>{money(order.amount)}</td>
+                <td className={tableStyles.num}>{money(order.amount)}</td>
               </tr>
             </tfoot>
-          </table>
-        </div>
+          </DataTable>
       </Card>
 
       <div className={styles.actions}>

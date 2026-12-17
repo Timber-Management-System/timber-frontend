@@ -306,7 +306,7 @@ function ExportScheduled() {
                         : t('exports.history.downloaded', { name: r.by })}
                     </td>
                     <td className={tableStyles.num}>
-                      {r.sizeKb ? `${r.sizeKb} KB` : '—'}
+                      {r.sizeKb ? `${r.sizeKb} KB` : '-'}
                       {r.rows !== undefined && (
                         <span className={tableStyles.sub}>{t('exports.history.rows', { count: r.rows })}</span>
                       )}

@@ -37,7 +37,7 @@ const CARDS: HubCard[] = [
   { id: 'units', icon: 'chart', count: 6, approval: 'approved' },
   { id: 'locations', icon: 'mapPin', count: 18, approval: 'approved' },
   { id: 'tax', icon: 'wallet', count: 3, approval: 'pending' },
-  { id: 'volume', icon: 'axe', approval: 'approved' },
+  { id: 'volume', icon: 'axe', approval: 'approved', href: '/audit-admin/master-data/volume-settings' },
   { id: 'reasons', icon: 'file', approval: 'approved' },
 ];
 

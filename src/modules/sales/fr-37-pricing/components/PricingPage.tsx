@@ -1,6 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+
+import { PageBody } from "@/shared/components/layout/PageBody";
+import { PageHeader } from "@/shared/components/layout/PageHeader";
+import { useTranslateOr } from "@/web-requirements/wr-08-multi-language";
+
 import PriceListForm from "./PriceListForm";
 import PriceListTable from "./PriceListTable";
 import type { PriceItem, PriceFormData } from "../types/pricing";
@@ -53,6 +58,7 @@ const emptyForm: PriceFormData = {
 };
 
 export default function PricingPage() {
+  const tOr = useTranslateOr();
   const [priceList, setPriceList] = useState<PriceItem[]>(initialData);
   const [formData, setFormData] = useState<PriceFormData>(emptyForm);
   const [effectiveDate, setEffectiveDate] = useState("2026-11-16");
@@ -367,47 +373,21 @@ export default function PricingPage() {
   };
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        padding: 24,
-        background: "var(--tt-bg-page, #F7F3EA)",
-        color: "var(--tt-text-primary, #24201C)",
-      }}
-    >
+    <PageBody>
+      <PageHeader
+        title={tOr("pricing.title", "Price list details")}
+        description={tOr(
+          "pricing.description",
+          "Set the selling price of each product, with the date the prices take effect.",
+        )}
+      />
       <div
         style={{
-          maxWidth: 1160,
-          margin: "0 auto",
           display: "flex",
           flexDirection: "column",
           gap: 20,
         }}
       >
-        {/* TOP PAGE HEADING OUTSIDE WHITE CARD */}
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-          }}
-        >
-          <h1
-            style={{
-              margin: 0,
-              fontSize: "20px",
-              fontWeight: 900,
-              letterSpacing: "0.04em",
-              color: "var(--tt-text-primary, #24201C)",
-              textTransform: "uppercase",
-            }}
-          >
-            PRICE LIST DETAILS
-          </h1>
-        </div>
-
         {/* EFFECTIVE DATE WHITE CARD */}
         <section style={cardStyle}>
           <div
@@ -556,6 +536,6 @@ export default function PricingPage() {
         }}
         isEditing={isEditing}
       />
-    </main>
+    </PageBody>
   );
 }

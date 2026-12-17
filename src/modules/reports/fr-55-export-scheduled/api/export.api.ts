@@ -3,7 +3,7 @@
  *
  * Schedules and their run history are server-side jobs: the server renders the file (PDF, Excel or
  * CSV) and emails it. "Export now" for reports whose data the browser already has builds the CSV
- * here, so it works before the export endpoints exist.
+ * or PDF in the browser, so it works before the export endpoints exist.
  *
  * TODO: endpoints are not in docs/api/ yet; paths are placeholders to confirm with the backend.
  */
@@ -66,7 +66,7 @@ function seed(): State {
   const schedules: Schedule[] = [
     {
       id: 'sch-001',
-      name: 'Weekly permit utilisation',
+      name: 'Weekly permit utilization',
       reportId: 'permit-utilization',
       format: 'PDF',
       frequency: 'WEEKLY',
@@ -241,25 +241,23 @@ export async function runScheduleNow(id: string, by: string): Promise<ExportRun>
   return run;
 }
 
-export interface CsvFile {
-  filename: string;
-  content: string;
-  rows: number;
+export type Cell = string | number;
+
+/** The rows of an "Export now", before they become a CSV or a PDF. Values are raw (codes, ISO dates). */
+export interface ExportRows {
+  /** File name without extension, e.g. "sales-receivables_2026-01-01_2026-12-09". */
+  name: string;
+  rows: Cell[][];
 }
 
-/** Column headings are passed in already translated (WR-08). */
-export type Headings = Record<ExportSource, string[]>;
-
-/** S-11.7 Export now: builds the CSV in the browser and logs it in the export history. */
-export async function exportNow(
+/** S-11.7 Export now: reads the report's rows for the chosen period from data the browser already has. */
+export async function exportRows(
   source: ExportSource,
   reportId: string,
   range: { from: string; to: string },
-  headings: Headings,
-  by: string,
-): Promise<CsvFile> {
+): Promise<ExportRows> {
   const today = companyToday();
-  let rows: (string | number)[][] = [];
+  let rows: Cell[][] = [];
   if (source === 'invoices') {
     const ledger = readLedger();
     rows = ledger.invoices
@@ -294,38 +292,40 @@ export async function exportNow(
       .filter((d) => d.status === 'ACTIVE')
       .map((d) => [d.reference, d.kind, d.holder, d.expiresOn, diffDays(today, d.expiresOn)]);
   }
-  const content = toCsv(headings[source], rows);
-  const filename = `${reportId}_${range.from === range.to ? range.to : `${range.from}_${range.to}`}.csv`;
-
-  if (USE_MOCK_API) {
-    const state = read();
-    state.runs.unshift({
-      id: `run-${Date.now().toString(36)}`,
-      reportId,
-      format: 'CSV',
-      at: nowStamp(),
-      status: 'DELIVERED',
-      recipients: '',
-      rows: rows.length,
-      sizeKb: Math.max(1, Math.round(content.length / 1024)),
-      by,
-    });
-    writeMock(KEY, state);
-  }
-  return { filename, content, rows: rows.length };
+  return { name: `${reportId}_${range.from === range.to ? range.to : `${range.from}_${range.to}`}`, rows };
 }
 
-/** Starts a browser download of a CSV (with a BOM so Excel reads Sinhala and Tamil correctly). */
-export function downloadCsv(file: CsvFile) {
-  const blob = new Blob(['﻿', file.content], { type: 'text/csv;charset=utf-8' });
+/** Notes a downloaded export in the delivery log. Mock only: the server logs its own exports. */
+export function logExport(reportId: string, format: ExportFormat, rows: number, bytes: number, by: string) {
+  if (!USE_MOCK_API) return;
+  const state = read();
+  state.runs.unshift({
+    id: `run-${Date.now().toString(36)}`,
+    reportId,
+    format,
+    at: nowStamp(),
+    status: 'DELIVERED',
+    recipients: '',
+    rows,
+    sizeKb: Math.max(1, Math.round(bytes / 1024)),
+    by,
+  });
+  writeMock(KEY, state);
+}
+
+/** Starts a browser download of a CSV (with a BOM so Excel reads Sinhala and Tamil correctly). Returns its size. */
+export function downloadCsv(name: string, headings: string[], rows: Cell[][]): number {
+  const content = toCsv(headings, rows);
+  const blob = new Blob(['﻿', content], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = file.filename;
+  a.download = `${name}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return blob.size;
 }
 
 const CODES = [

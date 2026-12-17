@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-
 import { Button } from '@/shared/components/ui/Button';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { useStockOverview } from '../hooks/useStockOverview';
 
@@ -13,7 +12,6 @@ import { StockDetailsDrawer } from './StockDetailsDrawer';
 import { StockFilters } from './StockFilters';
 import { StockIcon } from './StockIcons';
 import { StockMovementModal } from './StockMovementModal';
-import { StockPagination } from './StockPagination';
 import { StockSummaryStats } from './StockSummaryStats';
 import { StockTable } from './StockTable';
 import { StockToast } from './StockToast';
@@ -22,6 +20,7 @@ import styles from '../styles/stock-overview.module.css';
 /** FR-29 Stock Overview. Frontend demo: all data is mock data held in client state. */
 export function StockOverviewDashboard() {
   const s = useStockOverview();
+  const t = useT();
 
   return (
     <section className={styles.page} aria-labelledby="stock-overview-title">
@@ -31,7 +30,7 @@ export function StockOverviewDashboard() {
         <span aria-current="page">Inventory</span>
       </nav> */}
 
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+      {/* <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
         <ol>
           <li>
             <Link href="/dashboard">Home</Link>
@@ -39,19 +38,19 @@ export function StockOverviewDashboard() {
           <li>Inventory</li>
           <li aria-current="page">Stock overview</li>
         </ol>
-      </nav>
+      </nav> */}
 
       <header className={styles.head}>
         <div>
           <h1 id="stock-overview-title" className={styles.title}>
-            Inventory Management
+            {t('stockOverview.title')}
           </h1>
           <p className={styles.subtitle}>
-            Monitor timber stock, availability and inventory movements.{' '}
+            {t('stockOverview.description')}
           </p>
         </div>
         <Button variant="secondary" leftIcon={<StockIcon name="download" />} onClick={s.exportCsv}>
-          Export
+          {t('stockOverview.export')}
         </Button>
       </header>
 
@@ -72,12 +71,14 @@ export function StockOverviewDashboard() {
         <div className={styles.panelHead}>
           <div>
             <h2 id="current-stock-title" className={styles.panelTitle}>
-              Current Stock
+              {t('stockOverview.currentStock')}
             </h2>
-            <p className={styles.panelHint}>Real-time overview across all inventory stages</p>
+            <p className={styles.panelHint}>{t('stockOverview.currentStockHint')}</p>
           </div>
           <p className={styles.countPill} aria-live="polite">
-            {s.pageRecords.length} record{s.pageRecords.length === 1 ? '' : 's'} shown
+            {s.visibleCount === 1
+              ? t('stockOverview.recordCountOne', { count: s.visibleCount })
+              : t('stockOverview.recordCount', { count: s.visibleCount })}
           </p>
         </div>
 
@@ -85,7 +86,7 @@ export function StockOverviewDashboard() {
 
         <div id={STOCK_PANEL_ID} role="tabpanel" aria-labelledby={`stock-tab-${s.category}`}>
           <StockTable
-            records={s.pageRecords}
+            records={s.visibleRecords}
             locationName={s.locationName}
             hasActiveFilters={s.activeFilterCount > 0}
             onView={s.openDetails}
@@ -93,14 +94,6 @@ export function StockOverviewDashboard() {
           />
         </div>
 
-        <StockPagination
-          page={s.page}
-          totalPages={s.totalPages}
-          rangeStart={s.rangeStart}
-          rangeEnd={s.rangeEnd}
-          total={s.visibleCount}
-          onChange={s.goToPage}
-        />
       </section>
 
       <InventoryActions onAdjustment={() => s.openAdjustment()} onMovement={() => s.openMovement()} />

@@ -14,7 +14,7 @@ import styles from './detail.module.css';
 
 export interface DetailEntry {
   label: string;
-  /** Empty → '—'. */
+  /** Empty → '-'. */
   value?: ReactNode;
   /** IDs, times and numbers (JetBrains Mono). */
   mono?: boolean;

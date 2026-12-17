@@ -497,7 +497,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 28900,
       unitPriceLkr: 340,
       efficiencyKmPerL: 2.8,
-      stationNotes: 'Ceypetco Filling Station, Deniyaya — Receipt #4412',
+      stationNotes: 'Ceypetco Filling Station, Deniyaya - Receipt #4412',
       status: 'VERIFIED',
     },
     {
@@ -513,7 +513,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 55600,
       unitPriceLkr: 340.06,
       efficiencyKmPerL: 2.8,
-      stationNotes: 'Lanka IOC Pelmadulla — Receipt #4109',
+      stationNotes: 'Lanka IOC Pelmadulla - Receipt #4109',
       status: 'VERIFIED',
     },
     {
@@ -529,7 +529,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 20400,
       unitPriceLkr: 340,
       efficiencyKmPerL: 3.1,
-      stationNotes: 'Ceypetco Matale Bypass — Receipt #3891',
+      stationNotes: 'Ceypetco Matale Bypass - Receipt #3891',
       status: 'VERIFIED',
     },
     {
@@ -545,7 +545,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 41600,
       unitPriceLkr: 339.87,
       efficiencyKmPerL: 3.1,
-      stationNotes: 'Ceypetco Kandy Road — Receipt #3612',
+      stationNotes: 'Ceypetco Kandy Road - Receipt #3612',
       status: 'VERIFIED',
     },
     {
@@ -561,7 +561,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 37400,
       unitPriceLkr: 340,
       efficiencyKmPerL: 2.8,
-      stationNotes: 'Ceypetco Ratnapura Town — Receipt #4021',
+      stationNotes: 'Ceypetco Ratnapura Town - Receipt #4021',
       status: 'VERIFIED',
     },
     {
@@ -577,7 +577,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 42000,
       unitPriceLkr: 340.08,
       efficiencyKmPerL: 2.8,
-      stationNotes: 'Lanka IOC Avissawella — Receipt #3490',
+      stationNotes: 'Lanka IOC Avissawella - Receipt #3490',
       status: 'VERIFIED',
     },
     {
@@ -593,7 +593,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 37400,
       unitPriceLkr: 340,
       efficiencyKmPerL: 2.7,
-      stationNotes: 'Ceypetco Hambantota — Receipt #3984',
+      stationNotes: 'Ceypetco Hambantota - Receipt #3984',
       status: 'VERIFIED',
     },
     {
@@ -609,7 +609,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 16600,
       unitPriceLkr: 340.16,
       efficiencyKmPerL: 2.8,
-      stationNotes: 'Lanka IOC Embilipitiya — Receipt #3310',
+      stationNotes: 'Lanka IOC Embilipitiya - Receipt #3310',
       status: 'VERIFIED',
     },
     {
@@ -625,7 +625,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 31200,
       unitPriceLkr: 339.87,
       efficiencyKmPerL: 3.3,
-      stationNotes: 'Ceypetco Peradeniya — Receipt #3522',
+      stationNotes: 'Ceypetco Peradeniya - Receipt #3522',
       status: 'VERIFIED',
     },
     {
@@ -641,7 +641,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 29900,
       unitPriceLkr: 339.77,
       efficiencyKmPerL: 3.1,
-      stationNotes: 'Ceypetco Kurunegala North — Receipt #3778',
+      stationNotes: 'Ceypetco Kurunegala North - Receipt #3778',
       status: 'VERIFIED',
     },
     {
@@ -657,7 +657,7 @@ function seedFleetState(): FleetStoreState {
       totalCostLkr: 19000,
       unitPriceLkr: 339.89,
       efficiencyKmPerL: 2.9,
-      stationNotes: 'Lanka IOC Ratnapura — Receipt #3701',
+      stationNotes: 'Lanka IOC Ratnapura - Receipt #3701',
       status: 'VERIFIED',
     },
   ];

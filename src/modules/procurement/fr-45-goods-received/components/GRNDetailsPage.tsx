@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
+import { DataTable } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import styles from './GRNDetailsPage.module.css';
 
@@ -196,14 +197,13 @@ export function GRNDetailsPage() {
           </div>
         </div>
 
-        <div className={styles.tableWrapper}>
-          <table className={styles.table}>
+        <DataTable caption="Received items" minWidth={560} pageSize={false}>
             <thead>
               <tr>
-                <th>Item Description</th>
-                <th>Ordered Quantity</th>
-                <th>Received Quantity</th>
-                <th>Unit</th>
+                <th scope="col">Item Description</th>
+                <th scope="col">Ordered Quantity</th>
+                <th scope="col">Received Quantity</th>
+                <th scope="col">Unit</th>
               </tr>
             </thead>
             <tbody>
@@ -224,8 +224,7 @@ export function GRNDetailsPage() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
       </Card>
 
       <Card>

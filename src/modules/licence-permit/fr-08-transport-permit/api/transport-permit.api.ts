@@ -1,4 +1,4 @@
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday, diffDays } from '@/shared/lib/dates';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 
@@ -6,6 +6,7 @@ import { isEditable } from '../components/status';
 import type {
   ParentFellingPermitOption,
   TraceableQrLog,
+  TransportFormOptions,
   TransportPermit,
   TransportPermitDecision,
   TransportPermitInput,
@@ -269,7 +270,7 @@ function seed(): TransportPermit[] {
           id: 'aud-4b',
           timestamp: '2026-11-18T23:59:00+05:30',
           actor: 'BR-06 Auto-Lock',
-          action: 'Permit expired — dispatch & trip start automatically blocked.',
+          action: 'Permit expired - dispatch & trip start automatically blocked.',
         },
       ],
       updatedAt: '2026-11-18T23:59:00Z',
@@ -338,10 +339,22 @@ function seed(): TransportPermit[] {
 const readPermits = () => readMock(MOCK_KEY, seed);
 
 export async function listTransportPermits(): Promise<TransportPermit[]> {
-  if (!USE_MOCK_API) return api.get<TransportPermit[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<TransportPermit>(ENDPOINT);
   await mockDelay(200);
   const today = companyToday();
   return readPermits().map((p) => withLiveStatus(p, today));
+}
+
+/** Parent felling permits and available logs for the record dialog. */
+export async function getTransportFormOptions(): Promise<TransportFormOptions> {
+  if (!USE_MOCK_API) return api.get<TransportFormOptions>(`${ENDPOINT}/form-options`);
+  await mockDelay(100);
+  return { parentPermits: PARENT_FELLING_PERMITS, logs: AVAILABLE_QR_LOGS };
+}
+
+/** The error code of a failed call, from the mock or the backend. */
+export function transportErrorCode(error: unknown): string | undefined {
+  return error instanceof MockApiError || error instanceof ApiError ? error.code : undefined;
 }
 
 export async function createTransportPermit(

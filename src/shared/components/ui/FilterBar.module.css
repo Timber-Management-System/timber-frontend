@@ -13,17 +13,29 @@
 }
 
 .search {
-  flex: 2 1 260px;
+  flex: 3 1 240px;
   min-width: 0;
 }
 
+/*
+ * The search and every filter share one row while they fit, and wrap together when they do not.
+ * The filters' wrapper takes no box of its own (it used to shrink beside the search and stack the
+ * dropdowns in a column). Filters keep a dropdown's width (150-240px); the search takes the rest.
+ */
 .inline {
-  display: grid;
-  flex: 3 1 340px;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  align-items: end;
-  gap: 12px;
-  min-width: 0;
+  display: contents;
+}
+
+.inline > * {
+  flex: 1 1 160px;
+  min-width: 150px;
+  max-width: 240px;
+}
+
+/* A switch such as "All · Unread · Critical" keeps its own width (mark it data-fit="content"). */
+.inline > [data-fit='content'] {
+  flex: 0 0 auto;
+  max-width: 100%;
 }
 
 .actions {
@@ -138,8 +150,9 @@
     flex-basis: 100%;
   }
 
-  .inline {
-    grid-template-columns: 1fr;
+  .inline > * {
+    flex-basis: 100%;
+    max-width: none;
   }
 
   .toggle {

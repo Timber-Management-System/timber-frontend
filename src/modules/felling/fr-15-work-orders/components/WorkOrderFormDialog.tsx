@@ -6,7 +6,6 @@
  */
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 
-import { listAllSiteLots, siteLotName, type SiteLot } from '@/modules/site-tree/fr-10-site-lot';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
@@ -19,7 +18,13 @@ import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { companyToday } from '@/shared/lib/dates';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { createWorkOrder, EQUIPMENT, FELLING_TEAMS, listCoordinators, updateWorkOrder } from '../api/work-orders.api';
+import {
+  createWorkOrder,
+  getWorkOrderFormOptions,
+  updateWorkOrder,
+  workOrderSaveError,
+  type WorkOrderFormOptions,
+} from '../api/work-orders.api';
 import { toFormValues, toInput, validateWorkOrder, type WorkOrderErrors } from '../schemas/work-orders.schema';
 import type { FellingWorkOrder, WorkOrderFormValues } from '../types/work-orders.types';
 
@@ -49,20 +54,25 @@ export function WorkOrderFormDialog({
     return initialSiteLotId && !order ? { ...start, siteLotId: initialSiteLotId } : start;
   });
   const [errors, setErrors] = useState<WorkOrderErrors>({});
-  const [sites, setSites] = useState<SiteLot[]>([]);
-  const [coordinators, setCoordinators] = useState<string[]>([]);
+  const [options, setOptions] = useState<WorkOrderFormOptions>({
+    lots: [],
+    teams: [],
+    coordinators: [],
+    equipment: [],
+  });
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const { coordinators, equipment } = options;
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([listAllSiteLots(), listCoordinators()])
-      .then(([siteList, people]) => {
-        if (cancelled) return;
-        setSites(siteList);
-        setCoordinators(people);
+    getWorkOrderFormOptions()
+      .then((o) => {
+        if (!cancelled) setOptions(o);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!cancelled) setFailed('common.loadError');
+      });
     return () => {
       cancelled = true;
     };
@@ -77,8 +87,17 @@ export function WorkOrderFormDialog({
     return names.map((n) => ({ value: n, label: n }));
   }, [coordinators, values.coordinator]);
 
-  const site = sites.find((s) => s.id === values.siteLotId);
-  const team = FELLING_TEAMS.find((x) => x.id === values.teamId);
+  // An order being edited keeps its lot and team in the lists even if they have since closed or gone inactive.
+  const lotOptions = options.lots.map((l) => ({ value: l.id, label: l.label }));
+  if (order && !options.lots.some((l) => l.id === order.siteLotId)) {
+    lotOptions.push({ value: order.siteLotId, label: order.siteLot });
+  }
+  const teamOptions = options.teams.map((x) => ({ value: x.id, label: x.name }));
+  if (order && !options.teams.some((x) => x.id === order.teamId)) {
+    teamOptions.push({ value: order.teamId, label: order.teamName });
+  }
+  const site = options.lots.find((s) => s.id === values.siteLotId);
+  const team = options.teams.find((x) => x.id === values.teamId);
   const err = (key: keyof WorkOrderFormValues) => (errors[key] ? t(errors[key]!) : undefined);
   const set = <K extends keyof WorkOrderFormValues>(key: K, value: WorkOrderFormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
@@ -93,14 +112,18 @@ export function WorkOrderFormDialog({
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     setSaving(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const input = toInput(values);
-      const saved = order ? await updateWorkOrder(order.id, input, me) : await createWorkOrder(input, me);
+      const saved = order
+        ? await updateWorkOrder(order.id, input, me, order.version)
+        : await createWorkOrder(input, me);
       onSaved(saved, !order);
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      const { fields, message } = workOrderSaveError(error);
+      setErrors(fields);
+      setFailed(message);
     } finally {
       setSaving(false);
     }
@@ -128,16 +151,22 @@ export function WorkOrderFormDialog({
       }
     >
       <form id={FORM_ID} className={styles.form} onSubmit={onSubmit} noValidate>
-        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{t(failed)}</Callout>}
         <FormSection number="01" title={t('workOrders.section.where')}>
           <SelectField
             label={t('workOrders.field.siteLot')}
             value={values.siteLotId}
             onChange={(e) => set('siteLotId', e.target.value)}
             placeholder={t('common.select')}
-            options={sites.map((s) => ({ value: s.id, label: siteLotName(s) }))}
+            options={lotOptions}
             error={err('siteLotId')}
-            hint={site ? t('workOrders.form.permitHint', { permit: site.permit || '—' }) : undefined}
+            hint={
+              site
+                ? site.ready
+                  ? t('workOrders.form.permitHint', { permit: site.permitId || '-' })
+                  : t('workOrders.form.permitNotReady', { permit: site.permitId || '-' })
+                : undefined
+            }
             required
           />
           <TextField
@@ -156,7 +185,7 @@ export function WorkOrderFormDialog({
             value={values.teamId}
             onChange={(e) => set('teamId', e.target.value)}
             placeholder={t('common.select')}
-            options={FELLING_TEAMS.map((x) => ({ value: x.id, label: x.name }))}
+            options={teamOptions}
             error={err('teamId')}
             hint={team ? t('workOrders.form.teamHint', { leader: team.leader, members: team.members }) : undefined}
             required
@@ -187,7 +216,7 @@ export function WorkOrderFormDialog({
           <FullWidth>
             <fieldset className={styles.checks} aria-describedby={errors.equipment ? 'wo-equipment-error' : undefined}>
               <legend className="sr-only">{t('workOrders.field.equipment')}</legend>
-              {EQUIPMENT.map((item) => (
+              {equipment.map((item) => (
                 <Checkbox
                   key={item}
                   label={t(`workOrders.equipment.${item}`)}

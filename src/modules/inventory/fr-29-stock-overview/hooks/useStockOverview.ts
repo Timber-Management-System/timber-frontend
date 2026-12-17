@@ -5,6 +5,7 @@
  * refresh. The hook owns data and rules; rendering stays in the components.
  */
 import { useCallback, useMemo, useState } from 'react';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { loadStockSnapshot } from '../api/stock-overview.api';
 import type {
@@ -68,6 +69,7 @@ function downloadCsv(content: string, fileName: string): void {
 }
 
 export function useStockOverview() {
+  const t = useT();
   const [snapshot] = useState(loadStockSnapshot);
   const { locations, traceability } = snapshot;
 
@@ -224,7 +226,7 @@ export function useStockOverview() {
         id: `${record.id}-${movement.id}`,
         itemId: record.id,
         kind: 'TRANSFER',
-        title: `Transferred ${formatQuantity(quantity)} pcs · ${formatVolume(volume)} to ${destination.name}`,
+        title: t('stockOverview.history.transferred', { quantity: formatQuantity(quantity), volume: formatVolume(volume), destination: destination.name }),
         timestamp,
         actor: CURRENT_USER,
         locationName: destination.name,
@@ -236,10 +238,10 @@ export function useStockOverview() {
       );
       setHistory((current) => ({ ...current, [record.id]: [entry, ...(current[record.id] ?? [])] }));
       setMovementDialog(CLOSED);
-      showToast('success', `Movement recorded (demo): ${record.itemCode} moved to ${destination.name}.`);
+      showToast('success', t('stockOverview.toast.movementRecorded', { itemCode: record.itemCode, destination: destination.name }));
       return {};
     },
-    [records, locations, movements.length, showToast],
+    [records, locations, movements.length, showToast, t],
   );
 
   /* ---------- Mock adjustment request ---------- */
@@ -270,7 +272,7 @@ export function useStockOverview() {
         id: `${record.id}-${adjustment.id}`,
         itemId: record.id,
         kind: 'ADJUSTMENT_REQUESTED',
-        title: `Adjustment requested: ${sign}${formatQuantity(Math.abs(quantity))} pcs · ${sign}${formatVolume(Math.abs(volume))} (Pending Approval)`,
+        title: t('stockOverview.history.adjustmentRequested', { quantity: `${sign}${formatQuantity(Math.abs(quantity))}`, volume: `${sign}${formatVolume(Math.abs(volume))}` }),
         timestamp,
         actor: CURRENT_USER,
       };
@@ -280,11 +282,11 @@ export function useStockOverview() {
       setAdjustmentDialog(CLOSED);
       showToast(
         'info',
-        `Adjustment for ${record.itemCode} submitted for supervisor approval. Stock is unchanged until approved.`,
+        t('stockOverview.toast.adjustmentSubmitted', { itemCode: record.itemCode }),
       );
       return {};
     },
-    [records, adjustments.length, showToast],
+    [records, adjustments.length, showToast, t],
   );
 
   /* ---------- CSV export ---------- */
@@ -292,17 +294,17 @@ export function useStockOverview() {
   /** Exports what the table currently shows across all pages (filters + tab applied). */
   const exportCsv = useCallback(() => {
     if (visible.length === 0) {
-      showToast('error', 'Nothing to export: no records match the current filters.');
+      showToast('error', t('stockOverview.toast.nothingToExport'));
       return;
     }
     try {
       const fileName = exportFileName();
       downloadCsv(generateCsv(visible, locations), fileName);
-      showToast('success', `Exported ${visible.length} record${visible.length === 1 ? '' : 's'} to ${fileName}.`);
+      showToast('success', t(visible.length === 1 ? 'stockOverview.toast.exportedOne' : 'stockOverview.toast.exported', { count: visible.length, fileName }));
     } catch {
-      showToast('error', 'Export failed. The file was not created. Please try again.');
+      showToast('error', t('stockOverview.toast.exportFailed'));
     }
-  }, [visible, locations, showToast]);
+  }, [visible, locations, showToast, t]);
 
   return {
     // data
@@ -314,6 +316,8 @@ export function useStockOverview() {
     pendingAdjustmentCount: adjustments.length,
     // table
     pageRecords,
+    /** Every record in the active tab that passes the filters; the shared DataTable pages them. */
+    visibleRecords: visible,
     visibleCount: visible.length,
     categoryCounts,
     category,

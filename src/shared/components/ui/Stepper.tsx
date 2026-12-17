@@ -19,7 +19,7 @@ export interface StepperProps {
 }
 
 /**
- * Step bar for multi-step popups and forms:  (1) Information —— (2) Assessment —— (3) Result
+ * Step bar for multi-step popups and forms:  (1) Information -- (2) Assessment -- (3) Result
  * Finished steps show a tick and can be clicked to go back; later steps are not clickable,
  * so users can't skip validation.
  *

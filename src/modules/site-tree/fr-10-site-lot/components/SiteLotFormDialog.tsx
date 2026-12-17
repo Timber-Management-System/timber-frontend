@@ -2,7 +2,7 @@
 
 /**
  * FR-10 · S-03.2 Register / edit site – popup with steps (approved layout from docs/templates/fr-module):
- *   (1) Site details ——— (2) Location ——— (3) Review
+ *   (1) Site details --- (2) Location --- (3) Review
  * "Continue" checks only the current step; the last step saves.
  * Large inputs and buttons so it also works on a phone in the field (WR-01).
  */
@@ -20,7 +20,14 @@ import { TextField } from '@/shared/components/ui/TextField';
 import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { DISTRICTS, createSiteLot, listAllSiteLots, listPermitOptions, updateSiteLot } from '../api/site-lot.api';
+import {
+  DISTRICTS,
+  createSiteLot,
+  listAllSiteLots,
+  listPermitOptions,
+  siteLotSaveError,
+  updateSiteLot,
+} from '../api/site-lot.api';
 import {
   STEP_FIELDS,
   firstStepWithError,
@@ -79,7 +86,8 @@ export function SiteLotFormDialog({
   const [others, setOthers] = useState<SiteLot[]>([]);
   const [gps, setGps] = useState<GpsState>({ status: 'idle' });
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  /** i18n key of the message shown above the form when a save fails. */
+  const [failed, setFailed] = useState<string | null>(null);
 
   // Every other site/lot, for the "same site and lot number" check.
   useEffect(() => {
@@ -110,14 +118,20 @@ export function SiteLotFormDialog({
       return;
     }
     setSaving(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const input = toSiteLotInput(values);
-      const result = site ? await updateSiteLot(site.id, input) : await createSiteLot(input);
+      const result = site ? await updateSiteLot(site.id, input, site.version) : await createSiteLot(input);
       onSaved(result, !site);
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      const { field, key } = siteLotSaveError(error);
+      if (field) {
+        setErrors({ [field]: key });
+        setStep(Math.max(0, firstStepWithError({ [field]: key })));
+      } else {
+        setFailed(key);
+      }
     } finally {
       setSaving(false);
     }
@@ -152,16 +166,16 @@ export function SiteLotFormDialog({
   }
 
   const review: [string, string][] = [
-    [t('siteLot.field.siteName'), values.siteName || '—'],
-    [t('siteLot.field.lotNumber'), values.lotNumber || '—'],
-    [t('siteLot.field.district'), values.district || '—'],
-    [t('siteLot.field.gnDivision'), values.gnDivision || '—'],
-    [t('siteLot.field.owner'), values.owner || '—'],
+    [t('siteLot.field.siteName'), values.siteName || '-'],
+    [t('siteLot.field.lotNumber'), values.lotNumber || '-'],
+    [t('siteLot.field.district'), values.district || '-'],
+    [t('siteLot.field.gnDivision'), values.gnDivision || '-'],
+    [t('siteLot.field.owner'), values.owner || '-'],
     [t('siteLot.field.ownershipType'), t(`siteLot.ownership.${values.ownershipType}`)],
-    [t('siteLot.field.area'), values.area || '—'],
-    [t('siteLot.field.linkedPermit'), values.permit || '—'],
-    [t('siteLot.field.accessNotes'), values.accessNotes || '—'],
-    [t('siteLot.col.gps'), values.latitude && values.longitude ? `${values.latitude}, ${values.longitude}` : '—'],
+    [t('siteLot.field.area'), values.area || '-'],
+    [t('siteLot.field.linkedPermit'), values.permit || '-'],
+    [t('siteLot.field.accessNotes'), values.accessNotes || '-'],
+    [t('siteLot.col.gps'), values.latitude && values.longitude ? `${values.latitude}, ${values.longitude}` : '-'],
   ];
 
   return (
@@ -203,7 +217,7 @@ export function SiteLotFormDialog({
       }
     >
       <form id={FORM_ID} onSubmit={onSubmit} noValidate className={styles.form}>
-        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{t(failed)}</Callout>}
 
         {step === 0 && (
           <>
@@ -271,6 +285,7 @@ export function SiteLotFormDialog({
                 label={t('siteLot.field.linkedPermit')}
                 value={values.permit}
                 onChange={(e) => set('permit', e.target.value)}
+                error={err('permit')}
                 placeholder={t('siteLot.form.selectPermit')}
                 options={permitOptions.map((p) => ({ value: p, label: p }))}
               />

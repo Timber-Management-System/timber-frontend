@@ -71,13 +71,14 @@ function FellingPermitsRegister() {
 
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState('');
-  const [query, setQuery] = useState('');
+  const params = useSearchParams();
+  // ?q=FP-2026-005 opens the list already searched for that permit (links from reports, FR-50).
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [quick, setQuick] = useState<QuickFilter>('ALL');
   const [status, setStatus] = useState<PermitDisplayStatus | ''>('');
   const [species, setSpecies] = useState('');
 
   // Coming back from the form page (?saved=FP-2026-007&as=draft): confirm what was saved.
-  const params = useSearchParams();
   const savedRef = params.get('saved');
   const flash =
     message ||
@@ -87,6 +88,13 @@ function FellingPermitsRegister() {
 
   const rows = useMemo(() => permits.map((p) => ({ permit: p, status: displayStatus(p, today) })), [permits, today]);
   const count = (fn: (s: PermitDisplayStatus) => boolean) => rows.filter((r) => fn(r.status)).length;
+  // Quota felled across the permits that can still be felled against (the Active tile's bar).
+  const activeQuota = rows
+    .filter((r) => r.status === 'ACTIVE' || r.status === 'EXPIRING')
+    .reduce((sum, { permit }) => ({ quota: sum.quota + permit.quotaM3, used: sum.used + permit.usedM3 }), {
+      quota: 0,
+      used: 0,
+    });
 
   const filtered = rows.filter(({ permit, status: s }) => {
     const q = query.trim().toLowerCase();
@@ -200,6 +208,10 @@ function FellingPermitsRegister() {
             id: 'active',
             label: t('fellingPermit.kpi.active'),
             value: count((s) => s === 'ACTIVE' || s === 'EXPIRING'),
+            progress: { value: activeQuota.used, max: activeQuota.quota, label: t('fellingPermit.kpi.activeUsed') },
+            hint: t('fellingPermit.kpi.activeLeft', {
+              volume: formatNumber(Math.max(0, remainingQuota(activeQuota.quota, activeQuota.used)), locale, 1),
+            }),
             tone: 'ok',
             onClick: () => toggleQuick('ACTIVE'),
             active: quick === 'ACTIVE',
@@ -311,7 +323,7 @@ function FellingPermitsRegister() {
                   <span className={tableStyles.strong}>{permit.site}</span>
                   <span className={tableStyles.sub}>{permit.lots.join(', ')}</span>
                 </td>
-                <td>{permit.species.join(', ') || '—'}</td>
+                <td>{permit.species.join(', ') || '-'}</td>
                 <td className={tableStyles.num}>{formatNumber(permit.quotaM3, locale, 3)}</td>
                 <td>
                   <Meter
@@ -323,7 +335,7 @@ function FellingPermitsRegister() {
                 <td className={tableStyles.num}>
                   {formatNumber(Math.max(0, remainingQuota(permit.quotaM3, permit.usedM3)), locale, 3)}
                 </td>
-                <td>{permit.validUntil ? formatDate(permit.validUntil, locale) : '—'}</td>
+                <td>{permit.validUntil ? formatDate(permit.validUntil, locale) : '-'}</td>
                 <td>
                   <Badge tone={STATUS_TONE[s]}>{t(`fellingPermit.status.${s}`)}</Badge>
                 </td>

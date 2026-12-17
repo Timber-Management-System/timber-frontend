@@ -39,7 +39,9 @@ import { OWNERSHIP, STATUS_TONE, siteLotName, statusKey } from './status';
 const AREA: Area = 'trees-felling';
 /** Load every lot once; the filters below run in the browser so they apply as you type. */
 const ALL: SiteLotFilters = { search: '', district: '', ownershipType: '', permit: '' };
-const STATUSES: SiteStatus[] = ['ACTIVE', 'SURVEY_PENDING', 'QUOTA_USED'];
+/** The summary tiles; closed lots are only in the status filter. */
+const STATUSES = ['ACTIVE', 'SURVEY_PENDING', 'QUOTA_USED'] as const satisfies readonly SiteStatus[];
+const FILTER_STATUSES: SiteStatus[] = [...STATUSES, 'CLOSED'];
 const STATUS_ICON = { ACTIVE: 'check', SURVEY_PENDING: 'clock', QUOTA_USED: 'warning' } as const;
 
 export function SiteLotPage() {
@@ -105,7 +107,8 @@ export function SiteLotPage() {
 
   function actionsFor(s: SiteLot): RowMenuItem[] {
     const actions: RowMenuItem[] = [{ label: t('common.view'), icon: 'eye', onSelect: () => setOpenId(s.id) }];
-    if (canEdit) actions.push({ label: t('common.edit'), icon: 'edit', onSelect: () => setForm(s.id) });
+    if (canEdit && s.status !== 'CLOSED')
+      actions.push({ label: t('common.edit'), icon: 'edit', onSelect: () => setForm(s.id) });
     if (hasLocation(s.latitude, s.longitude)) {
       actions.push({
         label: t('map.directions'),
@@ -243,7 +246,7 @@ export function SiteLotPage() {
           value={status}
           onChange={(e) => setStatus(e.target.value as SiteStatus | '')}
           placeholder={t('common.all')}
-          options={STATUSES.map((st) => ({ value: st, label: t(statusKey(st)) }))}
+          options={FILTER_STATUSES.map((st) => ({ value: st, label: t(statusKey(st)) }))}
         />
       </FilterBar>
 
@@ -312,7 +315,7 @@ export function SiteLotPage() {
                     <span className={tableStyles.sub}>{t(`siteLot.ownership.${s.ownershipType}`)}</span>
                   </td>
                   <td className={tableStyles.num}>{s.area}</td>
-                  <td className={tableStyles.mono}>{s.permit || '—'}</td>
+                  <td className={tableStyles.mono}>{s.permit || '-'}</td>
                   <td className={tableStyles.num}>{s.treeCount}</td>
                   <td>
                     <Badge tone={STATUS_TONE[s.status]}>{t(statusKey(s.status))}</Badge>
@@ -343,7 +346,7 @@ export function SiteLotPage() {
         <SiteLotDetailsDialog
           site={openSite}
           onClose={() => setOpenId(null)}
-          onEdit={canEdit ? () => setForm(openSite.id) : undefined}
+          onEdit={canEdit && openSite.status !== 'CLOSED' ? () => setForm(openSite.id) : undefined}
         />
       )}
     </PageBody>

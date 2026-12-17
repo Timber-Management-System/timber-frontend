@@ -166,7 +166,7 @@ export function RecordFellingDialog({ open, onClose, permits, defaultPermitId, o
                   {' '}
                   {t('quota.dialog.availableRequested', {
                     available: `${formatM3(failure.availableM3, locale)} m³`,
-                    requested: failure.requestedM3 !== undefined ? `${formatM3(failure.requestedM3, locale)} m³` : '—',
+                    requested: failure.requestedM3 !== undefined ? `${formatM3(failure.requestedM3, locale)} m³` : '-',
                   })}
                 </>
               )}

@@ -30,7 +30,7 @@ export function DeliveryNotePreviewDialog({ permit, onClose }: { permit: Transpo
   const [failed, setFailed] = useState(false);
 
   const company = getCompanyName() || t('transportPermit.pdf.company');
-  const logs = AVAILABLE_QR_LOGS.filter((l) => permit.selectedLogIds?.includes(l.logId));
+  const logs = permit.logs ?? AVAILABLE_QR_LOGS.filter((l) => permit.selectedLogIds?.includes(l.logId));
   const scope =
     permit.scope === 'PER_CONSIGNMENT'
       ? `${t('transportPermit.scope.PER_CONSIGNMENT')} · ${t('transportPermit.tripsDone', {
@@ -46,7 +46,7 @@ export function DeliveryNotePreviewDialog({ permit, onClose }: { permit: Transpo
     [t('transportPermit.col.trip'), permit.tripOrConsignmentRef],
     [t('transportPermit.col.parent'), permit.parentFellingPermit],
     [t('transportPermit.col.vehicle'), permit.vehicleAndRoute],
-    [t('transportPermit.col.driver'), permit.driverName ?? '—'],
+    [t('transportPermit.col.driver'), permit.driverName ?? '-'],
     [
       t('transportPermit.col.volume'),
       `${permit.volumeM3.toFixed(2)} m³ · ${t('transportPermit.logsCount', { n: permit.qrLogCount })}`,

@@ -1,5 +1,7 @@
 'use client';
 
+import { PageBody } from '@/shared/components/layout/PageBody';
+
 import { useInventoryReport } from '../hooks/useInventoryReport';
 import { AgeingSection } from './AgeingSection';
 import { InventoryHeader } from './InventoryHeader';
@@ -48,7 +50,8 @@ export function InventoryAgeingPage() {
   };
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <PageBody>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       {/* 1. Page Header with Title and Breadcrumb */}
       <InventoryHeader />
 
@@ -89,6 +92,7 @@ export function InventoryAgeingPage() {
         onExportPdf={handleExportPdf}
         onExportExcel={handleExportExcel}
       />
-    </div>
+      </div>
+    </PageBody>
   );
 }

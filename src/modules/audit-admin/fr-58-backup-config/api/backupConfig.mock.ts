@@ -106,6 +106,15 @@ function loadBackups(): BackupRecord[] {
   return settled;
 }
 
+/** The saved general settings, or the seed. An empty value saved by an older app start counts as none. */
+function loadGeneral(): GeneralSettings {
+  const stored = readMock<GeneralSettings | null>(KEYS.general, () => null);
+  if (stored && typeof stored === 'object') return stored;
+  const seeded = { ...SEED_GENERAL };
+  writeMock(KEYS.general, seeded);
+  return seeded;
+}
+
 const loadSchedule = (): BackupSchedule => readMock(KEYS.schedule, () => ({ ...SEED_SCHEDULE }));
 
 function newBackup(existing: BackupRecord[], type: BackupType, status: BackupStatus, sizeBytes: number | null): BackupRecord {
@@ -205,7 +214,7 @@ export const mockBackend: BackupBackend = {
   fetchSettings: async <S extends SettingsSection>(section: S) => {
     await mockDelay();
 
-    const value = section === 'general' ? readMock(KEYS.general, () => ({ ...SEED_GENERAL })) : { ...securityMock };
+    const value = section === 'general' ? loadGeneral() : { ...securityMock };
     return value as SystemSettings[S];
   },
 

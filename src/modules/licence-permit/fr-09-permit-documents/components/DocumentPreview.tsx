@@ -2,10 +2,11 @@
 
 /**
  * In-app document viewer for uploaded scans (PDF / Image) and generated compliance / audit reports.
- * Uses a static SAMPLE DOCUMENT PDF for PDF previews (until backend file storage is connected)
- * and renders session-uploaded images onto a <canvas> so no untrusted URL flows into DOM attributes.
+ * The stored file is fetched from the backend (or the in-memory mock store). Images are drawn onto a
+ * <canvas>; PDFs are shown through a local object URL forced to application/pdf, so no URL from the
+ * server flows into DOM attributes. A static sample PDF is shown while no file is available.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Badge } from '@/shared/components/ui/Badge';
 import { Callout } from '@/shared/components/ui/Callout';
@@ -13,28 +14,44 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { formatDate } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { getUploadedPreviewFile } from '../api/permit-documents.api';
+import { fetchDocumentFile } from '../api/permit-documents.api';
 import { formatFileSize } from '../schemas/permit-document.schema';
 import type { PermitDocument } from '../types/permit-document.types';
 
 import styles from './PermitDocumentsPage.module.css';
 import { STATUS_TONE, categoryKey, statusKey } from './status';
 
-// SAMPLE DOCUMENT: static sample PDF served from /public until backend storage is connected.
+// Static sample PDF from /public, shown when the stored file cannot be loaded.
 const SAMPLE_PDF_PATH = '/sample-permit-document.pdf';
 
-export function DocumentPreview({
-  doc,
-  includedDocs = [],
-}: {
-  doc: PermitDocument;
-  includedDocs?: PermitDocument[];
-}) {
+export function DocumentPreview({ doc, includedDocs = [] }: { doc: PermitDocument; includedDocs?: PermitDocument[] }) {
   const t = useT();
   const locale = useLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const uploadedFile = getUploadedPreviewFile(doc.id);
+  const [loaded, setLoaded] = useState<{ id: string; blob: Blob; pdfUrl?: string }>();
+
+  useEffect(() => {
+    let cancelled = false;
+    let pdfUrl: string | undefined;
+    fetchDocumentFile(doc)
+      .then((blob) => {
+        if (cancelled || !blob) return;
+        if (doc.format === 'PDF' && typeof URL.createObjectURL === 'function') {
+          pdfUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        }
+        setLoaded({ id: doc.id, blob, pdfUrl });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    };
+  }, [doc]);
+
+  const current = loaded?.id === doc.id ? loaded : undefined;
+  const uploadedFile = current?.blob;
+  const pdfSrc = current?.pdfUrl ?? SAMPLE_PDF_PATH;
   const isImageUpload = doc.format === 'IMAGE' && Boolean(uploadedFile);
   const isReport = doc.category === 'COMPLIANCE_REPORT';
 
@@ -69,8 +86,7 @@ export function DocumentPreview({
               <p className={styles.sheetOrg}>{t('permitDocs.preview.sheetOrg')}</p>
               <h4 className={styles.sheetTitle}>{doc.title}</h4>
               <p className={styles.sheetMeta}>
-                <span className={styles.mono}>{doc.docId}</span> · v{doc.version}.0 ·{' '}
-                {t(categoryKey(doc.category))}
+                <span className={styles.mono}>{doc.docId}</span> · v{doc.version}.0 · {t(categoryKey(doc.category))}
               </p>
             </div>
             <div className={styles.sheetBadges}>
@@ -95,7 +111,7 @@ export function DocumentPreview({
             <div>
               <span>{t('permitDocs.field.uploaded')}</span>
               <strong>
-                {formatDate(doc.uploadedAt, locale)} — {doc.uploadedBy}
+                {formatDate(doc.uploadedAt, locale)} - {doc.uploadedBy}
               </strong>
             </div>
             <div>
@@ -115,7 +131,7 @@ export function DocumentPreview({
               {doc.fileName} ({formatFileSize(doc.fileSize)})
             </span>
             {doc.format === 'PDF' && (
-              <a href={SAMPLE_PDF_PATH} target="_blank" rel="noopener noreferrer" className={styles.previewLink}>
+              <a href={pdfSrc} target="_blank" rel="noopener noreferrer" className={styles.previewLink}>
                 {t('permitDocs.preview.openTab')}
               </a>
             )}
@@ -126,7 +142,7 @@ export function DocumentPreview({
               <canvas ref={canvasRef} aria-label={doc.title} className={styles.previewImg} />
             </div>
           ) : (
-            <iframe src={SAMPLE_PDF_PATH} title={doc.title} className={styles.previewPdf} />
+            <iframe src={pdfSrc} title={doc.title} className={styles.previewPdf} />
           )}
         </div>
       )}

@@ -202,7 +202,7 @@ export function LogTagDialog({
                   label: t('logTags.col.taggedBy'),
                   value: `${log.createdBy} · ${formatDateTime(log.createdAt, locale)}`,
                 },
-                { label: t('logTags.field.remarks'), value: log.remarks || '—' },
+                { label: t('logTags.field.remarks'), value: log.remarks || '-' },
               ]}
             />
           </FormSection>

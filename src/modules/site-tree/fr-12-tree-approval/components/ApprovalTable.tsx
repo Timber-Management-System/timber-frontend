@@ -209,7 +209,7 @@ export function ApprovalTable() {
   }
 
   function checksCell(tree: Tree) {
-    if (tree.status !== 'PENDING') return <span className={styles.muted}>—</span>;
+    if (tree.status !== 'PENDING') return <span className={styles.muted}>-</span>;
     const checks = checksOf(tree);
     const failed = checks.filter((c) => !c.passed).length;
     return failed === 0 ? (
@@ -376,7 +376,7 @@ export function ApprovalTable() {
                 </td>
                 <td>
                   {tree.lot}
-                  <span className={[tableStyles.sub, tableStyles.mono].join(' ')}>{tree.permitId || '—'}</span>
+                  <span className={[tableStyles.sub, tableStyles.mono].join(' ')}>{tree.permitId || '-'}</span>
                 </td>
                 <td className={tableStyles.num}>
                   {t('treeApprovalPage.sizeValue', { girth: tree.girthCm, height: tree.heightM })}

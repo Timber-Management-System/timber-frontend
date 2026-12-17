@@ -8,7 +8,7 @@ import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection } from '@/shared/components/ui/FormSection';
 import { TextField } from '@/shared/components/ui/TextField';
 
-import { copy } from '../copy';
+import { useStockCopy } from '../copy';
 import type { ReserveResult } from '../hooks/useStockLines';
 import type { StockItem } from '../types';
 import { availableM3, fmt } from '../utils';
@@ -26,6 +26,7 @@ export function ReserveForm({
   onSubmit: (qtyM3: number, reference: string) => ReserveResult;
   onClose: () => void;
 }) {
+  const copy = useStockCopy();
   const [qty, setQty] = useState('');
   const [reference, setReference] = useState('');
   const [error, setError] = useState<string | undefined>();

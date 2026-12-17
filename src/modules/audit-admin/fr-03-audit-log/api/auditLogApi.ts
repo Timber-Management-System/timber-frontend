@@ -1,25 +1,16 @@
 import type { AuditEntry, AuditFilters, AuditLogPage, AuditSummary } from '../types/auditLog';
 import { MOCK_AUDIT_ENTRIES } from './auditLog.mock';
+import { api, USE_MOCK_API } from '@/shared/lib/api-client';
 
 export const DEFAULT_PAGE_SIZE = 10;
 const MOCK_DELAY_MS = 300;
 
-// TODO: flip this default once the backend is connected.
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_API !== 'false';
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
+const USE_MOCK = USE_MOCK_API;
 
 export interface AuditLogQuery {
   filters: AuditFilters;
   page: number;
   pageSize?: number;
-}
-
-function toParams(filters: AuditFilters): URLSearchParams {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) {
-    if (value) params.set(key, value);
-  }
-  return params;
 }
 
 const includesText = (value: string | null, search?: string) =>
@@ -95,7 +86,7 @@ async function exportFromMock(filters: AuditFilters): Promise<Blob> {
       entry.recordId,
       entry.summary,
       entry.reason,
-      entry.changes.map((c) => `${c.field}: ${c.oldValue ?? '—'} → ${c.newValue ?? '—'}`).join('; '),
+      entry.changes.map((c) => `${c.field}: ${c.oldValue ?? '-'} → ${c.newValue ?? '-'}`).join('; '),
     ]
       .map(csvCell)
       .join(','),
@@ -104,46 +95,20 @@ async function exportFromMock(filters: AuditFilters): Promise<Blob> {
   return new Blob(['\uFEFF', [CSV_COLUMNS.join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
 }
 
+/** Filters as query parameters (empty values are dropped by the api-client). */
+const toQuery = (filters: AuditFilters): Record<string, string | undefined> => ({ ...filters });
+
+/** GET /audit-logs: the backend answers in exactly this page shape (docs/api/audit-log.md). */
 async function fetchFromApi({ filters, page, pageSize = DEFAULT_PAGE_SIZE }: AuditLogQuery): Promise<AuditLogPage> {
-  const params = toParams(filters);
-  params.set('page', String(page));
-  params.set('pageSize', String(pageSize));
-
-  const response = await fetch(`${API_URL}/audit-logs?${params}`, {
-    headers: { Accept: 'application/json' },
-    credentials: 'include',
-    cache: 'no-store', 
-  });
-
-  if (!response.ok) throw new Error(`Audit log request failed (${response.status})`);
-
-  return (await response.json()) as AuditLogPage;
+  return api.get<AuditLogPage>('/audit-logs', { query: { ...toQuery(filters), page, pageSize }, cache: 'no-store' });
 }
 
 async function summaryFromApi(filters: AuditFilters): Promise<AuditSummary> {
-  // TODO(FR-01): same cookie and CORS note as above.
-  const response = await fetch(`${API_URL}/audit-logs/summary?${toParams(filters)}`, {
-    headers: { Accept: 'application/json' },
-    credentials: 'include',
-    cache: 'no-store',
-  });
-
-  if (!response.ok) throw new Error(`Audit summary request failed (${response.status})`);
-
-  return (await response.json()) as AuditSummary;
+  return api.get<AuditSummary>('/audit-logs/summary', { query: toQuery(filters), cache: 'no-store' });
 }
 
 async function exportFromApi(filters: AuditFilters): Promise<Blob> {
-  // TODO(FR-01): same cookie and CORS note as above.
-  const response = await fetch(`${API_URL}/audit-logs/export?${toParams(filters)}`, {
-    headers: { Accept: 'text/csv' },
-    credentials: 'include',
-    cache: 'no-store',
-  });
-
-  if (!response.ok) throw new Error(`Audit log export failed (${response.status})`);
-
-  return response.blob();
+  return api.download('/audit-logs/export', toQuery(filters));
 }
 
 export const fetchAuditLogs = (query: AuditLogQuery): Promise<AuditLogPage> =>

@@ -7,7 +7,9 @@ import { Badge, type BadgeTone } from "@/shared/components/ui/Badge";
 import { Button, buttonClassName } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
 import { ConfirmDialog } from "@/shared/components/ui/ConfirmDialog";
+import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Dialog } from "@/shared/components/ui/Dialog";
+import { EmptyState } from "@/shared/components/ui/EmptyState";
 import { Icon } from "@/shared/components/ui/Icon";
 import { SelectField, type SelectOption } from "@/shared/components/ui/SelectField";
 import { TextField } from "@/shared/components/ui/TextField";
@@ -1383,34 +1385,32 @@ function LinkedQuoteOrderDetailsModal({
               </span>
             </div>
 
-            <div className="ref-items-scroll-free">
-              <table className="ref-items-table">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Species / Grade</th>
-                    <th>Size</th>
-                    <th>Qty (m³)</th>
-                    <th>Unit Price (LKR)</th>
-                    <th>Total (LKR)</th>
+            <DataTable caption={`${item.type} ${item.reference} items`} minWidth={640} pageSize={false}>
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Species / Grade</th>
+                  <th scope="col">Size</th>
+                  <th scope="col" className={tableStyles.num}>Qty (m³)</th>
+                  <th scope="col" className={tableStyles.num}>Unit Price (LKR)</th>
+                  <th scope="col" className={tableStyles.num}>Total (LKR)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lineItems.map((line, idx) => (
+                  <tr key={`${line.product}-${item.reference}-${idx}`}>
+                    <td>{line.product}</td>
+                    <td>{line.speciesGrade}</td>
+                    <td>{line.size}</td>
+                    <td className={tableStyles.num}>{line.qtyM3.toFixed(2)}</td>
+                    <td className={tableStyles.num}>{formatAmountOnly(line.unitPriceLkr)}</td>
+                    <td className={`${tableStyles.num} ${tableStyles.strong}`}>
+                      {formatAmountOnly(line.totalLkr)}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {lineItems.map((line, idx) => (
-                    <tr key={`${line.product}-${item.reference}-${idx}`}>
-                      <td>{line.product}</td>
-                      <td>{line.speciesGrade}</td>
-                      <td>{line.size}</td>
-                      <td>{line.qtyM3.toFixed(2)}</td>
-                      <td>{formatAmountOnly(line.unitPriceLkr)}</td>
-                      <td className="ref-amount-cell">
-                        {formatAmountOnly(line.totalLkr)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </DataTable>
           </div>
 
           <div className="ref-notes-bar">
@@ -1947,60 +1947,45 @@ export function CustomerDetailsView({
           </div>
         </div>
 
-        <div className="details-table-scroll">
-          <table className="details-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Reference</th>
-                <th>Type</th>
-                <th>Timber Details/Items</th>
-                <th>Amount (LKR)</th>
-                <th>Status</th>
+        <DataTable
+          caption="Transaction history"
+          minWidth={820}
+          empty={<EmptyState icon="inbox" title="No transactions found for the selected filter." />}
+        >
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Reference</th>
+              <th scope="col">Type</th>
+              <th scope="col">Timber Details/Items</th>
+              <th scope="col" className={tableStyles.num}>Amount (LKR)</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredHistory.map((item) => (
+              <tr key={item.id}>
+                <td>{item.date}</td>
+                <td>
+                  <button
+                    type="button"
+                    className={tableStyles.ref}
+                    onClick={() => setPopup({ kind: "view-history-ref", itemId: item.id })}
+                    title={`View ${item.type} ${item.reference}`}
+                  >
+                    {item.reference}
+                  </button>
+                </td>
+                <td>{item.type}</td>
+                <td className={tableStyles.full}>{item.timberDetails}</td>
+                <td className={tableStyles.num}>{formatLkr(item.amountLkr)}</td>
+                <td>
+                  <Badge tone={getHistoryBadgeTone(item.status)}>{item.status}</Badge>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {filteredHistory.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="details-empty-cell">
-                    No transactions found for the selected filter.
-                  </td>
-                </tr>
-              ) : (
-                filteredHistory.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.date}</td>
-                    <td className="details-ref-cell">
-                      <button
-                        type="button"
-                        className="ref-link-btn"
-                        onClick={() =>
-                          setPopup({ kind: "view-history-ref", itemId: item.id })
-                        }
-                        title={`View ${item.type} ${item.reference}`}
-                      >
-                        {item.reference}
-                      </button>
-                    </td>
-                    <td>{item.type}</td>
-                    <td>{item.timberDetails}</td>
-                    <td>{formatLkr(item.amountLkr)}</td>
-                    <td>
-                      <Badge tone={getHistoryBadgeTone(item.status)}>
-                        {item.status}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="details-table-footer">
-          Showing {filteredHistory.length} recent transactions (Amounts shown in
-          LKR)
-        </div>
+            ))}
+          </tbody>
+        </DataTable>
       </div>
 
       {/* Full Linked Quotation / Sales Order View Pop-up */}

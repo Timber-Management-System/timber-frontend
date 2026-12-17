@@ -95,7 +95,8 @@ export function WagesPage() {
 
   if (!canSee) {
     return (
-      <PageBody narrow>
+      <PageBody>
+        <PageHeader title={t('wages.title')} />
         <EmptyState icon="lock" title={t('wages.private.title')} text={t('wages.private.text')} />
       </PageBody>
     );
@@ -225,7 +226,7 @@ export function WagesPage() {
             label: t('wages.kpi.perM3'),
             value: (() => {
               const out = summaries.reduce((s, c) => s + c.outputM3, 0);
-              return out ? lkr(gross / out) : '—';
+              return out ? lkr(gross / out) : '-';
             })(),
             hint: t('wages.kpi.perM3Hint'),
           },
@@ -371,8 +372,8 @@ export function WagesPage() {
                 <td className={tableStyles.num}>{s.days}</td>
                 <td className={tableStyles.num}>{s.otHours}</td>
                 <td className={tableStyles.num}>{lkr(s.gross)}</td>
-                <td className={tableStyles.num}>{s.outputM3 ? `${formatNumber(s.outputM3, locale, 1)} m³` : '—'}</td>
-                <td className={`${tableStyles.num} ${tableStyles.strong}`}>{s.costPerM3 ? lkr(s.costPerM3) : '—'}</td>
+                <td className={tableStyles.num}>{s.outputM3 ? `${formatNumber(s.outputM3, locale, 1)} m³` : '-'}</td>
+                <td className={`${tableStyles.num} ${tableStyles.strong}`}>{s.costPerM3 ? lkr(s.costPerM3) : '-'}</td>
               </tr>
             ))}
           </tbody>

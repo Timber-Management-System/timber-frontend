@@ -324,7 +324,7 @@ export const NAVIGATION: NavGroup[] = [
           { id: 'reports.hub', label: 'Reports hub', href: '/reports' },
           {
             id: 'reports.permit-utilization',
-            label: 'Permit utilisation & expiry',
+            label: 'Permit utilization & expiry',
             href: '/reports/permit-utilization',
             requirement: 'FR-50',
           },

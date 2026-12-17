@@ -16,7 +16,6 @@ import type { Fr18User } from '../../types/user.types';
 import { filterEquipmentUsage, summariseEquipmentUsage } from '../../utils/filter-equipment-usage';
 import { formatNumber } from '../../utils/time';
 import {
-  hasActiveFilters,
   RecordFilterBar,
   RecordListBody,
   type RecordTabHandle,
@@ -49,8 +48,18 @@ export function EquipmentUsageTab({ user, ref }: { user: Fr18User; ref?: Ref<Rec
       <StatTiles
         label={t('page.tabs.equipment')}
         tiles={[
-          { id: 'hours', label: t('equipment.summary.hours'), value: formatNumber(summary.hours) },
-          { id: 'fuel', label: t('equipment.summary.fuel'), value: formatNumber(summary.fuel, 1) },
+          {
+            id: 'hours',
+            label: t('equipment.summary.hours'),
+            value: formatNumber(summary.hours),
+            unit: t('common.unitHours'),
+          },
+          {
+            id: 'fuel',
+            label: t('equipment.summary.fuel'),
+            value: formatNumber(summary.fuel, 1),
+            unit: t('common.unitLitres'),
+          },
           {
             id: 'pending',
             label: t('equipment.summary.pending'),
@@ -77,7 +86,7 @@ export function EquipmentUsageTab({ user, ref }: { user: Fr18User; ref?: Ref<Rec
         onSearch={(search) => setFilters({ ...filters, search })}
         shown={filtered.length}
         total={records.length}
-        active={hasActiveFilters({ ...filters })}
+        filters={filters}
         onClear={clearFilters}
       >
         <EquipmentUsageFilters filters={filters} sites={sites} onChange={setFilters} />

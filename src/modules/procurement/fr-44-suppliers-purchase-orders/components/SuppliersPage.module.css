@@ -110,44 +110,6 @@
   min-width: 0;
 }
 
-.tableWrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 13px;
-}
-
-.table th {
-  padding: 13px 14px;
-  background: var(--surface-subtle, #f7f8f6);
-  color: var(--text-secondary, #68736b);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 15px 14px;
-  border-bottom: 1px solid var(--border-subtle, #edf0ed);
-  color: var(--text-primary, #344238);
-  vertical-align: middle;
-  white-space: nowrap;
-}
-
-.table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.idCell {
-  color: var(--text-secondary, #68736b) !important;
-  font-weight: 600;
-}
-
 .supplierName {
   color: var(--text-primary, #26362b);
   font-weight: 600;

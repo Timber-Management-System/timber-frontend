@@ -4,7 +4,7 @@
  * again right after an administrator saves, so everyone sees dates the same way.
  */
 import { USE_MOCK_API, api } from './api-client';
-import { readMock } from './mock-store';
+import { peekMock } from './mock-store';
 
 export const DATE_FORMATS = ['dd/MM/yyyy', 'MM/dd/yyyy', 'yyyy-MM-dd'] as const;
 export type DateFormat = (typeof DATE_FORMATS)[number];
@@ -56,7 +56,7 @@ export function applySystemSettings(settings: { dateFormat?: string; companyName
 export async function loadSystemSettings(): Promise<void> {
   try {
     const general = USE_MOCK_API
-      ? readMock<{ dateFormat?: string; companyName?: string } | null>('fr58-general', () => null)
+      ? peekMock<{ dateFormat?: string; companyName?: string }>('fr58-general')
       : await api.get<{ dateFormat?: string; companyName?: string }>('/settings/general', { cache: 'no-store' });
     if (general) applySystemSettings(general);
   } catch {

@@ -1,4 +1,4 @@
-/* FR-48 Accounting integration (S-10.3). Design tokens only — zero hex colors. */
+/* FR-48 Accounting integration (S-10.3). Design tokens only - zero hex colors. */
 
 .page {
   display: flex;
@@ -7,13 +7,18 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 16px 24px 32px;
+  /* Same padding as the shared PageBody, so every page lines up under the top bar. */
+  padding: 14px 28px 36px;
   box-sizing: border-box;
 }
 
 .workspaceGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'connection history'
+    'mapping history';
   gap: 18px;
   align-items: start;
   width: 100%;
@@ -28,9 +33,22 @@
   min-width: 0;
 }
 
-/* Overrides shared Card .flush overflow:hidden so RowMenu on the last row is never clipped. */
-.mainColumn .mappingCard {
-  overflow: visible;
+.connectionArea,
+.mappingArea,
+.historyArea {
+  min-width: 0;
+}
+
+.connectionArea {
+  grid-area: connection;
+}
+
+.mappingArea {
+  grid-area: mapping;
+}
+
+.historyArea {
+  grid-area: history;
 }
 
 .calloutInline {
@@ -142,63 +160,8 @@
 }
 
 /* ---- Tables (Account mapping & Export history) ---- */
-.tableWrap {
-  width: 100%;
-  max-width: 100%;
-  overflow: visible;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-base);
-}
-
-.table thead th {
-  padding: 10px 16px;
-  background: var(--tt-surface-header);
-  border-bottom: 1px solid var(--tt-border-default);
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table tbody td {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--tt-divider);
-  color: var(--tt-text-primary);
-  vertical-align: middle;
-}
-
-.table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.clickableRow {
-  cursor: pointer;
-}
-
-.clickableRow:hover {
-  background: var(--tt-surface-subtle);
-}
-
 .inactiveRow td {
   color: var(--tt-text-muted);
-}
-
-.table th.numCol,
-.table td.numCol {
-  text-align: right;
-}
-
-.table th.actionsCol,
-.table td.actionsCol {
-  width: 48px;
-  text-align: right;
 }
 
 .monoCode {
@@ -212,50 +175,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.clampedText {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  word-break: break-word;
-}
-
-.runTrigger,
-.mappingTrigger {
-  height: auto;
-  min-height: 32px;
-  padding: 4px 6px;
-  margin-left: -6px;
-  text-align: left;
-}
-
-.mappingTrigger {
-  color: inherit;
-  font-weight: 500;
-}
-
-.runMeta {
+.statusStack {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  line-height: 1.25;
-}
-
-.runTime {
-  color: var(--tt-text-muted);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.emptyState {
-  margin: 0;
-  padding: 28px 18px;
-  color: var(--tt-text-muted);
-  font-size: var(--text-sm);
-  text-align: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 /* ---- Export history filter & table pagination ---- */
@@ -363,12 +287,17 @@
 @media (max-width: 1080px) {
   .workspaceGrid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'connection'
+      'history'
+      'mapping';
   }
 }
 
 @media (max-width: 760px) {
   .page {
-    padding: 8px 12px 24px;
+    padding: 12px 14px 28px;
   }
 }
 
@@ -390,10 +319,9 @@
 
 @media (max-width: 480px) {
   .page {
-    padding: 8px 8px 24px;
     gap: 14px;
   }
-
+  
   .dirtyBar,
   .discardBar {
     flex-direction: column;

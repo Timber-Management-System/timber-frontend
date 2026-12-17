@@ -91,7 +91,7 @@ export function CreditNoteDocumentPage({ creditNoteId }: { creditNoteId: string 
             <p className={styles.docLabel}>{t('returns.field.date')}</p>
             <p className={styles.docStrong}>{formatDate(toCompanyDate(note.createdAt), locale)}</p>
             <p className={styles.muted}>
-              {t('returns.creditNote.against', { invoice: invoice?.number ?? '—' })}
+              {t('returns.creditNote.against', { invoice: invoice?.number ?? '-' })}
               {linkedCase && ` · ${linkedCase.ref}`}
             </p>
           </div>
