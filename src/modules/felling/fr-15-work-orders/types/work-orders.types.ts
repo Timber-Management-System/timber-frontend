@@ -51,6 +51,12 @@ export interface FellingWorkOrder {
   /** ISO date-time. */
   createdAt: string;
   history: WorkOrderEvent[];
+  /** Trees put on the order and not released (backend). */
+  assignedTrees?: number;
+  /** Why it was cancelled (CANCELLED only). */
+  cancelReason?: string;
+  /** Optimistic-lock version from the backend; sent back on update. */
+  version?: number;
 }
 
 /** What the form sends; the rest is filled in by the system. */

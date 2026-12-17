@@ -2,13 +2,14 @@
  * FR-13 · Protected species – backend calls. Kept in the shared mock store while the mock is on,
  * so FR-11 (survey), FR-12 (approval checks) and this page read the same list.
  *
- * PROPOSED endpoints (not in docs/api yet – confirm with the backend team):
- *   GET /site-tree/protected-species       POST /site-tree/protected-species
- *   PUT /site-tree/protected-species/{id}  { ...input, reason }
+ * Backend (site/fr13_protected_species, ProtectedSpeciesController):
+ *   GET /site-tree/protected-species (paged)   POST /site-tree/protected-species
+ *   PUT /site-tree/protected-species/{id}  { ...input, reason, version }
+ * The backend counts the surveyed trees, keeps the master data flag in step and flags / releases the trees.
  * The names and statuses below are SAMPLES to test the screens, not the legal list.
  */
 import { listAllTrees } from '@/modules/site-tree/fr-11-tree-survey';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { ApiError, api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { companyToday } from '@/shared/lib/dates';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
@@ -61,14 +62,33 @@ const key = (name: string) =>
     .trim()
     .toLowerCase();
 
+/** Backend error codes as the page's i18n keys (the form shows them as they are). */
+const SERVER_ERRORS: Record<string, string> = {
+  DUPLICATE: 'speciesPage.error.duplicate',
+  UNKNOWN_SPECIES: 'speciesPage.error.unknownSpecies',
+  REASON_REQUIRED: 'speciesPage.error.reason',
+  NOT_FOUND: 'speciesPage.error.notFound',
+  VERSION_CONFLICT: 'speciesPage.error.versionConflict',
+};
+
+async function saveOnServer(request: () => Promise<ProtectedSpecies>): Promise<ProtectedSpecies> {
+  try {
+    return await request();
+  } catch (e) {
+    const key = e instanceof ApiError && e.code ? SERVER_ERRORS[e.code] : undefined;
+    throw key ? new Error(key) : e;
+  }
+}
+
 /** The list, A–Z. Used by FR-12 for BR-02. */
 export async function getSpecies(): Promise<ProtectedSpecies[]> {
-  if (!USE_MOCK_API) return api.get<ProtectedSpecies[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<ProtectedSpecies>(ENDPOINT);
   return read().sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** The list with the number of surveyed trees (FR-11) of each species, for the page. */
 export async function listSpeciesWithCounts(): Promise<ProtectedSpecies[]> {
+  if (!USE_MOCK_API) return getSpecies(); // the backend counts the trees
   const [list, trees] = await Promise.all([getSpecies(), listAllTrees()]);
   if (USE_MOCK_API) await mockDelay();
   const counts = new Map<string, number>();
@@ -92,7 +112,7 @@ function checkName(list: ProtectedSpecies[], name: string, ignoreId?: number) {
 
 export async function addSpecies(input: SpeciesInput, by: string): Promise<ProtectedSpecies> {
   const data = clean(input);
-  if (!USE_MOCK_API) return api.post<ProtectedSpecies>(ENDPOINT, data);
+  if (!USE_MOCK_API) return saveOnServer(() => api.post<ProtectedSpecies>(ENDPOINT, data));
   await mockDelay();
   const list = read();
   checkName(list, data.name);
@@ -113,9 +133,13 @@ export async function updateSpecies(
   input: SpeciesInput,
   reason: string,
   by: string,
+  /** The version the user loaded; the backend refuses the save if someone saved in between. */
+  version?: number,
 ): Promise<ProtectedSpecies> {
   const data = clean(input);
-  if (!USE_MOCK_API) return api.put<ProtectedSpecies>(`${ENDPOINT}/${id}`, { ...data, reason });
+  if (!USE_MOCK_API) {
+    return saveOnServer(() => api.put<ProtectedSpecies>(`${ENDPOINT}/${id}`, { ...data, reason, version }));
+  }
   await mockDelay();
   const list = read();
   const item = list.find((s) => s.id === id);

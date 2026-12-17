@@ -12,15 +12,9 @@ import { Stepper } from '@/shared/components/ui/Stepper';
 import { TextField } from '@/shared/components/ui/TextField';
 import { Icon } from '@/shared/components/ui/Icon';
 import { addDays, companyToday } from '@/shared/lib/dates';
-import { MockApiError } from '@/shared/lib/mock-store';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import {
-  AVAILABLE_QR_LOGS,
-  createTransportPermit,
-  PARENT_FELLING_PERMITS,
-  updateTransportPermit,
-} from '../api/transport-permit.api';
+import { createTransportPermit, transportErrorCode, updateTransportPermit } from '../api/transport-permit.api';
 import {
   DRAFT_FIELDS,
   firstStepWithError,
@@ -29,7 +23,13 @@ import {
   validateTransportPermit,
   type FieldErrors,
 } from '../schemas/transport-permit.schema';
-import type { PermitScope, TransportPermit, TransportPermitFormValues } from '../types/transport-permit.types';
+import type {
+  ParentFellingPermitOption,
+  PermitScope,
+  TransportFormOptions,
+  TransportPermit,
+  TransportPermitFormValues,
+} from '../types/transport-permit.types';
 
 import styles from './TransportPermitsPage.module.css';
 
@@ -41,10 +41,20 @@ export interface SavedInfo {
   draft: boolean;
 }
 
+const NO_PARENT: ParentFellingPermitOption = {
+  value: '',
+  label: '',
+  siteName: '',
+  species: '',
+  totalQuotaM3: 0,
+  remainingQuotaM3: 0,
+};
+
 export function RecordTransportPermitDialog({
   permit,
   actorName,
   canIssue = false,
+  options,
   nextPermitNumber,
   nextDeliveryNoteNumber,
   onClose,
@@ -55,6 +65,8 @@ export function RecordTransportPermitDialog({
   actorName: string;
   /** Approvers may issue the permit straight away instead of sending it for approval. */
   canIssue?: boolean;
+  /** Parent felling permits and the logs still at the site (from the server). */
+  options: TransportFormOptions;
   nextPermitNumber: string;
   nextDeliveryNoteNumber: string;
   onClose: () => void;
@@ -68,7 +80,7 @@ export function RecordTransportPermitDialog({
   const [values, setValues] = useState<TransportPermitFormValues>({
     permitId: permit?.permitId ?? nextPermitNumber,
     scope: permit?.scope ?? 'PER_TRIP',
-    parentFellingPermit: permit?.parentFellingPermit ?? PARENT_FELLING_PERMITS[0].value,
+    parentFellingPermit: permit?.parentFellingPermit ?? options.parentPermits[0]?.value ?? '',
     tripOrConsignmentRef: permit?.tripOrConsignmentRef ?? '',
     deliveryNoteRef: permit?.deliveryNoteRef ?? nextDeliveryNoteNumber,
     scheduledTripsCount: String(permit?.scheduledTripsCount ?? 3),
@@ -87,14 +99,22 @@ export function RecordTransportPermitDialog({
   const isDraft = !permit || permit.status === 'DRAFT';
   const steps = [t('transportPermit.form.step1'), t('transportPermit.form.step2'), t('transportPermit.form.step3')];
 
+  const allLogs = useMemo(() => {
+    const own = (permit?.logs ?? []).filter((l) => !options.logs.some((o) => o.logId === l.logId));
+    return [...options.logs, ...own];
+  }, [options.logs, permit?.logs]);
+
   const selectedParentPermit = useMemo(
-    () => PARENT_FELLING_PERMITS.find((p) => p.value === values.parentFellingPermit) ?? PARENT_FELLING_PERMITS[0],
-    [values.parentFellingPermit],
+    () =>
+      options.parentPermits.find((p) => p.value === values.parentFellingPermit) ??
+      options.parentPermits[0] ??
+      NO_PARENT,
+    [options.parentPermits, values.parentFellingPermit],
   );
 
   const availableLogsForParent = useMemo(
-    () => AVAILABLE_QR_LOGS.filter((l) => l.parentPermitId === values.parentFellingPermit),
-    [values.parentFellingPermit],
+    () => allLogs.filter((l) => l.parentPermitId === values.parentFellingPermit),
+    [allLogs, values.parentFellingPermit],
   );
 
   const typedVolumeNum = Number(values.volumeM3.replace(/m³|m3/gi, '').trim()) || 0;
@@ -102,7 +122,7 @@ export function RecordTransportPermitDialog({
     100,
     Math.round(
       ((selectedParentPermit.totalQuotaM3 - selectedParentPermit.remainingQuotaM3 + typedVolumeNum) /
-        selectedParentPermit.totalQuotaM3) *
+        Math.max(selectedParentPermit.totalQuotaM3, 0.001)) *
         100,
     ),
   );
@@ -134,10 +154,9 @@ export function RecordTransportPermitDialog({
       const exists = prev.selectedLogIds.includes(logId);
       const nextLogs = exists ? prev.selectedLogIds.filter((id) => id !== logId) : [...prev.selectedLogIds, logId];
 
-      const totalSelectedVol = AVAILABLE_QR_LOGS.filter((l) => nextLogs.includes(l.logId)).reduce(
-        (sum, l) => sum + l.volumeM3,
-        0,
-      );
+      const totalSelectedVol = allLogs
+        .filter((l) => nextLogs.includes(l.logId))
+        .reduce((sum, l) => sum + l.volumeM3, 0);
 
       return {
         ...prev,
@@ -205,7 +224,7 @@ export function RecordTransportPermitDialog({
       onSaved(result, { created: !permit, draft });
       onClose();
     } catch (err: unknown) {
-      if (err instanceof MockApiError && err.code === 'PERMIT_ID_EXISTS') {
+      if (transportErrorCode(err) === 'PERMIT_ID_EXISTS') {
         setApiError(t('transportPermit.error.duplicate'));
         setStep(0);
       } else {
@@ -327,7 +346,7 @@ export function RecordTransportPermitDialog({
 
               <SelectField
                 label={t('transportPermit.col.parent')}
-                options={PARENT_FELLING_PERMITS.map((p) => ({
+                options={options.parentPermits.map((p) => ({
                   value: p.value,
                   label: `${p.value} · ${p.siteName} (${p.species})`,
                 }))}

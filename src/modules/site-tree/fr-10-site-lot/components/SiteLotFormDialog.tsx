@@ -20,7 +20,14 @@ import { TextField } from '@/shared/components/ui/TextField';
 import { OsmMap } from '@/web-requirements/wr-06-map-view';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { DISTRICTS, createSiteLot, listAllSiteLots, listPermitOptions, updateSiteLot } from '../api/site-lot.api';
+import {
+  DISTRICTS,
+  createSiteLot,
+  listAllSiteLots,
+  listPermitOptions,
+  siteLotSaveError,
+  updateSiteLot,
+} from '../api/site-lot.api';
 import {
   STEP_FIELDS,
   firstStepWithError,
@@ -79,7 +86,8 @@ export function SiteLotFormDialog({
   const [others, setOthers] = useState<SiteLot[]>([]);
   const [gps, setGps] = useState<GpsState>({ status: 'idle' });
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  /** i18n key of the message shown above the form when a save fails. */
+  const [failed, setFailed] = useState<string | null>(null);
 
   // Every other site/lot, for the "same site and lot number" check.
   useEffect(() => {
@@ -110,14 +118,20 @@ export function SiteLotFormDialog({
       return;
     }
     setSaving(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const input = toSiteLotInput(values);
-      const result = site ? await updateSiteLot(site.id, input) : await createSiteLot(input);
+      const result = site ? await updateSiteLot(site.id, input, site.version) : await createSiteLot(input);
       onSaved(result, !site);
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      const { field, key } = siteLotSaveError(error);
+      if (field) {
+        setErrors({ [field]: key });
+        setStep(Math.max(0, firstStepWithError({ [field]: key })));
+      } else {
+        setFailed(key);
+      }
     } finally {
       setSaving(false);
     }
@@ -203,7 +217,7 @@ export function SiteLotFormDialog({
       }
     >
       <form id={FORM_ID} onSubmit={onSubmit} noValidate className={styles.form}>
-        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{t(failed)}</Callout>}
 
         {step === 0 && (
           <>
@@ -271,6 +285,7 @@ export function SiteLotFormDialog({
                 label={t('siteLot.field.linkedPermit')}
                 value={values.permit}
                 onChange={(e) => set('permit', e.target.value)}
+                error={err('permit')}
                 placeholder={t('siteLot.form.selectPermit')}
                 options={permitOptions.map((p) => ({ value: p, label: p }))}
               />
