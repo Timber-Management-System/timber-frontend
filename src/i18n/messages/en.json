@@ -6536,7 +6536,6 @@
     "title": "Price list details",
     "description": "Set the selling price of each product, with the date the prices take effect."
   },
-<<<<<<< ours
   "search": {
     "title": "Search",
     "description": "Find permits, trees, logs, trips, orders and customers by code or name.",
@@ -6732,7 +6731,8 @@
       "tagline": "Timber management system",
       "navAria": "Website links",
       "demo": "Demo website for the TimberTrack project."
-=======
+    }
+  },
   "qualityGrading": {
     "breadcrumb": {
       "home": "Home",
@@ -7261,7 +7261,6 @@
       "exported": "Exported {count} records to {fileName}.",
       "exportedOne": "Exported {count} record to {fileName}.",
       "exportFailed": "Export failed. The file was not created. Please try again."
->>>>>>> theirs
     }
   }
 }
