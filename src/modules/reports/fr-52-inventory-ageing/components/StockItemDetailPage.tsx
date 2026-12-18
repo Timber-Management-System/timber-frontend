@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Icon } from '@/shared/components/ui/Icon';
-import { getStockItemById } from '../api/inventoryReportApi';
+import { useStockItemDetail } from '../hooks/useStockItemDetail';
 import styles from './StockItemDetailPage.module.css';
 
 interface StockItemDetailPageProps {
@@ -12,9 +13,34 @@ interface StockItemDetailPageProps {
 }
 
 export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
-  const item = getStockItemById(itemId);
+  const { detail, viewState, errorMessage, retry } = useStockItemDetail(itemId);
 
-  if (!item) {
+  if (viewState === 'loading') {
+    return (
+      <div className={styles.notFoundWrapper}>
+        <div role="status">Loading stock item...</div>
+      </div>
+    );
+  }
+
+  if (viewState === 'error') {
+    return (
+      <div className={styles.notFoundWrapper}>
+        <h2>Unable to load stock item</h2>
+        <p>{errorMessage || 'The server did not answer. Try again.'}</p>
+        <div className={styles.headerActions}>
+          <Button variant="primary" onClick={retry}>
+            Try again
+          </Button>
+          <Link href="/reports/inventory-ageing">
+            <Button variant="secondary">Back to report</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (viewState === 'not_found' || !detail) {
     return (
       <div className={styles.notFoundWrapper}>
         <h2>Stock Item Not Found</h2>
@@ -26,54 +52,11 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
     );
   }
 
-  const origin = item.originChain || {
-    permit: 'PER-2026-010',
-    permitDesc: 'Teak felling permit',
-    tree: 'TR-029',
-    treeDesc: 'Block B',
-    log: 'LOG-2026-017',
-    logDesc: 'Teak · 2.6 m',
-    receipt: 'RCV-2026-0031',
-    receiptDate: '01 Nov 2026',
-    processingOrder: 'PO-2026-0040',
-    processingDate: 'Completed 08 Nov 2026',
-    finishedItem: item.itemCode,
-    rack: item.location,
-  };
-
-  const movements = item.movements || [
-    {
-      date: '08 Nov 2026',
-      movement: 'Produced',
-      from: '-',
-      to: 'Sawmill A',
-      volumeM3: item.quantityM3,
-      by: 'Mill manager',
-      reference: item.reference,
-    },
-    {
-      date: '08 Nov 2026',
-      movement: 'Transfer',
-      from: 'Sawmill A',
-      to: item.location,
-      volumeM3: item.quantityM3,
-      by: 'Yard manager',
-      reference: 'TRF-2026-011',
-    },
-    {
-      date: '12 Nov 2026',
-      movement: 'Stock take · no change',
-      from: item.location,
-      to: item.location,
-      volumeM3: item.quantityM3,
-      by: 'Yard manager',
-      reference: 'ST-2026-004',
-    },
-  ];
+  const { item, originChain: origin, movements } = detail;
 
   return (
     <div className={styles.pageContainer}>
-      {/* Top Breadcrumb & Timestamp */}
+      {/* Top Breadcrumb & Reference */}
       <div className={styles.topBar}>
         <div className={styles.breadcrumb}>
           <Link href="/reports" className={styles.crumbLink}>
@@ -86,9 +69,7 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
           <span className={styles.crumbSep}>/</span>
           <span className={styles.crumbActive}>{item.itemCode}</span>
         </div>
-        <div className={styles.timestampBadge}>
-          Updated 13 Nov 2026, 10:32
-        </div>
+        <div className={styles.timestampBadge}>Stock item #{item.id}</div>
       </div>
 
       {/* Title & Actions */}
@@ -96,7 +77,7 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
         <div>
           <h1 className={styles.title}>Stock Item {item.itemCode}</h1>
           <p className={styles.subtitle}>
-            {item.type} · {item.species} · Grade {item.grade} · {item.size} mm.
+            {item.type} · {item.species} · Grade {item.grade} · {item.size}
           </p>
         </div>
         <div className={styles.headerActions}>
@@ -138,7 +119,7 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
               <div className={styles.fieldBox}>{item.grade}</div>
             </div>
             <div className={styles.fieldItem}>
-              <span className={styles.fieldLabel}>Size (mm)</span>
+              <span className={styles.fieldLabel}>Size</span>
               <div className={styles.fieldBox}>{item.size}</div>
             </div>
             <div className={styles.fieldItem}>
@@ -179,10 +160,10 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
           <div className={styles.ageSourceSection}>
             <span className={styles.fieldLabel}>Age counted from</span>
             <div className={styles.fieldBox}>
-              Order completion date · {item.receivedDate}
+              Record created date · {item.receivedDate || '-'}
             </div>
             <span className={styles.footnote}>
-              Logs: counted from the receipt date.
+              Age is counted from the date the stock record was created.
             </span>
           </div>
         </div>
@@ -251,7 +232,16 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
           <span className={styles.refTag}>Stock movements · FR-31</span>
         </div>
 
-        <DataTable caption="Movement timeline" minWidth={760}>
+        <DataTable
+          caption="Movement timeline"
+          minWidth={760}
+          empty={
+            <EmptyState
+              icon="search"
+              title="No stock movements recorded for this item."
+            />
+          }
+        >
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -270,9 +260,7 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
                 <td className={tableStyles.strong}>{m.movement}</td>
                 <td>{m.from}</td>
                 <td>{m.to}</td>
-                <td className={tableStyles.num}>
-                  {m.volumeM3.toFixed(3)}
-                </td>
+                <td className={tableStyles.num}>{m.volumeM3.toFixed(3)}</td>
                 <td>{m.by}</td>
                 <td className={tableStyles.mono}>{m.reference}</td>
               </tr>
