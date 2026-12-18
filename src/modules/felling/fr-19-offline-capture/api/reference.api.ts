@@ -10,8 +10,9 @@ import { mockDelay } from '@/shared/lib/mock-store';
 import type { CaptureSite, ReferenceData } from '../types/offline-capture.types';
 
 import { mockQuotas } from './mock-server';
+import { type BackendReference, toReferenceData } from './reference-mapper';
 
-/** TODO: confirm the path with the backend contract (docs/api/). */
+/** Backend FR-19: permits, lots, species and quota left, for the forms to use offline. */
 const ENDPOINT = '/field-capture/reference';
 const CACHE_KEY = 'tms-fr19:reference';
 
@@ -48,7 +49,7 @@ function saveCachedReference(data: ReferenceData): void {
 export async function refreshReference(): Promise<ReferenceData> {
   let data: ReferenceData;
   if (!USE_MOCK_API) {
-    data = await api.get<ReferenceData>(ENDPOINT);
+    data = toReferenceData(await api.get<BackendReference>(ENDPOINT));
   } else {
     await mockDelay(200);
     const species = await listSpecies();
