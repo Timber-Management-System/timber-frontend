@@ -10,6 +10,7 @@ import { Dialog } from '@/shared/components/ui/Dialog';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 import { useTimberTraceability } from '../hooks/useTimberTraceability';
 import type { TraceableEntityType } from '../types/traceability.types';
@@ -143,6 +144,7 @@ export function TimberTraceabilityView() {
           </div>
         </div>
 
+{USE_MOCK_API && (
         <div className={styles.quickChips}>
           <span className={styles.quickLabel}>{t('traceability.search.quickPicks')}</span>
           <button
@@ -173,11 +175,14 @@ export function TimberTraceabilityView() {
             PER-010 (Felling Permit)
           </button>
         </div>
+        )}
 
         {errorKey && <Callout tone="crit">{t(errorKey)}</Callout>}
         {notFoundQuery && (
           <Callout tone="warn">
-            {t('traceability.search.notFound', { query: notFoundQuery })}
+            {t(USE_MOCK_API ? 'traceability.search.notFound' : 'traceability.search.notFoundLive', {
+              query: notFoundQuery,
+            })}
           </Callout>
         )}
       </div>
@@ -225,7 +230,11 @@ export function TimberTraceabilityView() {
         <div className={styles.cardHeader}>
           <div className={styles.titleWithBadge}>
             <h2 className={styles.cardTitle}>{t('traceability.origin.heading')}</h2>
-            <Badge tone="ok">{t('traceability.origin.complianceBadge')}</Badge>
+            {activeRecord.br03Compliant === false ? (
+              <Badge tone="crit">{t('traceability.origin.complianceBroken')}</Badge>
+            ) : (
+              <Badge tone="ok">{t('traceability.origin.complianceBadge')}</Badge>
+            )}
           </div>
           <div className={styles.headerActions}>
             <Button
@@ -314,7 +323,7 @@ export function TimberTraceabilityView() {
               {paginatedEvents.map((evt) => (
                 <tr key={evt.id}>
                   <td>
-                    <strong>{evt.stage}</strong>
+                    <strong>{evt.stageKey ? t(evt.stageKey) : evt.stage}</strong>
                   </td>
                   <td className={styles.nowrap}>{evt.timestamp}</td>
                   <td>{evt.location}</td>
@@ -340,7 +349,7 @@ export function TimberTraceabilityView() {
                 <span className={styles.mobileCardEyebrow}>
                   {t('traceability.timeline.col.stage')}
                 </span>
-                <div className={styles.mobileCardTitle}>{evt.stage}</div>
+                <div className={styles.mobileCardTitle}>{evt.stageKey ? t(evt.stageKey) : evt.stage}</div>
                 <div className={styles.mobileCardSubCode}>{evt.referenceId}</div>
               </div>
 

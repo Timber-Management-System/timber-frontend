@@ -1,6 +1,6 @@
 /**
  * Backend calls for FR-18 safety incidents. Components never call fetch directly; they use these functions.
- * USE_MOCK and the placeholder-path rule are in ./config.ts.
+ * USE_MOCK is in ./config.ts; the backend shapes and their mapping are in ./backend-mappers.ts.
  * Incidents are never deleted or voided; they move through their status steps and are closed.
  */
 import { api } from '@/shared/lib/api-client';
@@ -9,11 +9,24 @@ import { allowedIncidentTransitions } from '../permissions/fr18-permissions';
 import type { Fr18User } from '../types/user.types';
 import type { IncidentStatus, SafetyIncident, SafetyIncidentInput } from '../types/safety-incident.types';
 
+import {
+  type BackendSafetyIncident,
+  INCIDENT_STATUS_ACTION,
+  safetyIncidentBody,
+  toSafetyIncident,
+} from './backend-mappers';
 import { mockDelay as delay, nextMockReference, USE_MOCK } from './config';
 import { createMockStore } from './mock-workflow';
-import { mockWorkOrder } from './work-orders.api';
+import { rememberVersion, versionOf } from './versions';
+import { mockWorkOrder, workOrderIdOf } from './work-orders.api';
 
-const ENDPOINT = '/felling/safety-incidents'; // TODO: real path from docs/api/
+const ENDPOINT = '/felling/safety-incidents';
+
+/** Maps a backend answer and remembers its version for the next change. */
+const received = (incident: BackendSafetyIncident) => toSafetyIncident(rememberVersion(ENDPOINT, incident));
+
+/** An incident may be reported without a work order; one that is picked must be open. */
+const workOrderIdFor = (reference: string) => (reference ? workOrderIdOf(reference) : Promise.resolve(null));
 
 // ---------------------------------------------------------------------------------------------
 // Mock data (in memory, resets on page reload)
@@ -152,7 +165,8 @@ export async function listSafetyIncidents(): Promise<SafetyIncident[]> {
     await delay();
     return mockStore.all();
   }
-  return api.get<SafetyIncident[]>(ENDPOINT);
+  const rows = await api.list<BackendSafetyIncident>(ENDPOINT, { sort: 'occurredAt,desc' });
+  return rows.map(received);
 }
 
 /** New incidents start as REPORTED. */
@@ -176,7 +190,8 @@ export async function reportSafetyIncident(input: SafetyIncidentInput, user: Fr1
       }),
     );
   }
-  return api.post<SafetyIncident>(ENDPOINT, input);
+  const workOrderId = await workOrderIdFor(input.workOrderRef);
+  return received(await api.post<BackendSafetyIncident>(ENDPOINT, safetyIncidentBody(input, workOrderId)));
 }
 
 /** Corrects the reported details; the status is kept. */
@@ -190,7 +205,9 @@ export async function updateSafetyIncident(id: string, input: SafetyIncidentInpu
       return withSite({ ...i, ...input });
     });
   }
-  return api.put<SafetyIncident>(`${ENDPOINT}/${id}`, input);
+  const [workOrderId, version] = await Promise.all([workOrderIdFor(input.workOrderRef), versionOf(ENDPOINT, id)]);
+  const body = safetyIncidentBody(input, workOrderId, version);
+  return received(await api.put<BackendSafetyIncident>(`${ENDPOINT}/${id}`, body));
 }
 
 /** Moves the incident to its next status, recording who, when and why. */
@@ -215,5 +232,8 @@ export async function changeSafetyIncidentStatus(
       };
     });
   }
-  return api.post<SafetyIncident>(`${ENDPOINT}/${id}/status`, { status: nextStatus, note });
+  if (nextStatus === 'REPORTED') throw new Error('An incident cannot go back to REPORTED');
+  const version = await versionOf(ENDPOINT, id);
+  const path = `${ENDPOINT}/${id}/${INCIDENT_STATUS_ACTION[nextStatus]}`;
+  return received(await api.post<BackendSafetyIncident>(path, { version, reason: note }));
 }
