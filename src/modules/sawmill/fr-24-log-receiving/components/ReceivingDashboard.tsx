@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { Callout } from '@/shared/components/ui/Callout';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
@@ -16,10 +17,13 @@ import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { StatTiles } from '@/shared/components/ui/StatTiles';
-import { useT } from '@/web-requirements/wr-08-multi-language';
+import { useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 
-import { getTrips, resetDemo } from '../api/receivingApi';
-import type { Trip } from '../types/log-receiving.types';
+import {
+  errorText, expectedCount, isMockReceiving, loadDetails, loadTrips,
+  resetReceivingDemo, verifiedCount,
+} from '../api/receivingWorkflow';
+import type { ReceivingTrip as Trip } from '../types/live-receiving.types';
 
 import ReceiptModal from './ReceiptModal';
 import { ReceivingFormDialog } from './ReceiveLogs';
@@ -43,17 +47,36 @@ const STATUS_TONE: Record<TripStatus, BadgeTone> = {
 
 export default function Dashboard() {
   const t = useT();
+  const tOr = useTranslateOr();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [editing, setEditing] = useState<Trip | null>(null);
   const [selectedReceipt, setSelectedReceipt] = useState<Trip | null>(null);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<TripStatus | ''>('');
+  const [loading, setLoading] = useState(true);
+  const [opening, setOpening] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    // Mock data lives in the browser, so it is read after the first render.
-    const timer = window.setTimeout(() => setTrips(getTrips()), 0);
-    return () => window.clearTimeout(timer);
+    let active = true;
+    loadTrips()
+      .then((rows) => { if (active) setTrips(rows); })
+      .catch((cause: unknown) => { if (active) setError(errorText(cause)); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
+
+  async function refresh() {
+    setLoading(true);
+    setError('');
+    try {
+      setTrips(await loadTrips());
+    } catch (cause) {
+      setError(errorText(cause));
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const count = (s: TripStatus) => trips.filter((trip) => trip.status === s).length;
   const statusLabel = (s: TripStatus) => t(`logReceiving.status.${STATUS_KEY[s]}`);
@@ -63,7 +86,7 @@ export default function Dashboard() {
     return trips.filter(
       (trip) =>
         (!status || trip.status === status) &&
-        (!q || [trip.id, trip.origin, trip.vehicle].some((v) => v.toLowerCase().includes(q))),
+        (!q || [trip.id, trip.origin, trip.vehicle, trip.receiptNo ?? ''].some((v) => v.toLowerCase().includes(q))),
     );
   }, [trips, query, status]);
 
@@ -75,22 +98,34 @@ export default function Dashboard() {
 
   function closeReceivingDialog() {
     setEditing(null);
-    setTrips(getTrips());
+    void refresh();
   }
 
   function reset() {
-    resetDemo();
-    setTrips(getTrips());
+    resetReceivingDemo();
     setEditing(null);
     setSelectedReceipt(null);
+    void refresh();
   }
 
-  const open = (trip: Trip) => (trip.status === 'Completed' ? setSelectedReceipt(trip) : setEditing(trip));
+  async function open(trip: Trip) {
+    setOpening(trip.id);
+    setError('');
+    try {
+      const detail = await loadDetails(trip);
+      if (detail.status === 'Completed') setSelectedReceipt(detail);
+      else setEditing(detail);
+    } catch (cause) {
+      setError(errorText(cause));
+    } finally {
+      setOpening(null);
+    }
+  }
   const actionLabel = (trip: Trip) =>
     t(
       trip.status === 'Completed'
         ? 'logReceiving.viewReceipt'
-        : trip.status === 'In Progress'
+        : (trip.status === 'In Progress' || trip.live?.receipt)
           ? 'logReceiving.continue'
           : 'logReceiving.start',
     );
@@ -101,11 +136,14 @@ export default function Dashboard() {
         title={t('logReceiving.title')}
         description={t('logReceiving.description')}
         actions={
-          <Button variant="secondary" leftIcon={<Icon name="refresh" />} onClick={reset}>
-            {t('logReceiving.resetDemo')}
+          <Button variant="secondary" leftIcon={<Icon name="refresh" />} onClick={isMockReceiving ? reset : refresh} disabled={loading || opening !== null}>
+            {isMockReceiving ? t('logReceiving.resetDemo') : tOr('logReceiving.refresh', 'Refresh')}
           </Button>
         }
       />
+
+      {error && <Callout tone="crit">{error}</Callout>}
+      {loading && <Callout>{t('common.loading')}</Callout>}
 
       <StatTiles
         label={t('ui.summary')}
@@ -174,8 +212,8 @@ export default function Dashboard() {
         empty={
           <EmptyState
             icon="truck"
-            title={trips.length ? t('ui.noMatch') : t('logReceiving.empty')}
-            text={trips.length ? t('ui.noMatchHint') : t('logReceiving.emptyHint')}
+            title={loading ? t('common.loading') : error ? t('common.loadError') : trips.length ? t('ui.noMatch') : t('logReceiving.empty')}
+            text={loading || error ? undefined : trips.length ? t('ui.noMatchHint') : t('logReceiving.emptyHint')}
           />
         }
       >
@@ -202,8 +240,8 @@ export default function Dashboard() {
               <td className={tableStyles.mono}>{trip.id}</td>
               <td>{trip.origin}</td>
               <td className={tableStyles.mono}>{trip.vehicle}</td>
-              <td className={tableStyles.num}>{t('logReceiving.logCount', { count: trip.logIds.length })}</td>
-              <td className={tableStyles.num}>{t('logReceiving.logCount', { count: trip.received.length })}</td>
+              <td className={tableStyles.num}>{t('logReceiving.logCount', { count: expectedCount(trip) })}</td>
+              <td className={tableStyles.num}>{t('logReceiving.logCount', { count: verifiedCount(trip) })}</td>
               <td>
                 <Badge tone={STATUS_TONE[trip.status]}>{statusLabel(trip.status)}</Badge>
               </td>
@@ -211,7 +249,9 @@ export default function Dashboard() {
                 <Button
                   size="sm"
                   variant={trip.status === 'Completed' ? 'ghost' : 'secondary'}
-                  onClick={() => open(trip)}
+                  loading={opening === trip.id}
+                  disabled={loading || opening !== null}
+                  onClick={() => void open(trip)}
                   aria-label={`${actionLabel(trip)} ${trip.id}`}
                 >
                   {actionLabel(trip)}
