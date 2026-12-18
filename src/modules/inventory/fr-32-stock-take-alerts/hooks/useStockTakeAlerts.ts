@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
 import {
   approveReconciliation,
   fetchStockTakeRecords,
@@ -10,12 +11,13 @@ import {
 import type { ReconciliationPayload, StockTakeRecord } from '../types/stockTake.types';
 
 export function useStockTakeAlerts() {
-  const [allRecords, setAllRecords] = useState<StockTakeRecord[]>(INITIAL_RECORDS);
+  const [allRecords, setAllRecords] = useState<StockTakeRecord[]>(USE_MOCK_API ? INITIAL_RECORDS : []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
   const [activeTab, setActiveTab] = useState<'ALERTS' | 'STOCK_TAKE'>('ALERTS');
-  const [sessionFilter, setSessionFilter] = useState('ST-2026-014');
+  // Backend: '' = the newest session until the session list has loaded (then its id is selected).
+  const [sessionFilter, setSessionFilter] = useState(USE_MOCK_API ? 'ST-2026-014' : '');
   const [locationFilter, setLocationFilter] = useState('ALL');
   const [speciesFilter, setSpeciesFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
