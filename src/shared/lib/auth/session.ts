@@ -24,6 +24,15 @@ export const SESSION_TIMEOUT_MINUTES = Number(process.env.NEXT_PUBLIC_SESSION_TI
 /** Pages that can be opened without signing in. Everything else redirects to /login. */
 export const PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password', '/mfa', '/contact', '/api/health'];
 
+/**
+ * Calls to the backend: /api/v1/* is forwarded to Spring Boot (next.config.ts), which checks the session and the
+ * CSRF token itself. The route guard must never redirect these, or sign-in (POST /api/v1/auth/login, sent before
+ * there is a session cookie) gets the login page back instead of the backend's answer.
+ */
+export function isApiPath(pathname: string): boolean {
+  return pathname === '/api' || pathname.startsWith('/api/');
+}
+
 export function isPublicPath(pathname: string): boolean {
   // "/" is the public website's home page (WR-10); signed-in users are sent on to their dashboard.
   if (pathname === '/') return true;

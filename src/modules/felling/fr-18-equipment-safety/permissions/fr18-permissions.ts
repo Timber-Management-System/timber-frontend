@@ -93,8 +93,9 @@ export function isOwnIncidentToClose(user: Fr18User, incident: Pick<SafetyIncide
 }
 
 /**
- * Status changes the user may make. Moving the investigation along is an update (U);
- * closing a resolved incident is the sign-off, so it needs approve (A) and someone other than the reporter.
+ * Status changes the user may make, as the backend allows them. Moving the investigation along is an update (U).
+ * Marking it resolved and closing it are decisions, so they need approve (A); closing is the sign-off and needs
+ * someone other than the reporter (BR-07).
  */
 export function allowedIncidentTransitions(
   user: Fr18User,
@@ -103,6 +104,8 @@ export function allowedIncidentTransitions(
   return INCIDENT_NEXT_STATUS[incident.status].filter((next) =>
     next === 'CLOSED'
       ? hasPermission(user.access, 'A') && incident.reportedBy !== user.name
-      : hasPermission(user.access, 'U'),
+      : next === 'RESOLVED'
+        ? hasPermission(user.access, 'A')
+        : hasPermission(user.access, 'U'),
   );
 }
