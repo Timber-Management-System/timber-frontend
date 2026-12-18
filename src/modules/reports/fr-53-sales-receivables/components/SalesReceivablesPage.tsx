@@ -52,7 +52,7 @@ export function SalesReceivablesPage() {
   const t = useT();
   const locale = useLocale();
   const today = companyToday();
-  const canSee = usePermission('invoices-payments', 'R');
+  const canSee = usePermission('reports', 'R');
   const { ledger, error, retry } = useSalesReport(canSee);
 
   const [periodParam, setPeriodParam] = useUrlParam('period');
