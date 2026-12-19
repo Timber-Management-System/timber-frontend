@@ -2,14 +2,12 @@ import type { FormEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type { StockFilters as Filters, StockGrade, StockLocation, StockStatus, StockType } from '../types';
 import {
-  STOCK_GRADE_LABELS,
   STOCK_GRADES,
-  STOCK_STATUS_LABELS,
   STOCK_STATUSES,
-  STOCK_TYPE_LABELS,
   STOCK_TYPES,
 } from '../utils/stock-helpers';
 
@@ -39,6 +37,7 @@ export function StockFilters({
   onApply,
   onReset,
 }: StockFiltersProps) {
+  const t = useT();
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     onApply();
@@ -49,15 +48,15 @@ export function StockFilters({
       <div className={styles.panelHead}>
         <h2 id="stock-filter-title" className={styles.panelTitle}>
           <StockIcon name="funnel" size={16} /> 
-          Filter records
+          {t('stockOverview.filters.title')}
         </h2>
-        <p className={styles.panelHint}>Refine the records shown below</p>
+        <p className={styles.panelHint}>{t('stockOverview.filters.hint')}</p>
       </div>
 
       <div className={styles.filterGrid}>
         <div className={`${styles.field} ${styles.filterSearch}`}>
           <label htmlFor="stock-search" className={styles.fieldLabel}>
-            Item Code / Batch ID
+            {t('stockOverview.filters.itemOrBatch')}
           </label>
           <div className={styles.searchBox}>
             <Icon name="search" size={16} />
@@ -67,7 +66,7 @@ export function StockFilters({
               className={styles.searchInput}
               value={filters.search}
               onChange={(event) => onSearch(event.target.value)}
-              placeholder="Search item or batch..."
+              placeholder={t('stockOverview.filters.searchPlaceholder')}
               autoComplete="off"
             />
           </div>
@@ -75,7 +74,7 @@ export function StockFilters({
 
         <div className={styles.field}>
           <label htmlFor="stock-type" className={styles.fieldLabel}>
-            Stock Type
+            {t('stockOverview.filters.stockType')}
           </label>
           <select
             id="stock-type"
@@ -83,10 +82,10 @@ export function StockFilters({
             value={draft.type}
             onChange={(event) => onDraftChange('type', event.target.value as StockType | 'ALL')}
           >
-            <option value="ALL">All stock types</option>
+            <option value="ALL">{t('stockOverview.filters.allStockTypes')}</option>
             {STOCK_TYPES.map((type) => (
               <option key={type} value={type}>
-                {STOCK_TYPE_LABELS[type]}
+                {t(`stockOverview.type.${type}`)}
               </option>
             ))}
           </select>
@@ -94,7 +93,7 @@ export function StockFilters({
 
         <div className={styles.field}>
           <label htmlFor="stock-species" className={styles.fieldLabel}>
-            Species
+            {t('stockOverview.filters.species')}
           </label>
           <select
             id="stock-species"
@@ -102,7 +101,7 @@ export function StockFilters({
             value={draft.species}
             onChange={(event) => onDraftChange('species', event.target.value)}
           >
-            <option value="ALL">All species</option>
+            <option value="ALL">{t('stockOverview.filters.allSpecies')}</option>
             {species.map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -113,7 +112,7 @@ export function StockFilters({
 
         <div className={styles.field}>
           <label htmlFor="stock-grade" className={styles.fieldLabel}>
-            Grade
+            {t('stockOverview.filters.grade')}
           </label>
           <select
             id="stock-grade"
@@ -121,10 +120,10 @@ export function StockFilters({
             value={draft.grade}
             onChange={(event) => onDraftChange('grade', event.target.value as StockGrade | 'ALL')}
           >
-            <option value="ALL">All grades</option>
+            <option value="ALL">{t('stockOverview.filters.allGrades')}</option>
             {STOCK_GRADES.map((grade) => (
               <option key={grade} value={grade}>
-                {STOCK_GRADE_LABELS[grade]}
+                {t(`stockOverview.grade.${grade}`)}
               </option>
             ))}
           </select>
@@ -132,7 +131,7 @@ export function StockFilters({
 
         <div className={styles.field}>
           <label htmlFor="stock-location" className={styles.fieldLabel}>
-            Storage Location
+            {t('stockOverview.filters.storageLocation')}
           </label>
           <select
             id="stock-location"
@@ -140,7 +139,7 @@ export function StockFilters({
             value={draft.locationId}
             onChange={(event) => onDraftChange('locationId', event.target.value)}
           >
-            <option value="ALL">All locations</option>
+            <option value="ALL">{t('stockOverview.filters.allLocations')}</option>
             {locations.map((location) => (
               <option key={location.id} value={location.id}>
                 {location.name}
@@ -151,7 +150,7 @@ export function StockFilters({
 
         <div className={styles.field}>
           <label htmlFor="stock-status" className={styles.fieldLabel}>
-            Stock Status
+            {t('stockOverview.filters.stockStatus')}
           </label>
           <select
             id="stock-status"
@@ -159,19 +158,19 @@ export function StockFilters({
             value={draft.status}
             onChange={(event) => onDraftChange('status', event.target.value as StockStatus | 'ALL')}
           >
-            <option value="ALL">All statuses</option>
+            <option value="ALL">{t('stockOverview.filters.allStatuses')}</option>
             {STOCK_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {STOCK_STATUS_LABELS[status]}
+                {t(`stockOverview.status.${status}`)}
               </option>
             ))}
           </select>
         </div>
 
         <div className={styles.filterActions}>
-          <Button type="submit">Apply Filters</Button>
+          <Button type="submit">{t('stockOverview.filters.apply')}</Button>
           <Button variant="secondary" onClick={onReset}>
-            Reset
+            {t('stockOverview.filters.reset')}
           </Button>
         </div>
       </div>

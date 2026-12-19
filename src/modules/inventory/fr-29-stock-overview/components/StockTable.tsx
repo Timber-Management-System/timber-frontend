@@ -1,11 +1,10 @@
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type { StockRecord } from '../types';
 import {
-  formatGrade,
   formatQuantity,
-  formatStockType,
   formatVolumeNumber,
   getAvailableVolume,
   getReservedVolume,
@@ -26,30 +25,31 @@ export interface StockTableProps {
 const COLUMN_COUNT = 11;
 
 export function StockTable({ records, locationName, hasActiveFilters, onView, onReset }: StockTableProps) {
+  const t = useT();
   return (
-    <DataTable caption="Current stock across raw logs, work-in-progress and finished timber" minWidth={1040}>
+    <DataTable caption={t('stockOverview.table.caption')} minWidth={1040}>
         <thead>
           <tr>
-            <th scope="col">Item Code</th>
-            <th scope="col">Type</th>
-            <th scope="col">Species / Grade</th>
-            <th scope="col">Size</th>
-            <th scope="col">Location</th>
+            <th scope="col">{t('stockOverview.table.itemCode')}</th>
+            <th scope="col">{t('stockOverview.table.type')}</th>
+            <th scope="col">{t('stockOverview.table.speciesGrade')}</th>
+            <th scope="col">{t('stockOverview.table.size')}</th>
+            <th scope="col">{t('stockOverview.table.location')}</th>
             <th scope="col" className={tableStyles.num}>
-              Quantity
+              {t('stockOverview.table.quantity')}
             </th>
             <th scope="col" className={tableStyles.num}>
-              Volume
+              {t('stockOverview.table.volume')}
             </th>
             <th scope="col" className={tableStyles.num}>
-              Available
+              {t('stockOverview.table.available')}
             </th>
             <th scope="col" className={tableStyles.num}>
-              Reserved
+              {t('stockOverview.table.reserved')}
             </th>
-            <th scope="col">Status</th>
+            <th scope="col">{t('stockOverview.table.status')}</th>
             <th scope="col" className={tableStyles.actions}>
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t('stockOverview.table.actions')}</span>
             </th>
           </tr>
         </thead>
@@ -57,11 +57,11 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
           {records.length === 0 ? (
             <tr>
               <td colSpan={COLUMN_COUNT} className={styles.empty}>
-                <p className={styles.emptyTitle}>No stock records match</p>
-                <p className={styles.emptyText}>Try a different search or clear the filters.</p>
+                <p className={styles.emptyTitle}>{t('stockOverview.table.empty')}</p>
+                <p className={styles.emptyText}>{t('stockOverview.table.emptyHint')}</p>
                 {hasActiveFilters && (
                   <Button variant="secondary" size="sm" onClick={onReset}>
-                    Reset filters
+                    {t('stockOverview.table.resetFilters')}
                   </Button>
                 )}
               </td>
@@ -70,10 +70,10 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
             records.map((record) => (
               <tr key={record.id}>
                 <td className={tableStyles.mono}>{record.itemCode}</td>
-                <td>{formatStockType(record.type)}</td>
+                <td>{t(`stockOverview.type.${record.type}`)}</td>
                 <td>
                   <span className={styles.species}>{record.species}</span>
-                  <span className={styles.grade}>{formatGrade(record.grade)}</span>
+                  <span className={styles.grade}>{t(`stockOverview.grade.${record.grade}`)}</span>
                 </td>
                 <td>{record.size}</td>
                 <td>{locationName.get(record.locationId) ?? '-'}</td>
@@ -91,7 +91,7 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    aria-label={`View details for ${record.itemCode}`}
+                    aria-label={t('stockOverview.table.viewDetailsAria', { itemCode: record.itemCode })}
                     onClick={() => onView(record.id)}
                   >
                     <StockIcon name="eye" />
