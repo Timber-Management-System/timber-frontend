@@ -70,7 +70,7 @@ function applyAllowedRevisionFields(
 }
 
 export async function listExportSales(): Promise<ExportSaleItem[]> {
-  if (!USE_MOCK_API) return api.get<ExportSaleItem[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<ExportSaleItem>(ENDPOINT);
   await mockDelay();
   return readItems();
 }

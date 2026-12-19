@@ -11,7 +11,7 @@ const ENDPOINT = '/transport/delivery-notes';
 /** In mock mode the notes are built from the FR-20 trips. The real backend returns them directly. */
 export async function fetchDeliveryNotes(): Promise<DeliveryNote[]> {
   if (!USE_MOCK_API) {
-    return api.get<DeliveryNote[]>(ENDPOINT);
+    return api.list<DeliveryNote>(ENDPOINT);
   }
   await mockDelay(150);
   const { trips } = await fetchTripsData();
