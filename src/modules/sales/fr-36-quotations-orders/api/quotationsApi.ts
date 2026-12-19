@@ -13,8 +13,9 @@ import type {
 const QUOTATIONS_ENDPOINT = '/sales/quotations';
 const ORDERS_ENDPOINT = '/sales/orders';
 const CUSTOMERS_ENDPOINT = '/sales/customers';
-const SPECIES_ENDPOINT = '/admin/species';
-const STOCK_ITEMS_ENDPOINT = '/inventory/stock-items';
+/** FR-05 species master data and FR-29 stock items (the backend has no /admin/species or /inventory/stock-items). */
+const SPECIES_ENDPOINT = '/master-data/species';
+const STOCK_ITEMS_ENDPOINT = '/inventory/stock-overview';
 const PRICE_LISTS_ENDPOINT = '/sales/price-lists';
 
 export interface QuotationApiRow {
@@ -91,6 +92,8 @@ export interface SpeciesApiOption {
   code: string;
   commonName?: string | null;
   name?: string | null;
+  /** FR-05 returns the English name as nameEn. */
+  nameEn?: string | null;
 }
 
 export interface StockItemApiRow {
@@ -265,7 +268,10 @@ export async function fetchReferenceLookups(): Promise<{
 
   const [customers, species, stockItems, priceLists] = await Promise.all([
     api.list<CustomerApiOption>(CUSTOMERS_ENDPOINT, { sort: 'name,asc' }).catch(() => []),
-    api.list<SpeciesApiOption>(SPECIES_ENDPOINT, { sort: 'id,asc' }).catch(() => []),
+    api
+      .list<SpeciesApiOption>(SPECIES_ENDPOINT, { sort: 'id,asc' })
+      .then((rows) => rows.map((r) => ({ ...r, commonName: r.commonName ?? r.nameEn ?? null })))
+      .catch(() => [] as SpeciesApiOption[]),
     api.list<StockItemApiRow>(STOCK_ITEMS_ENDPOINT, { sort: 'id,asc' }).catch(() => []),
     api.list<PriceListApiRow>(PRICE_LISTS_ENDPOINT, { sort: 'id,desc' }).catch(() => []),
   ]);
