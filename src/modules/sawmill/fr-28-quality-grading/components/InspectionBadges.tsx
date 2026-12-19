@@ -1,5 +1,5 @@
 import type { InspectionStatus, QualityGrade } from '../types';
-import { GRADE_LABELS, STATUS_LABELS } from '../utils/inspection-options';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 import { Glyph, type GlyphName } from './InspectionIcons';
 
 import styles from '../styles/quality-grading.module.css';
@@ -20,10 +20,11 @@ const STATUS_ICON: Record<InspectionStatus, GlyphName> = {
 };
 
 export function StatusBadge({ status }: { status: InspectionStatus }) {
+  const t = useT();
   return (
     <span className={`${styles.badge} ${STATUS_CLASS[status]}`}>
       <Glyph name={STATUS_ICON[status]} size={12} strokeWidth={2.4} />
-      {STATUS_LABELS[status]}
+      {t(`qualityGrading.status.${status}`)}
     </span>
   );
 }
@@ -37,21 +38,22 @@ const GRADE_CLASS: Record<QualityGrade, string> = {
 };
 
 export function GradeBadge({ grade }: { grade: QualityGrade }) {
+  const t = useT();
   if (grade === 'NOT_GRADED') {
     return (
       <span className={`${styles.badge} ${styles.gradeBadgeLetter} ${GRADE_CLASS[grade]}`}>
         <span aria-hidden="true">–</span>
-        <span className={styles.srOnly}>{GRADE_LABELS[grade]}</span>
+        <span className={styles.srOnly}>{t(`qualityGrading.grade.${grade}`)}</span>
       </span>
     );
   }
   if (grade === 'REJECTED') {
-    return <span className={`${styles.badge} ${GRADE_CLASS[grade]}`}>{GRADE_LABELS[grade]}</span>;
+    return <span className={`${styles.badge} ${GRADE_CLASS[grade]}`}>{t(`qualityGrading.grade.${grade}`)}</span>;
   }
   return (
     <span className={`${styles.badge} ${styles.gradeBadgeLetter} ${GRADE_CLASS[grade]}`}>
       <span aria-hidden="true">{grade}</span>
-      <span className={styles.srOnly}>{GRADE_LABELS[grade]}</span>
+      <span className={styles.srOnly}>{t(`qualityGrading.grade.${grade}`)}</span>
     </span>
   );
 }

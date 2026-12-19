@@ -11,7 +11,7 @@ import type { ConflictResolution, OfflineEntry, SyncOutcome } from '../types/off
 
 import { mockReceive, mockResolve } from './mock-server';
 
-/** TODO: confirm every path with the backend contract (docs/api/) before switching mock off. */
+/** Backend FR-19 (timber-backend felling/fr19_offline_capture README). */
 const ENDPOINTS = {
   entries: '/field-capture/entries',
   resolve: (id: string) => `/field-capture/entries/${encodeURIComponent(id)}/resolve`,
@@ -42,7 +42,7 @@ function payload(entry: OfflineEntry) {
 
 export async function sendEntry(entry: OfflineEntry, photo: Blob | null): Promise<SyncOutcome> {
   if (!USE_MOCK_API) {
-    // TODO: switch to a multipart upload if the backend prefers it for photos.
+    // The backend takes the photo as a data URL in the same body and files it on the tree (FR-11).
     const photoDataUrl = photo ? await blobToDataUrl(photo) : undefined;
     return api.post<SyncOutcome>(ENDPOINTS.entries, { ...payload(entry), photo: photoDataUrl });
   }
