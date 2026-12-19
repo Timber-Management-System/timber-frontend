@@ -2,11 +2,8 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import {
-  getZoneStockItems,
-  getZoneSubBays,
-  MOCK_STORAGE_ZONES,
-} from '../api/inventoryReportApi';
+import { getZoneSubBays } from '../api/inventoryReportApi';
+import { useStorageLocations } from '../hooks/useStorageLocations';
 import type { AgeBucketId, StockItem, StorageZone } from '../types';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
@@ -75,7 +72,10 @@ function getStatusTone(status: StockItem['status']): BadgeTone {
 }
 
 export function StorageLocationsPage() {
-  const [selectedZoneId, setSelectedZoneId] = useState<string>('yard-a');
+  const { data, viewState, errorMessage, retry } = useStorageLocations();
+  const zones = useMemo(() => data?.zones ?? [], [data]);
+  const isLiveLayout = data?.isLiveLayout ?? false;
+  const [selectedZoneId, setSelectedZoneId] = useState<string>('');
   const [highlightedBracket, setHighlightedBracket] = useState<AgeBucketId | null>(null);
   const [selectedSubBay, setSelectedSubBay] = useState<string>('ALL');
   const [itemSearch, setItemSearch] = useState<string>('');
@@ -83,19 +83,24 @@ export function StorageLocationsPage() {
   const [ageFilter, setAgeFilter] = useState<AgeBucketId | 'ALL'>('ALL');
   const detailSectionRef = useRef<HTMLDivElement>(null);
 
-  const selectedZone =
-    MOCK_STORAGE_ZONES.find((z) => z.id === selectedZoneId) || MOCK_STORAGE_ZONES[0];
+  const selectedZone = zones.find((z) => z.id === selectedZoneId) ?? zones[0] ?? null;
 
   const totals = useMemo(() => {
-    const items = MOCK_STORAGE_ZONES.reduce((sum, z) => sum + z.itemCount, 0);
-    const volumeM3 = MOCK_STORAGE_ZONES.reduce((sum, z) => sum + z.volumeM3, 0);
-    const reservedM3 = MOCK_STORAGE_ZONES.reduce((sum, z) => sum + (z.reservedM3 ?? 0), 0);
-    const overdueCount = MOCK_STORAGE_ZONES.filter((z) => z.ageBracket === '90+').length;
+    const items = zones.reduce((sum, z) => sum + z.itemCount, 0);
+    const volumeM3 = zones.reduce((sum, z) => sum + z.volumeM3, 0);
+    const reservedM3 = zones.reduce((sum, z) => sum + (z.reservedM3 ?? 0), 0);
+    const overdueCount = zones.filter((z) => z.ageBracket === '90+').length;
     return { items, volumeM3, reservedM3, overdueCount };
-  }, []);
+  }, [zones]);
 
-  const subBays = useMemo(() => getZoneSubBays(selectedZone.id), [selectedZone.id]);
-  const zoneItems = useMemo(() => getZoneStockItems(selectedZone.name), [selectedZone.name]);
+  const subBays = useMemo(
+    () => (isLiveLayout || !selectedZone ? [] : getZoneSubBays(selectedZone.id)),
+    [isLiveLayout, selectedZone]
+  );
+  const zoneItems = useMemo(
+    () => (selectedZone ? data?.itemsByZoneId[selectedZone.id] ?? [] : []),
+    [data, selectedZone]
+  );
 
   const speciesBreakdown = useMemo(() => {
     const map = new Map<string, { count: number; volumeM3: number; oldestDays: number }>();
@@ -180,8 +185,54 @@ export function StorageLocationsPage() {
     }
   };
 
-  const topRowZones = MOCK_STORAGE_ZONES.slice(0, 3);
-  const bottomRowZones = MOCK_STORAGE_ZONES.slice(3, 6);
+  if (viewState === 'loading') {
+    return (
+      <div className={styles.container}>
+        <div className={styles.stateCard} role="status">
+          Loading storage locations...
+        </div>
+      </div>
+    );
+  }
+
+  if (viewState === 'error') {
+    return (
+      <div className={styles.container}>
+        <div className={styles.stateCard} role="alert">
+          <h2 className={styles.title}>Unable to load storage locations</h2>
+          <p className={styles.subtitle}>
+            {errorMessage || 'The server did not answer. Try again.'}
+          </p>
+          <Button variant="secondary" onClick={retry}>
+            Try again
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!selectedZone) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.stateCard}>
+          <h2 className={styles.title}>No storage locations found</h2>
+          <p className={styles.subtitle}>
+            Add a location before you open this page.
+          </p>
+          <Link
+            href="/reports/inventory-ageing"
+            className={buttonClassName({ variant: 'secondary', size: 'sm' })}
+          >
+            Back to report
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const splitAt = Math.ceil(zones.length / 2);
+  const topRowZones = zones.slice(0, splitAt);
+  const bottomRowZones = zones.slice(splitAt);
   const selectedMeta = AGE_BRACKET_META[selectedZone.ageBracket];
   const selectedVolumeShare =
     totals.volumeM3 > 0 ? Math.round((selectedZone.volumeM3 / totals.volumeM3) * 100) : 0;
@@ -286,7 +337,7 @@ export function StorageLocationsPage() {
       <div className={styles.summaryStrip} aria-label="Yard totals">
         <div className={styles.summaryStat}>
           <span className={styles.summaryLabel}>Active zones</span>
-          <span className={styles.summaryValue}>{MOCK_STORAGE_ZONES.length}</span>
+          <span className={styles.summaryValue}>{zones.length}</span>
         </div>
         <div className={styles.summaryStat}>
           <span className={styles.summaryLabel}>Total items</span>
@@ -410,7 +461,8 @@ export function StorageLocationsPage() {
           </div>
         </div>
 
-        {/* 2. Racks / Sub-Bays inside this Zone */}
+        {/* 2. Racks / Sub-Bays inside this Zone (mock data only; live data has no sub-bay level) */}
+        {!isLiveLayout && (
         <div className={styles.subCard}>
           <div className={styles.subCardHeader}>
             <div>
@@ -466,6 +518,7 @@ export function StorageLocationsPage() {
             })}
           </div>
         </div>
+        )}
 
         {/* 3. Species Mix & Age Distribution inside this Zone */}
         <div className={styles.breakdownGrid}>
@@ -601,7 +654,7 @@ export function StorageLocationsPage() {
             <thead>
               <tr>
                 <th scope="col">Item / Log ID</th>
-                <th scope="col">Rack / Bay</th>
+                {!isLiveLayout && <th scope="col">Rack / Bay</th>}
                 <th scope="col">Type</th>
                 <th scope="col">Species</th>
                 <th scope="col">Grade &amp; Size</th>
@@ -620,7 +673,7 @@ export function StorageLocationsPage() {
                       <td className={tableStyles.mono}>
                         {item.itemCode}
                       </td>
-                      <td>{item.subBay ?? 'General'}</td>
+                      {!isLiveLayout && <td>{item.subBay ?? 'General'}</td>}
                       <td>{item.type}</td>
                       <td className={tableStyles.strong}>{item.species}</td>
                       <td>

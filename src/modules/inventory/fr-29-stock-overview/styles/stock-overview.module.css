@@ -27,8 +27,8 @@
 .breadcrumb a:hover {
   text-decoration: underline;
 } */
-
-.breadcrumb ol {
+/*------------------*/
+/* .breadcrumb ol {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -51,7 +51,7 @@
 }
 .breadcrumb {
   font-family: var(--stat-chip-bg);
-}
+} */
 
 .head {
   display: flex;
@@ -95,7 +95,7 @@
 .statCard {
   padding: 16px 18px;
   border: 1px solid var(--tt-border-default);
-  /* border-left: 4px solid var(--stat-accent, var(--tt-green-500)); */
+  border-left: 4px solid var(--stat-accent, var(--tt-green-500));
   border-radius: var(--radius-card);
   background: var(--tt-surface-card);
   box-shadow: var(--shadow-card);
@@ -399,6 +399,60 @@
 .statusLow {
   background: var(--crit-bg);
   color: var(--crit-fg);
+}
+
+/* ---------- Pagination ---------- */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.paginationInfo {
+  margin: 0;
+  color: var(--tt-text-muted);
+  font-size: var(--text-xs);
+}
+.pageList {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pageButton {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--tt-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pageButton:hover:not(:disabled) {
+  background: var(--tt-surface-muted);
+}
+.pageButton:focus-visible {
+  outline: 3px solid var(--tt-green-400);
+  outline-offset: 1px;
+}
+.pageButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pageButtonActive {
+  border-color: var(--tt-green-500);
+  background: var(--tt-green-100);
+  color: var(--ok-fg);
+}
+.pageGap {
+  padding: 0 4px;
+  color: var(--tt-text-muted);
 }
 
 /* ---------- Inventory actions ---------- */

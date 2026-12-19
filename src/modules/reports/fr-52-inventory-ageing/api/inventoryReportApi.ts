@@ -1,10 +1,16 @@
+import { api, ApiError, USE_MOCK_API, type Page } from '@/shared/lib/api-client';
 import type {
+  AgeBucketId,
   AgeingBucket,
   GroupByOption,
   InventoryFilterParams,
   InventorySummary,
+  MovementRecord,
+  OriginChainInfo,
   StockGroupSummary,
   StockItem,
+  StockStatus,
+  StockType,
   StorageSubBay,
   StorageZone,
 } from '../types';
@@ -735,17 +741,68 @@ export function computeGroupSummary(
   });
 }
 
-export async function fetchInventoryReport(
-  filters: InventoryFilterParams,
-  simulateError = false
-): Promise<InventoryReportResponse> {
-  await new Promise((resolve) => setTimeout(resolve, 200));
+/** One row from GET /reports/inventory-ageing (backend InventoryAgeingRow). */
+interface BackendAgeingRow {
+  id: number;
+  itemCode: string;
+  itemType: string | null;
+  grade: string | null;
+  size: string | null;
+  batchNo: string | null;
+  locationId: number | null;
+  locationCode: string | null;
+  locationName: string | null;
+  onHandM3: number;
+  reservedM3: number;
+  status: string;
+  ageDays: number;
+  bucket: AgeBucketId;
+}
 
-  if (simulateError) {
-    throw new Error('Failed to load inventory report from server. Please retry.');
-  }
+interface BackendAgeingSummary {
+  bucket: AgeBucketId;
+  items: number;
+  volumeM3: number;
+}
 
-  const filtered = MOCK_STOCK_ITEMS.filter((item) => {
+/** Body of GET /reports/inventory-ageing (backend InventoryAgeingResponse). */
+interface BackendAgeingResponse {
+  items: BackendAgeingRow[];
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  summary: BackendAgeingSummary[];
+}
+
+const BUCKET_LABELS: Record<AgeBucketId, string> = {
+  '0-30': '0–30 days',
+  '31-60': '31–60 days',
+  '61-90': '61–90 days',
+  '90+': '90+ days',
+};
+
+function mapType(itemType: string | null): StockType {
+  const t = (itemType ?? '').toUpperCase();
+  if (t.includes('BY')) return 'By-product';
+  if (t.includes('WIP') || t.includes('PROCESS')) return 'In processing';
+  if (t.includes('FINISH') || t.includes('SAWN')) return 'Finished';
+  return 'Raw log';
+}
+
+const STATUS_MAP: Record<string, StockStatus> = {
+  AVAILABLE: 'Available',
+  RESERVED: 'Reserved',
+  PROCESSING: 'In processing',
+  LOW_STOCK: 'Low stock',
+  PENDING: 'In processing',
+};
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function applyClientFilters(items: StockItem[], filters: InventoryFilterParams): StockItem[] {
+  return items.filter((item) => {
     if (filters.categoryTab && filters.categoryTab !== 'All') {
       if (filters.categoryTab === 'Raw logs' && item.type !== 'Raw log') return false;
       if (filters.categoryTab === 'In processing' && item.type !== 'In processing') return false;
@@ -775,6 +832,94 @@ export async function fetchInventoryReport(
     }
     return true;
   });
+}
+
+function mapBackendRow(row: BackendAgeingRow): StockItem {
+  return {
+    id: String(row.id),
+    itemCode: row.itemCode,
+    type: mapType(row.itemType),
+    species: '-',
+    grade: row.grade ?? '-',
+    size: row.size ?? '-',
+    location: row.locationName ?? row.locationCode ?? '-',
+    locationId: row.locationId ?? undefined,
+    reference: row.batchNo ?? '-',
+    quantityM3: Number(row.onHandM3 ?? 0),
+    reservedM3: Number(row.reservedM3 ?? 0),
+    ageDays: row.ageDays,
+    status: STATUS_MAP[row.status] ?? 'Available',
+    receivedDate: '',
+    bucket: row.bucket,
+  };
+}
+
+/** Reads every page of the backend report (pageSize 100 per call). */
+async function fetchBackendRows(): Promise<{ rows: BackendAgeingRow[]; summary: BackendAgeingSummary[] }> {
+  const query = { pageSize: 100, sort: 'ageDays,desc' };
+  const first = await api.get<BackendAgeingResponse>('/reports/inventory-ageing', {
+    query: { ...query, page: 1 },
+  });
+  const rows = [...first.items];
+  for (let page = 2; page <= 50 && rows.length < first.totalItems; page++) {
+    const next = await api.get<BackendAgeingResponse>('/reports/inventory-ageing', {
+      query: { ...query, page },
+    });
+    if (next.items.length === 0) break;
+    rows.push(...next.items);
+  }
+  return { rows, summary: first.summary ?? [] };
+}
+
+export async function fetchInventoryReport(
+  filters: InventoryFilterParams,
+  simulateError = false
+): Promise<InventoryReportResponse> {
+  if (simulateError) {
+    throw new Error('Failed to load inventory report from server. Please retry.');
+  }
+
+  // Live mode: call the backend report and map its fields to the screen fields.
+  if (!USE_MOCK_API) {
+    const { rows, summary: bucketSummary } = await fetchBackendRows();
+    const items = applyClientFilters(rows.map(mapBackendRow), filters);
+
+    const totalVolume = items.reduce((sum, item) => sum + item.quantityM3, 0);
+    const reservedVolume = items.reduce((sum, item) => sum + (item.reservedM3 ?? 0), 0);
+
+    const ageingBuckets: AgeingBucket[] = bucketSummary.map((b) => ({
+      id: b.bucket,
+      label: BUCKET_LABELS[b.bucket] ?? b.bucket,
+      volumeM3: Number(b.volumeM3 ?? 0),
+      percentage: totalVolume > 0 ? Number(((Number(b.volumeM3 ?? 0) / totalVolume) * 100).toFixed(1)) : 0,
+      itemCount: b.items,
+    }));
+
+    const summary: InventorySummary = {
+      rawLogsCount: items.filter((i) => i.type === 'Raw log').length,
+      wipCount: items.filter((i) => i.type === 'In processing').length,
+      finishedVolumeM3: Number(
+        items.filter((i) => i.type === 'Finished').reduce((sum, i) => sum + i.quantityM3, 0).toFixed(3)
+      ),
+      reservedVolumeM3: Number(reservedVolume.toFixed(3)),
+      totalItems: items.length,
+      totalVolumeM3: Number(totalVolume.toFixed(3)),
+    };
+
+    return {
+      items,
+      summary,
+      ageingBuckets,
+      stockGroupSummaries: [],
+      storageZones: [],
+      totalVolumeM3: summary.totalVolumeM3,
+    };
+  }
+
+  // Mock mode: local fake data, no backend needed.
+  await sleep(200);
+
+  const filtered = applyClientFilters(MOCK_STOCK_ITEMS, filters);
 
   const ageingBuckets: AgeingBucket[] = [
     { id: '0-30', label: '0–30 days', volumeM3: 412.5, percentage: 33.3, itemCount: 96 },
@@ -807,6 +952,294 @@ export async function fetchInventoryReport(
     storageZones: MOCK_STORAGE_ZONES,
     totalVolumeM3: 1240.0,
   };
+}
+
+function bucketForAge(days: number): AgeBucketId {
+  if (days <= 30) return '0-30';
+  if (days <= 60) return '31-60';
+  if (days <= 90) return '61-90';
+  return '90+';
+}
+
+/** One row from GET /inventory/stock-overview/{id}. */
+interface BackendStockItem {
+  id: number;
+  itemCode: string;
+  itemType: string | null;
+  speciesId: number | null;
+  grade: string | null;
+  size: string | null;
+  locationId: number | null;
+  batchNo: string | null;
+  logId: number | null;
+  onHandM3: number | null;
+  reservedM3: number | null;
+  status: string | null;
+  createdAt: string | null;
+}
+
+/** One row from GET /inventory/stock-movements. */
+interface BackendMovement {
+  movementNo: string | null;
+  type: string | null;
+  fromLocationId: number | null;
+  toLocationId: number | null;
+  quantityM3: number | null;
+  reason: string | null;
+  referenceType: string | null;
+  referenceId: number | null;
+  postedAt: string | null;
+  postedBy: number | null;
+  createdAt: string | null;
+}
+
+/** One row from GET /inventory/stock-by-location/locations. */
+interface BackendLocation {
+  id: number;
+  code: string;
+  name: string;
+  type: string | null;
+  parentId: number | null;
+  active: boolean | null;
+}
+
+/** One row from GET /master-data/species. */
+interface BackendSpecies {
+  id: number;
+  code: string;
+  nameEn: string | null;
+}
+
+function formatDay(iso: string | null | undefined): string {
+  if (!iso) return '-';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function ageDaysFrom(iso: string | null | undefined): number {
+  if (!iso) return 0;
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return 0;
+  return Math.max(0, Math.floor((Date.now() - time) / 86400000));
+}
+
+const MOVEMENT_LABELS: Record<string, string> = {
+  RECEIPT: 'Received',
+  ISSUE: 'Issued',
+  TRANSFER: 'Transfer',
+  ADJUSTMENT: 'Adjustment',
+  STOCK_TAKE: 'Stock take',
+  PRODUCTION: 'Produced',
+  RESERVATION: 'Reservation',
+};
+
+function movementLabel(type: string | null): string {
+  if (!type) return 'Movement';
+  const key = type.toUpperCase().replace(/[\s-]+/g, '_');
+  if (MOVEMENT_LABELS[key]) return MOVEMENT_LABELS[key];
+  const words = type.replace(/[_-]+/g, ' ').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+async function fetchSpeciesNameMap(): Promise<Map<number, string>> {
+  try {
+    const rows = await api.list<BackendSpecies>('/master-data/species');
+    return new Map(rows.map((row) => [row.id, row.nameEn || row.code]));
+  } catch {
+    return new Map();
+  }
+}
+
+async function fetchLocationNameMap(): Promise<Map<number, string>> {
+  try {
+    const rows = await api.list<BackendLocation>('/inventory/stock-by-location/locations');
+    return new Map(rows.map((row) => [row.id, row.name || row.code]));
+  } catch {
+    return new Map();
+  }
+}
+
+export interface StockItemDetailData {
+  item: StockItem;
+  originChain: OriginChainInfo;
+  movements: MovementRecord[];
+}
+
+/** Loads one stock item with its movements. Returns null when the item is not found. */
+export async function fetchStockItemDetail(id: string): Promise<StockItemDetailData | null> {
+  // Mock mode: local fake data, no backend needed.
+  if (USE_MOCK_API) {
+    const item = getStockItemById(id);
+    if (!item) return null;
+    return {
+      item,
+      originChain: item.originChain ?? {
+        permit: 'PER-2026-010',
+        permitDesc: 'Teak felling permit',
+        tree: 'TR-029',
+        treeDesc: 'Block B',
+        log: 'LOG-2026-017',
+        logDesc: 'Teak · 2.6 m',
+        receipt: 'RCV-2026-0031',
+        receiptDate: '01 Nov 2026',
+        processingOrder: 'PO-2026-0040',
+        processingDate: 'Completed 08 Nov 2026',
+        finishedItem: item.itemCode,
+        rack: item.location,
+      },
+      movements: item.movements ?? [
+        {
+          date: '08 Nov 2026',
+          movement: 'Produced',
+          from: '-',
+          to: 'Sawmill A',
+          volumeM3: item.quantityM3,
+          by: 'Mill manager',
+          reference: item.reference,
+        },
+        {
+          date: '08 Nov 2026',
+          movement: 'Transfer',
+          from: 'Sawmill A',
+          to: item.location,
+          volumeM3: item.quantityM3,
+          by: 'Yard manager',
+          reference: 'TRF-2026-011',
+        },
+      ],
+    };
+  }
+
+  // Live mode: stock item, species name, location names and its movements.
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) return null;
+
+  let row: BackendStockItem;
+  try {
+    row = await api.get<BackendStockItem>(`/inventory/stock-overview/${numericId}`);
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 400)) return null;
+    throw err;
+  }
+
+  const [speciesMap, locationMap, movementPage] = await Promise.all([
+    fetchSpeciesNameMap(),
+    fetchLocationNameMap(),
+    api
+      .get<Page<BackendMovement>>('/inventory/stock-movements', {
+        query: { itemId: numericId, pageSize: 100, page: 1, sort: 'postedAt,asc' },
+      })
+      .catch(() => null),
+  ]);
+
+  const locationName = row.locationId != null ? locationMap.get(row.locationId) ?? '-' : '-';
+  const ageDays = ageDaysFrom(row.createdAt);
+  const item: StockItem = {
+    id: String(row.id),
+    itemCode: row.itemCode,
+    type: mapType(row.itemType),
+    species: row.speciesId != null ? speciesMap.get(row.speciesId) ?? '-' : '-',
+    grade: row.grade ?? '-',
+    size: row.size ?? '-',
+    location: locationName,
+    locationId: row.locationId ?? undefined,
+    reference: row.batchNo ?? '-',
+    quantityM3: Number(row.onHandM3 ?? 0),
+    reservedM3: Number(row.reservedM3 ?? 0),
+    ageDays,
+    status: STATUS_MAP[row.status ?? ''] ?? 'Available',
+    receivedDate: row.createdAt ? row.createdAt.slice(0, 10) : '',
+    bucket: bucketForAge(ageDays),
+    logTag: row.logId != null ? `LOG-${row.logId}` : undefined,
+  };
+
+  const movements: MovementRecord[] = (movementPage?.items ?? []).map((m) => ({
+    date: formatDay(m.postedAt ?? m.createdAt),
+    movement: movementLabel(m.type),
+    from: m.fromLocationId != null ? locationMap.get(m.fromLocationId) ?? '-' : '-',
+    to: m.toLocationId != null ? locationMap.get(m.toLocationId) ?? '-' : '-',
+    volumeM3: Number(m.quantityM3 ?? 0),
+    by: m.postedBy != null ? `User #${m.postedBy}` : 'System',
+    reference:
+      m.referenceType && m.referenceId != null
+        ? `${m.referenceType} #${m.referenceId}`
+        : m.movementNo ?? m.reason ?? '-',
+  }));
+
+  // FR-33 traceability is not built yet. Only the log link is available on the stock item.
+  const originChain: OriginChainInfo = {
+    permit: '-',
+    permitDesc: 'Available when FR-33 traceability is connected',
+    tree: '-',
+    treeDesc: 'Available when FR-33 traceability is connected',
+    log: row.logId != null ? `LOG-${row.logId}` : '-',
+    logDesc: row.logId != null ? 'Linked log record' : '-',
+    receipt: row.batchNo ?? '-',
+    receiptDate: formatDay(row.createdAt),
+    processingOrder: '-',
+    processingDate: '-',
+    finishedItem: row.itemCode,
+    rack: locationName,
+  };
+
+  return { item, originChain, movements };
+}
+
+export interface StorageLocationsData {
+  zones: StorageZone[];
+  itemsByZoneId: Record<string, StockItem[]>;
+  /** true when zones come from backend locations (no sub-bay level). */
+  isLiveLayout: boolean;
+}
+
+/** Loads storage zones and the stock items in each zone. */
+export async function fetchStorageLocations(): Promise<StorageLocationsData> {
+  // Mock mode: local fake data, no backend needed.
+  if (USE_MOCK_API) {
+    await sleep(150);
+    const itemsByZoneId: Record<string, StockItem[]> = {};
+    for (const zone of MOCK_STORAGE_ZONES) {
+      itemsByZoneId[zone.id] = getZoneStockItems(zone.name);
+    }
+    return { zones: MOCK_STORAGE_ZONES, itemsByZoneId, isLiveLayout: false };
+  }
+
+  // Live mode: locations from FR-30 and stock rows from the FR-52 report.
+  const [locationRows, report] = await Promise.all([
+    api.list<BackendLocation>('/inventory/stock-by-location/locations'),
+    fetchBackendRows(),
+  ]);
+  const locations = locationRows.filter((loc) => loc.active !== false);
+  const rows = report.rows.map(mapBackendRow);
+
+  const itemsByZoneId: Record<string, StockItem[]> = {};
+  for (const loc of locations) {
+    itemsByZoneId[String(loc.id)] = rows
+      .filter((row) => row.locationId === loc.id)
+      .sort((a, b) => b.ageDays - a.ageDays);
+  }
+
+  const zones: StorageZone[] = locations.map((loc) => {
+    const items = itemsByZoneId[String(loc.id)];
+    const volumeM3 = items.reduce((sum, item) => sum + item.quantityM3, 0);
+    const reservedM3 = items.reduce((sum, item) => sum + (item.reservedM3 ?? 0), 0);
+    const oldestDays = items.reduce((max, item) => Math.max(max, item.ageDays), 0);
+    return {
+      id: String(loc.id),
+      name: loc.name || loc.code,
+      subtitle: loc.type ?? 'Storage location',
+      type: loc.type ?? 'Storage location',
+      itemCount: items.length,
+      volumeM3: Number(volumeM3.toFixed(3)),
+      oldestDays,
+      ageBracket: bucketForAge(oldestDays),
+      description: `Location code ${loc.code}.`,
+      reservedM3: Number(reservedM3.toFixed(3)),
+    };
+  });
+
+  return { zones, itemsByZoneId, isLiveLayout: true };
 }
 
 export function getStockItemById(id: string): StockItem | null {

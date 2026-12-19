@@ -28,6 +28,8 @@ export interface ReconciliationPayload {
 
 export interface StockTakeSessionOption {
   id: string;
+  /** Shown instead of id when set (backend sessions: id is the database id, sessionNo the reference). */
+  sessionNo?: string;
   date: string;
   area: string;
   status: 'Active' | 'Completed';

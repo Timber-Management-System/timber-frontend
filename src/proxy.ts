@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { isPublicPath, SESSION_COOKIE } from '@/shared/lib/auth/session';
+import { isApiPath, isPublicPath, SESSION_COOKIE } from '@/shared/lib/auth/session';
 
 /**
  * FR-01 route protection (Next.js 16 "proxy", formerly middleware).
@@ -9,6 +9,8 @@ import { isPublicPath, SESSION_COOKIE } from '@/shared/lib/auth/session';
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  // Backend calls pass straight through: the backend answers 401 itself when there is no session.
+  if (isApiPath(pathname)) return NextResponse.next();
   const signedIn = request.cookies.has(SESSION_COOKIE);
 
   if (!signedIn && !isPublicPath(pathname)) {
@@ -30,8 +32,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals and static files.
+  // Skip backend calls (/api/*), Next.js internals and static files.
   matcher: [
-    '/((?!_next/|favicon.ico|icons/|images/|fonts/|sw.js|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2?)$).*)',
+    '/((?!api/|_next/|favicon.ico|icons/|images/|fonts/|sw.js|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2?)$).*)',
   ],
 };
