@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type { WizardState } from '../hooks/useQualityInspections';
 import { useDialog } from '../hooks/useDialog';
@@ -31,13 +32,6 @@ interface NewInspectionModalProps {
   onSubmit: () => void;
 }
 
-const TITLES = {
-  new: 'New Quality Inspection',
-  inspect: 'New Quality Inspection',
-  draft: 'Resume Quality Inspection',
-  edit: 'Edit Quality Inspection',
-} as const;
-
 /** Three-step wizard (Information → Assessment → Defects & Result) shown in a centred modal. */
 export function NewInspectionModal({
   wizard,
@@ -51,6 +45,7 @@ export function NewInspectionModal({
   onSaveDraft,
   onSubmit,
 }: NewInspectionModalProps) {
+  const t = useT();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -94,18 +89,18 @@ export function NewInspectionModal({
       >
         <header className={styles.modalHeader} inert={confirmingDiscard}>
           <div>
-            <p className={styles.kicker}>Inventory control</p>
+            <p className={styles.kicker}>{t('qualityGrading.wizard.kicker')}</p>
             <h2 id={titleId} className={styles.modalTitle}>
-              {TITLES[mode]}
+              {t(mode === 'draft' ? 'qualityGrading.wizard.titleDraft' : mode === 'edit' ? 'qualityGrading.wizard.titleEdit' : 'qualityGrading.wizard.titleNew')}
             </h2>
-            <p className={styles.modalSubtitle}>Complete timber assessment and grading details.</p>
+            <p className={styles.modalSubtitle}>{t('qualityGrading.wizard.subtitle')}</p>
           </div>
-          <button type="button" className={styles.iconButton} onClick={requestClose} aria-label="Close dialog">
+          <button type="button" className={styles.iconButton} onClick={requestClose} aria-label={t('qualityGrading.wizard.closeAria')}>
             <Glyph name="close" size={16} />
           </button>
         </header>
 
-        <nav className={styles.stepper} aria-label="Inspection progress" inert={confirmingDiscard}>
+        <nav className={styles.stepper} aria-label={t('qualityGrading.wizard.progressAria')} inert={confirmingDiscard}>
           <ol className={styles.stepList}>
             {WIZARD_STEPS.map((item) => {
               const state = item.step < step ? 'done' : item.step === step ? 'current' : 'todo';
@@ -118,8 +113,8 @@ export function NewInspectionModal({
                   <span className={styles.stepCircle} aria-hidden="true">
                     {state === 'done' ? <Glyph name="tick" size={13} strokeWidth={3} /> : item.step}
                   </span>
-                  <span className={styles.stepLabel}>{item.label}</span>
-                  {state === 'done' && <span className={styles.srOnly}> (completed)</span>}
+                  <span className={styles.stepLabel}>{t(`qualityGrading.wizard.step${item.step}`)}</span>
+                  {state === 'done' && <span className={styles.srOnly}> ({t('common.completed')})</span>}
                 </li>
               );
             })}
@@ -130,7 +125,7 @@ export function NewInspectionModal({
           {Object.keys(errors).length > 0 && (
             <p className={styles.formAlert} role="alert">
               <Icon name="warning" size={16} />
-              Please correct the highlighted fields to continue.
+              {t('qualityGrading.wizard.formAlert')}
             </p>
           )}
           {step === 1 && (
@@ -148,26 +143,26 @@ export function NewInspectionModal({
 
         <footer className={styles.modalFooter} inert={confirmingDiscard}>
           <Button variant="ghost" onClick={requestClose} disabled={isBusy}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <div className={styles.footerActions}>
             {mode !== 'edit' && (
               <Button variant="secondary" onClick={onSaveDraft} loading={busy === 'draft'} disabled={isBusy}>
-                Save as Draft
+                {t('common.saveDraft')}
               </Button>
             )}
             {step > 1 && (
               <Button variant="secondary" onClick={onBack} disabled={isBusy}>
-                Back
+                {t('common.back')}
               </Button>
             )}
             {step < 3 ? (
               <Button onClick={onNext} disabled={isBusy}>
-                Continue
+                {t('common.continue')}
               </Button>
             ) : (
               <Button onClick={onSubmit} loading={busy === 'submit'} disabled={isBusy}>
-                {mode === 'edit' ? 'Update Inspection' : 'Submit Inspection'}
+                {mode === 'edit' ? t('qualityGrading.wizard.update') : t('qualityGrading.wizard.submit')}
               </Button>
             )}
           </div>
@@ -182,18 +177,17 @@ export function NewInspectionModal({
               aria-labelledby={`${titleId}-confirm`}
             >
               <h3 id={`${titleId}-confirm`} className={styles.confirmTitle}>
-                Discard this inspection?
+                {t('qualityGrading.wizard.discardTitle')}
               </h3>
               <p className={styles.confirmText}>
-                You have unsaved changes. If you discard them, what you entered will be lost. You can use Save as Draft
-                to keep it for this session.
+                {t('qualityGrading.wizard.discardText')}
               </p>
               <div className={styles.confirmActions}>
                 <Button variant="secondary" onClick={() => setConfirmingDiscard(false)} autoFocus>
-                  Keep editing
+                  {t('qualityGrading.wizard.keepEditing')}
                 </Button>
                 <Button variant="danger" onClick={onCancel}>
-                  Discard
+                  {t('qualityGrading.wizard.discard')}
                 </Button>
               </div>
             </div>

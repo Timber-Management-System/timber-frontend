@@ -1,4 +1,5 @@
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type { StockStats } from '../types';
 import { formatQuantity, formatVolume } from '../utils/stock-helpers';
@@ -16,43 +17,44 @@ interface Card {
 
 /** The four summary cards. Values come from calculateStats(), i.e. from the (mock) records. */
 export function StockSummaryStats({ stats }: { stats: StockStats }) {
+  const t = useT();
   const cards: Card[] = [
     {
       id: 'raw',
-      title: 'Raw Logs',
+      title: t('stockOverview.stats.rawLogs'),
       value: formatQuantity(stats.rawLogCount),
-      note: `${formatVolume(stats.rawLogVolume)} total volume`,
+      note: t('stockOverview.stats.rawLogsNote', { volume: formatVolume(stats.rawLogVolume) }),
       icon: 'tree',
       tone: styles.toneWood,
     },
     {
       id: 'wip',
-      title: 'Work-in-Progress',
+      title: t('stockOverview.stats.wip'),
       value: formatQuantity(stats.wipBatchCount),
-      note: `${formatVolume(stats.wipVolume)} across active batches`,
+      note: t('stockOverview.stats.wipNote', { volume: formatVolume(stats.wipVolume) }),
       icon: 'factory',
       tone: styles.toneAmber,
     },
     {
       id: 'finished',
-      title: 'Finished Timber',
+      title: t('stockOverview.stats.finished'),
       value: formatVolume(stats.finishedVolume),
-      note: `${formatQuantity(stats.finishedItemCount)} items available`,
+      note: t('stockOverview.stats.finishedNote', { count: formatQuantity(stats.finishedItemCount) }),
       icon: 'box',
       tone: styles.toneGreen,
     },
     {
       id: 'reserved',
-      title: 'Reserved Stock',
+      title: t('stockOverview.stats.reserved'),
       value: formatVolume(stats.reservedVolume),
-      note: `${formatQuantity(stats.reservedRecordCount)} items or batches reserved`,
+      note: t('stockOverview.stats.reservedNote', { count: formatQuantity(stats.reservedRecordCount) }),
       icon: 'shield',
       tone: styles.toneBrown,
     },
   ];
 
   return (
-    <ul className={styles.stats} aria-label="Stock summary">
+    <ul className={styles.stats} aria-label={t('stockOverview.summaryAria')}>
       {cards.map((card) => (
         <li key={card.id} className={`${styles.statCard} ${card.tone}`}>
           <div className={styles.statHead}>

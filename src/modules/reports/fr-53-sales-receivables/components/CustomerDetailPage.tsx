@@ -36,7 +36,7 @@ export function CustomerDetailPage({ customerId }: { customerId: string }) {
   const t = useT();
   const locale = useLocale();
   const today = companyToday();
-  const canSee = usePermission('invoices-payments', 'R');
+  const canSee = usePermission('reports', 'R');
   const { ledger, error } = useSalesReport(canSee);
   const [periodParam, setPeriodParam] = useUrlParam('period');
   const [statusParam, setStatus] = useUrlParam('status');

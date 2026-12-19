@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 import { Icon } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type {
   AdjustmentField,
@@ -16,7 +17,6 @@ import type {
   ValidationErrors,
 } from '../types';
 import {
-  ADJUSTMENT_TYPE_LABELS,
   ADJUSTMENT_TYPES,
   formatQuantity,
   formatVolume,
@@ -48,6 +48,7 @@ export function StockAdjustmentModal({
   onClose,
   onSubmit,
 }: StockAdjustmentModalProps) {
+  const t = useT();
   const initialRecord = records.find((record) => record.id === initialItemId);
   const [itemText, setItemText] = useState(initialRecord?.itemCode ?? '');
   const [type, setType] = useState<StockAdjustmentType>('COUNT_CORRECTION');
@@ -66,14 +67,14 @@ export function StockAdjustmentModal({
     event.preventDefault();
     const result = onSubmit({ itemId: record?.id ?? '', type, quantity, volume, reason });
     if (hasErrors(result)) {
-      setErrors(itemText.trim() && !record ? { ...result, itemId: 'Choose an item code from the list.' } : result);
+      setErrors(itemText.trim() && !record ? { ...result, itemId: t('stockOverview.picker.chooseFromList') } : result);
     }
   }
 
-  const itemError = errors.itemId ?? (itemText.trim() && !record ? 'Choose an item code from the list.' : undefined);
+  const itemError = errors.itemId ?? (itemText.trim() && !record ? t('stockOverview.picker.chooseFromList') : undefined);
   const currentHint = record
-    ? `Current stock: ${formatQuantity(record.quantity)} pcs · ${formatVolume(record.volume)}. Use a minus sign to reduce.`
-    : 'Use a minus sign to reduce stock, e.g. -2.';
+    ? t('stockOverview.adjustmentModal.currentHint', { qty: formatQuantity(record.quantity), volume: formatVolume(record.volume) })
+    : t('stockOverview.adjustmentModal.minusHint');
 
   return (
     <Dialog
@@ -81,26 +82,26 @@ export function StockAdjustmentModal({
       onClose={onClose}
       size="md"
       bodyTone="sections"
-      eyebrow="Inventory control"
-      title="New Stock Adjustment"
-      description="Changes are recorded in the item audit history."
-      closeLabel="Close"
+      eyebrow={t('stockOverview.adjustmentModal.eyebrow')}
+      title={t('stockOverview.adjustmentModal.title')}
+      description={t('stockOverview.adjustmentModal.description')}
+      closeLabel={t('stockOverview.adjustmentModal.close')}
       footerStart={
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          {t('stockOverview.adjustmentModal.cancel')}
         </Button>
       }
       footer={
         <Button type="submit" form={FORM_ID}>
-          Submit for Approval
+          {t('stockOverview.adjustmentModal.submit')}
         </Button>
       }
     >
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className={styles.dialogForm}>
         <FormSection
           number="01"
-          title="Adjustment details"
-          description="Select the inventory item and the adjustment category."
+          title={t('stockOverview.adjustmentModal.section1Title')}
+          description={t('stockOverview.adjustmentModal.section1Description')}
         >
           <FullWidth>
             <StockItemPicker
@@ -118,7 +119,7 @@ export function StockAdjustmentModal({
           </FullWidth>
 
           <FullWidth>
-            <StockField id="adjustment-type" label="Adjustment type" error={errors.type}>
+            <StockField id="adjustment-type" label={t('stockOverview.adjustmentModal.adjustmentType')} error={errors.type}>
               <select
                 id="adjustment-type"
                 className={styles.control}
@@ -133,7 +134,7 @@ export function StockAdjustmentModal({
               >
                 {ADJUSTMENT_TYPES.map((option) => (
                   <option key={option} value={option}>
-                    {ADJUSTMENT_TYPE_LABELS[option]}
+                    {t(`stockOverview.adjustmentType.${option}`)}
                   </option>
                 ))}
               </select>
@@ -143,10 +144,10 @@ export function StockAdjustmentModal({
 
         <FormSection
           number="02"
-          title="Quantities and reason"
-          description="Enter the change to apply and explain why it is needed."
+          title={t('stockOverview.adjustmentModal.section2Title')}
+          description={t('stockOverview.adjustmentModal.section2Description')}
         >
-          <StockField id="adjustment-quantity" label="Adjustment quantity" error={errors.quantity} hint={currentHint}>
+          <StockField id="adjustment-quantity" label={t('stockOverview.adjustmentModal.adjustmentQuantity')} error={errors.quantity} hint={currentHint}>
             <input
               id="adjustment-quantity"
               className={styles.control}
@@ -162,7 +163,7 @@ export function StockAdjustmentModal({
             />
           </StockField>
 
-          <StockField id="adjustment-volume" label="Volume (m³)" error={errors.volume}>
+          <StockField id="adjustment-volume" label={t('stockOverview.adjustmentModal.volume')} error={errors.volume}>
             <input
               id="adjustment-volume"
               className={styles.control}
@@ -178,13 +179,13 @@ export function StockAdjustmentModal({
           </StockField>
 
           <FullWidth>
-            <StockField id="adjustment-reason" label="Reason for adjustment" error={errors.reason}>
+            <StockField id="adjustment-reason" label={t('stockOverview.adjustmentModal.reason')} error={errors.reason}>
               <textarea
                 id="adjustment-reason"
                 className={`${styles.control} ${styles.textarea}`}
                 rows={3}
                 value={reason}
-                placeholder="Add a clear reason for this transaction..."
+                placeholder={t('stockOverview.adjustmentModal.reasonPlaceholder')}
                 onChange={(event) => {
                   setReason(event.target.value);
                   clear('reason');
@@ -197,7 +198,7 @@ export function StockAdjustmentModal({
 
         <p className={styles.notice} role="note">
           <Icon name="info" size={16} />
-          <span>{APPROVAL_NOTICE}</span>
+          <span>{t('stockOverview.adjustmentModal.approvalNotice')}</span>
         </p>
       </form>
     </Dialog>
