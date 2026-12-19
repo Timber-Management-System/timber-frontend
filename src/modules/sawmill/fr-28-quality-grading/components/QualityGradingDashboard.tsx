@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useRef, useState } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { useQualityInspections, type ActionOutcome } from '../hooks/useQualityInspections';
 import { InspectionDetailsDrawer } from './InspectionDetailsDrawer';
@@ -21,6 +21,7 @@ import styles from '../styles/quality-grading.module.css';
  * React state for this session.
  */
 export function QualityGradingDashboard() {
+  const t = useT();
   const inspections = useQualityInspections();
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastId = useRef(0);
@@ -35,7 +36,7 @@ export function QualityGradingDashboard() {
 
   return (
     <section className={styles.page} aria-labelledby="qi-title">
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+      {/* <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
         <ol>
           <li>
             <Link href="/dashboard">Home</Link>
@@ -43,17 +44,17 @@ export function QualityGradingDashboard() {
           <li>Production</li>
           <li aria-current="page">Quality Inspection</li>
         </ol>
-      </nav>
+      </nav> */}
 
       <header className={styles.head}>
         <div>
           <h1 id="qi-title" className={styles.title}>
-            Quality Inspection
+            {t('qualityGrading.title')}
           </h1>
-          <p className={styles.subtitle}>Inspect, grade and manage timber quality records.</p>
+          <p className={styles.subtitle}>{t('qualityGrading.description')}</p>
         </div>
         <Button leftIcon={<Icon name="plus" />} onClick={inspections.openNewInspection} disabled={inspections.loading}>
-          New Inspection
+          {t('qualityGrading.newInspection')}
         </Button>
       </header>
 

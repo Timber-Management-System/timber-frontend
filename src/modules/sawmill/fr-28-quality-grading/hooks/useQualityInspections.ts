@@ -8,6 +8,7 @@
  * Presentation details (toast text styling, layout, focus handling) stay in the components.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { getInspectionMasterData, listInspections, saveInspection } from '../api/quality-inspection.api';
 import { MOCK_CURRENT_INSPECTOR, MOCK_TODAY } from '../data/mock-inspections';
@@ -33,7 +34,6 @@ import {
   getAvailableBatches,
   getPageCount,
   getSpeciesOptions,
-  getStatusLabel,
   getSubmittedStatus,
   haveActiveFilters,
   paginate,
@@ -41,7 +41,7 @@ import {
   serializeForm,
   type SessionActivity,
 } from '../utils/inspection-helpers';
-import { DEFAULT_PAGE_SIZE, GRADE_LABELS } from '../utils/inspection-options';
+import { DEFAULT_PAGE_SIZE } from '../utils/inspection-options';
 
 export interface WizardState {
   mode: WizardMode;
@@ -69,6 +69,7 @@ const EMPTY_MASTER_DATA: InspectionMasterData = {
 };
 
 export function useQualityInspections() {
+  const t = useT();
   const [records, setRecords] = useState<InspectionRecord[]>([]);
   const [masterData, setMasterData] = useState<InspectionMasterData>(EMPTY_MASTER_DATA);
   const [loading, setLoading] = useState(true);
@@ -262,7 +263,7 @@ export function useQualityInspections() {
 
   /** Save as Draft: keeps every entered value in session state and closes the wizard. */
   const saveDraft = useCallback(async (): Promise<ActionOutcome> => {
-    if (!wizard || busyRef.current) return { ok: false, message: 'Another save is already in progress.' };
+    if (!wizard || busyRef.current) return { ok: false, message: t('qualityGrading.toast.draftBusy') };
     busyRef.current = true;
     setWizard((current) => (current ? { ...current, busy: 'draft' } : current));
     try {
@@ -270,18 +271,18 @@ export function useQualityInspections() {
       const saved = await saveInspection(formDataToRecord(wizard.form, 'DRAFT', base), 'DRAFT');
       storeRecord(saved);
       setWizard(null);
-      return { ok: true, message: `Draft ${saved.id} saved for this session. It is not stored permanently.` };
+      return { ok: true, message: t('qualityGrading.toast.draftSaved', { id: saved.id }) };
     } catch {
       setWizard((current) => (current ? { ...current, busy: 'idle' } : current));
-      return { ok: false, message: 'The draft could not be saved. Please try again.' };
+      return { ok: false, message: t('qualityGrading.toast.draftError') };
     } finally {
       busyRef.current = false;
     }
-  }, [wizard, records, storeRecord]);
+  }, [wizard, records, storeRecord, t]);
 
   /** Submit Inspection: validates every step, builds the record, updates the table and the KPIs. */
   const submit = useCallback(async (): Promise<ActionOutcome> => {
-    if (!wizard || busyRef.current) return { ok: false, message: 'A submission is already in progress.' };
+    if (!wizard || busyRef.current) return { ok: false, message: t('qualityGrading.toast.submitBusy') };
 
     const { errors, firstInvalidStep } = validateAll(wizard.form);
     const { grade } = wizard.form;
@@ -291,7 +292,7 @@ export function useQualityInspections() {
           ? { ...current, errors, step: firstInvalidStep ?? current.step, attempt: current.attempt + 1 }
           : current,
       );
-      return { ok: false, message: 'Please fix the highlighted fields before submitting.' };
+      return { ok: false, message: t('qualityGrading.toast.fixErrors') };
     }
 
     busyRef.current = true;
@@ -308,17 +309,20 @@ export function useQualityInspections() {
           : current.completedPendingIds,
       }));
       setWizard(null);
-      const verb = wizard.mode === 'edit' ? 'updated' : 'submitted';
-      const result =
-        saved.grade === 'REJECTED' ? 'Rejected' : `${GRADE_LABELS[saved.grade]} · ${getStatusLabel(saved.status)}`;
-      return { ok: true, message: `Inspection ${saved.id} ${verb}: ${result}.` };
+      const result = saved.grade === 'REJECTED' ? t('qualityGrading.grade.REJECTED') : t(`qualityGrading.grade.${saved.grade}`);
+      return {
+        ok: true,
+        message: wizard.mode === 'edit'
+          ? t('qualityGrading.toast.updated', { id: saved.id, result })
+          : t('qualityGrading.toast.submitted', { id: saved.id, result }),
+      };
     } catch {
       setWizard((current) => (current ? { ...current, busy: 'idle' } : current));
-      return { ok: false, message: 'The inspection could not be submitted. Please try again.' };
+      return { ok: false, message: t('qualityGrading.toast.submitError') };
     } finally {
       busyRef.current = false;
     }
-  }, [wizard, records, storeRecord]);
+  }, [wizard, records, storeRecord, t]);
 
   return {
     // data
