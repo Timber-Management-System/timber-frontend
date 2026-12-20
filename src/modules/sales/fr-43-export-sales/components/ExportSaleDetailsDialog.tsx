@@ -191,12 +191,17 @@ export function ExportSaleDetailsDialog({
     setBusyDoc({ type: docType, action: 'upload' });
     setUploadError(null);
     try {
-      const updated = await uploadExportDocument(item.id, docType, {
-        number: docNumber,
-        fileName: file.name,
-        mimeType: file.type || undefined,
-        fileUrl,
-      });
+      const updated = await uploadExportDocument(
+        item.id,
+        docType,
+        {
+          number: docNumber,
+          fileName: file.name,
+          mimeType: file.type || undefined,
+          fileUrl,
+        },
+        file,
+      );
       onUpdated(updated);
     } catch (err) {
       URL.revokeObjectURL(fileUrl);
@@ -525,7 +530,12 @@ export function ExportSaleDetailsDialog({
       </Dialog>
 
       {previewDoc && (
-        <DocumentPreviewDialog orderRef={item.reference} doc={previewDoc} onClose={() => setPreviewDocType(null)} />
+        <DocumentPreviewDialog
+          saleId={item.id}
+          orderRef={item.reference}
+          doc={previewDoc}
+          onClose={() => setPreviewDocType(null)}
+        />
       )}
 
       {showRevisionDialog && (

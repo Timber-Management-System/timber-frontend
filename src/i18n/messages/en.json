@@ -531,7 +531,7 @@
       "dispatchNote": "Dispatch note"
     },
     "validation": {
-      "fileType": "Only PDF, JPG, PNG, Excel, Word, or CSV files are allowed.",
+      "fileType": "Only PDF, JPG, PNG or WEBP files are allowed.",
       "fileTooLarge": "File is too large ({size} MB). Maximum size is 10 MB.",
       "orderDateTooOld": "Order date cannot be more than 7 days in the past.",
       "etdBeforeOrder": "ETD cannot be earlier than the order date.",

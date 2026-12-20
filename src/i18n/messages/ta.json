@@ -4892,7 +4892,7 @@
       "dispatchNote": "அனுப்புதல் குறிப்பு"
     },
     "validation": {
-      "fileType": "PDF, JPG, PNG, Excel, Word அல்லது CSV கோப்புகள் மட்டுமே அனுமதிக்கப்படும்.",
+      "fileType": "PDF, JPG, PNG அல்லது WEBP கோப்புகள் மட்டுமே அனுமதிக்கப்படும்.",
       "fileTooLarge": "கோப்பு மிகப் பெரியது ({size} MB). அதிகபட்ச அளவு 10 MB.",
       "orderDateTooOld": "ஆர்டர் தேதி 7 நாட்களுக்கு மேல் கடந்ததாக இருக்க முடியாது.",
       "etdBeforeOrder": "ETD ஆர்டர் தேதிக்கு முன் இருக்க முடியாது.",

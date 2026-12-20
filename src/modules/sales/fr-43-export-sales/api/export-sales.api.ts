@@ -157,13 +157,20 @@ export async function transitionExportSaleStage(id: string, target: 'DRAFT' | 'P
 }
 
 /** Attaches/updates one export document and resets its verification state to UNVERIFIED. */
+/** With `file` the backend stores the file itself (multipart); the page's object URL is only for mock mode. */
 export async function uploadExportDocument(
   id: string,
   docType: ExportDocType,
   payload: ExportDocumentUploadInput,
+  file?: File,
 ): Promise<ExportSaleItem> {
   if (!USE_MOCK_API) {
-    return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}`, payload);
+    if (payload.fileUrl?.startsWith('blob:')) URL.revokeObjectURL(payload.fileUrl);
+    if (!file) return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}`, payload);
+    const form = new FormData();
+    form.append('file', file);
+    form.append('number', payload.number);
+    return api.upload<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}/file`, form);
   }
   await mockDelay();
   registerMockFileUrl(payload.fileUrl);
@@ -193,6 +200,11 @@ export async function uploadExportDocument(
     };
   });
 }
+/** The stored file of a document (with the session), for the inline preview and download. */
+export function fetchExportDocumentFile(id: string, docType: ExportDocType): Promise<Blob> {
+  return api.download(`${ENDPOINT}/${id}/documents/${docType}/file`);
+}
+
 // Removes an uploaded export document (restricted to allowed docs during revision).
 export async function removeExportDocument(id: string, docType: ExportDocType): Promise<ExportSaleItem> {
   if (!USE_MOCK_API) {
