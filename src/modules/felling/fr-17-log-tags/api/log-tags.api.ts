@@ -8,10 +8,12 @@
  *   3. The FR-16 record moves to "Logs tagged".
  * Nothing is deleted (BR-09): a wrong size is corrected with a reason, a wrong log is voided.
  *
- * PROPOSED endpoints (not in docs/api yet – confirm with the backend team):
- *   GET  /felling/logs                     POST /felling/felled-trees/{id}/logs { pieces, remarks }
+ * Backend endpoints (timber-backend FR-17, TimberLogController and LogTagsExtrasController):
+ *   GET  /felling/logs (a page)            POST /felling/felled-trees/{id}/logs { pieces, remarks }
  *   PUT  /felling/logs/{id}  { length, diameter, reason }
  *   POST /felling/logs/{id}/void { reason }  POST /felling/logs/printed { ids }
+ * The backend moves the FR-16 record to LOGGED itself, and back to PENDING_LOGS when its last log is voided.
+ * A log that left the site (in transit, received) can't be corrected or voided here: 409 MOVED.
  */
 import { listFelledTrees, markFelledTreeLogged, type FelledTree } from '@/modules/felling/fr-16-felled-trees';
 import { checkLogTraceable, checkUniqueLogIds } from '@/business-rules/br-03-log-traceability';
@@ -25,7 +27,7 @@ import type { LogPiece, LogTag, LogTagEvent } from '../types/log-tags.types';
 const ENDPOINT = '/felling/logs';
 const MOCK_KEY = 'felling.fr17.log-tags.v2';
 
-export type LogTagErrorCode = 'NOT_FOUND' | 'VOIDED' | 'TREE_VOIDED' | 'ALREADY_TAGGED' | 'NOT_TRACEABLE';
+export type LogTagErrorCode = 'NOT_FOUND' | 'VOIDED' | 'TREE_VOIDED' | 'ALREADY_TAGGED' | 'NOT_TRACEABLE' | 'MOVED';
 
 const nextLogId = (all: LogTag[], year: string, offset: number) => {
   const prefix = `LOG-${year}-`;

@@ -5094,7 +5094,12 @@
       "TREE_PROTECTED": "This is a protected species and cannot be felled (BR-02).",
       "TREE_NOT_APPROVED": "This tree has not been approved for felling yet.",
       "TREE_ALREADY_FELLED": "This tree has already been recorded as felled.",
-      "NO_PERMIT": "This lot has no active felling permit, so the felling cannot be recorded."
+      "NO_PERMIT": "This lot has no active felling permit, so the felling cannot be recorded.",
+      "HAS_LOGS": "This tree has tagged logs. Void its logs first, then void the felling record.",
+      "UNKNOWN_WORK_ORDER": "This work order no longer exists. Reload the page.",
+      "WORK_ORDER_CLOSED": "This work order is closed or is for another lot. Pick an open work order for this lot.",
+      "UNKNOWN_TEAM": "This felling team does not exist. Reload the page and pick a team.",
+      "UNKNOWN_COORDINATOR": "This coordinator is not an active user. Pick another coordinator."
     },
     "error": {
       "future": "The felling date cannot be in the future.",
@@ -5210,7 +5215,8 @@
       "VOIDED": "A voided log cannot be changed.",
       "TREE_VOIDED": "This felled tree record was voided.",
       "ALREADY_TAGGED": "The logs of this tree are already tagged.",
-      "NOT_TRACEABLE": "A log would lose its link to the tree or permit (BR-03)."
+      "NOT_TRACEABLE": "A log would lose its link to the tree or permit (BR-03).",
+      "MOVED": "This log has already left the site (in transit or at the yard), so it can no longer be changed here."
     },
     "error": {
       "noLogs": "Add at least one log.",

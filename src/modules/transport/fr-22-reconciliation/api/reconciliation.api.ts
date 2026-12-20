@@ -13,7 +13,11 @@ import type {
 
 const MOCK_KEY = 'fr22-reconciliation-trips:v1';
 
-/** Base endpoint path (matches backend transport/fr22_reconciliation). */
+/**
+ * Backend (FR-22): GET (a page of trips on the road or arrived), POST /{tripId}/checkpoints/{id}/pass, POST /{tripId}/arrive,
+ * PATCH /{tripId}/logs/{logId}, POST /{tripId}/reconcile. The reconciliation records (BR-07 approval) are on
+ * /transport/reconciliation/records.
+ */
 const ENDPOINT = '/transport/reconciliation/trips';
 
 function isoAt(daysOffset: number, hours: number, minutes: number): string {
