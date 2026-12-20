@@ -5215,7 +5215,8 @@
       "VOIDED": "A voided log cannot be changed.",
       "TREE_VOIDED": "This felled tree record was voided.",
       "ALREADY_TAGGED": "The logs of this tree are already tagged.",
-      "NOT_TRACEABLE": "A log would lose its link to the tree or permit (BR-03)."
+      "NOT_TRACEABLE": "A log would lose its link to the tree or permit (BR-03).",
+      "MOVED": "This log has already left the site (in transit or at the yard), so it can no longer be changed here."
     },
     "error": {
       "noLogs": "Add at least one log.",
