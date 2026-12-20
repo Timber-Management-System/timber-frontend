@@ -694,7 +694,7 @@ export async function submitReconciliation(input: SubmitReconciliationInput): Pr
 
   const trip = trips[idx];
   const metrics = computeTripMetrics(trip.logs);
-  const evaluation = evaluateBr11Tolerance(trip.logs);
+  const evaluation = evaluateBr11Tolerance(trip.logs, undefined, trip.volumeTolerancePct);
   const now = new Date().toISOString();
 
   const nextStatus = evaluation.withinTolerance ? 'RECONCILED_MATCHED' : 'DISCREPANCY_FLAGGED';
