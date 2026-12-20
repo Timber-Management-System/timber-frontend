@@ -109,6 +109,13 @@ const EN: Dictionary = {
   'fr20.error.sameLocation': 'Origin and destination must be different.',
   'fr20.error.permitRequired': 'Select a transport permit to dispatch.',
   'fr20.error.logsRequired': 'Load at least one log to dispatch.',
+  // Refusals from the server (it repeats every check)
+  'fr20.failure.VEHICLE_OR_DRIVER_NOT_FOUND':
+    'The vehicle or driver is no longer on the register. Reload and choose again.',
+  'fr20.failure.LOG_UNAVAILABLE': 'These logs can no longer be loaded (moved on or on another trip): {logs}.',
+  'fr20.failure.DISPATCH_CHECKS_FAILED': 'Dispatch refused: {reason}.',
+  'fr20.failure.UNKNOWN_SITE': 'The origin site was not found.',
+  'fr20.failure.PERMIT_NOT_FOUND': 'The transport permit was not found.',
 };
 
 // TODO: add Sinhala and Tamil text. Until then these fall back to English.
