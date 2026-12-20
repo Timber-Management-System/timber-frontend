@@ -8,13 +8,17 @@
  * - Office/spreadsheet files (XLS/XLSX/DOC/DOCX/CSV) provide safe download / open-in-new-tab
  *   actions without external viewer libraries.
  */
+import { useEffect, useState } from 'react';
+
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Icon } from '@/shared/components/ui/Icon';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
+import { fetchExportDocumentFile } from '../api/export-sales.api';
 import { resolvePreviewFileUrl } from '../api/export-sales.mock';
 import type { ExportDocument } from '../types/export-sales.types';
 
@@ -24,16 +28,19 @@ import { classifyFilePreview, getDocVerificationStatus } from './revision';
 import { DOC_VERIFICATION_TONE, ITEM_DOC_TONE, docTypeKey, docVerificationKey, itemDocStatusKey } from './status';
 
 export function DocumentPreviewDialog({
+  saleId,
   orderRef,
   doc,
   onClose,
 }: {
+  saleId: string;
   orderRef: string;
   doc: ExportDocument;
   onClose: () => void;
 }) {
   const t = useT();
-  const previewUrl = resolvePreviewFileUrl(doc.fileUrl);
+  const storedUrl = useStoredFileUrl(saleId, doc);
+  const previewUrl = storedUrl ?? resolvePreviewFileUrl(doc.fileUrl);
   const previewKind = classifyFilePreview(doc.fileName, doc.mimeType);
 
   const verificationStatus = getDocVerificationStatus(doc);
@@ -131,4 +138,32 @@ export function DocumentPreviewDialog({
       </div>
     </Dialog>
   );
+}
+
+/**
+ * A file the backend keeps is read with the session and shown from a local object URL (freed when the dialog closes).
+ * Undefined while loading, in mock mode, or when the file can't be read (the dialog then says preview is unavailable).
+ */
+function useStoredFileUrl(saleId: string, doc: ExportDocument): string | undefined {
+  const [url, setUrl] = useState<string | undefined>(undefined);
+  const stored = !USE_MOCK_API && doc.fileStored === true;
+  useEffect(() => {
+    if (!stored) return undefined;
+    let objectUrl: string | undefined;
+    let active = true;
+    fetchExportDocumentFile(saleId, doc.type)
+      .then((blob) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      })
+      .catch(() => {
+        if (active) setUrl(undefined);
+      });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [stored, saleId, doc.type, doc.fileName]);
+  return stored ? url : undefined;
 }

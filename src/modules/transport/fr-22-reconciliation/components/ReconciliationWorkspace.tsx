@@ -16,6 +16,8 @@ import { useLocale } from '@/web-requirements/wr-08-multi-language';
 
 import { useFr22T } from '../i18n/messages';
 import {
+  BR11_MAX_MISSING_LOGS,
+  BR11_MAX_VOLUME_VARIANCE_PCT,
   computeTripMetrics,
   evaluateBr11Tolerance,
   validateReconciliationSubmit,
@@ -70,7 +72,12 @@ export function ReconciliationWorkspace({
   }
 
   const metrics = useMemo(() => computeTripMetrics(trip.logs), [trip.logs]);
-  const br11 = useMemo(() => evaluateBr11Tolerance(trip.logs), [trip.logs]);
+  // BR-11: the server sends the tolerance it reconciles with (admin setting), so the live check agrees with it.
+  const tolerancePct = trip.volumeTolerancePct ?? BR11_MAX_VOLUME_VARIANCE_PCT;
+  const br11 = useMemo(
+    () => evaluateBr11Tolerance(trip.logs, BR11_MAX_MISSING_LOGS, tolerancePct),
+    [trip.logs, tolerancePct],
+  );
 
   const filteredManifest = useMemo(() => {
     const q = manifestQuery.trim().toLowerCase();

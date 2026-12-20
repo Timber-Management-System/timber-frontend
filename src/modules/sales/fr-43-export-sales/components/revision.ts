@@ -11,8 +11,9 @@ import type {
 } from '../types/export-sales.types';
 
 /** Accepted file extensions for export document uploads (PDF, images, and Office docs). */
-export const ALLOWED_DOCUMENT_ACCEPT = '.pdf,.png,.jpg,.jpeg,.xls,.xlsx,.doc,.docx,.csv';
-export const ALLOWED_DOCUMENT_EXT = /\.(pdf|jpe?g|png|xlsx?|docx?|csv)$/i;
+/** The server keeps PDF and images only (core file storage), so the page offers the same. */
+export const ALLOWED_DOCUMENT_ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp';
+export const ALLOWED_DOCUMENT_EXT = /\.(pdf|jpe?g|png|webp)$/i;
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024; // 10 MB (D-10)
 
 export type FilePreviewKind = 'pdf' | 'image' | 'download';

@@ -4885,7 +4885,7 @@
       "dispatchNote": "යැවීම් සටහන"
     },
     "validation": {
-      "fileType": "PDF, JPG, PNG, Excel, Word හෝ CSV ගොනු පමණක් ඉඩ දෙනු ලැබේ.",
+      "fileType": "PDF, JPG, PNG හෝ WEBP ගොනු පමණක් ඉඩ දෙනු ලැබේ.",
       "fileTooLarge": "ගොනුව විශාල වැඩිය ({size} MB). උපරිම ප්‍රමාණය 10 MB.",
       "orderDateTooOld": "ඇණවුම් දිනය දින 7කට වඩා අතීතයේ විය නොහැක.",
       "etdBeforeOrder": "ETD ඇණවුම් දිනයට පෙර විය නොහැක.",
