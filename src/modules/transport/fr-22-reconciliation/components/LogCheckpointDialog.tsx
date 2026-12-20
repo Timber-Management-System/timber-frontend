@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { TextField } from '@/shared/components/ui/TextField';
+import { ApiError } from '@/shared/lib/api-client';
 
 import { useFr22T } from '../i18n/messages';
 import { validateCheckpointPass } from '../schemas/reconciliation.schema';
@@ -34,7 +35,7 @@ export function LogCheckpointDialog({
   const [gpsCoords, setGpsCoords] = useState(checkpoint.gpsCoords ?? '6.4810° N, 80.5120° E');
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
@@ -53,12 +54,13 @@ export function LogCheckpointDialog({
     }
 
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await onConfirm(payload);
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      // The server's reason when it refused (for example the trip already arrived), else the general error.
+      setFailed(err instanceof ApiError && err.serverMessage ? err.serverMessage : t('common.saveError'));
     } finally {
       setBusy(false);
     }
@@ -86,7 +88,7 @@ export function LogCheckpointDialog({
       }
     >
       <form id={formId} onSubmit={handleSubmit} noValidate className={styles.form}>
-        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{failed}</Callout>}
 
         <dl className={styles.summary}>
           <div>
