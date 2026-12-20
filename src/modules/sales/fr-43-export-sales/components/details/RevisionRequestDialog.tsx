@@ -27,7 +27,14 @@ import { NOTE_MAX } from '../../schemas/export-sales.schema';
 import type { ExportDocType, ExportSaleItem, RevisionEditableField } from '../../types/export-sales.types';
 import styles from '../ExportSalesPage.module.css';
 import { REVISION_FIELD_OPTIONS, getDocVerificationStatus } from '../revision';
-import { DOC_VERIFICATION_TONE, ITEM_DOC_TONE, docTypeKey, docVerificationKey, itemDocStatusKey } from '../status';
+import {
+  DOC_VERIFICATION_TONE,
+  ITEM_DOC_TONE,
+  docTypeKey,
+  docVerificationKey,
+  failureText,
+  itemDocStatusKey,
+} from '../status';
 
 const FORM_ID = 'export-sale-revision-form';
 const FIELD_GROUPS = ['order', 'buyer', 'valuation'] as const;
@@ -60,7 +67,7 @@ export function RevisionRequestDialog({
   const [note, setNote] = useState('');
   const [selectionError, setSelectionError] = useState<string | null>(null);
   const [noteError, setNoteError] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   function toggleDoc(docType: ExportDocType) {
@@ -98,7 +105,7 @@ export function RevisionRequestDialog({
     }
 
     setSubmitting(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const updated = await requestExportSaleRevision(item.id, {
         note: cleanNote,
@@ -107,8 +114,8 @@ export function RevisionRequestDialog({
         docDefectNotes: Object.keys(scopedDocNotes).length > 0 ? scopedDocNotes : undefined,
       });
       onRequested(updated);
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      setFailed(failureText(err, t('common.saveError')));
     } finally {
       setSubmitting(false);
     }
@@ -139,7 +146,7 @@ export function RevisionRequestDialog({
       }
     >
       <form id={FORM_ID} onSubmit={(e) => void handleSubmit(e)} noValidate className={styles.revisionForm}>
-        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{failed}</Callout>}
         {selectionError && (
           <div role="alert">
             <Callout tone="crit">{selectionError}</Callout>

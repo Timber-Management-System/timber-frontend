@@ -1,5 +1,6 @@
 /** FR-43 Export Sales - badge tones, i18n keys, BR-12 checks, role alerts, and currency formatting. */
 import type { BadgeTone } from '@/shared/components/ui/Badge';
+import { ApiError } from '@/shared/lib/api-client';
 import type { useT } from '@/web-requirements/wr-08-multi-language';
 
 import type {
@@ -152,4 +153,9 @@ export function getRoleAlert(
   }
 
   return null;
+}
+
+/** The server's reason when it refused an action (it repeats every check, e.g. BR-12 or a locked field), else the fallback. */
+export function failureText(err: unknown, fallback: string): string {
+  return err instanceof ApiError && err.serverMessage ? err.serverMessage : fallback;
 }

@@ -24,10 +24,11 @@ import styles from '../ExportSalesPage.module.css';
 import { getDocVerificationStatus, isReadyForDispatchRelease } from '../revision';
 import {
   DOC_VERIFICATION_TONE,
-  ITEM_DOC_TONE,
   docTypeKey,
   docVerificationKey,
+  failureText,
   formatMoney,
+  ITEM_DOC_TONE,
   itemDocStatusKey,
 } from '../status';
 
@@ -69,8 +70,8 @@ export function DispatchReleaseDialog({
     try {
       await onConfirm(cleanReason);
       onClose();
-    } catch {
-      setError(t('common.saveError'));
+    } catch (err) {
+      setError(failureText(err, t('common.saveError')));
     } finally {
       setSubmitting(false);
     }
