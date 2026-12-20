@@ -98,7 +98,7 @@ async function read(): Promise<LogTag[]> {
 const write = (items: LogTag[]) => writeMock(MOCK_KEY, items);
 
 export async function listLogTags(): Promise<LogTag[]> {
-  if (!USE_MOCK_API) return api.get<LogTag[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<LogTag>(ENDPOINT);
   await mockDelay();
   return (await read()).sort((a, b) => b.logId.localeCompare(a.logId));
 }

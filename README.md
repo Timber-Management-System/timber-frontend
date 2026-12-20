@@ -78,6 +78,31 @@ Until the backend is ready, `NEXT_PUBLIC_USE_MOCK_API=true` runs the app on buil
 
 Each role sees its own dashboard and only the menu items it may open. To start from fresh sample data, clear the site's local storage in your browser's dev tools.
 
+### Sign in against the real backend (dev accounts)
+
+The mock accounts above exist **only** in mock mode. Against the backend they always give "wrong password". To use the real API:
+
+1. Start the backend (`timber-backend`: `./mvnw spring-boot:run`, see its README). Wait for `Dev accounts ready` in its log.
+2. In `.env.local` set:
+
+   ```bash
+   NEXT_PUBLIC_USE_MOCK_API=false
+   BACKEND_URL=http://localhost:8080
+   NEXT_PUBLIC_API_URL=/api/v1
+   ```
+
+3. Restart `npm run dev` and sign in with one of these. Every dev account uses the password **`Dev-Admin-Password-2026`**:
+
+| Email                                   | Role                | Notes                                                         |
+| --------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| `admin@timbertrack.local`               | Administrator       | Every area with create, read, update and approve. No MFA code |
+| `checker@timbertrack.local`             | Administrator       | Approves what `admin` entered (BR-07 maker-checker)           |
+| `forestry-supervisor@timbertrack.local` | Forestry Supervisor | One account per role: the role code in lower case, `_` as `-` |
+| `field-team@timbertrack.local`          | Field Team          | e.g. also `sales@`, `accountant@`, `yard-manager@`, `owner@`  |
+| `customer@timbertrack.local`            | Customer (portal)   | Linked to the dev customer `DEV-CUST-001`                     |
+
+The backend puts these accounts back on every start (password, unlocked, no MFA). Full list, smoke test and troubleshooting: `docs/17-dev-accounts.md` in `timber-backend`.
+
 | Command             | What it does                                    |
 | ------------------- | ----------------------------------------------- |
 | `npm run dev`       | Start the development server with hot reload    |

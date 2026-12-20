@@ -200,7 +200,8 @@ export async function listReplantingRecords(): Promise<ReplantingRecord[]> {
 export async function felledPerLot(): Promise<Record<string, number>> {
   const felled = await listFelledTrees();
   const out: Record<string, number> = {};
-  for (const f of felled) if (f.status !== 'VOIDED') out[f.siteLotId] = (out[f.siteLotId] ?? 0) + 1;
+  // Rows without a lot (the FR-16 backend record does not carry one yet) are not counted.
+  for (const f of felled) if (f.siteLotId && f.status !== 'VOIDED') out[f.siteLotId] = (out[f.siteLotId] ?? 0) + 1;
   return out;
 }
 

@@ -12,7 +12,8 @@ import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
 import { useSession } from '@/shared/lib/auth/SessionProvider';
-import { setLocaleCookie, useT } from '@/web-requirements/wr-08-multi-language';
+import { formatLastSeen } from '@/shared/lib/format';
+import { setLocaleCookie, useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { changePassword, getMyProfile, listSessions, saveMyProfile, signOutSession } from '../api/auth.api';
 import { authErrorCode } from '../api/errors';
@@ -253,6 +254,14 @@ function PasswordCard({ highlight, onChanged }: { highlight: boolean; onChanged:
 
 function SessionsCard({ devices, onSignedOut }: { devices: DeviceSession[]; onSignedOut: (id: string) => void }) {
   const t = useT();
+  const locale = useLocale();
+
+  /** The backend sends when the device was last used (ISO time); the mock sends 'now' or 'yesterday'. */
+  function lastActive(d: DeviceSession): string {
+    if (d.current || d.lastActive === 'now') return t('profile.when.now');
+    if (d.lastActive === 'yesterday') return t('profile.when.yesterday');
+    return formatLastSeen(d.lastActive, locale, { today: t('time.today'), yesterday: t('profile.when.yesterday') });
+  }
   const [busy, setBusy] = useState<string | null>(null);
 
   async function signOut(id: string) {
@@ -283,7 +292,7 @@ function SessionsCard({ devices, onSignedOut }: { devices: DeviceSession[]; onSi
             <tr key={d.id}>
               <td className={tableStyles.strong}>{d.device}</td>
               <td>{d.location}</td>
-              <td>{t(`profile.when.${d.lastActive}`)}</td>
+              <td>{lastActive(d)}</td>
               <td className={tableStyles.actions}>
                 {d.current ? (
                   <span className={styles.muted}>{t('profile.thisDevice')}</span>

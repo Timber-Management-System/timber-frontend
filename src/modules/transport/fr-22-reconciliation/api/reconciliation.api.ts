@@ -542,7 +542,7 @@ function saveMockTrips(trips: TransportTrip[]): void {
 
 export async function listTrips(): Promise<TransportTrip[]> {
   if (!USE_MOCK_API) {
-    return api.get<TransportTrip[]>(ENDPOINT);
+    return api.list<TransportTrip>(ENDPOINT);
   }
   await mockDelay(180);
   return getMockTrips();

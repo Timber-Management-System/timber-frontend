@@ -125,7 +125,7 @@ async function read(): Promise<FelledTree[]> {
 const write = (items: FelledTree[]) => writeMock(MOCK_KEY, items);
 
 export async function listFelledTrees(): Promise<FelledTree[]> {
-  if (!USE_MOCK_API) return api.get<FelledTree[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<FelledTree>(ENDPOINT);
   await mockDelay();
   return (await read()).sort(
     (a, b) => b.fellingDate.localeCompare(a.fellingDate) || b.recordId.localeCompare(a.recordId),
