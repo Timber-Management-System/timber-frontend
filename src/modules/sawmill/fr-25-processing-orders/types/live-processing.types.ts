@@ -45,6 +45,18 @@ export interface AvailableLogDto {
   volumeM3: number;
 }
 
+/** FR-17 log-tags page response (plus the older raw log representation). */
+export interface TimberLogWireDto {
+  id: number | string;
+  logId?: string | null;
+  logNo?: string | null;
+  speciesId?: number | null;
+  volumeM3?: number | null;
+  status: string;
+  stage?: string | null;
+}
+
+/** Normalized FR-25 reference. IDs used in writes are always numeric. */
 export interface TimberLogDto {
   id: number;
   logNo: string;

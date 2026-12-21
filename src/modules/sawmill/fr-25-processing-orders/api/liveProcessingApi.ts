@@ -2,7 +2,7 @@ import type { api } from '@/shared/lib/api-client';
 import type {
   AvailableLogDto, DraftFields, DraftHeader, LiveOrder, MillDto, OperatorDto,
   OrderSummary, PlanFields, PlannedOutputDto, PlanRequest, ProcessingInputDto,
-  ProcessingOrderDto, ReferenceData, SessionDto, TimberLogDto,
+  ProcessingOrderDto, ReferenceData, SessionDto, TimberLogDto, TimberLogWireDto,
 } from '../types/live-processing.types';
 
 const ORDERS = '/sawmill/processing-orders';
@@ -37,6 +37,22 @@ export function positiveId(value: string | number): number {
     throw new Error('Select a valid numeric database ID.');
   }
   return id;
+}
+
+/** Keep the tag's human-readable code separate from the numeric database ID.
+ * FR-17 status is ACTIVE/VOIDED, while stage carries the actual lifecycle state.
+ */
+export function normalizeTimberLog(row: TimberLogWireDto): TimberLogDto {
+  const logNo = row.logId?.trim() || row.logNo?.trim();
+  if (!logNo) throw new Error('Log tag is missing its log number.');
+  const status = row.status === 'VOIDED' ? 'VOIDED' : row.stage?.trim() || row.status;
+  return {
+    id: positiveId(row.id),
+    logNo,
+    status,
+    speciesId: row.speciesId,
+    volumeM3: row.volumeM3,
+  };
 }
 
 export function inputVolume(inputs: ProcessingInputDto[]): number {
@@ -158,7 +174,7 @@ export function createLiveProcessingApi(client: Client) {
     const [mills, users, receivedLogs] = await Promise.all([
       optional(client.list<MillDto>(MILLS), 'Mill locations could not be loaded. Existing assignments are retained.'),
       optional(client.list<OperatorDto>('/users'), 'Operator directory unavailable. Only your signed-in account and existing assignment can be selected.'),
-      optional(client.list<TimberLogDto>(LOGS, { status: 'RECEIVED' }), 'Received-log list unavailable. Try a known numeric log ID; the processing API still validates eligibility.'),
+      optional(client.list<TimberLogWireDto>(LOGS, { status: 'RECEIVED' }).then((rows) => rows.map(normalizeTimberLog)), 'Received-log list unavailable. Try a known numeric log ID; the processing API still validates eligibility.'),
     ]);
     const operators = new Map<number, OperatorDto>();
     // Do not invent operator IDs. The backend has not yet implemented role eligibility checks.
@@ -178,7 +194,8 @@ export function createLiveProcessingApi(client: Client) {
     const input = value.trim();
     if (!input) throw new Error('Enter a Log ID.');
     if (/^\d+$/.test(input)) return positiveId(input);
-    const rows = await client.list<TimberLogDto>(LOGS, { logNo: input.toUpperCase() });
+    // FR-17 searches log numbers through q, not the old logNo filter.
+    const rows = (await client.list<TimberLogWireDto>(LOGS, { q: input })).map(normalizeTimberLog);
     const match = rows.find((row) => row.logNo.toUpperCase() === input.toUpperCase());
     if (!match) throw new Error(`Log ${input} was not found.`);
     return match.id;

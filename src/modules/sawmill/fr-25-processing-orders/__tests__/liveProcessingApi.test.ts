@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLiveProcessingApi, estimatedVolume, hasPermission, headerRequest, inputVolume, isEditable, planRequest, plannedVolume, statusLabel } from '../api/liveProcessingApi.ts';
+import { createLiveProcessingApi, estimatedVolume, hasPermission, headerRequest, inputVolume, isEditable, normalizeTimberLog, planRequest, plannedVolume, statusLabel } from '../api/liveProcessingApi.ts';
 import type { AvailableLogDto, LiveOrder, PlanFields, PlannedOutputDto, ProcessingInputDto, ProcessingOrderDto, SessionDto } from '../types/live-processing.types';
 
 const base = '/sawmill/processing-orders';
@@ -35,8 +35,11 @@ function fixture() {
       else if (path === `${base}/12/inputs`) rows = [input, { ...input, id: 56, voided: true }];
       else if (path === `${base}/12/planned-outputs`) rows = [plan, { ...plan, id: 72, voided: true }];
       else if (path === '/felling/logs') rows = [
-        { id: 10, logNo: 'LOG-010', status: 'RECEIVED' },
-        { id: 11, logNo: 'LOG-011', status: 'ACTIVE' },
+        { id: '10', logId: 'LOG-010', status: 'ACTIVE', stage: 'RECEIVED', volumeM3: 0.32 },
+        { id: '11', logId: 'LOG-011', status: 'ACTIVE', stage: 'IN_TRANSIT' },
+        { id: '13', logId: 'LOG-013', status: 'ACTIVE', stage: 'PROCESSED' },
+        { id: '14', logId: 'LOG-014', status: 'VOIDED', stage: 'VOIDED' },
+        { id: 15, logNo: 'LOG-015', status: 'RECEIVED', volumeM3: 0.251 },
       ];
       else if (path === '/inventory/stock-by-location/locations') rows = [
         { id: 2, code: 'MILL-01', name: 'Mill', type: 'MILL', active: true },
@@ -117,7 +120,10 @@ test('reference options filter real active mills/users and received logs', async
   const data = await service.references(current);
   assert.deepEqual(data.mills.map((item) => item.id), [2]);
   assert.deepEqual(data.operators.map((item) => item.id), [1, 2]);
-  assert.deepEqual(data.receivedLogs.map((item) => item.id), [10]);
+  assert.deepEqual(data.receivedLogs.map((item) => item.id), [10, 15]);
+  assert.equal(data.receivedLogs[0].logNo, 'LOG-010');
+  assert.equal(data.receivedLogs[0].status, 'RECEIVED');
+  assert.equal(data.receivedLogs[0].volumeM3, 0.32);
   forbidUsers();
   const fallback = await service.references(current);
   assert.deepEqual(fallback.operators.map((item) => item.id), [1]);
@@ -138,6 +144,9 @@ test('create and update use server identifiers and current header version', asyn
 test('log lookup/check before add, never transmit browser-supplied volume', async () => {
   const { service, calls } = fixture();
   assert.equal(await service.resolveLog('log-010'), 10);
+  assert.deepEqual(calls.at(-1), { method: 'LIST', path: '/felling/logs', body: { q: 'log-010' } });
+  assert.equal(await service.resolveLog('LOG-015'), 15);
+  await assert.rejects(service.resolveLog('LOG-01'), /not found/);
   assert.equal(await service.resolveLog('10'), 10);
   await service.addInput(order, 10);
   assert.deepEqual(calls.slice(-2), [
@@ -182,4 +191,17 @@ test('cancel sends current order version and mandatory trimmed reason; no releas
   assert.equal('release' in service, false);
   assert.equal('start' in service, false);
   assert.equal('complete' in service, false);
+});
+
+test('FR-17 page tags normalize string IDs, log numbers and lifecycle stages', () => {
+  const tag = { id: '2', logId: 'TEST-FR25-LOG-20261221112351426', status: 'ACTIVE', stage: 'RECEIVED', volumeM3: 0.251 };
+  const result = normalizeTimberLog(tag);
+  assert.equal(result.id, 2);
+  assert.equal(result.logNo, tag.logId);
+  assert.equal(result.status, 'RECEIVED');
+  assert.equal(result.volumeM3, 0.251);
+  assert.equal(normalizeTimberLog({ ...tag, status: 'VOIDED' }).status, 'VOIDED');
+  assert.equal(normalizeTimberLog({ id: 2, logNo: 'OLD-2', status: 'RECEIVED' }).logNo, 'OLD-2');
+  assert.throws(() => normalizeTimberLog({ ...tag, id: 'not-numeric' }), /valid numeric/);
+  assert.throws(() => normalizeTimberLog({ ...tag, logId: '' }), /missing its log number/);
 });

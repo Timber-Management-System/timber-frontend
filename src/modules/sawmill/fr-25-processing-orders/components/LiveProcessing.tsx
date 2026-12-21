@@ -86,6 +86,7 @@ export function LiveProcessing({ initialTarget }: { initialTarget?: Target }) {
       setLoading(false);
     }).catch((err: unknown) => {
       if (!active) return;
+      setMessage('');
       setError(errorText(err));
       setLoading(false);
     });
@@ -124,7 +125,7 @@ export function LiveProcessing({ initialTarget }: { initialTarget?: Target }) {
               onClick={() => { setMessage(''); setTarget({ kind: 'new' }); }}>New Order</Button>
           </>}
         />
-        {message && <div className={s.notice}><Callout tone="ok">{message}</Callout></div>}
+        {message && !error && <div className={s.notice}><Callout tone="ok">{message}</Callout></div>}
         {error && <div className={s.notice}><Callout tone="crit">{error}</Callout></div>}
         {loading ? <p role="status">Loading processing orders…</p> : !error && <>
           <div className={s.stats}>
@@ -337,6 +338,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
     }
     void load().catch((err: unknown) => {
       if (!active) return;
+      setMessage('');
       setError(errorText(err));
       setLoading(false);
       setLoadFailed(true);
@@ -404,6 +406,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
     lock.current = true;
     setBusy(true);
     setError('');
+    setMessage('');
     try {
       const [data, referenceData] = await Promise.all([service.details(knownId), service.references(session)]);
       setRefs(referenceData);
@@ -425,6 +428,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
 
   async function saveHeader(nextStep: number, close = false) {
     if (blocked || !editable) return;
+    setMessage('');
     if (planDirty) { setError('Save or clear the planned output form first.'); return; }
     let body;
     try { body = headerRequest(fields, nextStep, order?.header); }
@@ -439,6 +443,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
   async function addLog(id: number) {
     if (!order || !editable || blocked) return;
     if (order.inputs.some((input) => input.logId === id)) {
+      setMessage('');
       setError('This log is already selected in the draft.');
       return;
     }
@@ -453,6 +458,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
     lock.current = true;
     setBusy(true);
     setError('');
+    setMessage('');
     let id: number;
     try { id = await service.resolveLog(logQuery); }
     catch (err) { setError(errorText(err)); return; }
@@ -514,7 +520,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
       <div className={s.dialogContent}>
         {loading && <p role="status">Loading order…</p>}
         {error && <Callout tone="crit">{error}</Callout>}
-        {message && <Callout tone="ok">{message}</Callout>}
+        {message && !error && <Callout tone="ok">{message}</Callout>}
         {needsRefresh && <Callout tone="warn">Changes are paused until the order is reloaded. A request may already have been saved.</Callout>}
         {!loading && !loadFailed && <>
           {editable && refs.warnings.map((warning) => <Callout key={warning} tone="warn">{warning}</Callout>)}
@@ -537,7 +543,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
                 <Button type="submit" disabled={blocked || !logQuery.trim()}>Check &amp; Add</Button>
               </form>
               <TextField label="Filter received logs" value={logFilter} disabled={blocked} onChange={(event) => setLogFilter(event.target.value)} />
-              <DataTable caption="Received log candidates" minWidth={480} empty={<p className={s.emptyState}>No matching received logs. Completed yard receipts and matching stock are needed.</p>}>
+              <DataTable caption="Received log candidates" minWidth={480} empty={<p className={s.emptyState}>No matching received log tags. Only logs with received status and available stock can be added.</p>}>
                 <thead><tr><th>Log ID</th><th>Registered volume</th><th>Action</th></tr></thead>
                 <tbody>{logChoices.map((log) => <tr key={log.id}>
                   <td className={tableStyles.mono}>{log.logNo}</td>
@@ -564,7 +570,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
               <InputTable order={order} refs={refs} disabled />
             </FormSection>
             <FormSection title={editing ? 'Edit planned output' : 'Add planned output'} columns={1}>
-              <PlanForm key={planRevision} existing={editing} disabled={blocked || !order.inputs.length} onDirty={() => setPlanDirty(true)}
+              <PlanForm key={planRevision} existing={editing} disabled={blocked || !order.inputs.length} onDirty={() => { setPlanDirty(true); setMessage(''); }}
                 onSave={savePlan} onCancel={resetPlan} />
               {!order.inputs.length && <Callout tone="warn">Select at least one received log before adding a planned output.</Callout>}
             </FormSection>
