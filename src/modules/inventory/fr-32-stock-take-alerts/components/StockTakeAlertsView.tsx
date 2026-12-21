@@ -14,7 +14,13 @@ import { TextField } from '@/shared/components/ui/TextField';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
-import { INITIAL_SESSIONS } from '../api/stockTake.api';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
+import {
+  createStockTakeSession,
+  fetchStockTakeLocations,
+  fetchStockTakeSessions,
+  INITIAL_SESSIONS,
+} from '../api/stockTake.api';
 import { useStockTakeAlerts } from '../hooks/useStockTakeAlerts';
 import type {
   ReconciliationPayload,
@@ -64,7 +70,10 @@ export function StockTakeAlertsView() {
     updateThreshold,
   } = useStockTakeAlerts();
 
-  const [sessions, setSessions] = useState<StockTakeSessionOption[]>(INITIAL_SESSIONS);
+  const [sessions, setSessions] = useState<StockTakeSessionOption[]>(USE_MOCK_API ? INITIAL_SESSIONS : []);
+  // Backend: locations for a new session (value = location id).
+  const [locationOptions, setLocationOptions] = useState<{ value: string; label: string }[]>([]);
+  const sessionLabel = (s: StockTakeSessionOption | undefined) => s?.sessionNo ?? s?.id ?? '';
   const [modal, setModal] = useState<ActiveModal>(null);
   const [feedbackMsg, setFeedbackMsg] = useState('');
 
@@ -79,8 +88,34 @@ export function StockTakeAlertsView() {
 
   // New Session Modal fields
   const newSessionFormId = useId();
-  const [newSessionArea, setNewSessionArea] = useState('Yard A & Finished Shed');
-  const [newSessionDate, setNewSessionDate] = useState('27 Nov 2026');
+  const [newSessionArea, setNewSessionArea] = useState(USE_MOCK_API ? 'Yard A & Finished Shed' : '');
+  const [newSessionDate, setNewSessionDate] = useState(
+    USE_MOCK_API ? '27 Nov 2026' : new Date().toISOString().slice(0, 10),
+  );
+
+  useEffect(() => {
+    if (USE_MOCK_API) return;
+    let cancelled = false;
+    void fetchStockTakeSessions()
+      .then((list) => {
+        if (cancelled) return;
+        setSessions(list);
+        if (list.length > 0 && !list.some((s) => s.id === sessionFilter)) setSessionFilter(list[0].id);
+      })
+      .catch(() => undefined);
+    void fetchStockTakeLocations()
+      .then((list) => {
+        if (cancelled) return;
+        setLocationOptions(list);
+        setNewSessionArea((current) => current || list[0]?.value || '');
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // Load once; sessionFilter is only read to keep a valid selection.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [newSessionAssignee, setNewSessionAssignee] = useState('Dilini Fernando');
 
   // Threshold Modal state
@@ -114,14 +149,16 @@ export function StockTakeAlertsView() {
     const q = sessionSearchText.trim().toLowerCase();
     if (!q) return true;
     return (
-      s.id.toLowerCase().includes(q) ||
+      sessionLabel(s).toLowerCase().includes(q) ||
       s.date.toLowerCase().includes(q) ||
       s.area.toLowerCase().includes(q)
     );
   });
 
   const activeSessionObj =
-    sessions.find((s) => s.id === sessionFilter) ?? sessions[0];
+    sessions.find((s) => s.id === sessionFilter) ??
+    sessions[0] ??
+    ({ id: '', date: '', area: '', status: 'Active' } satisfies StockTakeSessionOption);
 
   const lowStockCount = allRecords.filter((r) => r.status === 'LOW_STOCK').length;
   const varianceCount = allRecords.filter(
@@ -250,7 +287,7 @@ export function StockTakeAlertsView() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `TimberTrack-StockTake-${activeSessionObj.id}.csv`);
+    link.setAttribute('download', `TimberTrack-StockTake-${sessionLabel(activeSessionObj)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -291,8 +328,20 @@ export function StockTakeAlertsView() {
     setFeedbackMsg(t('stockTake.msg.thresholdsSaved'));
   }
 
-  function handleCreateSession(e: FormEvent) {
+  async function handleCreateSession(e: FormEvent) {
     e.preventDefault();
+    if (!USE_MOCK_API) {
+      try {
+        const created = await createStockTakeSession(newSessionArea, newSessionDate);
+        setSessions((prev) => [created, ...prev]);
+        setSessionFilter(created.id);
+        setModal(null);
+        setFeedbackMsg(t('stockTake.msg.sessionCreated', { id: sessionLabel(created) }));
+      } catch {
+        setFeedbackMsg(t('common.saveError'));
+      }
+      return;
+    }
     const nextNumber = String(sessions.length + 10).padStart(3, '0');
     const newId = `ST-2026-${nextNumber}`;
     const created: StockTakeSessionOption = {
@@ -418,7 +467,7 @@ export function StockTakeAlertsView() {
               }}
             >
               <span className={styles.comboboxValueText}>
-                <strong className={styles.monoCode}>{activeSessionObj.id}</strong> (
+                <strong className={styles.monoCode}>{sessionLabel(activeSessionObj)}</strong> (
                 {activeSessionObj.date})
               </span>
               <Icon name="chevronDown" />
@@ -456,7 +505,7 @@ export function StockTakeAlertsView() {
                         }}
                       >
                         <span className={styles.comboboxOptionTitle}>
-                          {session.id} - {session.date}
+                          {sessionLabel(session)} - {session.date}
                         </span>
                         <span className={styles.comboboxOptionSub}>
                           {session.area} • {session.status}
@@ -725,15 +774,20 @@ export function StockTakeAlertsView() {
             label={t('stockTake.dialog.sessionArea')}
             value={newSessionArea}
             onChange={(e) => setNewSessionArea(e.target.value)}
-            options={[
-              { value: 'Yard A & Finished Shed', label: 'Yard A & Finished Shed' },
-              { value: 'Yard B Round Logs', label: 'Yard B Round Logs' },
-              { value: 'Sawmill WIP Zone', label: 'Sawmill WIP Zone' },
-              { value: 'All Locations', label: 'All Locations' },
-            ]}
+            options={
+              USE_MOCK_API
+                ? [
+                    { value: 'Yard A & Finished Shed', label: 'Yard A & Finished Shed' },
+                    { value: 'Yard B Round Logs', label: 'Yard B Round Logs' },
+                    { value: 'Sawmill WIP Zone', label: 'Sawmill WIP Zone' },
+                    { value: 'All Locations', label: 'All Locations' },
+                  ]
+                : locationOptions
+            }
           />
           <TextField
             label={t('stockTake.dialog.sessionDate')}
+            type={USE_MOCK_API ? 'text' : 'date'}
             value={newSessionDate}
             onChange={(e) => setNewSessionDate(e.target.value)}
             required

@@ -1,9 +1,10 @@
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type { InspectionRecord } from '../types';
-import { formatDate, formatQuantity, formatVolume, getInspectorLabel } from '../utils/inspection-helpers';
+import { formatDate, formatQuantity, formatVolume } from '../utils/inspection-helpers';
 import { GradeBadge, StatusBadge } from './InspectionBadges';
 import { Glyph } from './InspectionIcons';
 
@@ -22,18 +23,9 @@ interface InspectionTableProps {
 }
 
 const COLUMNS = [
-  'Inspection ID',
-  'Batch ID',
-  'Timber',
-  'Quantity',
-  'Volume',
-  'Grade',
-  'Inspector',
-  'Inspection Date',
-  'Status',
-  'Actions',
+  'inspectionId', 'batchId', 'timber', 'quantity', 'volume', 'grade', 'inspector', 'date', 'status', 'actions',
 ] as const;
-const NUMERIC_COLUMNS = new Set<string>(['Quantity', 'Volume']);
+const NUMERIC_COLUMNS = new Set<string>(['quantity', 'volume']);
 
 function EmptyRow({ children }: { children: React.ReactNode }) {
   return (
@@ -56,13 +48,14 @@ export function InspectionTable({
   onEdit,
   onInspect,
 }: InspectionTableProps) {
+  const t = useT();
   return (
-    <DataTable caption="Quality inspection records" minWidth={960}>
+    <DataTable caption={t('qualityGrading.table.caption')} minWidth={960}>
         <thead>
           <tr>
             {COLUMNS.map((column) => (
               <th key={column} scope="col" className={NUMERIC_COLUMNS.has(column) ? tableStyles.num : undefined}>
-                {column}
+                {t(`qualityGrading.col.${column}`)}
               </th>
             ))}
           </tr>
@@ -70,7 +63,7 @@ export function InspectionTable({
         <tbody>
           {loading && (
             <EmptyRow>
-              <span role="status">Loading inspection records…</span>
+              <span role="status">{t('qualityGrading.table.loading')}</span>
             </EmptyRow>
           )}
 
@@ -78,9 +71,9 @@ export function InspectionTable({
             <EmptyRow>
               <div role="alert" className={styles.emptyState}>
                 <Icon name="warning" size={22} />
-                <p className={styles.emptyTitle}>The inspection records could not be loaded.</p>
+                <p className={styles.emptyTitle}>{t('qualityGrading.table.loadError')}</p>
                 <Button variant="secondary" size="sm" onClick={onRetry}>
-                  Try again
+                  {t('qualityGrading.table.retry')}
                 </Button>
               </div>
             </EmptyRow>
@@ -92,14 +85,14 @@ export function InspectionTable({
                 <Icon name="search" size={22} />
                 <p className={styles.emptyTitle}>
                   {hasActiveFilters
-                    ? 'No inspections match your search or filters.'
-                    : 'There are no inspection records yet.'}
+                    ? t('qualityGrading.table.noMatch')
+                    : t('qualityGrading.table.empty')}
                 </p>
                 {hasActiveFilters && (
                   <>
-                    <p className={styles.emptyText}>Try a different search term, or clear the filters.</p>
+                    <p className={styles.emptyText}>{t('qualityGrading.table.noMatchHint')}</p>
                     <Button variant="secondary" size="sm" onClick={onResetFilters}>
-                      Reset filters
+                      {t('qualityGrading.table.resetFilters')}
                     </Button>
                   </>
                 )}
@@ -127,7 +120,7 @@ export function InspectionTable({
                   <GradeBadge grade={record.grade} />
                 </td>
                 <td className={record.information.inspector ? undefined : styles.mutedText}>
-                  {getInspectorLabel(record.information.inspector)}
+                  {record.information.inspector || t('qualityGrading.table.unassigned')}
                 </td>
                 <td className={styles.nowrap}>{formatDate(record.information.inspectionDate)}</td>
                 <td>
@@ -139,20 +132,22 @@ export function InspectionTable({
                       type="button"
                       className={styles.iconButton}
                       onClick={() => onView(record.id)}
-                      aria-label={`View inspection ${record.id}`}
+                      aria-label={t('qualityGrading.action.viewAria', { id: record.id })}
                     >
                       <Glyph name="eye" size={15} />
                     </button>
                     {record.status === 'PENDING' ? (
-                      <Button size="sm" onClick={() => onInspect(record.id)} aria-label={`Inspect ${record.id}`}>
-                        Inspect
+                      <Button size="sm" onClick={() => onInspect(record.id)} aria-label={t('qualityGrading.action.inspectAria', { id: record.id })}>
+                        {t('qualityGrading.action.inspect')}
                       </Button>
                     ) : (
                       <button
                         type="button"
                         className={styles.iconButton}
                         onClick={() => onEdit(record.id)}
-                        aria-label={`${record.status === 'DRAFT' ? 'Continue draft' : 'Edit inspection'} ${record.id}`}
+                        aria-label={record.status === 'DRAFT'
+                          ? t('qualityGrading.action.continueDraftAria', { id: record.id })
+                          : t('qualityGrading.action.editAria', { id: record.id })}
                       >
                         <Glyph name="pencil" size={15} />
                       </button>

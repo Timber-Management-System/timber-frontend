@@ -10,11 +10,30 @@ import { readMockUsers } from '@/shared/lib/mock/users.mock';
 
 import type { NewRoleInput, RoleSummary } from '../types/auth.types';
 
-/** TODO: confirm paths with the backend contract (docs/api/). */
+import { type BackendRole, type BackendRolePermission, toPermissionRows, toRoleSummary } from './role-mapper';
+
+/** Backend FR-01 / FR-02 roles (timber-backend useraccess/fr02_user_management RoleController). */
 const ENDPOINT = '/roles';
 
+/** Role code → backend id, from the last list. The screens use the code as the role's id. */
+const roleIds = new Map<string, number>();
+
+async function roleIdOf(code: RoleKey): Promise<number> {
+  if (!roleIds.has(code)) await listRoles();
+  const id = roleIds.get(code);
+  if (id === undefined) throw new Error(`Role ${code} not found`);
+  return id;
+}
+
 export async function listRoles(): Promise<RoleSummary[]> {
-  if (!USE_MOCK_API) return api.get<RoleSummary[]>(ENDPOINT);
+  if (!USE_MOCK_API) {
+    const roles = (await api.list<BackendRole>(ENDPOINT)).filter((r) => r.active !== false);
+    roles.forEach((r) => roleIds.set(r.code, r.id));
+    const permissions = await Promise.all(
+      roles.map((r) => api.get<BackendRolePermission[]>(`${ENDPOINT}/${r.id}/permissions`)),
+    );
+    return roles.map((r, i) => toRoleSummary(r, permissions[i]));
+  }
 
   await mockDelay(250);
   const users = readMockUsers();
@@ -25,7 +44,10 @@ export async function listRoles(): Promise<RoleSummary[]> {
 }
 
 export async function saveRolePermissions(id: RoleKey, permissions: PermissionSet): Promise<void> {
-  if (!USE_MOCK_API) return api.put<void>(`${ENDPOINT}/${id}/permissions`, permissions);
+  if (!USE_MOCK_API) {
+    await api.put<unknown>(`${ENDPOINT}/${await roleIdOf(id)}/permissions`, toPermissionRows(permissions));
+    return;
+  }
 
   await mockDelay();
   writeMockRoles(readMockRoles().map((r) => (r.id === id ? { ...r, permissions } : r)));
@@ -40,7 +62,16 @@ function slug(name: string): string {
 }
 
 export async function createRole(input: NewRoleInput): Promise<RoleKey> {
-  if (!USE_MOCK_API) return api.post<RoleKey>(ENDPOINT, input);
+  if (!USE_MOCK_API) {
+    const created = await api.post<BackendRole>(ENDPOINT, {
+      name: input.name.trim(),
+      description: input.description.trim(),
+      mfaRequired: input.mfaRequired,
+      copyFrom: input.copyFrom || undefined,
+    });
+    roleIds.set(created.code, created.id);
+    return created.code as RoleKey;
+  }
 
   await mockDelay();
   const roles = readMockRoles();

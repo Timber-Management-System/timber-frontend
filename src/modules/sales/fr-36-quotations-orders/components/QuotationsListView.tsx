@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { ApiError } from "@/shared/lib/api-client";
 import { Badge, type BadgeTone } from "@/shared/components/ui/Badge";
 import { Button } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
@@ -13,29 +14,38 @@ import { SelectField, type SelectOption } from "@/shared/components/ui/SelectFie
 import { TextField } from "@/shared/components/ui/TextField";
 
 import {
+  approveQuotation,
+  cancelSalesOrder,
+  confirmSalesOrder,
   convertQuotationToOrder,
+  createQuotationWithLines,
+  fetchQuotationLines,
   fetchQuotations,
+  fetchReferenceLookups,
+  fetchSalesOrderLines,
+  fetchSalesOrders,
+  sendQuotation,
+  submitQuotation,
+  updateQuotationHeader,
+  type CustomerApiOption,
+  type PriceListApiRow,
+  type SpeciesApiOption,
+  type StockItemApiRow,
 } from "../api/quotationsApi";
 import type {
   QuotationRecord,
   QuotationStatus,
+  SalesOrderLineDisplay,
+  SalesOrderProgressStatus,
+  SalesOrderRecord,
+  StockReservationStatus,
 } from "../types/quotation.types";
 import styles from "./QuotationsListView.module.css";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
-const CUSTOMERS_API = `${API_BASE}/api/customers`;
 
 const DUPLICATE_ITEM_MESSAGE =
   "This item has already been added to this quotation.";
 
 type ActiveTabMode = "QUOTATIONS" | "SALES_ORDERS";
-
-type StockReservationStatus = "Reserved" | "Partial" | "Released";
-type SalesOrderProgressStatus =
-  | "Processing"
-  | "Confirmed"
-  | "Ready"
-  | "Completed";
 
 interface CustomerProfileInfo {
   id: string;
@@ -48,183 +58,25 @@ interface CustomerProfileInfo {
   email?: string;
 }
 
-interface SalesOrderRecord {
-  id: string;
-  orderNo: string;
-  date: string;
-  createdTime: string;
-  isoDate: string;
-  customerId: string;
-  customerName: string;
-  fromQuoteNo: string;
-  fromQuoteId?: string;
-  totalLkr: number;
-  stockStatus: StockReservationStatus;
-  orderStatus: SalesOrderProgressStatus;
-  notes?: string;
-  items?: Array<{
-    product: string;
-    speciesGrade: string;
-    size: string;
-    qtyM3: number;
-    unitPriceLkr: number;
-    totalLkr: number;
-  }>;
-}
-
-interface PendingStatusChange {
-  order: SalesOrderRecord;
-  field: "stockStatus" | "orderStatus";
-  nextValue: StockReservationStatus | SalesOrderProgressStatus;
-}
-
-const CUSTOMER_DIRECTORY: Record<string, CustomerProfileInfo> = {
-  "CUS-001": {
-    id: "CUS-001",
-    customerCode: "CUS-001",
-    customerName: "Green Wood Traders",
-    idOrBrNumber: "BR-204918-W",
-    segment: "Wholesaler",
-    address: "No. 48, Main Street, Peliyagoda, Gampaha",
-    phoneNumbers: ["+94 11 291 4402", "+94 77 412 8890"],
-    email: "orders@greenwoodtraders.lk",
-  },
-  "CUS-002": {
-    id: "CUS-002",
-    customerCode: "CUS-002",
-    customerName: "Oakwood Timber Co.",
-    idOrBrNumber: "BR-982341-C",
-    segment: "Commercial Timber Dealer",
-    address: "No. 112, High Level Road, Maharagama, Colombo",
-    phoneNumbers: ["+94 11 284 9105", "+94 71 803 5521"],
-    email: "purchasing@oakwoodtimber.lk",
-  },
-  "CUS-003": {
-    id: "CUS-003",
-    customerCode: "CUS-003",
-    customerName: "Northstar Furniture",
-    idOrBrNumber: "BR-773810-M",
-    segment: "Furniture Manufacturer",
-    address: "No. 27, Industrial Estate, Moratuwa",
-    phoneNumbers: ["+94 11 264 7720", "+94 76 590 3314"],
-  },
-  "CUS-004": {
-    id: "CUS-004",
-    customerCode: "CUS-004",
-    customerName: "Evergreen Builders",
-    idOrBrNumber: "BR-441092-C",
-    segment: "Construction Contractor",
-    address: "No. 89, Kandy Road, Kadawatha",
-    phoneNumbers: ["+94 11 292 6188", "+94 77 934 1209"],
-    email: "procurement@evergreenbuilders.lk",
-  },
-  "CUS-005": {
-    id: "CUS-005",
-    customerCode: "CUS-005",
-    customerName: "Cedar Creek Supplies",
-    idOrBrNumber: "BR-558190-W",
-    segment: "Timber Supplier",
-    address: "No. 14, Station Road, Veyangoda",
-    phoneNumbers: ["+94 33 228 4019"],
-  },
-  "CUS-006": {
-    id: "CUS-006",
-    customerCode: "CUS-006",
-    customerName: "Pinecrest Construction",
-    idOrBrNumber: "BR-669014-C",
-    segment: "Civil & Structural Builders",
-    address: "No. 210, Galle Road, Ratmalana",
-    phoneNumbers: ["+94 11 271 8430", "+94 70 319 7642"],
-    email: "sites@pinecrestconstruction.lk",
-  },
-};
-
-const INITIAL_SALES_ORDERS: SalesOrderRecord[] = [
-  {
-    id: "so-184",
-    orderNo: "SO-2026-0184",
-    date: "12 Nov 2026",
-    createdTime: "10:15 AM",
-    isoDate: "2026-11-12",
-    customerId: "CUS-001",
-    customerName: "Green Wood Traders",
-    fromQuoteNo: "QUO-2026-0216",
-    totalLkr: 199000,
-    stockStatus: "Reserved",
-    orderStatus: "Processing",
-    notes: "Kiln-dried sawn timber packed for yard loading.",
-  },
-  {
-    id: "so-183",
-    orderNo: "SO-2026-0183",
-    date: "11 Nov 2026",
-    createdTime: "02:40 PM",
-    isoDate: "2026-11-11",
-    customerId: "CUS-004",
-    customerName: "Evergreen Builders",
-    fromQuoteNo: "QUO-2026-0215",
-    totalLkr: 185000,
-    stockStatus: "Reserved",
-    orderStatus: "Confirmed",
-  },
-  {
-    id: "so-182",
-    orderNo: "SO-2026-0182",
-    date: "10 Nov 2026",
-    createdTime: "09:25 AM",
-    isoDate: "2026-11-10",
-    customerId: "CUS-003",
-    customerName: "Northstar Furniture",
-    fromQuoteNo: "QUO-2026-0214",
-    totalLkr: 320000,
-    stockStatus: "Partial",
-    orderStatus: "Processing",
-    notes: "Remaining 2.50 m³ arriving from seasoning shed.",
-  },
-  {
-    id: "so-181",
-    orderNo: "SO-2026-0181",
-    date: "08 Nov 2026",
-    createdTime: "04:05 PM",
-    isoDate: "2026-11-08",
-    customerId: "CUS-005",
-    customerName: "Cedar Creek Supplies",
-    fromQuoteNo: "QUO-2026-0213",
-    totalLkr: 42500,
-    stockStatus: "Reserved",
-    orderStatus: "Ready",
-  },
-  {
-    id: "so-180",
-    orderNo: "SO-2026-0180",
-    date: "07 Nov 2026",
-    createdTime: "11:50 AM",
-    isoDate: "2026-11-07",
-    customerId: "CUS-002",
-    customerName: "Oakwood Timber Co.",
-    fromQuoteNo: "QUO-2026-0212",
-    totalLkr: 510000,
-    stockStatus: "Released",
-    orderStatus: "Completed",
-  },
-];
-
 const QUOTE_STATUS_OPTIONS: SelectOption[] = [
   { value: "ALL", label: "Status: All statuses" },
-  { value: "Sent", label: "Sent" },
-  { value: "Approved", label: "Approved" },
+  { value: "Draft", label: "Draft" },
   { value: "Pending", label: "Pending" },
+  { value: "Approved", label: "Approved" },
+  { value: "Sent", label: "Sent" },
   { value: "Expired", label: "Expired" },
   { value: "Converted", label: "Converted" },
-  { value: "Draft", label: "Draft" },
 ];
 
 const ORDER_STATUS_FILTER_OPTIONS: SelectOption[] = [
   { value: "ALL", label: "Order Status: All" },
-  { value: "Processing", label: "Processing" },
+  { value: "Draft", label: "Draft" },
   { value: "Confirmed", label: "Confirmed" },
+  { value: "In Production", label: "In Production" },
   { value: "Ready", label: "Ready" },
-  { value: "Completed", label: "Completed" },
+  { value: "Dispatched", label: "Dispatched" },
+  { value: "Delivered", label: "Delivered" },
+  { value: "Cancelled", label: "Cancelled" },
 ];
 
 const DATE_RANGE_OPTIONS: SelectOption[] = [
@@ -234,181 +86,38 @@ const DATE_RANGE_OPTIONS: SelectOption[] = [
   { value: "THIS_MONTH", label: "This month" },
 ];
 
-const STOCK_STATUS_CHOICES: StockReservationStatus[] = [
-  "Reserved",
-  "Partial",
-  "Released",
-];
-
-const ORDER_STATUS_CHOICES: SalesOrderProgressStatus[] = [
-  "Processing",
-  "Confirmed",
-  "Ready",
-  "Completed",
-];
-
-interface CustomerOptionItem {
-  id: string;
-  customerCode: string;
-  customerName: string;
-  idOrBrNumber?: string;
-  name?: string;
-  brNumber?: string;
-}
-
-const FALLBACK_CUSTOMERS: CustomerOptionItem[] = [
-  {
-    id: "CUS-001",
-    customerCode: "CUS-001",
-    customerName: "Green Wood Traders",
-    idOrBrNumber: "BR-204918-W",
-  },
-  {
-    id: "CUS-002",
-    customerCode: "CUS-002",
-    customerName: "Oakwood Timber Co.",
-    idOrBrNumber: "BR-982341-C",
-  },
-  {
-    id: "CUS-003",
-    customerCode: "CUS-003",
-    customerName: "Northstar Furniture",
-    idOrBrNumber: "BR-773810-M",
-  },
-  {
-    id: "CUS-004",
-    customerCode: "CUS-004",
-    customerName: "Evergreen Builders",
-    idOrBrNumber: "BR-441092-C",
-  },
-  {
-    id: "CUS-005",
-    customerCode: "CUS-005",
-    customerName: "Cedar Creek Supplies",
-    idOrBrNumber: "BR-558190-W",
-  },
-  {
-    id: "CUS-006",
-    customerCode: "CUS-006",
-    customerName: "Pinecrest Construction",
-    idOrBrNumber: "BR-669014-C",
-  },
-];
-
-interface TimberVariant {
-  id: string;
-  productType: string;
-  species: string;
-  grade: string;
-  size: string;
-  availableQty: number;
-  unitPrice: number;
-}
-
-const TIMBER_VARIANTS: TimberVariant[] = [
-  {
-    id: "VAR-1",
-    productType: "Sawn Timber",
-    species: "Teak",
-    grade: "Grade A",
-    size: "2 × 4 in",
-    availableQty: 12.5,
-    unitPrice: 45000,
-  },
-  {
-    id: "VAR-2",
-    productType: "Sawn Timber",
-    species: "Mahogany",
-    grade: "Grade B",
-    size: "2 × 2 in",
-    availableQty: 8.0,
-    unitPrice: 32000,
-  },
-  {
-    id: "VAR-3",
-    productType: "Sawn Timber",
-    species: "Jackwood",
-    grade: "Grade A",
-    size: "3 × 4 in",
-    availableQty: 10.0,
-    unitPrice: 38000,
-  },
-  {
-    id: "VAR-4",
-    productType: "Timber Beam",
-    species: "Kumbuk",
-    grade: "Grade A",
-    size: "4 × 4 in",
-    availableQty: 6.5,
-    unitPrice: 35000,
-  },
-  {
-    id: "VAR-5",
-    productType: "Timber Plank",
-    species: "Teak",
-    grade: "Grade A",
-    size: "1 × 8 in",
-    availableQty: 9.0,
-    unitPrice: 48000,
-  },
-  {
-    id: "VAR-6",
-    productType: "Timber Plank",
-    species: "Mahogany",
-    grade: "Grade A",
-    size: "1 × 6 in",
-    availableQty: 14.0,
-    unitPrice: 34000,
-  },
-];
-
-const PRODUCT_OPTIONS = Array.from(
-  new Set(TIMBER_VARIANTS.map((v) => v.productType))
-);
-const SPECIES_OPTIONS = Array.from(
-  new Set(TIMBER_VARIANTS.map((v) => v.species))
-);
-const GRADE_OPTIONS = Array.from(
-  new Set(TIMBER_VARIANTS.map((v) => v.grade))
-);
-const SIZE_OPTIONS = Array.from(
-  new Set(TIMBER_VARIANTS.map((v) => v.size))
-);
+const PRODUCT_OPTIONS = ["Sawn Timber", "Timber Plank", "Timber Beam"];
+const GRADE_OPTIONS = ["Grade A", "Grade B", "Grade C"];
+const SIZE_OPTIONS = ["2 × 4 in", "2 × 2 in", "3 × 4 in", "4 × 4 in", "1 × 8 in", "1 × 6 in"];
 
 interface QuoteItemRow {
   rowId: string;
   productType: string;
-  species: string;
+  speciesId: string;
   grade: string;
   size: string;
   availableQty: number | null;
   qty: string;
-  unitPrice: number | null;
+  unitPrice: string;
+  priceListId: number | null;
 }
 
-interface QuotedLineDisplay {
-  product: string;
-  speciesGrade: string;
-  size: string;
-  qtyM3: number;
-  unitPriceLkr: number;
-  totalLkr: number;
+function getTodayIso(): string {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
 }
 
-interface StoredQuotationExtra extends QuotationRecord {
-  createdTime?: string;
-  referenceNote?: string;
-  reserveStock?: boolean;
-  previousStatusBeforeConvert?: QuotationStatus;
-  items?: Array<{
-    productType?: string;
-    species?: string;
-    grade?: string;
-    size?: string;
-    qty?: number;
-    unitPrice?: number;
-    lineTotal?: number;
-  }>;
+function addDaysIso(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  d.setDate(d.getDate() + days);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
 }
 
 function getFallbackQuoteTime(quoteNo: string): string {
@@ -420,54 +129,32 @@ function getFallbackQuoteTime(quoteNo: string): string {
   return `${String(hour12).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${suffix}`;
 }
 
-function getCurrentFormattedTime(): string {
-  const now = new Date();
-  return now.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-}
-
 function createEmptyItemRow(seq: number): QuoteItemRow {
   return {
     rowId: `quote-row-${seq}`,
-    productType: "",
-    species: "",
-    grade: "",
-    size: "",
+    productType: "Sawn Timber",
+    speciesId: "",
+    grade: "Grade A",
+    size: "2 × 4 in",
     availableQty: null,
     qty: "",
-    unitPrice: null,
+    unitPrice: "",
+    priceListId: null,
   };
 }
 
 function buildItemSignature(row: {
   productType: string;
-  species: string;
+  speciesId: string;
   grade: string;
   size: string;
 }): string {
   return [
     row.productType.trim().toLowerCase(),
-    row.species.trim().toLowerCase(),
+    row.speciesId.trim().toLowerCase(),
     row.grade.trim().toLowerCase(),
     row.size.trim().toLowerCase(),
   ].join("|");
-}
-
-function hasAnyItemSpec(row: {
-  productType: string;
-  species: string;
-  grade: string;
-  size: string;
-}): boolean {
-  return Boolean(
-    row.productType.trim() ||
-      row.species.trim() ||
-      row.grade.trim() ||
-      row.size.trim()
-  );
 }
 
 function findDuplicateItem(
@@ -475,63 +162,19 @@ function findDuplicateItem(
   targetRowId: string,
   candidate: {
     productType: string;
-    species: string;
+    speciesId: string;
     grade: string;
     size: string;
   }
 ): boolean {
-  if (!hasAnyItemSpec(candidate)) return false;
+  if (!candidate.speciesId) return false;
   const candidateSig = buildItemSignature(candidate);
   return rows.some(
     (r) =>
       r.rowId !== targetRowId &&
-      hasAnyItemSpec(r) &&
+      Boolean(r.speciesId) &&
       buildItemSignature(r) === candidateSig
   );
-}
-
-function resolveVariantDetails(nextFields: {
-  productType: string;
-  species: string;
-  grade: string;
-  size: string;
-}): { availableQty: number | null; unitPrice: number | null } {
-  const { productType, species, grade, size } = nextFields;
-  if (!productType && !species && !grade && !size) {
-    return { availableQty: null, unitPrice: null };
-  }
-
-  const exactMatch = TIMBER_VARIANTS.find(
-    (v) =>
-      (!productType ||
-        v.productType.toLowerCase() === productType.toLowerCase()) &&
-      (!species || v.species.toLowerCase() === species.toLowerCase()) &&
-      (!grade || v.grade.toLowerCase() === grade.toLowerCase()) &&
-      (!size || v.size.toLowerCase() === size.toLowerCase())
-  );
-
-  if (exactMatch) {
-    return {
-      availableQty: exactMatch.availableQty,
-      unitPrice: exactMatch.unitPrice,
-    };
-  }
-
-  const partialMatch = TIMBER_VARIANTS.find(
-    (v) =>
-      (productType &&
-        v.productType.toLowerCase() === productType.toLowerCase()) ||
-      (species && v.species.toLowerCase() === species.toLowerCase())
-  );
-
-  if (partialMatch) {
-    return {
-      availableQty: partialMatch.availableQty,
-      unitPrice: partialMatch.unitPrice,
-    };
-  }
-
-  return { availableQty: 10.0, unitPrice: 35000 };
 }
 
 interface SearchableSelectProps<T> {
@@ -737,28 +380,6 @@ function formatAmountLkr(value: number): string {
   });
 }
 
-function formatDisplayDate(isoStr: string): string {
-  if (!isoStr) return "-";
-  const d = new Date(`${isoStr}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return isoStr;
-  return d.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function parseDisplayDateToIso(displayDate: string): string {
-  if (!displayDate) return "2026-11-16";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(displayDate)) return displayDate;
-  const parsed = new Date(displayDate);
-  if (Number.isNaN(parsed.getTime())) return "2026-11-16";
-  const yyyy = parsed.getFullYear();
-  const mm = String(parsed.getMonth() + 1).padStart(2, "0");
-  const dd = String(parsed.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
-
 function getQuoteStatusBadgeTone(status: QuotationStatus): BadgeTone {
   switch (status) {
     case "Approved":
@@ -789,12 +410,16 @@ function getStockBadgeTone(status: StockReservationStatus): BadgeTone {
 
 function getOrderBadgeTone(status: SalesOrderProgressStatus): BadgeTone {
   switch (status) {
-    case "Completed":
+    case "Delivered":
     case "Ready":
       return "ok";
     case "Confirmed":
+    case "In Production":
+    case "Dispatched":
       return "warn";
-    case "Processing":
+    case "Cancelled":
+      return "crit";
+    case "Draft":
     default:
       return "neutral";
   }
@@ -804,15 +429,16 @@ function getCustomerResponseLabel(status: QuotationStatus): string {
   switch (status) {
     case "Approved":
     case "Converted":
-      return "Approved by Customer";
+      return "Approved / Confirmed";
     case "Expired":
       return "Validity Expired";
     case "Draft":
       return "Draft (Not Sent)";
     case "Sent":
+      return "Sent to Customer";
     case "Pending":
     default:
-      return "Awaiting Approval";
+      return "Pending Internal Approval";
   }
 }
 
@@ -826,95 +452,14 @@ function getCustomerInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function buildDetailLineItems(
-  quote: QuotationRecord,
-  storedExtra?: StoredQuotationExtra
-): QuotedLineDisplay[] {
-  if (storedExtra?.items && storedExtra.items.length > 0) {
-    return storedExtra.items.map((item) => {
-      const qtyM3 = Number(item.qty || 0);
-      const unitPriceLkr = Number(item.unitPrice || 0);
-      const totalLkr =
-        item.lineTotal !== undefined
-          ? Number(item.lineTotal)
-          : qtyM3 * unitPriceLkr;
-      const specParts = [item.species, item.grade].filter(
-        (v) => v && v !== "-"
-      );
-      return {
-        product: item.productType || "Sawn Timber",
-        speciesGrade:
-          specParts.length > 0 ? specParts.join(" / ") : "Teak / Grade A",
-        size: item.size && item.size !== "-" ? item.size : "2 × 4 in",
-        qtyM3,
-        unitPriceLkr,
-        totalLkr,
-      };
-    });
+function extractApiErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof ApiError) {
+    return err.serverMessage || err.message || fallback;
   }
-
-  return [
-    {
-      product: "Sawn Timber",
-      speciesGrade: "Teak / Grade A",
-      size: "2 × 4 in",
-      qtyM3: 3.0,
-      unitPriceLkr: 45000,
-      totalLkr: 135000,
-    },
-    {
-      product: "Sawn Timber",
-      speciesGrade: "Mahogany / Grade B",
-      size: "2 × 2 in",
-      qtyM3: 2.0,
-      unitPriceLkr: 32000,
-      totalLkr: 64000,
-    },
-  ];
-}
-
-function buildEditableRowsFromQuote(
-  quote: QuotationRecord,
-  storedExtra?: StoredQuotationExtra
-): QuoteItemRow[] {
-  if (storedExtra?.items && storedExtra.items.length > 0) {
-    return storedExtra.items.map((item, idx) => {
-      const productType = item.productType || "Sawn Timber";
-      const species = item.species && item.species !== "-" ? item.species : "Teak";
-      const grade = item.grade && item.grade !== "-" ? item.grade : "Grade A";
-      const size = item.size && item.size !== "-" ? item.size : "2 × 4 in";
-      const resolved = resolveVariantDetails({
-        productType,
-        species,
-        grade,
-        size,
-      });
-      return {
-        rowId: `edit-row-${quote.id}-${idx + 1}`,
-        productType,
-        species,
-        grade,
-        size,
-        availableQty: resolved.availableQty,
-        qty: item.qty !== undefined ? String(item.qty) : "1",
-        unitPrice:
-          item.unitPrice !== undefined ? Number(item.unitPrice) : resolved.unitPrice,
-      };
-    });
+  if (err instanceof Error && err.message) {
+    return err.message;
   }
-
-  return [
-    {
-      rowId: `edit-row-${quote.id}-1`,
-      productType: "Sawn Timber",
-      species: "Teak",
-      grade: "Grade A",
-      size: "2 × 4 in",
-      availableQty: 12.5,
-      qty: "3",
-      unitPrice: 45000,
-    },
-  ];
+  return fallback;
 }
 
 export function QuotationsListView({
@@ -926,128 +471,206 @@ export function QuotationsListView({
 
   const [activeTab, setActiveTab] = useState<ActiveTabMode>("QUOTATIONS");
   const [quotations, setQuotations] = useState<QuotationRecord[]>([]);
-  const [salesOrders, setSalesOrders] =
-    useState<SalesOrderRecord[]>(INITIAL_SALES_ORDERS);
-  const [highlightedOrderId, setHighlightedOrderId] = useState<string | null>(
-    null
-  );
+  const [salesOrders, setSalesOrders] = useState<SalesOrderRecord[]>([]);
+  const [customers, setCustomers] = useState<CustomerApiOption[]>([]);
+  const [speciesList, setSpeciesList] = useState<SpeciesApiOption[]>([]);
+  const [stockItems, setStockItems] = useState<StockItemApiRow[]>([]);
+  const [priceLists, setPriceLists] = useState<PriceListApiRow[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [dateRange, setDateRange] = useState("ALL");
   const [bannerMsg, setBannerMsg] = useState("");
+  const [pageErrorMsg, setPageErrorMsg] = useState("");
 
-  // Convert / Undo confirmation dialog state
-  const [convertTarget, setConvertTarget] = useState<QuotationRecord | null>(
-    null
-  );
-  const [undoTarget, setUndoTarget] = useState<QuotationRecord | null>(null);
+  // Workflow / Confirm dialog state
+  const [convertTarget, setConvertTarget] = useState<QuotationRecord | null>(null);
+  const [confirmOrderTarget, setConfirmOrderTarget] = useState<SalesOrderRecord | null>(null);
+  const [cancelOrderTarget, setCancelOrderTarget] = useState<SalesOrderRecord | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
 
-  // Sales Order status change confirmation state
-  const [pendingStatusChange, setPendingStatusChange] =
-    useState<PendingStatusChange | null>(null);
+  // Details modals state
+  const [viewQuoteTarget, setViewQuoteTarget] = useState<QuotationRecord | null>(null);
+  const [viewQuoteLines, setViewQuoteLines] = useState<SalesOrderLineDisplay[]>([]);
+  const [loadingQuoteLines, setLoadingQuoteLines] = useState(false);
 
-  // Sales Order Details modal state
-  const [viewOrderTarget, setViewOrderTarget] =
-    useState<SalesOrderRecord | null>(null);
-
-  // Quotation Details modal state
-  const [viewQuoteTarget, setViewQuoteTarget] =
-    useState<QuotationRecord | null>(null);
-  const [storedExtrasById, setStoredExtrasById] = useState<
-    Record<string, StoredQuotationExtra>
-  >({});
+  const [viewOrderTarget, setViewOrderTarget] = useState<SalesOrderRecord | null>(null);
+  const [viewOrderLines, setViewOrderLines] = useState<SalesOrderLineDisplay[]>([]);
+  const [loadingOrderLines, setLoadingOrderLines] = useState(false);
 
   // Create / Edit Quotation modal state
   const [editorMode, setEditorMode] = useState<"CREATE" | "EDIT" | null>(null);
-  const [editingQuoteId, setEditingQuoteId] = useState<string | null>(null);
-  const [customers, setCustomers] =
-    useState<CustomerOptionItem[]>(FALLBACK_CUSTOMERS);
+  const [editingQuote, setEditingQuote] = useState<QuotationRecord | null>(null);
   const [selectedCustomerId, setSelectedCustomerId] = useState("");
-  const [quotationDate, setQuotationDate] = useState("2026-12-01");
-  const [validUntil, setValidUntil] = useState("2026-12-15");
-  const [referenceNote, setReferenceNote] = useState("");
+  const [quotationDate, setQuotationDate] = useState(getTodayIso());
+  const [validUntil, setValidUntil] = useState(addDaysIso(getTodayIso(), 14));
+  const [discountPct, setDiscountPct] = useState("0");
   const [items, setItems] = useState<QuoteItemRow[]>([createEmptyItemRow(1)]);
   const [nextRowSeq, setNextRowSeq] = useState(2);
-  const [reserveStock, setReserveStock] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    void fetchQuotations().then((items) => {
-      if (!active) return;
-      setQuotations(items);
+  const customerNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of customers) {
+      map.set(String(c.id), c.name || c.customerCode);
+    }
+    return map;
+  }, [customers]);
+
+  const speciesNameMap = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const s of speciesList) {
+      map.set(s.id, s.commonName || s.name || s.code);
+    }
+    return map;
+  }, [speciesList]);
+
+  const loadAllData = useCallback(async () => {
+    setLoading(true);
+    setPageErrorMsg("");
+    try {
+      const lookups = await fetchReferenceLookups();
+      setCustomers(lookups.customers);
+      setSpeciesList(lookups.species);
+      setStockItems(lookups.stockItems);
+      setPriceLists(lookups.priceLists);
+
+      const custMap = new Map<string, string>();
+      for (const c of lookups.customers) {
+        custMap.set(String(c.id), c.name || c.customerCode);
+      }
+
+      const loadedQuotes = await fetchQuotations(custMap);
+      setQuotations(loadedQuotes);
+
+      const quoteNoMap = new Map<string, string>();
+      for (const q of loadedQuotes) {
+        quoteNoMap.set(q.id, q.quoteNo);
+      }
+
+      const loadedOrders = await fetchSalesOrders(custMap, quoteNoMap);
+      setSalesOrders(loadedOrders);
+    } catch (err) {
+      setPageErrorMsg(extractApiErrorMessage(err, "Failed to load quotations and sales orders."));
+    } finally {
       setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
+    }
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch(CUSTOMERS_API, { cache: "no-store" });
-        if (!res.ok) return;
-        const data: unknown = await res.json();
-        if (active && Array.isArray(data) && data.length > 0) {
-          setCustomers(data as CustomerOptionItem[]);
-        }
-      } catch {
-        // Keep fallback directory when API is offline
-      }
+useEffect(() => {
+    void (async () => {
+      await loadAllData();
     })();
-    return () => {
-      active = false;
-    };
-  }, []);
+  }, [loadAllData]);
 
   const resolveCustomerProfile = useCallback(
     (customerId?: string, customerName?: string): CustomerProfileInfo => {
       const cleanId = (customerId || "").trim();
-      const cleanName = (customerName || "").trim().toLowerCase();
+      const match = customers.find((c) => String(c.id) === cleanId);
 
-      if (cleanId && CUSTOMER_DIRECTORY[cleanId.toUpperCase()]) {
-        return CUSTOMER_DIRECTORY[cleanId.toUpperCase()];
+      if (match) {
+        return {
+          id: String(match.id),
+          customerCode: match.customerCode,
+          customerName: match.name || match.customerCode,
+          idOrBrNumber: match.contactName || match.customerCode,
+          segment: match.type || "Registered Client",
+          address: match.address || "Address not recorded",
+          phoneNumbers: match.phone ? [match.phone] : [],
+          email: match.email || undefined,
+        };
       }
-
-      if (cleanName) {
-        const byName = Object.values(CUSTOMER_DIRECTORY).find(
-          (c) => c.customerName.toLowerCase() === cleanName
-        );
-        if (byName) return byName;
-      }
-
-      const dynamicMatch = customers.find(
-        (c) =>
-          (cleanId &&
-            String(c.id ?? c.customerCode ?? "").toLowerCase() ===
-              cleanId.toLowerCase()) ||
-          (cleanName &&
-            (c.customerName || c.name || "").toLowerCase() === cleanName)
-      );
 
       return {
-        id: cleanId || "CUS-GEN",
-        customerCode: dynamicMatch?.customerCode || cleanId || "CUS-GEN",
-        customerName:
-          dynamicMatch?.customerName ||
-          dynamicMatch?.name ||
-          customerName ||
-          "Customer",
-        idOrBrNumber:
-          dynamicMatch?.idOrBrNumber || dynamicMatch?.brNumber || "BR-884120-C",
+        id: cleanId || "CUS",
+        customerCode: cleanId ? `CUS-${cleanId}` : "CUS",
+        customerName: customerName || "Customer",
+        idOrBrNumber: "-",
         segment: "Registered Timber Client",
-        address: "No. 64, Colombo Road, Kurunegala",
-        phoneNumbers: ["+94 37 222 8910", "+94 77 654 3210"],
-        email: "accounts@customer-timber.lk",
+        address: "Address not recorded",
+        phoneNumbers: [],
       };
     },
     [customers]
   );
+
+  const resolveStockAndPrice = useCallback(
+    (speciesIdStr: string, grade: string, size: string) => {
+      if (!speciesIdStr) {
+        return { availableQty: null, unitPrice: "", priceListId: null };
+      }
+      const spId = Number(speciesIdStr);
+
+      // Sum available (onHandM3 - reservedM3) across matching stock items
+      const matchingStocks = stockItems.filter(
+        (s) =>
+          s.speciesId === spId &&
+          (!grade || !s.grade || s.grade.toLowerCase() === grade.toLowerCase()) &&
+          (!size || !s.size || s.size.toLowerCase() === size.toLowerCase())
+      );
+
+      const fallbackStocks =
+        matchingStocks.length > 0
+          ? matchingStocks
+          : stockItems.filter((s) => s.speciesId === spId);
+
+      const availableQty =
+        fallbackStocks.length > 0
+          ? fallbackStocks.reduce((sum, s) => {
+              const onHand = Number(s.onHandM3 ?? 0);
+              const reserved = Number(s.reservedM3 ?? 0);
+              return sum + Math.max(0, onHand - reserved);
+            }, 0)
+          : null;
+
+      // Match approved price list
+      const matchingPrice =
+        priceLists.find(
+          (p) =>
+            p.speciesId === spId &&
+            (!grade || !p.grade || p.grade.toLowerCase() === grade.toLowerCase()) &&
+            (!size || !p.size || p.size.toLowerCase() === size.toLowerCase())
+        ) ?? priceLists.find((p) => p.speciesId === spId);
+
+      return {
+        availableQty,
+        unitPrice:
+          matchingPrice?.pricePerM3 != null ? String(Number(matchingPrice.pricePerM3)) : "45000",
+        priceListId: matchingPrice?.id ?? null,
+      };
+    },
+    [stockItems, priceLists]
+  );
+
+  const handleOpenQuotationDetails = async (quote: QuotationRecord) => {
+    setViewQuoteTarget(quote);
+    setViewQuoteLines([]);
+    setLoadingQuoteLines(true);
+    try {
+      const lines = await fetchQuotationLines(quote.id, speciesNameMap);
+      setViewQuoteLines(lines);
+    } catch {
+      setViewQuoteLines([]);
+    } finally {
+      setLoadingQuoteLines(false);
+    }
+  };
+
+  const handleOpenSalesOrderDetails = async (order: SalesOrderRecord) => {
+    setViewOrderTarget(order);
+    setViewOrderLines([]);
+    setLoadingOrderLines(true);
+    try {
+      const lines = await fetchSalesOrderLines(order.id, speciesNameMap);
+      setViewOrderLines(lines);
+    } catch {
+      setViewOrderLines([]);
+    } finally {
+      setLoadingOrderLines(false);
+    }
+  };
 
   const handleSwitchTab = (nextTab: ActiveTabMode) => {
     setActiveTab(nextTab);
@@ -1069,17 +692,24 @@ export function QuotationsListView({
 
   const orderMetrics = useMemo(() => {
     return {
-      openOrders: salesOrders.filter((o) => o.orderStatus !== "Completed")
-        .length,
-      processing: salesOrders.filter((o) => o.orderStatus === "Processing")
-        .length,
-      readyForDispatch: salesOrders.filter((o) => o.orderStatus === "Ready")
-        .length,
+      openOrders: salesOrders.filter(
+        (o) => o.orderStatus !== "Delivered" && o.orderStatus !== "Cancelled"
+      ).length,
+      processing: salesOrders.filter(
+        (o) => o.orderStatus === "Draft" || o.orderStatus === "In Production"
+      ).length,
+      readyForDispatch: salesOrders.filter(
+        (o) => o.orderStatus === "Confirmed" || o.orderStatus === "Ready"
+      ).length,
     };
   }, [salesOrders]);
 
   const filteredQuotations = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    const today = getTodayIso();
+    const sevenDaysAgo = addDaysIso(today, -7);
+    const thirtyDaysAgo = addDaysIso(today, -30);
+    const monthPrefix = today.slice(0, 7);
 
     return quotations.filter((q) => {
       const matchesSearch =
@@ -1092,11 +722,11 @@ export function QuotationsListView({
 
       let matchesDate = true;
       if (dateRange === "THIS_MONTH") {
-        matchesDate = q.isoDate.startsWith("2026-11");
+        matchesDate = q.isoDate.startsWith(monthPrefix);
       } else if (dateRange === "LAST_7") {
-        matchesDate = q.isoDate >= "2026-11-10";
+        matchesDate = q.isoDate >= sevenDaysAgo;
       } else if (dateRange === "LAST_30") {
-        matchesDate = q.isoDate >= "2026-10-18";
+        matchesDate = q.isoDate >= thirtyDaysAgo;
       }
 
       return matchesSearch && matchesStatus && matchesDate;
@@ -1105,6 +735,10 @@ export function QuotationsListView({
 
   const filteredSalesOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    const today = getTodayIso();
+    const sevenDaysAgo = addDaysIso(today, -7);
+    const thirtyDaysAgo = addDaysIso(today, -30);
+    const monthPrefix = today.slice(0, 7);
 
     return salesOrders.filter((o) => {
       const matchesSearch =
@@ -1118,31 +752,20 @@ export function QuotationsListView({
 
       let matchesDate = true;
       if (dateRange === "THIS_MONTH") {
-        matchesDate = o.isoDate.startsWith("2026-11");
+        matchesDate = o.isoDate.startsWith(monthPrefix);
       } else if (dateRange === "LAST_7") {
-        matchesDate = o.isoDate >= "2026-11-10";
+        matchesDate = o.isoDate >= sevenDaysAgo;
       } else if (dateRange === "LAST_30") {
-        matchesDate = o.isoDate >= "2026-10-18";
+        matchesDate = o.isoDate >= thirtyDaysAgo;
       }
 
       return matchesSearch && matchesStatus && matchesDate;
     });
   }, [salesOrders, searchQuery, statusFilter, dateRange]);
 
-  const viewQuoteExtra = viewQuoteTarget
-    ? storedExtrasById[viewQuoteTarget.id]
-    : undefined;
-
-  const viewQuoteCreatedTime = useMemo(() => {
-    if (!viewQuoteTarget) return "10:00 AM";
-    return (
-      viewQuoteExtra?.createdTime || getFallbackQuoteTime(viewQuoteTarget.quoteNo)
-    );
-  }, [viewQuoteTarget, viewQuoteExtra]);
-
   const viewQuoteCustomerProfile = useMemo<CustomerProfileInfo>(() => {
     if (!viewQuoteTarget) {
-      return resolveCustomerProfile("CUS-001", "Customer");
+      return resolveCustomerProfile("", "Customer");
     }
     return resolveCustomerProfile(
       viewQuoteTarget.customerId,
@@ -1150,29 +773,24 @@ export function QuotationsListView({
     );
   }, [viewQuoteTarget, resolveCustomerProfile]);
 
-  const viewQuoteLineItems = useMemo(() => {
-    if (!viewQuoteTarget) return [];
-    return buildDetailLineItems(viewQuoteTarget, viewQuoteExtra);
-  }, [viewQuoteTarget, viewQuoteExtra]);
-
-  const viewQuoteReservedQty = useMemo(() => {
-    return viewQuoteLineItems.reduce((sum, item) => sum + item.qtyM3, 0);
-  }, [viewQuoteLineItems]);
+  const viewQuoteTotalQty = useMemo(() => {
+    return viewQuoteLines.reduce((sum, item) => sum + item.qtyM3, 0);
+  }, [viewQuoteLines]);
 
   const linkedOrderForViewedQuote = useMemo(() => {
     if (!viewQuoteTarget) return null;
     return (
       salesOrders.find(
         (o) =>
-          o.fromQuoteNo === viewQuoteTarget.quoteNo ||
-          o.fromQuoteId === viewQuoteTarget.id
+          o.quotationId === viewQuoteTarget.id ||
+          o.fromQuoteNo === viewQuoteTarget.quoteNo
       ) ?? null
     );
   }, [viewQuoteTarget, salesOrders]);
 
   const viewedOrderCustomerProfile = useMemo<CustomerProfileInfo>(() => {
     if (!viewOrderTarget) {
-      return resolveCustomerProfile("CUS-001", "Customer");
+      return resolveCustomerProfile("", "Customer");
     }
     return resolveCustomerProfile(
       viewOrderTarget.customerId,
@@ -1180,78 +798,26 @@ export function QuotationsListView({
     );
   }, [viewOrderTarget, resolveCustomerProfile]);
 
-  const viewedOrderLineItems = useMemo<QuotedLineDisplay[]>(() => {
-    if (!viewOrderTarget) return [];
-    if (viewOrderTarget.items && viewOrderTarget.items.length > 0) {
-      return viewOrderTarget.items;
-    }
-    const matchingQuote = quotations.find(
-      (q) => q.quoteNo === viewOrderTarget.fromQuoteNo
-    );
-    if (matchingQuote) {
-      return buildDetailLineItems(
-        matchingQuote,
-        storedExtrasById[matchingQuote.id]
-      );
-    }
-    return [
-      {
-        product: "Sawn Timber",
-        speciesGrade: "Teak / Grade A",
-        size: "2 × 4 in",
-        qtyM3: 3.0,
-        unitPriceLkr: 45000,
-        totalLkr: 135000,
-      },
-      {
-        product: "Sawn Timber",
-        speciesGrade: "Mahogany / Grade B",
-        size: "2 × 2 in",
-        qtyM3: 2.0,
-        unitPriceLkr: 32000,
-        totalLkr: 64000,
-      },
-    ];
-  }, [viewOrderTarget, quotations, storedExtrasById]);
-
   const handleDownloadQuotationDocument = (quote: QuotationRecord) => {
-    const extra = storedExtrasById[quote.id];
-    const createdAtTime =
-      extra?.createdTime || getFallbackQuoteTime(quote.quoteNo);
     const customerInfo = resolveCustomerProfile(
       quote.customerId,
       quote.customerName
     );
-    const lines = buildDetailLineItems(quote, extra);
-
     const docRows = [
       ["Document Type", "Quotation Document"],
       ["Quotation No.", quote.quoteNo],
       ["Status", quote.status],
       ["Created Date", quote.date],
-      ["Created Time", createdAtTime],
       ["Valid Until", quote.validUntil],
       ["Customer Name", customerInfo.customerName],
-      ["Customer ID", customerInfo.customerCode],
-      ["ID / BR Number", customerInfo.idOrBrNumber],
-      ["Address", customerInfo.address],
-      ["Phone Numbers", customerInfo.phoneNumbers.join(" / ")],
-      ["Email", customerInfo.email || "Not provided"],
+      ["Customer Code", customerInfo.customerCode],
       ["Total Amount (LKR)", formatAmountLkr(quote.totalLkr)],
       [],
-      [
-        "Product",
-        "Species / Grade",
-        "Size",
-        "Qty (m³)",
-        "Unit Price (LKR)",
-        "Total (LKR)",
-      ],
-      ...lines.map((l) => [
-        l.product,
+      ["Species / Grade", "Size", "Qty (m³)", "Unit Price (LKR)", "Total (LKR)"],
+      ...viewQuoteLines.map((l) => [
         l.speciesGrade,
         l.size,
-        l.qtyM3.toFixed(2),
+        l.qtyM3.toFixed(3),
         formatAmountLkr(l.unitPriceLkr),
         formatAmountLkr(l.totalLkr),
       ]),
@@ -1283,15 +849,10 @@ export function QuotationsListView({
       ["Order No.", order.orderNo],
       ["From Quote", order.fromQuoteNo],
       ["Order Date", order.date],
-      ["Created Time", order.createdTime],
       ["Stock Status", order.stockStatus],
       ["Order Status", order.orderStatus],
       ["Customer Name", customerInfo.customerName],
-      ["Customer ID", customerInfo.customerCode],
-      ["ID / BR Number", customerInfo.idOrBrNumber],
-      ["Address", customerInfo.address],
-      ["Phone Numbers", customerInfo.phoneNumbers.join(" / ")],
-      ["Email", customerInfo.email || "Not provided"],
+      ["Customer Code", customerInfo.customerCode],
       ["Total Amount (LKR)", formatAmountLkr(order.totalLkr)],
     ];
 
@@ -1311,8 +872,28 @@ export function QuotationsListView({
     setBannerMsg(`Downloaded sales order document for ${order.orderNo}.`);
   };
 
-  const handleSendQuotationToCustomer = (quote: QuotationRecord) => {
-    setBannerMsg(`Quotation ${quote.quoteNo} sent to ${quote.customerName}.`);
+  const handleQuotationTransition = async (
+    quote: QuotationRecord,
+    action: "SUBMIT" | "APPROVE" | "SEND"
+  ) => {
+    setPageErrorMsg("");
+    try {
+      let updated: QuotationRecord;
+      if (action === "SUBMIT") {
+        updated = await submitQuotation(quote.id, customerNameMap);
+        setBannerMsg(`Quotation ${updated.quoteNo} submitted for approval (PENDING).`);
+      } else if (action === "APPROVE") {
+        updated = await approveQuotation(quote.id, customerNameMap);
+        setBannerMsg(`Quotation ${updated.quoteNo} approved (APPROVED).`);
+      } else {
+        updated = await sendQuotation(quote.id, customerNameMap);
+        setBannerMsg(`Quotation ${updated.quoteNo} marked as sent to customer (SENT).`);
+      }
+      setQuotations((prev) => prev.map((q) => (q.id === updated.id ? updated : q)));
+      setViewQuoteTarget((prev) => (prev && prev.id === updated.id ? updated : prev));
+    } catch (err) {
+      setPageErrorMsg(extractApiErrorMessage(err, `Failed to ${action.toLowerCase()} quotation.`));
+    }
   };
 
   const subtotal = useMemo(() => {
@@ -1323,77 +904,60 @@ export function QuotationsListView({
     }, 0);
   }, [items]);
 
-  const discountOrTaxAmount = 0;
+  const discountAmount = useMemo(() => {
+    const pct = Math.max(0, Math.min(100, Number(discountPct || 0)));
+    return (subtotal * pct) / 100;
+  }, [subtotal, discountPct]);
+
   const grandTotal = useMemo(() => {
-    return Math.max(subtotal + discountOrTaxAmount, 0);
-  }, [subtotal, discountOrTaxAmount]);
+    return Math.max(subtotal - discountAmount, 0);
+  }, [subtotal, discountAmount]);
 
   const handleOpenCreateModal = () => {
+    const today = getTodayIso();
     setErrorMsg("");
     setSubmitting(false);
     setEditorMode("CREATE");
-    setEditingQuoteId(null);
-    setSelectedCustomerId("");
-    setQuotationDate("2026-12-01");
-    setValidUntil("2026-12-15");
-    setReferenceNote("");
+    setEditingQuote(null);
+    setSelectedCustomerId(customers[0] ? String(customers[0].id) : "");
+    setQuotationDate(today);
+    setValidUntil(addDaysIso(today, 14));
+    setDiscountPct("0");
     setItems([createEmptyItemRow(1)]);
     setNextRowSeq(2);
-    setReserveStock(true);
   };
 
   const handleOpenEditModal = (quote: QuotationRecord) => {
-    const extra = storedExtrasById[quote.id];
-    const matchedCustomer = customers.find(
-      (c) =>
-        String(c.id ?? c.customerCode ?? "") === String(quote.customerId) ||
-        (c.customerName || c.name || "").toLowerCase() ===
-          quote.customerName.toLowerCase()
-    );
-
     setErrorMsg("");
     setSubmitting(false);
     setEditorMode("EDIT");
-    setEditingQuoteId(quote.id);
-    setSelectedCustomerId(
-      matchedCustomer
-        ? String(matchedCustomer.id ?? matchedCustomer.customerCode ?? "")
-        : quote.customerId || "CUS-001"
-    );
-    setQuotationDate(parseDisplayDateToIso(quote.isoDate || quote.date));
-    setValidUntil(parseDisplayDateToIso(quote.validUntil));
-    setReferenceNote(extra?.referenceNote ?? "");
-    const editableRows = buildEditableRowsFromQuote(quote, extra);
-    setItems(editableRows);
-    setNextRowSeq(editableRows.length + 1);
-    setReserveStock(extra?.reserveStock ?? true);
+    setEditingQuote(quote);
+    setSelectedCustomerId(quote.customerId);
+    setQuotationDate(quote.isoDate || getTodayIso());
+    setValidUntil(quote.validUntilIso || addDaysIso(getTodayIso(), 14));
+    setDiscountPct(String(quote.discountPct ?? 0));
   };
 
   const updateItemField = (
     rowId: string,
-    fieldName: "productType" | "species" | "grade" | "size",
+    fieldName: "productType" | "speciesId" | "grade" | "size",
     fieldValue: string
   ) => {
     setItems((prev) => {
       const nextRows = prev.map((row) => {
         if (row.rowId !== rowId) return row;
         const updatedFields = { ...row, [fieldName]: fieldValue };
-        const resolved = resolveVariantDetails(updatedFields);
-
-        let nextQty = row.qty;
-        if (
-          resolved.availableQty !== null &&
-          row.qty !== "" &&
-          Number(row.qty) > resolved.availableQty
-        ) {
-          nextQty = String(resolved.availableQty);
-        }
+        const resolved = resolveStockAndPrice(
+          updatedFields.speciesId,
+          updatedFields.grade,
+          updatedFields.size
+        );
 
         return {
           ...updatedFields,
           availableQty: resolved.availableQty,
-          unitPrice: resolved.unitPrice,
-          qty: nextQty,
+          unitPrice: resolved.unitPrice || row.unitPrice,
+          priceListId: resolved.priceListId,
         };
       });
 
@@ -1412,28 +976,22 @@ export function QuotationsListView({
     setItems((prev) =>
       prev.map((row) => {
         if (row.rowId !== rowId) return row;
-        if (rawVal === "") {
-          return { ...row, qty: "" };
-        }
+        if (rawVal === "") return { ...row, qty: "" };
         const parsed = parseFloat(rawVal);
-        if (Number.isNaN(parsed) || parsed < 0) {
-          return { ...row, qty: "0" };
-        }
-        const maxCap =
-          row.availableQty !== null && row.availableQty !== undefined
-            ? Number(row.availableQty)
-            : parsed;
-        const safeQty = Math.min(parsed, maxCap);
-        return { ...row, qty: String(safeQty) };
+        if (Number.isNaN(parsed) || parsed < 0) return { ...row, qty: "0" };
+        return { ...row, qty: rawVal };
       })
     );
   };
 
+  const handleUnitPriceChange = (rowId: string, rawVal: string) => {
+    setItems((prev) =>
+      prev.map((row) => (row.rowId === rowId ? { ...row, unitPrice: rawVal } : row))
+    );
+  };
+
   const handleAddItem = () => {
-    setItems((prev) => {
-      const newRow = createEmptyItemRow(nextRowSeq);
-      return [...prev, newRow];
-    });
+    setItems((prev) => [...prev, createEmptyItemRow(nextRowSeq)]);
     setNextRowSeq((n) => n + 1);
   };
 
@@ -1443,21 +1001,12 @@ export function QuotationsListView({
         prev.length > 1
           ? prev.filter((r) => r.rowId !== rowId)
           : [createEmptyItemRow(nextRowSeq)];
-      if (prev.length <= 1) {
-        setNextRowSeq((n) => n + 1);
-      }
-
-      const stillHasDuplicate = remaining.some((r) =>
-        findDuplicateItem(remaining, r.rowId, r)
-      );
-      if (!stillHasDuplicate && errorMsg === DUPLICATE_ITEM_MESSAGE) {
-        setErrorMsg("");
-      }
+      if (prev.length <= 1) setNextRowSeq((n) => n + 1);
       return remaining;
     });
   };
 
-  const persistQuotation = (statusValue: "Draft" | "Sent") => {
+  const persistQuotation = async (submitForApproval: boolean) => {
     setErrorMsg("");
 
     if (!selectedCustomerId) {
@@ -1473,136 +1022,136 @@ export function QuotationsListView({
       return;
     }
 
-    const hasDuplicateSpec = items.some((r) =>
-      findDuplicateItem(items, r.rowId, r)
-    );
-    if (hasDuplicateSpec) {
-      setErrorMsg(DUPLICATE_ITEM_MESSAGE);
-      return;
-    }
-
-    const validItems = items.filter(
-      (r) =>
-        (r.productType || r.species || r.grade || r.size) &&
-        Number(r.qty || 0) > 0
-    );
-
-    if (validItems.length === 0) {
-      setErrorMsg(
-        "Please select a timber item/details and enter a quantity (m³) greater than 0."
-      );
-      return;
-    }
-
     setSubmitting(true);
+    try {
+      if (editorMode === "EDIT" && editingQuote) {
+        const updated = await updateQuotationHeader(
+          editingQuote.id,
+          {
+            customerId: Number(selectedCustomerId),
+            quoteDate: quotationDate,
+            validUntil,
+            discountPct: Number(discountPct || 0),
+            version: editingQuote.version,
+          },
+          customerNameMap
+        );
+        setQuotations((prev) => prev.map((q) => (q.id === updated.id ? updated : q)));
+        setBannerMsg(`Quotation ${updated.quoteNo} updated successfully.`);
+        setEditorMode(null);
+        setEditingQuote(null);
+        return;
+      }
 
-    const matchedCustomer = customers.find(
-      (c) => String(c.id ?? c.customerCode ?? "") === String(selectedCustomerId)
-    );
-    const customerName =
-      matchedCustomer?.customerName ||
-      matchedCustomer?.name ||
-      selectedCustomerId;
-
-    const mappedItems = validItems.map((r) => ({
-      productType: r.productType || "Timber Item",
-      species: r.species || "-",
-      grade: r.grade || "-",
-      size: r.size || "-",
-      qty: Number(r.qty || 0),
-      unitPrice: Number(r.unitPrice || 0),
-      lineTotal: Number(r.qty || 0) * Number(r.unitPrice || 0),
-    }));
-
-    const nowTime = getCurrentFormattedTime();
-
-    if (editorMode === "EDIT" && editingQuoteId) {
-      const existingQuote = quotations.find((q) => q.id === editingQuoteId);
-      const existingExtra = storedExtrasById[editingQuoteId];
-      const updatedQuote: QuotationRecord = {
-        id: editingQuoteId,
-        quoteNo: existingQuote?.quoteNo || "QUO-2026-0216",
-        customerId: selectedCustomerId,
-        customerName,
-        date: formatDisplayDate(quotationDate),
-        isoDate: quotationDate,
-        validUntil: formatDisplayDate(validUntil),
-        totalLkr: grandTotal > 0 ? grandTotal : existingQuote?.totalLkr || 0,
-        status:
-          existingQuote?.status === "Converted" ? "Converted" : statusValue,
-      };
-
-      const extraPayload: StoredQuotationExtra = {
-        ...existingExtra,
-        ...updatedQuote,
-        createdTime:
-          existingExtra?.createdTime ||
-          getFallbackQuoteTime(updatedQuote.quoteNo),
-        referenceNote: referenceNote.trim(),
-        reserveStock,
-        items: mappedItems,
-      };
-
-      setStoredExtrasById((prev) => ({
-        ...prev,
-        [updatedQuote.id]: extraPayload,
-      }));
-      setQuotations((prev) =>
-        prev.map((q) => (q.id === editingQuoteId ? updatedQuote : q))
+      const hasDuplicateSpec = items.some((r) =>
+        findDuplicateItem(items, r.rowId, r)
       );
-      setViewQuoteTarget((prev) =>
-        prev && prev.id === editingQuoteId ? updatedQuote : prev
+      if (hasDuplicateSpec) {
+        setErrorMsg(DUPLICATE_ITEM_MESSAGE);
+        setSubmitting(false);
+        return;
+      }
+
+      const validItems = items.filter(
+        (r) =>
+          Boolean(r.speciesId) &&
+          Number(r.qty || 0) > 0 &&
+          Number(r.unitPrice || 0) >= 0
       );
-      setBannerMsg(`Quotation ${updatedQuote.quoteNo} updated successfully.`);
-      setSubmitting(false);
+
+      if (validItems.length === 0) {
+        setErrorMsg(
+          "Please select a Timber Species and enter a quantity (m³) greater than 0."
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      const created = await createQuotationWithLines(
+        {
+          customerId: Number(selectedCustomerId),
+          quoteDate: quotationDate,
+          validUntil,
+          discountPct: Number(discountPct || 0),
+          submitForApproval,
+          lines: validItems.map((r) => ({
+            priceListId: r.priceListId,
+            speciesId: Number(r.speciesId),
+            grade: r.grade || "Grade A",
+            size: r.size || "2 × 4 in",
+            quantityM3: Number(r.qty),
+            unitPrice: Number(r.unitPrice || 0),
+          })),
+        },
+        customerNameMap
+      );
+
+      setQuotations((prev) => [created, ...prev]);
+      setBannerMsg(
+        `Quotation ${created.quoteNo} (${created.status}) created for ${created.customerName}.`
+      );
       setEditorMode(null);
-      setEditingQuoteId(null);
+    } catch (err) {
+      setErrorMsg(extractApiErrorMessage(err, "Failed to save quotation."));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirmConvert = async () => {
+    if (!convertTarget) return;
+    setPageErrorMsg("");
+    try {
+      await convertQuotationToOrder(convertTarget.id);
+      setBannerMsg(
+        `Quotation ${convertTarget.quoteNo} converted to a Sales Order.`
+      );
+      setConvertTarget(null);
+      setViewQuoteTarget(null);
+      await loadAllData();
+    } catch (err) {
+      setConvertTarget(null);
+      setPageErrorMsg(extractApiErrorMessage(err, "Failed to convert quotation."));
+    }
+  };
+
+  const handleConfirmSalesOrder = async () => {
+    if (!confirmOrderTarget) return;
+    setPageErrorMsg("");
+    try {
+      await confirmSalesOrder(confirmOrderTarget.id);
+      setBannerMsg(
+        `Sales Order ${confirmOrderTarget.orderNo} confirmed and stock reserved (BR-05 & BR-08 passed).`
+      );
+      setConfirmOrderTarget(null);
+      setViewOrderTarget(null);
+      await loadAllData();
+    } catch (err) {
+      setConfirmOrderTarget(null);
+      setPageErrorMsg(extractApiErrorMessage(err, "Failed to confirm sales order."));
+    }
+  };
+
+  const handleCancelSalesOrder = async () => {
+    if (!cancelOrderTarget) return;
+    if (!cancelReason.trim()) {
+      setPageErrorMsg("A cancellation reason is required.");
       return;
     }
-
-    const seqDigits = String(217 + quotations.length).padStart(4, "0");
-    const newQuote: QuotationRecord = {
-      id: `q-${Date.now()}`,
-      quoteNo: `QUO-2026-${seqDigits}`,
-      customerId: selectedCustomerId,
-      customerName,
-      date: formatDisplayDate(quotationDate),
-      isoDate: quotationDate,
-      validUntil: formatDisplayDate(validUntil),
-      totalLkr: grandTotal,
-      status: statusValue,
-    };
-
-    const extraPayload: StoredQuotationExtra = {
-      ...newQuote,
-      createdTime: nowTime,
-      referenceNote: referenceNote.trim(),
-      reserveStock,
-      items: mappedItems,
-    };
-
+    setPageErrorMsg("");
     try {
-      const existingRaw = window.localStorage.getItem("timber_quotations");
-      const existingList: unknown = existingRaw ? JSON.parse(existingRaw) : [];
-      const updatedList = [
-        extraPayload,
-        ...(Array.isArray(existingList) ? existingList : []),
-      ];
-      window.localStorage.setItem(
-        "timber_quotations",
-        JSON.stringify(updatedList)
+      await cancelSalesOrder(cancelOrderTarget.id, cancelReason.trim());
+      setBannerMsg(
+        `Sales Order ${cancelOrderTarget.orderNo} cancelled and stock reservations released.`
       );
-    } catch {
-      // Ignore storage quota errors
+      setCancelOrderTarget(null);
+      setCancelReason("");
+      setViewOrderTarget(null);
+      await loadAllData();
+    } catch (err) {
+      setCancelOrderTarget(null);
+      setPageErrorMsg(extractApiErrorMessage(err, "Failed to cancel sales order."));
     }
-
-    setStoredExtrasById((prev) => ({ ...prev, [newQuote.id]: extraPayload }));
-    setQuotations((prev) => [newQuote, ...prev]);
-    setBannerMsg(
-      `Quotation ${newQuote.quoteNo} (${statusValue}) saved for ${customerName} at ${nowTime}.`
-    );
-    setSubmitting(false);
-    setEditorMode(null);
   };
 
   const handleExportCsv = () => {
@@ -1611,7 +1160,6 @@ export function QuotationsListView({
         [
           "Order No.",
           "Date",
-          "Created Time",
           "Customer",
           "From Quote",
           "Total (LKR)",
@@ -1621,7 +1169,6 @@ export function QuotationsListView({
         ...filteredSalesOrders.map((o) => [
           o.orderNo,
           o.date,
-          o.createdTime,
           o.customerName,
           o.fromQuoteNo,
           formatAmountLkr(o.totalLkr),
@@ -1650,7 +1197,6 @@ export function QuotationsListView({
       [
         "Quote No.",
         "Date",
-        "Created Time",
         "Customer",
         "Valid Until",
         "Total (LKR)",
@@ -1659,7 +1205,6 @@ export function QuotationsListView({
       ...filteredQuotations.map((q) => [
         q.quoteNo,
         q.date,
-        storedExtrasById[q.id]?.createdTime || getFallbackQuoteTime(q.quoteNo),
         q.customerName,
         q.validUntil,
         formatAmountLkr(q.totalLkr),
@@ -1682,127 +1227,6 @@ export function QuotationsListView({
     URL.revokeObjectURL(url);
   };
 
-  const handleConfirmConvert = async () => {
-    if (!convertTarget) return;
-    await convertQuotationToOrder(convertTarget.id);
-
-    const nextSeq = 185 + salesOrders.length;
-    const generatedOrderNo = `SO-2026-${String(nextSeq).padStart(4, "0")}`;
-    const newOrderId = `so-${Date.now()}`;
-    const quoteLines = buildDetailLineItems(
-      convertTarget,
-      storedExtrasById[convertTarget.id]
-    );
-    const createdAtTime = getCurrentFormattedTime();
-
-    const createdOrder: SalesOrderRecord = {
-      id: newOrderId,
-      orderNo: generatedOrderNo,
-      date: formatDisplayDate("2026-12-01"),
-      createdTime: createdAtTime,
-      isoDate: "2026-12-01",
-      customerId: convertTarget.customerId || "CUS-001",
-      customerName: convertTarget.customerName,
-      fromQuoteNo: convertTarget.quoteNo,
-      fromQuoteId: convertTarget.id,
-      totalLkr: convertTarget.totalLkr,
-      stockStatus: "Reserved",
-      orderStatus: "Confirmed",
-      notes: `Converted from quotation ${convertTarget.quoteNo} at ${createdAtTime}.`,
-      items: quoteLines,
-    };
-
-    setStoredExtrasById((prev) => {
-      const currentExtra = prev[convertTarget.id] ?? {};
-      return {
-        ...prev,
-        [convertTarget.id]: {
-          ...currentExtra,
-          ...convertTarget,
-          createdTime:
-            currentExtra.createdTime ||
-            getFallbackQuoteTime(convertTarget.quoteNo),
-          previousStatusBeforeConvert:
-            currentExtra.previousStatusBeforeConvert ??
-            (convertTarget.status === "Converted"
-              ? "Approved"
-              : convertTarget.status),
-          status: "Converted",
-        },
-      };
-    });
-
-    setQuotations((prev) =>
-      prev.map((item) =>
-        item.id === convertTarget.id ? { ...item, status: "Converted" } : item
-      )
-    );
-    setViewQuoteTarget((prev) =>
-      prev && prev.id === convertTarget.id
-        ? { ...prev, status: "Converted" }
-        : prev
-    );
-    setSalesOrders((prev) => [createdOrder, ...prev]);
-    setHighlightedOrderId(newOrderId);
-    setBannerMsg(
-      `Quotation ${convertTarget.quoteNo} converted to Sales Order ${generatedOrderNo} at ${createdAtTime}.`
-    );
-    setConvertTarget(null);
-  };
-
-  const handleConfirmUndoConvert = () => {
-    if (!undoTarget) return;
-
-    const extra = storedExtrasById[undoTarget.id];
-    const restoredStatus: QuotationStatus =
-      extra?.previousStatusBeforeConvert &&
-      extra.previousStatusBeforeConvert !== "Converted"
-        ? extra.previousStatusBeforeConvert
-        : "Approved";
-
-    setSalesOrders((prev) =>
-      prev.filter(
-        (o) =>
-          o.fromQuoteId !== undoTarget.id && o.fromQuoteNo !== undoTarget.quoteNo
-      )
-    );
-    setQuotations((prev) =>
-      prev.map((q) =>
-        q.id === undoTarget.id ? { ...q, status: restoredStatus } : q
-      )
-    );
-    setViewQuoteTarget((prev) =>
-      prev && prev.id === undoTarget.id
-        ? { ...prev, status: restoredStatus }
-        : prev
-    );
-    setBannerMsg(
-      `Conversion undone for ${undoTarget.quoteNo}. Status restored to ${restoredStatus}.`
-    );
-    setUndoTarget(null);
-  };
-
-  const handleConfirmStatusChange = () => {
-    if (!pendingStatusChange) return;
-    const { order, field, nextValue } = pendingStatusChange;
-
-    setSalesOrders((prev) =>
-      prev.map((item) =>
-        item.id === order.id ? { ...item, [field]: nextValue } : item
-      )
-    );
-    setViewOrderTarget((prev) =>
-      prev && prev.id === order.id ? { ...prev, [field]: nextValue } : prev
-    );
-
-    const readableField =
-      field === "stockStatus" ? "Stock Status" : "Order Status";
-    setBannerMsg(
-      `${order.orderNo} ${readableField} updated to "${nextValue}".`
-    );
-    setPendingStatusChange(null);
-  };
-
   return (
     <div className={styles.page}>
       <div className={styles.headerRow}>
@@ -1812,8 +1236,8 @@ export function QuotationsListView({
           </h1>
           <p className={styles.subtitle}>
             {activeTab === "QUOTATIONS"
-              ? "Create, review, and track customer timber price quotations."
-              : "Manage confirmed customer orders, stock reservations, and dispatch readiness."}
+              ? "Create, review, approve, and convert customer timber price quotations."
+              : "Confirm customer orders, enforce credit limits & stock reservations, and track dispatch readiness."}
           </p>
         </div>
 
@@ -1881,8 +1305,14 @@ export function QuotationsListView({
       </div>
 
       {bannerMsg && (
-        <Callout tone="ok" title="Updated">
+        <Callout tone="ok" title="Success">
           {bannerMsg}
+        </Callout>
+      )}
+
+      {pageErrorMsg && (
+        <Callout tone="crit" title="Action Blocked">
+          {pageErrorMsg}
         </Callout>
       )}
 
@@ -1896,11 +1326,11 @@ export function QuotationsListView({
             </div>
 
             <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Pending Approval</span>
+              <span className={styles.kpiLabel}>Pending / Sent</span>
               <span className={`${styles.kpiValue} ${styles.kpiValueWarn}`}>
                 {quoteMetrics.pending}
               </span>
-              <span className={styles.kpiSub}>Awaiting customer response</span>
+              <span className={styles.kpiSub}>Awaiting approval or customer</span>
             </div>
 
             <div className={styles.kpiCard}>
@@ -1908,7 +1338,7 @@ export function QuotationsListView({
               <span className={`${styles.kpiValue} ${styles.kpiValueOk}`}>
                 {quoteMetrics.approved}
               </span>
-              <span className={styles.kpiSub}>Ready to convert to order</span>
+              <span className={styles.kpiSub}>Ready to send or convert</span>
             </div>
 
             <div className={styles.kpiCard}>
@@ -1949,7 +1379,7 @@ export function QuotationsListView({
 
           <DataTable
             caption="Quotations"
-            minWidth={920}
+            minWidth={960}
             empty={
               <EmptyState
                 icon="file"
@@ -1974,71 +1404,88 @@ export function QuotationsListView({
             </thead>
             <tbody>
               {filteredQuotations.map((row) => {
-                  const canEdit =
-                    row.status === "Sent" ||
-                    row.status === "Pending" ||
-                    row.status === "Draft";
-                  const canConvert = row.status === "Approved";
-                  const rowTime =
-                    storedExtrasById[row.id]?.createdTime ||
-                    getFallbackQuoteTime(row.quoteNo);
+                const canEdit =
+                  row.backendStatus === "DRAFT" || row.backendStatus === "PENDING";
+                const canConvert =
+                  row.backendStatus === "APPROVED" || row.backendStatus === "SENT";
+                const rowTime = getFallbackQuoteTime(row.quoteNo);
 
-                  return (
-                    <tr key={row.id}>
-                      <td className={tableStyles.mono}>{row.quoteNo}</td>
-                      <td>
-                        <span className={styles.dateTimeCell}>
-                          <span>{row.date}</span>
-                          <span className={styles.timeSubText}>{rowTime}</span>
-                        </span>
-                      </td>
-                      <td className={tableStyles.strong}>{row.customerName}</td>
-                      <td>{row.validUntil}</td>
-                      <td className={tableStyles.num}>
-                        {formatAmountLkr(row.totalLkr)}
-                      </td>
-                      <td>
-                        <Badge tone={getQuoteStatusBadgeTone(row.status)}>
-                          {row.status}
-                        </Badge>
-                      </td>
-                      <td className={tableStyles.actions}>
-                        <div className={styles.actionGroup}>
-                          <button
-                            type="button"
-                            className={styles.rowLink}
-                            onClick={() => setViewQuoteTarget(row)}
-                          >
-                            View
-                          </button>
+                return (
+                  <tr key={row.id}>
+                    <td className={tableStyles.mono}>{row.quoteNo}</td>
+                    <td>
+                      <span className={styles.dateTimeCell}>
+                        <span>{row.date}</span>
+                        <span className={styles.timeSubText}>{rowTime}</span>
+                      </span>
+                    </td>
+                    <td className={tableStyles.strong}>{row.customerName}</td>
+                    <td>{row.validUntil}</td>
+                    <td className={tableStyles.num}>
+                      {formatAmountLkr(row.totalLkr)}
+                    </td>
+                    <td>
+                      <Badge tone={getQuoteStatusBadgeTone(row.status)}>
+                        {row.status}
+                      </Badge>
+                    </td>
+                    <td className={tableStyles.actions}>
+                      <div className={styles.actionGroup}>
+                        <button
+                          type="button"
+                          className={styles.rowLink}
+                          onClick={() => void handleOpenQuotationDetails(row)}
+                        >
+                          View
+                        </button>
 
-                          {canEdit && (
-                            <>
-                              <span className={styles.actionSep}>/</span>
-                              <button
-                                type="button"
-                                className={styles.rowLink}
-                                onClick={() => handleOpenEditModal(row)}
-                              >
-                                Edit
-                              </button>
-                            </>
-                          )}
-
-                          {canConvert && (
+                        {canEdit && (
+                          <>
+                            <span className={styles.actionSep}>/</span>
                             <button
                               type="button"
-                              className={styles.convertPillBtn}
-                              onClick={() => setConvertTarget(row)}
+                              className={styles.rowLink}
+                              onClick={() => handleOpenEditModal(row)}
                             >
-                              Convert to Order
+                              Edit
                             </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                          </>
+                        )}
+
+                        {row.backendStatus === "DRAFT" && (
+                          <button
+                            type="button"
+                            className={styles.convertPillBtn}
+                            onClick={() => void handleQuotationTransition(row, "SUBMIT")}
+                          >
+                            Submit
+                          </button>
+                        )}
+
+                        {row.backendStatus === "PENDING" && (
+                          <button
+                            type="button"
+                            className={styles.convertPillBtn}
+                            onClick={() => void handleQuotationTransition(row, "APPROVE")}
+                          >
+                            Approve
+                          </button>
+                        )}
+
+                        {canConvert && (
+                          <button
+                            type="button"
+                            className={styles.convertPillBtn}
+                            onClick={() => setConvertTarget(row)}
+                          >
+                            Convert to Order
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </DataTable>
         </>
@@ -2054,19 +1501,19 @@ export function QuotationsListView({
             </div>
 
             <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Processing</span>
+              <span className={styles.kpiLabel}>Draft / Processing</span>
               <span className={`${styles.kpiValue} ${styles.kpiValueWarn}`}>
                 {orderMetrics.processing}
               </span>
-              <span className={styles.kpiSub}>Preparing timber stock</span>
+              <span className={styles.kpiSub}>Awaiting confirmation or production</span>
             </div>
 
             <div className={styles.kpiCard}>
-              <span className={styles.kpiLabel}>Ready for Dispatch</span>
+              <span className={styles.kpiLabel}>Confirmed / Ready</span>
               <span className={`${styles.kpiValue} ${styles.kpiValueOk}`}>
                 {orderMetrics.readyForDispatch}
               </span>
-              <span className={styles.kpiSub}>Cleared credit &amp; stock</span>
+              <span className={styles.kpiSub}>Cleared credit &amp; stock reserved</span>
             </div>
           </div>
 
@@ -2099,11 +1546,15 @@ export function QuotationsListView({
 
           <DataTable
             caption="Sales orders"
-            minWidth={1240}
+            minWidth={1120}
             empty={
               <EmptyState
                 icon="cart"
-                title="No sales orders match your search or filter criteria."
+                title={
+                  loading
+                    ? "Loading sales orders..."
+                    : "No sales orders match your search or filter criteria."
+                }
               />
             }
           >
@@ -2121,113 +1572,75 @@ export function QuotationsListView({
             </thead>
             <tbody>
               {filteredSalesOrders.map((order) => (
-                  <tr
-                    key={order.id}
-                    className={
-                      highlightedOrderId === order.id
-                        ? styles.highlightedOrderRow
-                        : ""
-                    }
-                  >
-                    <td className={tableStyles.mono}>
-                      <span>{order.orderNo}</span>
-                      {highlightedOrderId === order.id && (
-                        <span className={styles.quoteRefSub}>New</span>
-                      )}
-                    </td>
-                    <td>
-                      <span className={styles.dateTimeCell}>
-                        <span>{order.date}</span>
-                        <span className={styles.timeSubText}>
-                          {order.createdTime}
-                        </span>
+                <tr key={order.id}>
+                  <td className={tableStyles.mono}>{order.orderNo}</td>
+                  <td>
+                    <span className={styles.dateTimeCell}>
+                      <span>{order.date}</span>
+                      <span className={styles.timeSubText}>
+                        {order.createdTime}
                       </span>
-                    </td>
-                    <td className={tableStyles.strong}>{order.customerName}</td>
-                    <td className={tableStyles.mono}>{order.fromQuoteNo}</td>
-                    <td className={tableStyles.num}>
-                      {formatAmountLkr(order.totalLkr)}
-                    </td>
-                    <td>
-                      <div className={styles.statusControlCell}>
-                        <Badge tone={getStockBadgeTone(order.stockStatus)}>
-                          {order.stockStatus}
-                        </Badge>
-                        <select
-                          aria-label={`Change stock status for ${order.orderNo}`}
-                          className={styles.inlineStatusSelect}
-                          value={order.stockStatus}
-                          onChange={(e) => {
-                            const nextStock = e.target
-                              .value as StockReservationStatus;
-                            if (nextStock !== order.stockStatus) {
-                              setPendingStatusChange({
-                                order,
-                                field: "stockStatus",
-                                nextValue: nextStock,
-                              });
-                            }
-                          }}
-                        >
-                          {STOCK_STATUS_CHOICES.map((st) => (
-                            <option key={st} value={st}>
-                              {st}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </td>
-                    <td>
-                      <div className={styles.statusControlCell}>
-                        <Badge tone={getOrderBadgeTone(order.orderStatus)}>
-                          {order.orderStatus}
-                        </Badge>
-                        <select
-                          aria-label={`Change order status for ${order.orderNo}`}
-                          className={styles.inlineStatusSelect}
-                          value={order.orderStatus}
-                          onChange={(e) => {
-                            const nextOrd = e.target
-                              .value as SalesOrderProgressStatus;
-                            if (nextOrd !== order.orderStatus) {
-                              setPendingStatusChange({
-                                order,
-                                field: "orderStatus",
-                                nextValue: nextOrd,
-                              });
-                            }
-                          }}
-                        >
-                          {ORDER_STATUS_CHOICES.map((st) => (
-                            <option key={st} value={st}>
-                              {st}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </td>
-                    <td className={tableStyles.actions}>
+                    </span>
+                  </td>
+                  <td className={tableStyles.strong}>{order.customerName}</td>
+                  <td className={tableStyles.mono}>{order.fromQuoteNo}</td>
+                  <td className={tableStyles.num}>
+                    {formatAmountLkr(order.totalLkr)}
+                  </td>
+                  <td>
+                    <Badge tone={getStockBadgeTone(order.stockStatus)}>
+                      {order.stockStatus}
+                    </Badge>
+                  </td>
+                  <td>
+                    <Badge tone={getOrderBadgeTone(order.orderStatus)}>
+                      {order.orderStatus}
+                    </Badge>
+                  </td>
+                  <td className={tableStyles.actions}>
+                    <div className={styles.actionGroup}>
                       <button
                         type="button"
                         className={styles.rowLink}
-                        onClick={() => setViewOrderTarget(order)}
+                        onClick={() => void handleOpenSalesOrderDetails(order)}
                       >
                         View
                       </button>
-                    </td>
-                  </tr>
-                ))}
+
+                      {order.backendStatus === "DRAFT" && (
+                        <button
+                          type="button"
+                          className={styles.convertPillBtn}
+                          onClick={() => setConfirmOrderTarget(order)}
+                        >
+                          Confirm
+                        </button>
+                      )}
+
+                      {(order.backendStatus === "DRAFT" ||
+                        order.backendStatus === "CONFIRMED") && (
+                        <button
+                          type="button"
+                          className={styles.rowLink}
+                          onClick={() => {
+                            setCancelReason("");
+                            setCancelOrderTarget(order);
+                          }}
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </DataTable>
 
           <div className={styles.workflowBar}>
             <span>
-              <strong>Order Workflow:</strong> Approved Quote → Sales Order →
-              Stock Reserved → Dispatch → Invoice
-            </span>
-            <span>
-              * Dispatch is blocked if customer exceeds credit limit without
-              approval.
+              <strong>Order Workflow:</strong> Approved Quote → Sales Order (Draft) →
+              Confirm (BR-08 Credit Check &amp; BR-05 Stock Reserved) → Dispatch → Invoice
             </span>
           </div>
         </>
@@ -2283,9 +1696,7 @@ export function QuotationsListView({
                   <div className={styles.quoteDetailMetaLine}>
                     <span>{viewQuoteCustomerProfile.customerName}</span>
                     <span>•</span>
-                    <span>
-                      Created {viewQuoteTarget.date} at {viewQuoteCreatedTime}
-                    </span>
+                    <span>Created {viewQuoteTarget.date}</span>
                     <span>•</span>
                     <span>Valid until {viewQuoteTarget.validUntil}</span>
                   </div>
@@ -2301,25 +1712,45 @@ export function QuotationsListView({
                   >
                     Download Document
                   </button>
-                  <button
-                    type="button"
-                    className={styles.quoteSecondaryBtn}
-                    onClick={() =>
-                      handleSendQuotationToCustomer(viewQuoteTarget)
-                    }
-                  >
-                    Send to Customer
-                  </button>
 
-                  {viewQuoteTarget.status === "Converted" ? (
+                  {viewQuoteTarget.backendStatus === "DRAFT" && (
                     <button
                       type="button"
-                      className={styles.quoteUndoBtn}
-                      onClick={() => setUndoTarget(viewQuoteTarget)}
+                      className={styles.quotePrimaryBtn}
+                      onClick={() =>
+                        void handleQuotationTransition(viewQuoteTarget, "SUBMIT")
+                      }
                     >
-                      Undo Conversion
+                      Submit for Approval
                     </button>
-                  ) : (
+                  )}
+
+                  {viewQuoteTarget.backendStatus === "PENDING" && (
+                    <button
+                      type="button"
+                      className={styles.quotePrimaryBtn}
+                      onClick={() =>
+                        void handleQuotationTransition(viewQuoteTarget, "APPROVE")
+                      }
+                    >
+                      Approve Quotation
+                    </button>
+                  )}
+
+                  {viewQuoteTarget.backendStatus === "APPROVED" && (
+                    <button
+                      type="button"
+                      className={styles.quoteSecondaryBtn}
+                      onClick={() =>
+                        void handleQuotationTransition(viewQuoteTarget, "SEND")
+                      }
+                    >
+                      Send to Customer
+                    </button>
+                  )}
+
+                  {(viewQuoteTarget.backendStatus === "APPROVED" ||
+                    viewQuoteTarget.backendStatus === "SENT") && (
                     <button
                       type="button"
                       className={styles.quotePrimaryBtn}
@@ -2333,15 +1764,16 @@ export function QuotationsListView({
 
               <div className={styles.quoteDetailPillsRow}>
                 <span className={styles.quoteDetailPill}>
-                  Stock: {viewQuoteReservedQty.toFixed(2)} m³ Reserved
+                  Total Volume: {viewQuoteTotalQty.toFixed(3)} m³
                 </span>
                 <span className={styles.quoteDetailPill}>
-                  Customer Response:{" "}
+                  Discount: {viewQuoteTarget.discountPct}%
+                </span>
+                <span className={styles.quoteDetailPill}>
                   {getCustomerResponseLabel(viewQuoteTarget.status)}
                 </span>
               </div>
 
-              {/* Creative Customer Details Card inside Quotation View */}
               <div className={styles.customerProfileCard}>
                 <div className={styles.customerProfileTop}>
                   <div className={styles.customerIdentityBlock}>
@@ -2354,12 +1786,10 @@ export function QuotationsListView({
                       </h3>
                       <div className={styles.customerMetaTagRow}>
                         <span className={styles.customerIdBadge}>
-                          ID / BR: {viewQuoteCustomerProfile.idOrBrNumber}
+                          Code: {viewQuoteCustomerProfile.customerCode}
                         </span>
                         <span>•</span>
                         <span>{viewQuoteCustomerProfile.segment}</span>
-                        <span>•</span>
-                        <span>{viewQuoteCustomerProfile.customerCode}</span>
                       </div>
                     </div>
                   </div>
@@ -2374,13 +1804,10 @@ export function QuotationsListView({
                   </div>
 
                   <div className={styles.customerContactItem}>
-                    <span className={styles.customerContactLabel}>
-                      Phone Numbers
-                    </span>
+                    <span className={styles.customerContactLabel}>Phone</span>
                     <span className={styles.customerContactVal}>
-                      {viewQuoteCustomerProfile.phoneNumbers.length > 0
-                        ? viewQuoteCustomerProfile.phoneNumbers.join(" / ")
-                        : "Not provided"}
+                      {viewQuoteCustomerProfile.phoneNumbers.join(" / ") ||
+                        "Not provided"}
                     </span>
                   </div>
 
@@ -2393,72 +1820,21 @@ export function QuotationsListView({
                 </div>
               </div>
 
-              <div className={styles.quoteDetailSummaryGrid}>
-                <div className={styles.quoteDetailSummaryCell}>
-                  <span className={styles.quoteDetailSummaryLabel}>
-                    Customer
-                  </span>
-                  <span className={styles.quoteDetailSummaryValue}>
-                    {viewQuoteCustomerProfile.customerName}
-                  </span>
-                  <span className={styles.quoteDetailSummarySub}>
-                    {viewQuoteCustomerProfile.idOrBrNumber} •{" "}
-                    {viewQuoteCustomerProfile.segment}
-                  </span>
-                </div>
-
-                <div className={styles.quoteDetailSummaryCell}>
-                  <span className={styles.quoteDetailSummaryLabel}>
-                    Created Date &amp; Time
-                  </span>
-                  <span className={styles.quoteDetailSummaryValue}>
-                    {viewQuoteTarget.date}
-                  </span>
-                  <span className={styles.quoteDetailSummarySub}>
-                    Created at {viewQuoteCreatedTime}
-                  </span>
-                </div>
-
-                <div className={styles.quoteDetailSummaryCell}>
-                  <span className={styles.quoteDetailSummaryLabel}>
-                    Valid Until
-                  </span>
-                  <span className={styles.quoteDetailSummaryValue}>
-                    {viewQuoteTarget.validUntil}
-                  </span>
-                  <span className={styles.quoteDetailSummarySub}>
-                    14 days validity
-                  </span>
-                </div>
-
-                <div className={styles.quoteDetailSummaryCell}>
-                  <span className={styles.quoteDetailSummaryLabel}>
-                    Total Amount
-                  </span>
-                  <span className={styles.quoteDetailSummaryValue}>
-                    {formatAmountLkr(viewQuoteTarget.totalLkr)} LKR
-                  </span>
-                  <span className={styles.quoteDetailSummarySub}>
-                    Inclusive of taxes
-                  </span>
-                </div>
-              </div>
-
-              {/* Quoted Timber Items (Scroll-free expanded list) */}
               <div className={styles.quoteDetailItemsCard}>
                 <div className={styles.quoteDetailItemsHead}>
                   <h3 className={styles.quoteSectionTitle}>
                     Quoted Timber Items
                   </h3>
                   <span className={styles.quoteDetailItemsCount}>
-                    {viewQuoteLineItems.length} line items
+                    {loadingQuoteLines
+                      ? "Loading..."
+                      : `${viewQuoteLines.length} line items`}
                   </span>
                 </div>
 
                 <DataTable caption="Line items" minWidth={640} pageSize={false}>
                   <thead>
                     <tr>
-                      <th scope="col">Product</th>
                       <th scope="col">Species / Grade</th>
                       <th scope="col">Size</th>
                       <th scope="col" className={tableStyles.num}>Qty (m³)</th>
@@ -2467,12 +1843,11 @@ export function QuotationsListView({
                     </tr>
                   </thead>
                   <tbody>
-                    {viewQuoteLineItems.map((line, idx) => (
-                      <tr key={`${line.product}-${idx}`}>
-                        <td className={tableStyles.strong}>{line.product}</td>
-                        <td>{line.speciesGrade}</td>
+                    {viewQuoteLines.map((line, idx) => (
+                      <tr key={line.id || idx}>
+                        <td className={tableStyles.strong}>{line.speciesGrade}</td>
                         <td>{line.size}</td>
-                        <td className={tableStyles.num}>{line.qtyM3.toFixed(2)}</td>
+                        <td className={tableStyles.num}>{line.qtyM3.toFixed(3)}</td>
                         <td className={tableStyles.num}>{formatAmountLkr(line.unitPriceLkr)}</td>
                         <td className={tableStyles.num}>
                           {formatAmountLkr(line.totalLkr)}
@@ -2481,17 +1856,6 @@ export function QuotationsListView({
                     ))}
                   </tbody>
                 </DataTable>
-              </div>
-
-              <div className={styles.quoteDetailNotesBar}>
-                <div className={styles.quoteDetailNotesText}>
-                  <strong>Internal Notes:</strong>{" "}
-                  {viewQuoteExtra?.referenceNote ||
-                    "Customer requested delivery immediately after sales order confirmation."}
-                </div>
-                <div className={styles.quoteDetailPreparedBy}>
-                  Prepared by: <strong>Sales Officer</strong>
-                </div>
               </div>
             </div>
           </div>
@@ -2546,10 +1910,7 @@ export function QuotationsListView({
                   <div className={styles.quoteDetailMetaLine}>
                     <span>From Quote {viewOrderTarget.fromQuoteNo}</span>
                     <span>•</span>
-                    <span>
-                      Created {viewOrderTarget.date} at{" "}
-                      {viewOrderTarget.createdTime}
-                    </span>
+                    <span>Order Date {viewOrderTarget.date}</span>
                   </div>
                 </div>
 
@@ -2563,17 +1924,33 @@ export function QuotationsListView({
                   >
                     Download Document
                   </button>
-                  <button
-                    type="button"
-                    className={styles.quoteSecondaryBtn}
-                    onClick={() => setViewOrderTarget(null)}
-                  >
-                    Close
-                  </button>
+
+                  {viewOrderTarget.backendStatus === "DRAFT" && (
+                    <button
+                      type="button"
+                      className={styles.quotePrimaryBtn}
+                      onClick={() => setConfirmOrderTarget(viewOrderTarget)}
+                    >
+                      Confirm &amp; Reserve Stock
+                    </button>
+                  )}
+
+                  {(viewOrderTarget.backendStatus === "DRAFT" ||
+                    viewOrderTarget.backendStatus === "CONFIRMED") && (
+                    <button
+                      type="button"
+                      className={styles.quoteUndoBtn}
+                      onClick={() => {
+                        setCancelReason("");
+                        setCancelOrderTarget(viewOrderTarget);
+                      }}
+                    >
+                      Cancel Order
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Creative Customer Details Card inside Sales Order View */}
               <div className={styles.customerProfileCard}>
                 <div className={styles.customerProfileTop}>
                   <div className={styles.customerIdentityBlock}>
@@ -2588,127 +1965,51 @@ export function QuotationsListView({
                       </h3>
                       <div className={styles.customerMetaTagRow}>
                         <span className={styles.customerIdBadge}>
-                          ID / BR: {viewedOrderCustomerProfile.idOrBrNumber}
+                          Code: {viewedOrderCustomerProfile.customerCode}
                         </span>
                         <span>•</span>
                         <span>{viewedOrderCustomerProfile.segment}</span>
-                        <span>•</span>
-                        <span>{viewedOrderCustomerProfile.customerCode}</span>
                       </div>
                     </div>
                   </div>
                 </div>
-
-                <div className={styles.customerContactGrid}>
-                  <div className={styles.customerContactItem}>
-                    <span className={styles.customerContactLabel}>Address</span>
-                    <span className={styles.customerContactVal}>
-                      {viewedOrderCustomerProfile.address}
-                    </span>
-                  </div>
-
-                  <div className={styles.customerContactItem}>
-                    <span className={styles.customerContactLabel}>
-                      Phone Numbers
-                    </span>
-                    <span className={styles.customerContactVal}>
-                      {viewedOrderCustomerProfile.phoneNumbers.length > 0
-                        ? viewedOrderCustomerProfile.phoneNumbers.join(" / ")
-                        : "Not provided"}
-                    </span>
-                  </div>
-
-                  <div className={styles.customerContactItem}>
-                    <span className={styles.customerContactLabel}>Email</span>
-                    <span className={styles.customerContactVal}>
-                      {viewedOrderCustomerProfile.email || "Not provided"}
-                    </span>
-                  </div>
-                </div>
               </div>
 
-              <div className={styles.quoteDetailSummaryGrid}>
-                <div className={styles.quoteDetailSummaryCell}>
-                  <span className={styles.quoteDetailSummaryLabel}>
-                    Source Quotation
-                  </span>
-                  <span className={styles.quoteDetailSummaryValue}>
-                    {viewOrderTarget.fromQuoteNo}
-                  </span>
-                  <span className={styles.quoteDetailSummarySub}>
-                    Approved reference
-                  </span>
-                </div>
-
-                <div className={styles.quoteDetailSummaryCell}>
-                  <span className={styles.quoteDetailSummaryLabel}>
-                    Order Date &amp; Time
-                  </span>
-                  <span className={styles.quoteDetailSummaryValue}>
-                    {viewOrderTarget.date}
-                  </span>
-                  <span className={styles.quoteDetailSummarySub}>
-                    Created at {viewOrderTarget.createdTime}
-                  </span>
-                </div>
-
-                <div className={styles.quoteDetailSummaryCell}>
-                  <span className={styles.quoteDetailSummaryLabel}>
-                    Stock Reservation
-                  </span>
-                  <span className={styles.quoteDetailSummaryValue}>
-                    {viewOrderTarget.stockStatus}
-                  </span>
-                  <span className={styles.quoteDetailSummarySub}>
-                    Yard allocation status
-                  </span>
-                </div>
-
-                <div className={styles.quoteDetailSummaryCell}>
-                  <span className={styles.quoteDetailSummaryLabel}>
-                    Order Total
-                  </span>
-                  <span className={styles.quoteDetailSummaryValue}>
-                    {formatAmountLkr(viewOrderTarget.totalLkr)} LKR
-                  </span>
-                  <span className={styles.quoteDetailSummarySub}>
-                    Inclusive of taxes
-                  </span>
-                </div>
-              </div>
-
-              {/* Order Timber Items (Scroll-free expanded list) */}
               <div className={styles.quoteDetailItemsCard}>
                 <div className={styles.quoteDetailItemsHead}>
                   <h3 className={styles.quoteSectionTitle}>
                     Order Timber Items
                   </h3>
                   <span className={styles.quoteDetailItemsCount}>
-                    {viewedOrderLineItems.length} line items
+                    {loadingOrderLines
+                      ? "Loading..."
+                      : `${viewOrderLines.length} line items`}
                   </span>
                 </div>
 
                 <DataTable caption="Line items" minWidth={640} pageSize={false}>
                   <thead>
                     <tr>
-                      <th scope="col">Product</th>
                       <th scope="col">Species / Grade</th>
                       <th scope="col">Size</th>
                       <th scope="col" className={tableStyles.num}>Qty (m³)</th>
                       <th scope="col" className={tableStyles.num}>Unit Price (LKR)</th>
                       <th scope="col" className={tableStyles.num}>Total (LKR)</th>
+                      <th scope="col">Reservation</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {viewedOrderLineItems.map((line, idx) => (
-                      <tr key={`${line.product}-${idx}`}>
-                        <td className={tableStyles.strong}>{line.product}</td>
-                        <td>{line.speciesGrade}</td>
+                    {viewOrderLines.map((line, idx) => (
+                      <tr key={line.id || idx}>
+                        <td className={tableStyles.strong}>{line.speciesGrade}</td>
                         <td>{line.size}</td>
-                        <td className={tableStyles.num}>{line.qtyM3.toFixed(2)}</td>
+                        <td className={tableStyles.num}>{line.qtyM3.toFixed(3)}</td>
                         <td className={tableStyles.num}>{formatAmountLkr(line.unitPriceLkr)}</td>
                         <td className={tableStyles.num}>
                           {formatAmountLkr(line.totalLkr)}
+                        </td>
+                        <td className={tableStyles.mono}>
+                          {line.reservationId ? `RES-#${line.reservationId}` : "-"}
                         </td>
                       </tr>
                     ))}
@@ -2716,16 +2017,14 @@ export function QuotationsListView({
                 </DataTable>
               </div>
 
-              <div className={styles.quoteDetailNotesBar}>
-                <div className={styles.quoteDetailNotesText}>
-                  <strong>Dispatch Notes:</strong>{" "}
-                  {viewOrderTarget.notes ||
-                    "Verify stock reservation and dispatch schedule prior to loading."}
+              {viewOrderTarget.cancelReason && (
+                <div className={styles.quoteDetailNotesBar}>
+                  <div className={styles.quoteDetailNotesText}>
+                    <strong>Cancellation Reason:</strong>{" "}
+                    {viewOrderTarget.cancelReason}
+                  </div>
                 </div>
-                <div className={styles.quoteDetailPreparedBy}>
-                  Handled by: <strong>Sales Officer</strong>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -2747,7 +2046,7 @@ export function QuotationsListView({
             <div className={styles.quoteModalTopbar}>
               <span className={styles.quoteModalTopbarLabel}>
                 {editorMode === "EDIT"
-                  ? "Quotations / Edit Quotation"
+                  ? `Quotations / Edit ${editingQuote?.quoteNo ?? ""}`
                   : "Quotations / Create Quotation"}
               </span>
               <button
@@ -2773,8 +2072,8 @@ export function QuotationsListView({
                   </h2>
                   <p className={styles.quoteModalSubtitle}>
                     {editorMode === "EDIT"
-                      ? "Update quotation details, timber line items, quantities, and validity."
-                      : "Select timber products, verify available stock, and generate a customer quote."}
+                      ? "Update customer, validity dates, or discount percentage."
+                      : "Select customer, timber species, quantities, and pricing to create a quotation."}
                   </p>
                 </div>
                 <span className={styles.quoteRequiredHint}>
@@ -2803,18 +2102,10 @@ export function QuotationsListView({
                       value={selectedCustomerId}
                       onChange={(val) => setSelectedCustomerId(val)}
                       options={customers}
-                      placeholder="Type name or ID/BR..."
-                      getOptionValue={(c) => String(c.id ?? c.customerCode ?? "")}
-                      getOptionLabel={(c) =>
-                        c.customerName || c.name || String(c.id ?? "")
-                      }
-                      getOptionSubLabel={(c) => {
-                        const code = c.customerCode || c.id || "";
-                        const idBr = c.idOrBrNumber || c.brNumber || "";
-                        return [code, idBr ? `ID/BR: ${idBr}` : ""]
-                          .filter(Boolean)
-                          .join(" • ");
-                      }}
+                      placeholder="Select customer..."
+                      getOptionValue={(c) => String(c.id)}
+                      getOptionLabel={(c) => c.name || c.customerCode}
+                      getOptionSubLabel={(c) => c.customerCode}
                     />
                   </div>
 
@@ -2853,218 +2144,222 @@ export function QuotationsListView({
 
                   <div className={styles.quoteField}>
                     <label
-                      htmlFor="quoteReference"
+                      htmlFor="quoteDiscountPct"
                       className={styles.quoteFieldLabel}
                     >
-                      Reference / Note
+                      Discount (%)
                     </label>
                     <input
-                      id="quoteReference"
-                      type="text"
+                      id="quoteDiscountPct"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.5"
                       className={styles.quoteControl}
-                      placeholder="Optional reference"
-                      value={referenceNote}
-                      onChange={(e) => setReferenceNote(e.target.value)}
+                      value={discountPct}
+                      onChange={(e) => setDiscountPct(e.target.value)}
                     />
                   </div>
                 </div>
               </div>
 
-              <div className={styles.quoteSectionCard}>
-                <div className={styles.quoteSectionHead}>
-                  <h3 className={styles.quoteSectionTitle}>
-                    2 Quotation Items
-                  </h3>
-                  <button
-                    type="button"
-                    className={styles.quoteSecondaryBtn}
-                    onClick={handleAddItem}
-                  >
-                    + Add Item
-                  </button>
-                </div>
+              {editorMode === "CREATE" && (
+                <>
+                  <div className={styles.quoteSectionCard}>
+                    <div className={styles.quoteSectionHead}>
+                      <h3 className={styles.quoteSectionTitle}>
+                        2 Quotation Items
+                      </h3>
+                      <button
+                        type="button"
+                        className={styles.quoteSecondaryBtn}
+                        onClick={handleAddItem}
+                      >
+                        + Add Item
+                      </button>
+                    </div>
 
-                <DataTable caption="Quotation items" minWidth={1080} pageSize={false}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Item / Timber Product</th>
-                      <th scope="col">Species</th>
-                      <th scope="col">Grade</th>
-                      <th scope="col">Size</th>
-                      <th scope="col" className={tableStyles.num}>Available (m³)</th>
-                      <th scope="col" className={tableStyles.num}>Qty (m³)</th>
-                      <th scope="col" className={tableStyles.num}>Unit Price (LKR)</th>
-                      <th scope="col" className={tableStyles.num}>Total (LKR)</th>
-                      <th scope="col" className={tableStyles.actions}>Remove</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {items.map((row) => {
-                      const hasPricing =
-                        row.unitPrice !== null && row.unitPrice !== undefined;
-                      const lineTotal =
-                        Number(row.qty || 0) * Number(row.unitPrice || 0);
-
-                      return (
-                        <tr key={row.rowId}>
-                          <td>
-                            <SearchableSelect
-                              compact
-                              value={row.productType}
-                              onChange={(val) =>
-                                updateItemField(row.rowId, "productType", val)
-                              }
-                              options={PRODUCT_OPTIONS}
-                              placeholder="Select or type..."
-                              getOptionValue={(o) => o}
-                              getOptionLabel={(o) => o}
-                            />
-                          </td>
-
-                          <td>
-                            <SearchableSelect
-                              compact
-                              value={row.species}
-                              onChange={(val) =>
-                                updateItemField(row.rowId, "species", val)
-                              }
-                              options={SPECIES_OPTIONS}
-                              placeholder="Select or type..."
-                              getOptionValue={(o) => o}
-                              getOptionLabel={(o) => o}
-                            />
-                          </td>
-
-                          <td>
-                            <SearchableSelect
-                              compact
-                              value={row.grade}
-                              onChange={(val) =>
-                                updateItemField(row.rowId, "grade", val)
-                              }
-                              options={GRADE_OPTIONS}
-                              placeholder="Select or type..."
-                              getOptionValue={(o) => o}
-                              getOptionLabel={(o) => o}
-                            />
-                          </td>
-
-                          <td>
-                            <SearchableSelect
-                              compact
-                              value={row.size}
-                              onChange={(val) =>
-                                updateItemField(row.rowId, "size", val)
-                              }
-                              options={SIZE_OPTIONS}
-                              placeholder="Select or type..."
-                              getOptionValue={(o) => o}
-                              getOptionLabel={(o) => o}
-                            />
-                          </td>
-
-                          <td className={tableStyles.num}>
-                            {row.availableQty !== null &&
-                            row.availableQty !== undefined
-                              ? Number(row.availableQty).toFixed(2)
-                              : "-"}
-                          </td>
-
-                          <td>
-                            <div className={styles.quoteQtyBox}>
-                              <input
-                                type="number"
-                                step="0.5"
-                                min="0"
-                                max={row.availableQty ?? undefined}
-                                placeholder="0.00"
-                                aria-label="Quantity in cubic meters"
-                                value={row.qty}
-                                onChange={(e) =>
-                                  handleQtyChange(row.rowId, e.target.value)
-                                }
-                              />
-                            </div>
-                          </td>
-
-                          <td className={tableStyles.num}>
-                            {hasPricing
-                              ? formatAmountLkr(row.unitPrice!)
-                              : "-"}
-                          </td>
-
-                          <td className={tableStyles.num}>
-                            {hasPricing || Number(row.qty || 0) > 0
-                              ? formatAmountLkr(lineTotal)
-                              : "-"}
-                          </td>
-
-                          <td className={tableStyles.actions}>
-                            <button
-                              type="button"
-                              className={styles.quoteRemoveBtn}
-                              title="Remove item"
-                              aria-label="Remove item"
-                              onClick={() => handleRemoveItem(row.rowId)}
-                            >
-                              ×
-                            </button>
-                          </td>
+                    <DataTable caption="Quotation items" minWidth={1020} pageSize={false}>
+                      <thead>
+                        <tr>
+                          <th scope="col">Product</th>
+                          <th scope="col">Species *</th>
+                          <th scope="col">Grade</th>
+                          <th scope="col">Size</th>
+                          <th scope="col" className={tableStyles.num}>Available (m³)</th>
+                          <th scope="col" className={tableStyles.num}>Qty (m³) *</th>
+                          <th scope="col" className={tableStyles.num}>Unit Price (LKR) *</th>
+                          <th scope="col" className={tableStyles.num}>Total (LKR)</th>
+                          <th scope="col" className={tableStyles.actions}>Remove</th>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </DataTable>
-              </div>
+                      </thead>
+                      <tbody>
+                        {items.map((row) => {
+                          const lineTotal =
+                            Number(row.qty || 0) * Number(row.unitPrice || 0);
 
-              <div className={styles.quoteBottomTwoCol}>
-                <div className={styles.quoteSectionCard}>
-                  <h3 className={styles.quoteSectionTitle}>
-                    3 Stock Check &amp; Reservation
-                  </h3>
+                          return (
+                            <tr key={row.rowId}>
+                              <td>
+                                <SearchableSelect
+                                  compact
+                                  value={row.productType}
+                                  onChange={(val) =>
+                                    updateItemField(row.rowId, "productType", val)
+                                  }
+                                  options={PRODUCT_OPTIONS}
+                                  placeholder="Product..."
+                                  getOptionValue={(o) => o}
+                                  getOptionLabel={(o) => o}
+                                />
+                              </td>
 
-                  <div className={styles.quoteStockNoteBox}>
-                    Requested quantities are checked against available yard stock.
-                    Only available stock can be reserved; inventory levels must
-                    never become negative.
+                              <td>
+                                <SearchableSelect
+                                  compact
+                                  value={row.speciesId}
+                                  onChange={(val) =>
+                                    updateItemField(row.rowId, "speciesId", val)
+                                  }
+                                  options={speciesList}
+                                  placeholder="Select species..."
+                                  getOptionValue={(s) => String(s.id)}
+                                  getOptionLabel={(s) =>
+                                    s.commonName || s.name || s.code
+                                  }
+                                  getOptionSubLabel={(s) => s.code}
+                                />
+                              </td>
+
+                              <td>
+                                <SearchableSelect
+                                  compact
+                                  value={row.grade}
+                                  onChange={(val) =>
+                                    updateItemField(row.rowId, "grade", val)
+                                  }
+                                  options={GRADE_OPTIONS}
+                                  placeholder="Grade..."
+                                  getOptionValue={(o) => o}
+                                  getOptionLabel={(o) => o}
+                                />
+                              </td>
+
+                              <td>
+                                <SearchableSelect
+                                  compact
+                                  value={row.size}
+                                  onChange={(val) =>
+                                    updateItemField(row.rowId, "size", val)
+                                  }
+                                  options={SIZE_OPTIONS}
+                                  placeholder="Size..."
+                                  getOptionValue={(o) => o}
+                                  getOptionLabel={(o) => o}
+                                />
+                              </td>
+
+                              <td className={tableStyles.num}>
+                                {row.availableQty !== null
+                                  ? Number(row.availableQty).toFixed(3)
+                                  : "-"}
+                              </td>
+
+                              <td>
+                                <div className={styles.quoteQtyBox}>
+                                  <input
+                                    type="number"
+                                    step="0.1"
+                                    min="0"
+                                    placeholder="0.000"
+                                    aria-label="Quantity in cubic meters"
+                                    value={row.qty}
+                                    onChange={(e) =>
+                                      handleQtyChange(row.rowId, e.target.value)
+                                    }
+                                  />
+                                </div>
+                              </td>
+
+                              <td>
+                                <div className={styles.quoteQtyBox}>
+                                  <input
+                                    type="number"
+                                    step="100"
+                                    min="0"
+                                    placeholder="0.00"
+                                    aria-label="Unit price in LKR"
+                                    value={row.unitPrice}
+                                    onChange={(e) =>
+                                      handleUnitPriceChange(row.rowId, e.target.value)
+                                    }
+                                  />
+                                </div>
+                              </td>
+
+                              <td className={tableStyles.num}>
+                                {formatAmountLkr(lineTotal)}
+                              </td>
+
+                              <td className={tableStyles.actions}>
+                                <button
+                                  type="button"
+                                  className={styles.quoteRemoveBtn}
+                                  title="Remove item"
+                                  aria-label="Remove item"
+                                  onClick={() => handleRemoveItem(row.rowId)}
+                                >
+                                  ×
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </DataTable>
                   </div>
 
-                  <label className={styles.quoteCheckboxRow}>
-                    <input
-                      type="checkbox"
-                      checked={reserveStock}
-                      onChange={(e) => setReserveStock(e.target.checked)}
-                    />
-                    <span>Reserve available stock when quotation is saved</span>
-                  </label>
-                </div>
+                  <div className={styles.quoteBottomTwoCol}>
+                    <div className={styles.quoteSectionCard}>
+                      <h3 className={styles.quoteSectionTitle}>
+                        3 Business Rules Notice
+                      </h3>
 
-                <div className={styles.quoteSectionCard}>
-                  <div className={styles.quoteSummaryRow}>
-                    <span>Subtotal</span>
-                    <span className={styles.quoteSummaryValue}>
-                      {formatAmountLkr(subtotal)} LKR
-                    </span>
-                  </div>
+                      <div className={styles.quoteStockNoteBox}>
+                        <strong>BR-05 &amp; BR-08:</strong> Available stock and
+                        customer credit limits are verified when the converted
+                        Sales Order is confirmed. Quotations submitted for
+                        approval follow <strong>BR-07</strong> (maker-checker).
+                      </div>
+                    </div>
 
-                  <div className={styles.quoteSummaryRow}>
-                    <span>Discount / Tax (VAT)</span>
-                    <span className={styles.quoteSummaryValue}>
-                      {formatAmountLkr(discountOrTaxAmount)} LKR
-                    </span>
-                  </div>
+                    <div className={styles.quoteSectionCard}>
+                      <div className={styles.quoteSummaryRow}>
+                        <span>Subtotal</span>
+                        <span className={styles.quoteSummaryValue}>
+                          {formatAmountLkr(subtotal)} LKR
+                        </span>
+                      </div>
 
-                  <div className={styles.quoteSummaryTotal}>
-                    <span>Grand Total (LKR)</span>
-                    <span>{formatAmountLkr(grandTotal)}</span>
+                      <div className={styles.quoteSummaryRow}>
+                        <span>Discount ({Number(discountPct || 0)}%)</span>
+                        <span className={styles.quoteSummaryValue}>
+                          - {formatAmountLkr(discountAmount)} LKR
+                        </span>
+                      </div>
+
+                      <div className={styles.quoteSummaryTotal}>
+                        <span>Grand Total (LKR)</span>
+                        <span>{formatAmountLkr(grandTotal)}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </>
+              )}
 
               <div className={styles.quoteModalFooter}>
                 <span className={styles.quoteFooterHint}>
-                  Review item dimensions and stock availability before saving
-                  quote.
+                  Review item quantities and pricing before saving.
                 </span>
 
                 <div className={styles.quoteFooterActions}>
@@ -3080,18 +2375,20 @@ export function QuotationsListView({
                     type="button"
                     className={styles.quoteSecondaryBtn}
                     disabled={submitting}
-                    onClick={() => persistQuotation("Draft")}
+                    onClick={() => void persistQuotation(false)}
                   >
-                    Save Draft
+                    {editorMode === "EDIT" ? "Save Changes" : "Save Draft"}
                   </button>
-                  <button
-                    type="button"
-                    className={styles.quotePrimaryBtn}
-                    disabled={submitting}
-                    onClick={() => persistQuotation("Sent")}
-                  >
-                    {editorMode === "EDIT" ? "Save Changes" : "Create Quote"}
-                  </button>
+                  {editorMode === "CREATE" && (
+                    <button
+                      type="button"
+                      className={styles.quotePrimaryBtn}
+                      disabled={submitting}
+                      onClick={() => void persistQuotation(true)}
+                    >
+                      Save &amp; Submit for Approval
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -3106,51 +2403,99 @@ export function QuotationsListView({
         title="Convert Quotation to Sales Order"
         description={
           convertTarget
-            ? `Are you sure you want to convert quotation ${convertTarget.quoteNo} for ${convertTarget.customerName} (${formatAmountLkr(convertTarget.totalLkr)} LKR) into a Sales Order?`
+            ? `Convert quotation ${convertTarget.quoteNo} for ${convertTarget.customerName} (${formatAmountLkr(convertTarget.totalLkr)} LKR) into a Sales Order?`
             : ""
         }
         confirmLabel="Yes, Convert to Order"
         tone="primary"
-        onConfirm={handleConfirmConvert}
+        onConfirm={() => void handleConfirmConvert()}
       />
 
-      {/* Confirm Undo Conversion */}
+      {/* Confirm Sales Order (BR-05 & BR-08) */}
       <ConfirmDialog
-        open={Boolean(undoTarget)}
-        onClose={() => setUndoTarget(null)}
-        title="Undo Quotation Conversion"
+        open={Boolean(confirmOrderTarget)}
+        onClose={() => setConfirmOrderTarget(null)}
+        title="Confirm Sales Order & Reserve Stock"
         description={
-          undoTarget
-            ? `Are you sure you want to undo the conversion for ${undoTarget.quoteNo}? The linked Sales Order will be removed and the quotation status restored.`
+          confirmOrderTarget
+            ? `Confirm ${confirmOrderTarget.orderNo} (${formatAmountLkr(confirmOrderTarget.totalLkr)} LKR)? This checks customer credit limits (BR-08) and reserves inventory stock (BR-05).`
             : ""
         }
-        confirmLabel="Yes, Undo Conversion"
-        tone="danger"
-        onConfirm={handleConfirmUndoConvert}
-      />
-
-      {/* Confirm Sales Order Stock / Order Status Change */}
-      <ConfirmDialog
-        open={Boolean(pendingStatusChange)}
-        onClose={() => setPendingStatusChange(null)}
-        title={
-          pendingStatusChange?.field === "stockStatus"
-            ? "Confirm Stock Status Change"
-            : "Confirm Order Status Change"
-        }
-        description={
-          pendingStatusChange
-            ? `Are you sure you want to change ${
-                pendingStatusChange.field === "stockStatus"
-                  ? "Stock Status"
-                  : "Order Status"
-              } for ${pendingStatusChange.order.orderNo} to "${pendingStatusChange.nextValue}"?`
-            : ""
-        }
-        confirmLabel="Confirm Change"
+        confirmLabel="Confirm Order"
         tone="primary"
-        onConfirm={handleConfirmStatusChange}
+        onConfirm={() => void handleConfirmSalesOrder()}
       />
+
+      {/* Cancel Sales Order with Reason */}
+      {cancelOrderTarget && (
+        <div
+          className={styles.quoteModalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setCancelOrderTarget(null)}
+        >
+          <div
+            className={styles.quoteModalDialog}
+            style={{ maxWidth: 480 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.quoteModalTopbar}>
+              <span className={styles.quoteModalTopbarLabel}>
+                Cancel Sales Order / {cancelOrderTarget.orderNo}
+              </span>
+              <button
+                type="button"
+                className={styles.quoteModalCloseX}
+                aria-label="Close modal"
+                onClick={() => setCancelOrderTarget(null)}
+              >
+                ×
+              </button>
+            </div>
+            <div className={styles.quoteModalBody}>
+              <h3 className={styles.quoteSectionTitle}>
+                Cancel {cancelOrderTarget.orderNo}
+              </h3>
+              <p className={styles.quoteModalSubtitle}>
+                Any active stock reservations for this order will be released.
+                Please enter a reason for cancellation:
+              </p>
+              <div className={styles.quoteField}>
+                <label
+                  htmlFor="cancelOrderReasonInput"
+                  className={styles.quoteFieldLabel}
+                >
+                  Cancellation Reason <span className={styles.quoteReqStar}>*</span>
+                </label>
+                <input
+                  id="cancelOrderReasonInput"
+                  type="text"
+                  className={styles.quoteControl}
+                  placeholder="e.g., Customer requested cancellation"
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                />
+              </div>
+              <div className={styles.quoteFooterActions} style={{ marginTop: 16 }}>
+                <button
+                  type="button"
+                  className={styles.quoteSecondaryBtn}
+                  onClick={() => setCancelOrderTarget(null)}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  className={styles.quoteUndoBtn}
+                  onClick={() => void handleCancelSalesOrder()}
+                >
+                  Confirm Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

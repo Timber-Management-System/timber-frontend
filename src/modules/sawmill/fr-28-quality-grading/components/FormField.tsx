@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { getValidationMessage } from '../schemas/inspection.schema';
 
@@ -24,8 +25,23 @@ interface FormFieldProps {
 
 /** Label + control + hint + error message, wired together for screen readers. */
 export function FormField({ label, error, hint, required = false, wide = false, children }: FormFieldProps) {
+  const t = useT();
   const id = useId();
-  const message = getValidationMessage(error);
+  const validationKeys: Record<string, string> = {
+    required: 'required',
+    selectRequired: 'selectRequired',
+    'date.invalid': 'dateInvalid',
+    'quantity.positive': 'quantityPositive',
+    'volume.positive': 'volumePositive',
+    'grade.required': 'gradeRequired',
+    'affected.invalid': 'affectedInvalid',
+    'affected.negative': 'affectedNegative',
+    'affected.exceedsQuantity': 'exceedsQuantity',
+    'affected.exceedsVolume': 'exceedsVolume',
+  };
+  const message = validationKeys[error ?? '']
+    ? t(`qualityGrading.validation.${validationKeys[error!]}`)
+    : getValidationMessage(error);
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = message ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;

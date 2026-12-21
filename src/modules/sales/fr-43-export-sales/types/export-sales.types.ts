@@ -36,8 +36,10 @@ export interface ExportDocument {
   fileName?: string;
   /** MIME type of the uploaded file (e.g. application/pdf, image/png). */
   mimeType?: string;
-  /** Preview/download URL (data/object URL in mock mode; signed URL from backend). */
+  /** Preview/download URL (object URL in mock mode). */
   fileUrl?: string;
+  /** The backend keeps the file: read it with fetchExportDocumentFile (the preview does). */
+  fileStored?: boolean;
   status: ExportDocStatus;
   /** Approver verification state; mandatory BR-12 docs must be VERIFIED before dispatch release. */
   verificationStatus?: ExportDocVerificationStatus;

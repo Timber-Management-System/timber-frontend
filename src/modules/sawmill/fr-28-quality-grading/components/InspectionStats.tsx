@@ -1,4 +1,5 @@
 import type { InspectionStats as InspectionStatsData } from '../types';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 import { formatVolume } from '../utils/inspection-helpers';
 import { Glyph, type GlyphName } from './InspectionIcons';
 
@@ -20,37 +21,39 @@ const TONE_CLASS = {
   crit: styles.toneCrit,
 };
 
-function buildCards(stats: InspectionStatsData): Card[] {
+function buildCards(stats: InspectionStatsData, t: ReturnType<typeof useT>): Card[] {
   return [
     {
       key: 'pending',
-      title: 'Pending Inspections',
+      title: t('qualityGrading.stats.pending'),
       value: String(stats.pending),
-      caption: `${stats.dueToday} ${stats.dueToday === 1 ? 'inspection' : 'inspections'} due today`,
+      caption: stats.dueToday === 1
+        ? t('qualityGrading.stats.dueTodayOne', { count: stats.dueToday })
+        : t('qualityGrading.stats.dueToday', { count: stats.dueToday }),
       icon: 'clock',
       tone: 'warn',
     },
     {
       key: 'inspected',
-      title: 'Inspected Today',
+      title: t('qualityGrading.stats.inspectedToday'),
       value: String(stats.inspectedToday),
-      caption: `${formatVolume(stats.assessedVolume)} assessed`,
+      caption: t('qualityGrading.stats.assessed', { volume: formatVolume(stats.assessedVolume) }),
       icon: 'clipboardCheck',
       tone: 'info',
     },
     {
       key: 'passed',
-      title: 'Passed Inspections',
+      title: t('qualityGrading.stats.passed'),
       value: String(stats.passed),
-      caption: `${stats.passRate}% pass rate today`,
+      caption: t('qualityGrading.stats.passRate', { rate: stats.passRate }),
       icon: 'tick',
       tone: 'ok',
     },
     {
       key: 'rejected',
-      title: 'Rejected Inspections',
+      title: t('qualityGrading.stats.rejected'),
       value: String(stats.rejected),
-      caption: `${formatVolume(stats.isolatedVolume)} isolated from sales`,
+      caption: t('qualityGrading.stats.isolated', { volume: formatVolume(stats.isolatedVolume) }),
       icon: 'close',
       tone: 'crit',
     },
@@ -59,9 +62,10 @@ function buildCards(stats: InspectionStatsData): Card[] {
 
 /** The four KPI cards. Demonstration figures plus whatever was submitted in this session. */
 export function InspectionStats({ stats, loading }: { stats: InspectionStatsData; loading: boolean }) {
+  const t = useT();
   return (
-    <section className={styles.stats} aria-label="Inspection statistics" aria-busy={loading || undefined}>
-      {buildCards(stats).map((card) => (
+    <section className={styles.stats} aria-label={t('qualityGrading.stats.aria')} aria-busy={loading || undefined}>
+      {buildCards(stats, t).map((card) => (
         <article key={card.key} className={`${styles.statCard} ${TONE_CLASS[card.tone]}`}>
           <div className={styles.statHead}>
             <h2 className={styles.statTitle}>{card.title}</h2>
@@ -70,7 +74,7 @@ export function InspectionStats({ stats, loading }: { stats: InspectionStatsData
             </span>
           </div>
           <p className={styles.statValue}>{loading ? '–' : card.value}</p>
-          <p className={styles.statCaption}>{loading ? 'Loading…' : card.caption}</p>
+          <p className={styles.statCaption}>{loading ? t('common.loading') : card.caption}</p>
         </article>
       ))}
     </section>

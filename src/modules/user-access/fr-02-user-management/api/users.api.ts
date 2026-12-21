@@ -4,7 +4,7 @@
  * Users are never deleted: they are deactivated and can be reactivated (S-13.9).
  */
 import { passwordMeetsPolicy } from '@/modules/user-access/fr-01-authentication';
-import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, type Page, USE_MOCK_API } from '@/shared/lib/api-client';
 import { MockApiError, mockDelay } from '@/shared/lib/mock-store';
 import {
   MOCK_PASSWORD,
@@ -56,9 +56,26 @@ function matches(u: MockUserRecord, f: Omit<UserFilters, 'page' | 'pageSize'>): 
 
 export async function listUsers(filters: UserFilters): Promise<UserPage> {
   if (!USE_MOCK_API) {
-    return api.get<UserPage>(ENDPOINT, {
-      query: { ...filters, role: filters.role || undefined, status: filters.status || undefined },
+    // The backend answers with its paged body { items, page, pageSize, totalItems } (SDD 10.1).
+    const { search, ...rest } = filters;
+    const page = await api.get<Page<User>>(ENDPOINT, {
+      query: {
+        ...rest,
+        q: search.trim() || undefined,
+        role: filters.role || undefined,
+        status: filters.status || undefined,
+        siteTeam: filters.siteTeam || undefined,
+      },
     });
+    const siteTeams = new Set(page.items.map((u) => u.siteTeam).filter(Boolean));
+    if (filters.siteTeam) siteTeams.add(filters.siteTeam);
+    return {
+      items: page.items,
+      total: page.totalItems,
+      page: page.page,
+      pageSize: page.pageSize,
+      siteTeams: [...siteTeams].sort(),
+    };
   }
   await mockDelay(300);
   const all = readMockUsers();
@@ -115,8 +132,16 @@ export async function createUser(input: UserInput): Promise<User> {
   return toUser(record);
 }
 
+/**
+ * The backend refuses a change without the row's current version (optimistic locking, 400 when missing,
+ * 409 VERSION_CONFLICT when stale). The list rows do not keep it, so read it just before the change.
+ */
+async function currentVersion(id: string): Promise<number | undefined> {
+  return (await api.get<{ version?: number }>(`${ENDPOINT}/${id}`)).version;
+}
+
 export async function updateUser(id: string, input: UserInput): Promise<User> {
-  if (!USE_MOCK_API) return api.put<User>(`${ENDPOINT}/${id}`, input);
+  if (!USE_MOCK_API) return api.put<User>(`${ENDPOINT}/${id}`, { ...input, version: await currentVersion(id) });
 
   await mockDelay();
   const users = readMockUsers();
@@ -144,7 +169,10 @@ export async function updateUser(id: string, input: UserInput): Promise<User> {
 /** S-13.9: deactivate (reason required) or reactivate. Never deletes. */
 export async function setUserActive(id: string, active: boolean, reason?: string): Promise<void> {
   if (!USE_MOCK_API) {
-    await api.post<void>(`${ENDPOINT}/${id}/${active ? 'reactivate' : 'deactivate'}`, { reason });
+    await api.post<void>(`${ENDPOINT}/${id}/${active ? 'reactivate' : 'deactivate'}`, {
+      reason,
+      version: await currentVersion(id),
+    });
     return;
   }
   await mockDelay();

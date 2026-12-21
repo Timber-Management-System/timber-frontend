@@ -9,12 +9,12 @@
  *   3. The tree is marked FELLED in FR-11.
  * Nothing is deleted (BR-09): a mistake is corrected with a reason, or the record is voided.
  *
- * PROPOSED endpoints (not in docs/api yet – confirm with the backend team):
- *   GET  /felling/felled-trees           POST /felling/felled-trees
+ * Backend endpoints (timber-backend FR-16, FelledTreeController):
+ *   GET  /felling/felled-trees (a page)  POST /felling/felled-trees
  *   PUT  /felling/felled-trees/{id}      { ...input, reason }
- *   POST /felling/felled-trees/{id}/void { reason }
+ *   POST /felling/felled-trees/{id}/void { reason }   (409 HAS_LOGS while the tree has live logs)
  *   FR-06 has no way to give quota back yet: a void or a smaller corrected volume keeps the quota
- *   counted until a quota reversal endpoint exists (PROPOSED: POST /licence-permit/quota/felling-entries/{ref}/reverse).
+ *   counted until a quota reversal endpoint exists.
  */
 import { FELLING_TEAMS, listWorkOrders } from '@/modules/felling/fr-15-work-orders';
 import {
@@ -25,7 +25,7 @@ import {
 } from '@/modules/licence-permit/fr-06-quota-tracking';
 import { listAllSiteLots } from '@/modules/site-tree/fr-10-site-lot';
 import { listAllTrees, setTreeStatus, type SurveyTree } from '@/modules/site-tree/fr-11-tree-survey';
-import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { api, ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday } from '@/shared/lib/dates';
 import { mockDelay, readMock, writeMock } from '@/shared/lib/mock-store';
 
@@ -43,6 +43,11 @@ export type FelledTreeErrorCode =
   | 'TREE_NOT_APPROVED'
   | 'TREE_ALREADY_FELLED'
   | 'NO_PERMIT'
+  | 'HAS_LOGS'
+  | 'UNKNOWN_WORK_ORDER'
+  | 'WORK_ORDER_CLOSED'
+  | 'UNKNOWN_TEAM'
+  | 'UNKNOWN_COORDINATOR'
   | 'QUOTA';
 
 /** A refusal the form can explain: t(`felledTrees.failure.${code}`), or the FR-06 quota failure. */
@@ -53,6 +58,37 @@ export class FelledTreeError extends Error {
   ) {
     super(code);
     this.name = 'FelledTreeError';
+  }
+}
+
+/** Codes the backend sends that the form explains with felledTrees.failure.*. */
+const SERVER_CODES: FelledTreeErrorCode[] = [
+  'NOT_FOUND',
+  'VOIDED',
+  'TREE_NOT_FOUND',
+  'TREE_PROTECTED',
+  'TREE_NOT_APPROVED',
+  'TREE_ALREADY_FELLED',
+  'NO_PERMIT',
+  'HAS_LOGS',
+  'UNKNOWN_WORK_ORDER',
+  'WORK_ORDER_CLOSED',
+  'UNKNOWN_TEAM',
+  'UNKNOWN_COORDINATOR',
+];
+/** FR-06 refusals (BR-01, BR-06): the form shows quota.failure.*. */
+const QUOTA_CODES = ['QUOTA_EXCEEDED', 'QUOTA_EXHAUSTED', 'QUOTA_CHANGED', 'PERMIT_NOT_ACTIVE', 'DOCUMENT_EXPIRED'];
+
+/** A backend refusal as the FelledTreeError the form explains; anything else is passed on as it is. */
+async function serverCall<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if (error instanceof ApiError && error.code) {
+      if (QUOTA_CODES.includes(error.code)) throw new FelledTreeError('QUOTA', describeQuotaError(error));
+      if ((SERVER_CODES as string[]).includes(error.code)) throw new FelledTreeError(error.code as FelledTreeErrorCode);
+    }
+    throw error;
   }
 }
 
@@ -125,7 +161,7 @@ async function read(): Promise<FelledTree[]> {
 const write = (items: FelledTree[]) => writeMock(MOCK_KEY, items);
 
 export async function listFelledTrees(): Promise<FelledTree[]> {
-  if (!USE_MOCK_API) return api.get<FelledTree[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<FelledTree>(ENDPOINT);
   await mockDelay();
   return (await read()).sort(
     (a, b) => b.fellingDate.localeCompare(a.fellingDate) || b.recordId.localeCompare(a.recordId),
@@ -176,7 +212,7 @@ async function takeQuota(
 }
 
 export async function createFelledTree(input: FelledTreeInput, by: string): Promise<FelledTree> {
-  if (!USE_MOCK_API) return api.post<FelledTree>(ENDPOINT, input);
+  if (!USE_MOCK_API) return serverCall(() => api.post<FelledTree>(ENDPOINT, input));
   await mockDelay();
   const [trees, sites, orders] = await Promise.all([listAllTrees(), listAllSiteLots(), listWorkOrders()]);
   const tree = trees.find((t) => t.id === input.treeRecordId);
@@ -246,7 +282,7 @@ export async function correctFelledTree(
   reason: string,
   by: string,
 ): Promise<FelledTree> {
-  if (!USE_MOCK_API) return api.put<FelledTree>(`${ENDPOINT}/${id}`, { ...input, reason });
+  if (!USE_MOCK_API) return serverCall(() => api.put<FelledTree>(`${ENDPOINT}/${id}`, { ...input, reason }));
   await mockDelay();
   const all = await read();
   const current = all.find((r) => r.id === id);
@@ -302,7 +338,7 @@ export async function correctFelledTree(
 
 /** Void a record made by mistake (BR-09: it stays on record). The tree can be felled again. */
 export async function voidFelledTree(id: string, reason: string, by: string): Promise<FelledTree> {
-  if (!USE_MOCK_API) return api.post<FelledTree>(`${ENDPOINT}/${id}/void`, { reason });
+  if (!USE_MOCK_API) return serverCall(() => api.post<FelledTree>(`${ENDPOINT}/${id}/void`, { reason }));
   await mockDelay();
   const all = await read();
   const current = all.find((r) => r.id === id);
@@ -327,7 +363,7 @@ export async function voidFelledTree(id: string, reason: string, by: string): Pr
   return updated;
 }
 
-/** FR-17 calls this when the logs of a felled tree are tagged. */
+/** FR-17 calls this when the logs of a felled tree are tagged (the backend does it itself when tagging). */
 export async function markFelledTreeLogged(treeId: string, by: string): Promise<void> {
   if (!USE_MOCK_API) return;
   const all = await read();

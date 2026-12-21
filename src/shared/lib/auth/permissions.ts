@@ -28,6 +28,13 @@ export type Action = (typeof ACTIONS)[number];
 /** For each area, the actions allowed, written as a string such as "CRUA". Missing area = no access. */
 export type PermissionSet = Partial<Record<Area, string>>;
 
+const BACKEND_ACTION: Record<Exclude<Action, 'D'>, string> = {
+  C: 'CREATE',
+  R: 'READ',
+  U: 'UPDATE',
+  A: 'APPROVE',
+};
+
 const ALL_READ: PermissionSet = {
   'licences-permits': 'R',
   'trees-felling': 'R',
@@ -107,8 +114,12 @@ export const DEFAULT_PERMISSIONS: Record<RoleId, PermissionSet> = {
   AUDITOR: { ...ALL_READ },
 };
 
-export function can(permissions: PermissionSet | undefined, area: Area, action: Action = 'R'): boolean {
+export function can(permissions: PermissionSet | string[] | undefined, area: Area, action: Action = 'R'): boolean {
   if (action === 'D') return false; // BR-09: nothing is deleted from the app
+  if (Array.isArray(permissions)) {
+    const backendKey = `${area.toUpperCase().replace(/-/g, '_')}:${BACKEND_ACTION[action]}`;
+    return permissions.includes(backendKey);
+  }
   return Boolean(permissions?.[area]?.includes(action));
 }
 

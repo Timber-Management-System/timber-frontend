@@ -51,7 +51,7 @@ import {
   revisionFieldLabelKey,
 } from './revision';
 
-import { docTypeKey, isCancellable, isDecidable, isDispatchable } from './status';
+import { docTypeKey, failureText, isCancellable, isDecidable, isDispatchable } from './status';
 
 const DOC_PREFIX: Record<ExportDocType, string> = {
   EXPORT_PERMIT: 'EP',
@@ -191,16 +191,21 @@ export function ExportSaleDetailsDialog({
     setBusyDoc({ type: docType, action: 'upload' });
     setUploadError(null);
     try {
-      const updated = await uploadExportDocument(item.id, docType, {
-        number: docNumber,
-        fileName: file.name,
-        mimeType: file.type || undefined,
-        fileUrl,
-      });
+      const updated = await uploadExportDocument(
+        item.id,
+        docType,
+        {
+          number: docNumber,
+          fileName: file.name,
+          mimeType: file.type || undefined,
+          fileUrl,
+        },
+        file,
+      );
       onUpdated(updated);
-    } catch {
+    } catch (err) {
       URL.revokeObjectURL(fileUrl);
-      showError(t('common.saveError'));
+      showError(failureText(err, t('common.saveError')));
     } finally {
       actionLockRef.current = false;
       setBusyDoc(null);
@@ -215,8 +220,8 @@ export function ExportSaleDetailsDialog({
     try {
       const updated = await removeExportDocument(item.id, docType);
       onUpdated(updated);
-    } catch {
-      showError(t('common.saveError'));
+    } catch (err) {
+      showError(failureText(err, t('common.saveError')));
     } finally {
       actionLockRef.current = false;
       setBusyDoc(null);
@@ -236,8 +241,8 @@ export function ExportSaleDetailsDialog({
             ? 'exportSales.docDefectiveMsg'
             : 'exportSales.docUnverifiedMsg';
       onUpdated(updated, t(msgKey, { doc: t(docTypeKey(docType)), ref: updated.reference }));
-    } catch {
-      showError(t('common.saveError'));
+    } catch (err) {
+      showError(failureText(err, t('common.saveError')));
     } finally {
       actionLockRef.current = false;
       setBusyDoc(null);
@@ -277,8 +282,8 @@ export function ExportSaleDetailsDialog({
       const updated = await transitionExportSaleStage(item.id, 'PENDING_DOCS');
       setFeedbackSeq((n) => n + 1);
       onUpdated(updated, t('exportSales.submittedMsg', { ref: updated.reference }));
-    } catch {
-      showError(t('common.saveError'));
+    } catch (err) {
+      showError(failureText(err, t('common.saveError')));
     } finally {
       actionLockRef.current = false;
       setTransitioning(false);
@@ -299,8 +304,8 @@ export function ExportSaleDetailsDialog({
       const updated = await resubmitExportSaleRevision(item.id);
       setFeedbackSeq((n) => n + 1);
       onUpdated(updated, t('exportSales.revisionResubmittedMsg', { ref: updated.reference }));
-    } catch {
-      showError(t('common.saveError'));
+    } catch (err) {
+      showError(failureText(err, t('common.saveError')));
     } finally {
       actionLockRef.current = false;
       setTransitioning(false);
@@ -525,7 +530,12 @@ export function ExportSaleDetailsDialog({
       </Dialog>
 
       {previewDoc && (
-        <DocumentPreviewDialog orderRef={item.reference} doc={previewDoc} onClose={() => setPreviewDocType(null)} />
+        <DocumentPreviewDialog
+          saleId={item.id}
+          orderRef={item.reference}
+          doc={previewDoc}
+          onClose={() => setPreviewDocType(null)}
+        />
       )}
 
       {showRevisionDialog && (

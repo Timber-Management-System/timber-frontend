@@ -6,6 +6,7 @@ import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { useDialog } from '../hooks/useDialog';
 import type { InspectionRecord } from '../types';
@@ -16,11 +17,7 @@ import {
   formatQuantity,
   formatVolume,
   formatVolumeFixed,
-  getAvailabilityLabel,
-  getInspectorLabel,
-  getStatusLabel,
 } from '../utils/inspection-helpers';
-import { DEFECT_TYPE_OPTIONS, DEFECT_SEVERITY_OPTIONS } from '../utils/inspection-options';
 import { GradeBadge, StatusBadge } from './InspectionBadges';
 import { Glyph } from './InspectionIcons';
 
@@ -50,20 +47,18 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const labelOf = <T extends string>(options: { value: T; label: string }[], value: T) =>
-  options.find((option) => option.value === value)?.label ?? value;
-
 /**
  * Right-hand drawer with the record details (page 2 of FR-28.pdf). Stock and traceability values are
  * display-only mock context: FR-28 contains no inventory logic.
  */
 export function InspectionDetailsDrawer({ record, onClose }: { record: InspectionRecord; onClose: () => void }) {
+  const t = useT();
   const titleId = useId();
   const drawerRef = useRef<HTMLElement>(null);
   useDialog(drawerRef, onClose);
 
   const { timber, traceability, stock, defects, information } = record;
-  const availability = getAvailabilityLabel(record.status);
+  const availability = t(`qualityGrading.availability.${record.status}`);
   const hasDefect = defects.defectType !== 'NONE';
 
   return createPortal(
@@ -78,15 +73,18 @@ export function InspectionDetailsDrawer({ record, onClose }: { record: Inspectio
       >
         <header className={styles.drawerHeader}>
           <div>
-            <p className={styles.kicker}>Record details</p>
+            <p className={styles.kicker}>{t('qualityGrading.drawer.kicker')}</p>
             <h2 id={titleId} className={`${styles.drawerTitle} ${styles.mono}`}>
               {record.id}
             </h2>
             <p className={styles.drawerSubtitle}>
-              {timber.timberType || record.stockType} · Last updated {formatDateTime(record.updatedAt)}
+              {t('qualityGrading.drawer.subtitle', {
+                type: timber.timberType || record.stockType,
+                date: formatDateTime(record.updatedAt),
+              })}
             </p>
           </div>
-          <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Close record details">
+          <button type="button" className={styles.iconButton} onClick={onClose} aria-label={t('qualityGrading.drawer.closeAria')}>
             <Glyph name="close" size={16} />
           </button>
         </header>
@@ -98,42 +96,44 @@ export function InspectionDetailsDrawer({ record, onClose }: { record: Inspectio
             >
               {availability}
             </span>
-            <span className={styles.drawerNote}>Inspection record (mock data)</span>
+            <span className={styles.drawerNote}>{t('qualityGrading.drawer.note')}</span>
           </div>
 
-          <Section title="General information">
+          <Section title={t('qualityGrading.drawer.general')}>
             <dl className={styles.detailGrid}>
-              <Detail label="Stock type">{record.stockType}</Detail>
-              <Detail label="Species">{timber.species || '-'}</Detail>
-              <Detail label="Quantity">{timber.quantity > 0 ? formatQuantity(timber.quantity, 'pieces') : '-'}</Detail>
-              <Detail label="Total volume">{timber.volume > 0 ? formatVolumeFixed(timber.volume) : '-'}</Detail>
-              <Detail label="Grade">
+              <Detail label={t('qualityGrading.detail.stockType')}>{record.stockType}</Detail>
+              <Detail label={t('qualityGrading.detail.species')}>{timber.species || '-'}</Detail>
+              <Detail label={t('qualityGrading.detail.quantity')}>{timber.quantity > 0 ? `${formatQuantity(timber.quantity, '')}`.trim() + ` ${t('qualityGrading.unit.pieces')}` : '-'}</Detail>
+              <Detail label={t('qualityGrading.detail.totalVolume')}>{timber.volume > 0 ? formatVolumeFixed(timber.volume) : '-'}</Detail>
+              <Detail label={t('qualityGrading.detail.grade')}>
                 <GradeBadge grade={record.grade} />
               </Detail>
-              <Detail label="Dimensions">{timber.dimensions || '-'}</Detail>
-              <Detail label="Storage location">{timber.storageLocation || '-'}</Detail>
-              <Detail label="Current status">
+              <Detail label={t('qualityGrading.detail.dimensions')}>{timber.dimensions || '-'}</Detail>
+              <Detail label={t('qualityGrading.detail.storageLocation')}>{timber.storageLocation || '-'}</Detail>
+              <Detail label={t('qualityGrading.detail.currentStatus')}>
                 <StatusBadge status={record.status} />
               </Detail>
             </dl>
           </Section>
 
-          <Section title="Inspection summary">
+          <Section title={t('qualityGrading.drawer.summary')}>
             <dl className={styles.detailGrid}>
-              <Detail label="Inspector">{getInspectorLabel(information.inspector)}</Detail>
-              <Detail label="Inspection date">{formatDate(information.inspectionDate)}</Detail>
-              <Detail label="Production batch">
+              <Detail label={t('qualityGrading.detail.inspector')}>
+                {information.inspector || t('qualityGrading.table.unassigned')}
+              </Detail>
+              <Detail label={t('qualityGrading.detail.inspectionDate')}>{formatDate(information.inspectionDate)}</Detail>
+              <Detail label={t('qualityGrading.detail.productionBatch')}>
                 <span className={styles.mono}>{information.productionBatchId || '-'}</span>
               </Detail>
-              <Detail label="Timber / batch ID">
+              <Detail label={t('qualityGrading.detail.timberBatch')}>
                 <span className={styles.mono}>{timber.timberBatchId || '-'}</span>
               </Detail>
-              <Detail label="Defect">
+              <Detail label={t('qualityGrading.detail.defect')}>
                 {hasDefect
-                  ? `${labelOf(DEFECT_TYPE_OPTIONS, defects.defectType)} · ${labelOf(DEFECT_SEVERITY_OPTIONS, defects.severity)}`
-                  : 'No significant defect'}
+                  ? `${t(`qualityGrading.defectType.${defects.defectType}`)} · ${t(`qualityGrading.severity.${defects.severity}`)}`
+                  : t('qualityGrading.drawer.noDefect')}
               </Detail>
-              <Detail label="Affected">
+              <Detail label={t('qualityGrading.detail.affected')}>
                 {hasDefect
                   ? `${formatQuantity(defects.affectedQuantity)} · ${formatVolume(defects.affectedVolume)}`
                   : '-'}
@@ -143,23 +143,23 @@ export function InspectionDetailsDrawer({ record, onClose }: { record: Inspectio
               <div className={styles.notes}>
                 {defects.defectDescription && (
                   <p>
-                    <strong>Defect description:</strong> {defects.defectDescription}
+                    <strong>{t('qualityGrading.detail.defectDescription')}</strong> {defects.defectDescription}
                   </p>
                 )}
                 {defects.remarks && (
                   <p>
-                    <strong>Remarks:</strong> {defects.remarks}
+                    <strong>{t('qualityGrading.detail.remarks')}</strong> {defects.remarks}
                   </p>
                 )}
               </div>
             )}
             {record.evidence.length > 0 && (
-              <ul className={styles.thumbList} aria-label="Inspection photographs">
+              <ul className={styles.thumbList} aria-label={t('qualityGrading.drawer.photos')}>
                 {record.evidence.map((item) => (
                   <li key={item.id}>
                     <Image
                       src={item.previewUrl}
-                      alt={`Inspection photograph ${item.name}`}
+                      alt={t('qualityGrading.drawer.photoAlt', { name: item.name })}
                       width={72}
                       height={72}
                       unoptimized
@@ -171,46 +171,56 @@ export function InspectionDetailsDrawer({ record, onClose }: { record: Inspectio
             )}
           </Section>
 
-          <Section title="Traceability">
+          <Section title={t('qualityGrading.drawer.traceability')}>
             <dl className={styles.detailGrid}>
-              <Detail label="Original Tree ID">
+              <Detail label={t('qualityGrading.detail.treeId')}>
                 <span className={styles.mono}>{traceability.originalTreeId}</span>
               </Detail>
-              <Detail label="Permit ID">
+              <Detail label={t('qualityGrading.detail.permitId')}>
                 <span className={styles.mono}>{traceability.permitId}</span>
               </Detail>
-              <Detail label="Log ID">
+              <Detail label={t('qualityGrading.detail.logId')}>
                 <span className={styles.mono}>{traceability.logId}</span>
               </Detail>
-              <Detail label="Production Order">
+              <Detail label={t('qualityGrading.detail.productionOrder')}>
                 {traceability.productionOrderId ? (
                   <span className={styles.mono}>{traceability.productionOrderId}</span>
                 ) : (
-                  'Not assigned'
+                  t('qualityGrading.drawer.notAssigned')
                 )}
               </Detail>
-              <Detail label="Quality Inspection">{getStatusLabel(record.status)}</Detail>
+              <Detail label={t('qualityGrading.detail.qualityInspection')}>{t(`qualityGrading.status.${record.status}`)}</Detail>
             </dl>
           </Section>
 
-          <Section title="Stock information">
+          <Section title={t('qualityGrading.drawer.stock')}>
             <dl className={styles.detailGrid}>
-              <Detail label="Received">{formatVolumeFixed(stock.received)}</Detail>
-              <Detail label="Processed">{formatVolumeFixed(stock.processed)}</Detail>
-              <Detail label="Reserved">{formatVolumeFixed(stock.reserved)}</Detail>
-              <Detail label="Dispatched">{formatVolumeFixed(stock.dispatched)}</Detail>
-              {stock.isolated > 0 && <Detail label="Isolated from sales">{formatVolumeFixed(stock.isolated)}</Detail>}
-              <Detail label="Available">{formatVolumeFixed(calculateAvailableStock(record))}</Detail>
+              <Detail label={t('qualityGrading.detail.received')}>{formatVolumeFixed(stock.received)}</Detail>
+              <Detail label={t('qualityGrading.detail.processed')}>{formatVolumeFixed(stock.processed)}</Detail>
+              <Detail label={t('qualityGrading.detail.reserved')}>{formatVolumeFixed(stock.reserved)}</Detail>
+              <Detail label={t('qualityGrading.detail.dispatched')}>{formatVolumeFixed(stock.dispatched)}</Detail>
+              {stock.isolated > 0 && <Detail label={t('qualityGrading.detail.isolated')}>{formatVolumeFixed(stock.isolated)}</Detail>}
+              <Detail label={t('qualityGrading.detail.available')}>{formatVolumeFixed(calculateAvailableStock(record))}</Detail>
             </dl>
           </Section>
 
-          <Section title="Movement history">
+          <Section title={t('qualityGrading.drawer.movement')}>
             <ol className={styles.timeline}>
               {record.movements.map((movement) => (
                 <li key={movement.id} className={styles.timelineItem}>
-                  <p className={styles.timelineTitle}>{movement.description}</p>
+                  <p className={styles.timelineTitle}>
+                    {movement.description === 'Stock received and recorded'
+                      ? t('qualityGrading.history.received')
+                      : movement.description.startsWith('Transferred to ')
+                        ? t('qualityGrading.history.transferredTo', { destination: movement.description.slice('Transferred to '.length) })
+                        : movement.description.startsWith('Quality inspection completed')
+                          ? t(record.status === 'REJECTED' ? 'qualityGrading.history.completedRejected' : 'qualityGrading.history.completedGraded', {
+                              grade: t(`qualityGrading.grade.${record.grade}`),
+                            })
+                          : movement.description}
+                  </p>
                   <p className={styles.timelineMeta}>
-                    {formatDateTime(movement.occurredAt)} · {movement.user}
+                    {formatDateTime(movement.occurredAt)} · {movement.user === 'System' ? t('qualityGrading.history.system') : movement.user}
                   </p>
                 </li>
               ))}
@@ -220,12 +230,12 @@ export function InspectionDetailsDrawer({ record, onClose }: { record: Inspectio
 
         <footer className={styles.drawerFooter}>
           <Button variant="secondary" onClick={onClose}>
-            Close
+            {t('common.close')}
           </Button>
           {/* Recording a stock movement is FR-31, so this only links to that screen. */}
           <Link href={STOCK_MOVEMENTS_ROUTE} className={buttonClassName({ variant: 'primary' })}>
             <Glyph name="move" size={16} />
-            Record movement
+            {t('qualityGrading.drawer.recordMovement')}
           </Link>
         </footer>
       </aside>

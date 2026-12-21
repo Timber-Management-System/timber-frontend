@@ -64,6 +64,7 @@ export function LogTagsPage() {
   const [message, setMessage] = useState('');
   const [printing, setPrinting] = useState(false);
   const [voiding, setVoiding] = useState<LogTag | null>(null);
+  const [voidError, setVoidError] = useState('');
   const [awaiting, setAwaiting] = useState<number | null>(null);
   const [openId, setOpenId] = useUrlParam('log');
   const [form, setForm] = useUrlParam('tag');
@@ -445,8 +446,17 @@ export function LogTagsPage() {
         onClose={() => setVoiding(null)}
         onConfirm={async (reason) => {
           if (!voiding) return;
+          setVoidError('');
           if (reason.trim().length < REASON_MIN) throw new Error('REASON');
-          const saved = await voidLogTag(voiding.id, reason, me);
+          let saved;
+          try {
+            saved = await voidLogTag(voiding.id, reason, me);
+          } catch (error) {
+            // e.g. MOVED: the log is already in transit or at the yard.
+            const code = (error as { code?: string })?.code;
+            setVoidError(code ? t(`logTags.failure.${code}`) : t('common.saveError'));
+            throw error;
+          }
           reload();
           setMessage(t('logTags.done.voided', { id: saved.logId }));
         }}
@@ -459,7 +469,7 @@ export function LogTagsPage() {
           required: true,
           hint: t('felledTrees.form.reasonHint', { min: REASON_MIN }),
         }}
-        errorText={t('felledTrees.error.reason', { min: REASON_MIN })}
+        errorText={voidError || t('felledTrees.error.reason', { min: REASON_MIN })}
       />
     </PageBody>
   );
