@@ -286,3 +286,39 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* FR-24 QR scanner dialog */
+.qrScanner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.qrVideo {
+  display: block;
+  width: 100%;
+  max-height: 52vh;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+  background: #18251f;
+}
+
+.qrVideo[hidden] {
+  display: none;
+}
+
+.qrActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.qrActions > button {
+  flex: 1 1 150px;
+}
+
+.qrScanner .lookupHint {
+  margin: 0;
+}
