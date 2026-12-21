@@ -1,6 +1,6 @@
 import type { Log, Trip } from './log-receiving.types';
 
-/** The API uses numeric database IDs; the mock data keeps the original display IDs. */
+/** FR-24 receipts and manifest lines use numeric database IDs. Other modules may serialize IDs as strings. */
 export interface ReceiptDto {
   id: number;
   receiptNo: string;
@@ -27,12 +27,16 @@ export interface ReceiptLineDto {
 }
 
 export interface TransportTripDto {
-  id: number;
-  tripNo: string;
+  id: number | string;
+  tripNo?: string;
+  tripCode?: string;
   status: string;
-  originSiteId?: number | null;
-  vehicleId?: number | null;
-  driverId?: number | null;
+  originSite?: string | null;
+  originSiteId?: number | string | null;
+  vehicleNo?: string | null;
+  vehicleId?: number | string | null;
+  driverName?: string | null;
+  driverId?: number | string | null;
   arrivedAt?: string | null;
 }
 
@@ -41,14 +45,21 @@ export interface TripLogDto {
 }
 
 export interface TimberLogDto {
-  id: number;
-  logNo: string;
+  id: number | string;
+  logNo?: string;
+  logId?: string;
   felledTreeId?: number | null;
+  felledRecordId?: number | string | null;
+  treeId?: number | string | null;
   speciesId?: number | null;
+  species?: string | null;
   lengthM?: number | null;
+  length?: number | null;
   midGirthCm?: number | null;
+  diameter?: number | null;
   volumeM3?: number | null;
   status: string;
+  stage?: string | null;
 }
 
 export interface YardDto {

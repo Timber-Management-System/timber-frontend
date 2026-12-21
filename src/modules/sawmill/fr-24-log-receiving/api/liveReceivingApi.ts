@@ -18,8 +18,23 @@ const ARRIVED = new Set(['DELIVERED', 'DISCREPANCY']);
 
 type Client = Pick<typeof api, 'get' | 'list' | 'post' | 'put'>;
 
-function ref(id: number | null | undefined, label: string): string {
-  return id == null ? '—' : `${label} #${id}`;
+function nonBlank(value: string | null | undefined): string | undefined {
+  return value?.trim() || undefined;
+}
+
+function ref(id: number | string | null | undefined, label: string): string {
+  return id == null || String(id).trim() === '' ? '—' : `${label} #${id}`;
+}
+
+/** Page DTOs may encode database IDs as strings. Writes and joins must use numbers. */
+function databaseId(value: number | string, label: string): number {
+  const id = typeof value === 'number' ? value : /^\d+$/.test(value) ? Number(value) : NaN;
+  if (!Number.isSafeInteger(id) || id <= 0) throw new Error(`Invalid ${label} database ID.`);
+  return id;
+}
+
+function logLabel(log: TimberLogDto): string | undefined {
+  return nonBlank(log.logId) ?? nonBlank(log.logNo);
 }
 
 export function receiptStatus(receipt?: ReceiptDto): ReceivingTrip['status'] {
@@ -39,12 +54,13 @@ function tripView(
   receipt: ReceiptDto | undefined,
   manifestIds: number[],
 ): ReceivingTrip {
+  const tripId = databaseId(trip.id, 'trip');
   return {
-    id: trip.tripNo,
+    id: nonBlank(trip.tripCode) ?? nonBlank(trip.tripNo) ?? ref(tripId, 'Trip'),
     receiptNo: receipt?.receiptNo,
-    origin: ref(trip.originSiteId, 'Site'),
-    vehicle: ref(trip.vehicleId, 'Vehicle'),
-    driver: ref(trip.driverId, 'Driver'),
+    origin: nonBlank(trip.originSite) ?? ref(trip.originSiteId, 'Site'),
+    vehicle: nonBlank(trip.vehicleNo) ?? ref(trip.vehicleId, 'Vehicle'),
+    driver: nonBlank(trip.driverName) ?? ref(trip.driverId, 'Driver'),
     date: trip.arrivedAt
       ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date(trip.arrivedAt))
       : '—',
@@ -53,7 +69,7 @@ function tripView(
     rejected: [],
     status: receiptStatus(receipt),
     live: {
-      tripId: trip.id,
+      tripId,
       transportStatus: trip.status,
       receipt,
       manifestIds,
@@ -86,20 +102,23 @@ function makeLog(
   trip: ReceivingTrip,
   logId: number,
   registered?: TimberLogDto,
-  treeId?: number | null,
+  treeId?: number | string | null,
   line?: ReceiptLineDto,
 ): ReceivingLog {
   const live = requiredLive(trip);
   const speciesId = registered?.speciesId;
-  const length = line ? line.lengthM : registered?.lengthM;
-  const girth = line ? line.girthCm : registered?.midGirthCm;
+  const length = line ? line.lengthM : registered?.length ?? registered?.lengthM;
+  const diameter = optionalNumber(registered?.diameter);
+  const girth = line ? line.girthCm : registered?.midGirthCm ??
+    (diameter == null ? undefined : Math.round(Math.PI * diameter * 10) / 10);
   const volume = line ? line.volumeM3 : registered?.volumeM3;
   return {
-    id: registered?.logNo || ref(logId, 'Log'),
+    id: (registered && logLabel(registered)) ?? ref(logId, 'Log'),
     databaseId: logId,
     tripId: trip.id,
-    treeId: treeId != null ? String(treeId) : ref(registered?.felledTreeId, 'Felled record'),
-    species: speciesId == null ? '—' : live.speciesNames[speciesId] || ref(speciesId, 'Species'),
+    treeId: treeId != null && String(treeId).trim() !== '' ? String(treeId) :
+      ref(registered?.felledRecordId ?? registered?.felledTreeId, 'Felled record'),
+    species: nonBlank(registered?.species) ?? (speciesId == null ? '—' : live.speciesNames[speciesId] || ref(speciesId, 'Species')),
     girthCm: optionalNumber(girth),
     length: optionalNumber(length),
     volume: optionalNumber(volume),
@@ -114,10 +133,12 @@ export function createLiveReceivingApi(client: Client) {
     return [...new Set(rows.map((row) => row.logId))];
   }
 
-  async function optionalTree(log: TimberLogDto | undefined): Promise<number | undefined> {
-    if (log?.felledTreeId == null) return undefined;
+  async function optionalTree(log: TimberLogDto | undefined): Promise<number | string | undefined> {
+    if (log?.treeId != null && String(log.treeId).trim() !== '') return log.treeId;
+    const felledId = log?.felledRecordId ?? log?.felledTreeId;
+    if (felledId == null || String(felledId).trim() === '') return undefined;
     try {
-      return (await client.get<{ treeId?: number }>(`/felling/felled-trees/${log.felledTreeId}`)).treeId;
+      return (await client.get<{ treeId?: number | string }>(`/felling/felled-trees/${felledId}`)).treeId;
     } catch {
       // The receipt remains usable if the optional reference is unavailable or restricted.
       return undefined;
@@ -144,7 +165,7 @@ export function createLiveReceivingApi(client: Client) {
       client.list<ReceiptDto>(RECEIPTS),
     ]);
     const byTrip = new Map(receipts.map((receipt) => [receipt.tripId, receipt]));
-    const existing = new Set(trips.map((trip) => trip.id));
+    const existing = new Set(trips.map((trip) => databaseId(trip.id, 'trip')));
     // Do not silently lose a receipt if the trip is outside the list's page limit.
     for (const receipt of receipts) {
       if (!existing.has(receipt.tripId)) {
@@ -152,14 +173,15 @@ export function createLiveReceivingApi(client: Client) {
         existing.add(receipt.tripId);
       }
     }
-    const arrivals = trips.filter((trip) => ARRIVED.has(trip.status) || byTrip.has(trip.id));
+    const arrivals = trips.filter((trip) => ARRIVED.has(trip.status) || byTrip.has(databaseId(trip.id, 'trip')));
     const rows: ReceivingTrip[] = [];
     // Limit fan-out to six requests at a time for a busy yard.
     for (let index = 0; index < arrivals.length; index += 6) {
       const batch = arrivals.slice(index, index + 6);
       rows.push(...await Promise.all(batch.map(async (trip) => {
-        const receipt = byTrip.get(trip.id);
-        const ids = receipt?.logsExpected != null ? [] : await manifest(trip.id);
+        const tripId = databaseId(trip.id, 'trip');
+        const receipt = byTrip.get(tripId);
+        const ids = receipt?.logsExpected != null ? [] : await manifest(tripId);
         return tripView(trip, receipt, ids);
       })));
     }
@@ -220,23 +242,24 @@ export function createLiveReceivingApi(client: Client) {
     const input = value.trim();
     if (!input) throw new Error('Enter a Log ID.');
 
-    // Displayed labels are logNo. A numeric database ID is accepted as a convenience.
-    let registered = (await client.list<TimberLogDto>(LOGS, { logNo: input }))
-      .find((row) => row.logNo.toUpperCase() === input.toUpperCase());
+    // FR-17 page DTOs label the log with logId; older DTOs call it logNo.
+    // q is the API's search parameter. Match the code exactly, never a partial hit.
+    const matches = (row: TimberLogDto) => logLabel(row)?.toUpperCase() === input.toUpperCase();
+    let registered = (await client.list<TimberLogDto>(LOGS, { q: input })).find(matches);
     if (!registered && input !== input.toUpperCase()) {
-      registered = (await client.list<TimberLogDto>(LOGS, { logNo: input.toUpperCase() }))
-        .find((row) => row.logNo.toUpperCase() === input.toUpperCase());
+      registered = (await client.list<TimberLogDto>(LOGS, { q: input.toUpperCase() })).find(matches);
     }
     if (!registered && /^\d+$/.test(input) && Number.isSafeInteger(Number(input)) && Number(input) > 0) {
       registered = await client.get<TimberLogDto>(`${LOGS}/${Number(input)}`);
     }
     if (!registered) throw new Error(`Log ${input} was not found.`);
-    if (!live.manifestIds.includes(registered.id)) throw new Error('This log does not belong to the selected trip.');
-    if (live.scanned.some((log) => log.databaseId === registered.id)) throw new Error('This log has already been added.');
+    const id = databaseId(registered.id, 'log');
+    if (!live.manifestIds.includes(id)) throw new Error('This log does not belong to the selected trip.');
+    if (live.scanned.some((log) => log.databaseId === id)) throw new Error('This log has already been added.');
     if (!['ACTIVE', 'IN_TRANSIT'].includes(registered.status)) {
       throw new Error(`The log cannot be received in status ${registered.status}.`);
     }
-    return makeLog(trip, registered.id, registered, await optionalTree(registered));
+    return makeLog(trip, id, registered, await optionalTree(registered));
   }
 
   async function addLog(trip: ReceivingTrip, log: ReceivingLog): Promise<ReceivingTrip> {
@@ -259,5 +282,22 @@ export function createLiveReceivingApi(client: Client) {
     return details(trip);
   }
 
-  return { dashboard, details, saveDetails, findLog, addLog, removeLog };
+  async function confirmReceipt(trip: ReceivingTrip): Promise<ReceivingTrip> {
+    const live = assertEditable(trip);
+    const receipt = live.receipt;
+    if (!receipt) throw new Error('Save receipt details before confirming.');
+    if (live.transportStatus !== 'DELIVERED') {
+      throw new Error('Resolve the delivery discrepancy before confirming.');
+    }
+    const expected = live.manifestIds.length;
+    if (!live.detailLoaded || expected === 0 || receipt.totalLogs !== expected ||
+        (receipt.logsRejected ?? 0) !== 0 ||
+        live.scanned.length !== expected) {
+      throw new Error('Verify every expected log before confirming.');
+    }
+    await client.post<ReceiptDto>(`${RECEIPTS}/${receipt.id}/confirm`, { version: receipt.version });
+    return details(trip);
+  }
+
+  return { dashboard, details, saveDetails, findLog, addLog, removeLog, confirmReceipt };
 }

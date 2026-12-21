@@ -12,12 +12,20 @@ const registered: TimberLogDto = {
   lengthM: 2, midGirthCm: 125.7, volumeM3: 0.25,
 };
 
-function fixture() {
+function fixture(pageDto = false) {
   let receipt: ReceiptDto | undefined;
   const lines: ReceiptLineDto[] = [];
   const writes: { method: string; path: string; body: unknown }[] = [];
-  const trips = [delivery, { id: 2, tripNo: 'TRP-002', status: 'IN_TRANSIT' }];
-  const registeredLogs = [registered, { ...registered, id: 12, logNo: 'LOG-012' }];
+  const currentDelivery: TransportTripDto = pageDto
+    ? { id: '1', tripCode: 'TEST-TRIP-20261221062247119', vehicleId: '', vehicleNo: '', driverId: '',
+      driverName: '', originSite: '', status: 'DELIVERED' }
+    : delivery;
+  const currentLog: TimberLogDto = pageDto
+    ? { id: '11', logId: 'TEST-LOG-20261221062247119', felledRecordId: '4', treeId: '',
+      species: '', length: 2, diameter: 40, volumeM3: 0.251, status: 'ACTIVE', stage: 'IN_TRANSIT' }
+    : registered;
+  const trips = [currentDelivery, { id: 2, tripNo: 'TRP-002', status: 'IN_TRANSIT' }];
+  const registeredLogs = [currentLog, { ...registered, id: 12, logNo: 'LOG-012' }];
   let failMetadata = false;
 
   function snapshot() {
@@ -42,7 +50,7 @@ function fixture() {
       if (path === receiptPath) return receipt ? [snapshot()] : [];
       if (path === `${tripsPath}/1/logs`) return [{ logId: 11 }];
       if (path === `${receiptPath}/1/lines`) return lines.map((line) => ({ ...line }));
-      if (path === logsPath) return registeredLogs.filter((log) => log.logNo === query?.logNo);
+      if (path === logsPath) return registeredLogs.filter((log) => (log.logId ?? log.logNo) === query?.q);
       if (path === '/master-data/species') {
         if (failMetadata) throw new Error('Forbidden');
         return [{ id: 2, nameEn: 'Teak' }];
@@ -56,9 +64,9 @@ function fixture() {
       throw new Error(`Unexpected list ${path}`);
     },
     async get(path: string) {
-      if (path === `${tripsPath}/1`) return delivery;
+      if (path === `${tripsPath}/1`) return currentDelivery;
       if (path === `${receiptPath}/1`) return snapshot();
-      if (path === `${logsPath}/11`) return registered;
+      if (path === `${logsPath}/11`) return currentLog;
       if (path === '/felling/felled-trees/4') {
         if (failMetadata) throw new Error('Forbidden');
         return { treeId: 3 };
@@ -81,6 +89,13 @@ function fixture() {
         lines.push(line);
         totals();
         return { ...line };
+      }
+      if (path === `${receiptPath}/1/confirm`) {
+        assert.ok(receipt);
+        assert.equal(body.version, receipt.version);
+        assert.equal(receipt.totalLogs, receipt.logsExpected);
+        receipt = { ...receipt, status: 'CONFIRMED', version: receipt.version + 1, receivedAt: '2026-12-21T06:00:00Z' };
+        return snapshot();
       }
       if (path === `${receiptPath}/1/lines/50/void`) {
         assert.equal(body.version, lines[0].version);
@@ -185,4 +200,62 @@ test('maps confirmed and completed receipts without treating unknown statuses as
   assert.equal(receiptStatus(base), 'Completed');
   assert.equal(receiptStatus({ ...base, status: 'COMPLETED' }), 'Completed');
   assert.throws(() => receiptStatus({ ...base, status: 'UNKNOWN' as ReceiptDto['status'] }), /Unsupported/);
+});
+
+test('FR-20 and FR-17 page DTOs retain database ID joins and display codes through receipt writes', async () => {
+  const { api, writes } = fixture(true);
+  const tripCode = 'TEST-TRIP-20261221062247119';
+  const logCode = 'TEST-LOG-20261221062247119';
+  let rows = await api.dashboard();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].id, tripCode);
+  assert.equal(rows[0].vehicle, '—');
+  assert.equal(rows[0].driver, '—');
+  assert.equal(rows[0].origin, '—');
+  assert.equal(rows[0].live?.tripId, 1);
+  let trip = await api.details(rows[0]);
+  trip = await api.saveDetails(trip, 5);
+  assert.deepEqual(writes[0].body, { tripId: 1, yardLocationId: 5 });
+  rows = await api.dashboard();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].live?.receipt?.id, 1);
+  const log = await api.findLog(trip, logCode.toLowerCase());
+  assert.equal(log.id, logCode);
+  assert.equal(log.databaseId, 11);
+  assert.equal(log.length, 2);
+  assert.equal(log.girthCm, 125.7);
+  assert.equal(log.volume, 0.251);
+  assert.equal((await api.findLog(trip, '11')).databaseId, 11);
+  trip = await api.addLog(trip, log);
+  assert.deepEqual(writes[1].body, { logId: 11 });
+  assert.equal(trip.live?.scanned[0].id, logCode);
+  assert.equal(trip.status, 'In Progress');
+  await assert.rejects(api.findLog(trip, logCode), /already been added/);
+  rows = await api.dashboard();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].status, 'In Progress');
+  const scanned = trip.live?.scanned[0];
+  assert.ok(scanned);
+  trip = await api.removeLog(trip, scanned);
+  assert.equal(trip.live?.scanned.length, 0);
+});
+
+test('confirms physical receiving only with all expected logs and the current receipt version', async () => {
+  const { api, writes } = fixture(true);
+  let trip = await api.details((await api.dashboard())[0]);
+  await assert.rejects(api.confirmReceipt(trip), /Save receipt/);
+  trip = await api.saveDetails(trip, 5);
+  await assert.rejects(api.confirmReceipt(trip), /Verify every expected log/);
+  assert.equal(writes.length, 1);
+  trip = await api.addLog(trip, await api.findLog(trip, 'TEST-LOG-20261221062247119'));
+  const version = trip.live?.receipt?.version;
+  trip = await api.confirmReceipt(trip);
+  assert.deepEqual(writes[2], { method: 'POST', path: `${receiptPath}/1/confirm`, body: { version } });
+  assert.equal(trip.live?.receipt?.status, 'CONFIRMED');
+  assert.equal(trip.status, 'Completed');
+  assert.equal(trip.live?.scanned.length, 1);
+  assert.equal((await api.dashboard())[0].status, 'Completed');
+  await assert.rejects(api.confirmReceipt(trip), /Completed receipts/);
+  assert.equal(writes.length, 3);
+  assert.ok(writes.every((write) => write.path.startsWith(receiptPath)));
 });

@@ -48,6 +48,7 @@ export default function ReceiptModal({ trip, onClose }: { trip: ReceivingTrip; o
           </dl>
         </section>
         <ScannedLogs trip={trip} />
+        {receipt?.status === 'CONFIRMED' && <Callout tone="info">{tr('physicalConfirmed', 'Physical receiving confirmed. Log lifecycle and inventory availability are managed separately.')}</Callout>}
         {!trip.live && <Callout tone="ok">{tr('demoCompleted', 'Receipt completed. This prototype does not update real inventory.')}</Callout>}
       </div>
     </Dialog>

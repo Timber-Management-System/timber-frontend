@@ -16,13 +16,14 @@ import { useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 
 import type { ReceivingLog, ReceivingTrip } from '../types/live-receiving.types';
 import {
-  addReceivingLog, completeMockReceipt, errorText, expectedCount, findReceivingLog,
+  addReceivingLog, confirmReceivingReceipt, errorText, expectedCount, findReceivingLog,
   isMockReceiving, loadById, loadDetails, receiptLabel, rejectedCount,
   removeReceivingLog, saveReceiptDetails, totalVolume, verifiedCount,
 } from '../api/receivingWorkflow';
 import RemoveLogModal from './RemoveLogModal';
 import ReceiptModal from './ReceiptModal';
 import ScannedLogs from './ScannedLogs';
+import ReceivingQrScanner from './ReceivingQrScanner';
 import styles from './receiving.module.css';
 
 export default function ReceiveTrip({ params }: { params: Promise<{ tripId: string }> }) {
@@ -72,6 +73,7 @@ export function ReceivingFormDialog({ trip: initialTrip, onClose }: ReceivingFor
   const [yard, setYard] = useState(() => String(initialTrip.live?.receipt?.yardLocationId ??
     (initialTrip.live?.yards.length === 1 ? initialTrip.live?.yards[0]?.id ?? '' : '')));
   const [input, setInput] = useState('');
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [candidate, setCandidate] = useState<ReceivingLog | null>(null);
   const [removeCandidate, setRemoveCandidate] = useState<ReceivingLog | null>(null);
   const [rejectCandidate, setRejectCandidate] = useState<ReceivingLog | null>(null);
@@ -139,10 +141,18 @@ export function ReceivingFormDialog({ trip: initialTrip, onClose }: ReceivingFor
     });
   }
 
-  async function findLog() {
-    if (busy || needsRefresh || readOnly) return;
+  async function findLog(code = input) {
+    if (busy || needsRefresh || readOnly || lock.current) return;
     setCandidate(null);
-    await run(async () => setCandidate(await findReceivingLog(trip, input)));
+    await run(async () => setCandidate(await findReceivingLog(trip, code)));
+  }
+
+  function handleQrScan(code: string) {
+    setScannerOpen(false);
+    setInput(code);
+    // Look up the scanned code immediately, not the previous input state.
+    // The existing trip, stage and duplicate checks still apply.
+    void findLog(code);
   }
 
   async function updateLog(reject = false) {
@@ -186,13 +196,16 @@ export function ReceivingFormDialog({ trip: initialTrip, onClose }: ReceivingFor
     }, step === 0);
   }
 
+  const canConfirm = unresolved === 0 && (!live ||
+    (Boolean(live.receipt) && live.transportStatus === 'DELIVERED' && rejected === 0 &&
+      expected > 0 && verified === expected));
+
   async function complete() {
-    // Phase 1 intentionally cannot confirm real receipts or update stock.
-    if (!isMockReceiving || needsRefresh || readOnly) return;
+    if (!canConfirm || needsRefresh || readOnly) return;
     await run(async () => {
-      completeMockReceipt(trip);
+      setTrip(await confirmReceivingReceipt(trip));
       onClose();
-    });
+    }, true);
   }
 
   const blocked = busy || needsRefresh || readOnly;
@@ -217,7 +230,7 @@ export function ReceivingFormDialog({ trip: initialTrip, onClose }: ReceivingFor
           {!readOnly && <Button variant="secondary" disabled={blocked} onClick={() => void advance(true)}>{tr('saveProgress', 'Save Progress')}</Button>}
           {step < 2
             ? <Button variant="primary" disabled={blocked} loading={busy} onClick={() => void advance()}>{t('common.continue')}</Button>
-            : <Button variant="primary" disabled={blocked || !isMockReceiving || unresolved > 0} onClick={() => void complete()}>{tr('completeReceipt', 'Complete Receipt')}</Button>}
+            : <Button variant="primary" disabled={blocked || !canConfirm} loading={busy} onClick={() => void complete()}>{tr('completeReceipt', 'Complete Receipt')}</Button>}
         </>}
       >
         <div className={`${styles.main} ${styles.dialogContent}`}>
@@ -258,9 +271,9 @@ export function ReceivingFormDialog({ trip: initialTrip, onClose }: ReceivingFor
                     }}
                   />
                   <Button variant="secondary" disabled={blocked || !input.trim()} loading={busy} onClick={() => void findLog()} leftIcon={<Icon name="search" size={17} />}>{tr('findLog', 'Find Log')}</Button>
-                  <Button variant="secondary" disabled>{tr('scanQr', 'Scan QR Code')}</Button>
+                  <Button variant="secondary" disabled={blocked || scannerOpen} onClick={() => setScannerOpen(true)}>{tr('scanQr', 'Scan QR Code')}</Button>
                 </div>
-                <p className={styles.lookupHint}>{tr('qrUnavailable', 'QR scanning is currently unavailable. Use manual Log ID entry.')}</p>
+                <p className={styles.lookupHint}>{tr('qrLookupHint', 'Enter a Log ID manually or scan the QR tag.')}</p>
               </div>
             </FormSection>
             {candidate && <section className={styles.panel}>
@@ -316,12 +329,19 @@ export function ReceivingFormDialog({ trip: initialTrip, onClose }: ReceivingFor
             </FormSection>
             <ScannedLogs trip={trip} />
             {unresolved > 0 && <Callout tone="warn">{tr('unresolvedHint', 'Some expected logs are still unverified. Return to the verification step.')}</Callout>}
-            {live ? <Callout tone="info">{tr('confirmUnavailable', 'Final confirmation and stock posting are not available yet. Save progress and return later.')}</Callout>
+            {live ? <Callout tone={live.transportStatus === 'DELIVERED' ? 'info' : 'warn'}>
+              {live.transportStatus !== 'DELIVERED'
+                ? tr('confirmDiscrepancy', 'Resolve the delivery discrepancy before confirming.')
+                : tr('confirmPhysicalOnly', 'Confirmation locks this physical receipt. Log status updates and inventory posting are separate operations.')}
+            </Callout>
               : unresolved === 0 && <Callout tone="ok">{tr('readyDemo', 'All expected logs have been reconciled. This demo receipt is ready to complete.')}</Callout>}
           </>}
         </div>
       </Dialog>
 
+      {scannerOpen && step === 1 && !readOnly && (
+        <ReceivingQrScanner onScan={handleQrScan} onClose={() => setScannerOpen(false)} />
+      )}
       {removeCandidate && <RemoveLogModal log={removeCandidate} onClose={() => setRemoveCandidate(null)} onConfirm={() => void removeLog()} busy={busy} />}
       {rejectCandidate && isMockReceiving && <Dialog open size="sm" title={tr('rejectTitle', 'Reject log?')}
         onClose={() => setRejectCandidate(null)} dismissible={!busy}

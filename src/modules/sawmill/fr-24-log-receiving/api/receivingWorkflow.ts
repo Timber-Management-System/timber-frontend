@@ -92,11 +92,15 @@ export async function removeReceivingLog(trip: ReceivingTrip, log: ReceivingLog)
 }
 
 export function completeMockReceipt(trip: ReceivingTrip): ReceivingTrip {
-  if (!isMockReceiving) throw new Error('Final receipt confirmation is not available in the backend yet.');
+  if (!isMockReceiving) throw new Error('Mock completion is unavailable in backend mode.');
   if (trip.logIds.some((id) => !trip.received.includes(id) && !trip.rejected.includes(id))) {
     throw new Error('Some expected logs are still unverified.');
   }
   return saveTrip({ ...trip, receiptNo: getReceiptNo(trip), status: 'Completed' });
+}
+
+export async function confirmReceivingReceipt(trip: ReceivingTrip): Promise<ReceivingTrip> {
+  return isMockReceiving ? completeMockReceipt(trip) : liveApi.confirmReceipt(trip);
 }
 
 export function errorText(error: unknown): string {

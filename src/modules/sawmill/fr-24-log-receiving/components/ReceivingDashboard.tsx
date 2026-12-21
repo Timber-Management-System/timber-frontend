@@ -236,7 +236,7 @@ export default function Dashboard() {
         </thead>
         <tbody>
           {rows.map((trip) => (
-            <tr key={trip.id}>
+            <tr key={trip.live ? `live-${trip.live.tripId}` : `mock-${trip.id}`}>
               <td className={tableStyles.mono}>{trip.id}</td>
               <td>{trip.origin}</td>
               <td className={tableStyles.mono}>{trip.vehicle}</td>
@@ -262,7 +262,7 @@ export default function Dashboard() {
         </tbody>
       </DataTable>
 
-      {editing && <ReceivingFormDialog key={editing.id} trip={editing} onClose={closeReceivingDialog} />}
+      {editing && <ReceivingFormDialog key={editing.live ? `live-${editing.live.tripId}` : `mock-${editing.id}`} trip={editing} onClose={closeReceivingDialog} />}
 
       {selectedReceipt && <ReceiptModal trip={selectedReceipt} onClose={() => setSelectedReceipt(null)} />}
     </PageBody>
