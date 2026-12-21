@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 
 import { Badge } from "@/shared/components/ui/Badge";
 import { Button } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
 import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Dialog } from "@/shared/components/ui/Dialog";
+import { EmptyState } from "@/shared/components/ui/EmptyState";
 
+import { customerDocumentsApi } from "../api/customers.api";
 import "./CustomerListView.css";
 
 export interface TaxDocumentItem {
@@ -15,6 +17,7 @@ export interface TaxDocumentItem {
   fileName: string;
   uploadedDate: string;
   sizeLabel: string;
+  uploadedBy?: string;
 }
 
 export interface TaxAuditEntry {
@@ -27,6 +30,7 @@ export interface TaxAuditEntry {
 }
 
 export interface CustomerTaxProfile {
+  customerId: string | number;
   customerCode: string;
   customerName: string;
   idOrBrNumber: string;
@@ -55,48 +59,53 @@ export function TaxDetailsModal({
   onClose: () => void;
   onEditTax?: () => void;
 }) {
-  const [previewDoc, setPreviewDoc] = useState<TaxDocumentItem | null>(null);
+  const isNonVat = taxProfile.taxType.toLowerCase().includes("non-vat");
+  const resolvedBadgeLabel = isNonVat
+    ? "Non-VAT"
+    : taxProfile.taxType === "SVAT"
+    ? "SVAT Registered"
+    : taxProfile.registrationBadge || "VAT Registered";
+
+  const handleViewDoc = (doc: TaxDocumentItem) => {
+    const url = customerDocumentsApi.getDownloadUrl(
+      taxProfile.customerId,
+      doc.id,
+      true
+    );
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   const handleDownloadDoc = (doc: TaxDocumentItem) => {
-    const content = `TimberTrack Tax Document Record\nCustomer: ${taxProfile.customerName} (${taxProfile.customerCode})\nFile: ${doc.fileName}\nUploaded: ${doc.uploadedDate}\nSize: ${doc.sizeLabel}\n`;
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
+    const url = customerDocumentsApi.getDownloadUrl(
+      taxProfile.customerId,
+      doc.id,
+      false
+    );
     const link = document.createElement("a");
     link.href = url;
     link.download = doc.fileName;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(link);
   };
 
   return (
     <Dialog
       open={open}
-      onClose={() => {
-        setPreviewDoc(null);
-        onClose();
-      }}
+      onClose={onClose}
       size="lg"
       bodyTone="sections"
       eyebrow={`Customers / ${taxProfile.customerCode} / Tax Details`}
       title={
         <span className="tax-title-line">
           <span>Customer Tax Details</span>
-          <Badge tone="ok">
-            {taxProfile.registrationBadge || "VAT Registered"}
-          </Badge>
+          <Badge tone={isNonVat ? "neutral" : "ok"}>{resolvedBadgeLabel}</Badge>
         </span>
       }
-      description={`${taxProfile.customerCode} • ${taxProfile.customerName} • ID/BR - ${taxProfile.idOrBrNumber} • ${taxProfile.customerType}`}
+      description={`${taxProfile.customerCode} • ${taxProfile.customerName} • ID/BR - ${taxProfile.idOrBrNumber || "-"} • ${taxProfile.customerType}`}
       footer={
         <>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              setPreviewDoc(null);
-              onClose();
-            }}
-          >
+          <Button type="button" variant="secondary" onClick={onClose}>
             ← Back to Profile
           </Button>
           {onEditTax && (
@@ -107,51 +116,28 @@ export function TaxDetailsModal({
         </>
       }
     >
-      {previewDoc && (
-        <Callout tone="ok" title="Document Preview">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              flexWrap: "wrap",
-            }}
-          >
-            <span>
-              Viewing document: <strong>{previewDoc.fileName}</strong> (
-              {previewDoc.uploadedDate} • {previewDoc.sizeLabel})
-            </span>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setPreviewDoc(null)}
-            >
-              Dismiss
-            </Button>
-          </div>
-        </Callout>
-      )}
-
       {/* 4 Summary Cards */}
       <div className="tax-kpi-grid">
         <div className="tax-kpi-card">
           <span className="tax-kpi-label">Tax Type</span>
           <span className="tax-kpi-value">{taxProfile.taxType}</span>
-          <span className="tax-kpi-sub">Registered commercial entity</span>
+          <span className="tax-kpi-sub">
+            {isNonVat ? "Exempt from VAT" : "Registered commercial entity"}
+          </span>
         </div>
 
         <div className="tax-kpi-card">
           <span className="tax-kpi-label">TIN / VAT Number</span>
-          <span className="tax-kpi-value">{taxProfile.tinOrVatNumber}</span>
+          <span className="tax-kpi-value">
+            {taxProfile.tinOrVatNumber || "-"}
+          </span>
           <span className="tax-kpi-sub">IRD verified number</span>
         </div>
 
         <div className="tax-kpi-card">
           <span className="tax-kpi-label">Applicable Tax Rate</span>
           <span className="tax-kpi-value">
-            {Number(taxProfile.applicableTaxRate).toFixed(2)} %
+            {Number(taxProfile.applicableTaxRate ?? 0).toFixed(2)} %
           </span>
           <span className="tax-kpi-sub">Applied on taxable timber items</span>
         </div>
@@ -177,7 +163,7 @@ export function TaxDetailsModal({
               Registered Legal Entity Name
             </span>
             <div className="tax-readonly-box">
-              {taxProfile.registeredLegalEntityName}
+              {taxProfile.registeredLegalEntityName || taxProfile.customerName}
             </div>
           </div>
 
@@ -201,7 +187,7 @@ export function TaxDetailsModal({
                 Effective Registration Date
               </span>
               <div className="tax-readonly-box">
-                {taxProfile.effectiveRegistrationDate}
+                {taxProfile.effectiveRegistrationDate || "-"}
               </div>
             </div>
           </div>
@@ -229,6 +215,7 @@ export function TaxDetailsModal({
                     <div className="tax-doc-name">{doc.fileName}</div>
                     <div className="tax-doc-meta">
                       Uploaded on {doc.uploadedDate} • {doc.sizeLabel}
+                      {doc.uploadedBy ? ` • by ${doc.uploadedBy}` : ""}
                     </div>
                   </div>
 
@@ -237,7 +224,7 @@ export function TaxDetailsModal({
                       type="button"
                       variant="secondary"
                       size="sm"
-                      onClick={() => setPreviewDoc(doc)}
+                      onClick={() => handleViewDoc(doc)}
                     >
                       View
                     </Button>
@@ -264,7 +251,11 @@ export function TaxDetailsModal({
           <span className="tax-audit-hint">History of tax profile updates</span>
         </div>
 
-        <DataTable caption="Tax Modification Audit Log" minWidth={720}>
+        <DataTable
+          caption="Tax Modification Audit Log"
+          minWidth={720}
+          empty={<EmptyState icon="inbox" title="No tax modifications recorded yet." />}
+        >
           <thead>
             <tr>
               <th scope="col">Date</th>

@@ -70,6 +70,8 @@ export interface TransportTrip {
   checkpoints: TripCheckpoint[];
   logs: TripLogItem[];
   reconciliation?: ReconciliationRecord;
+  /** BR-11 volume tolerance (%) the server reconciles with (admin setting). Absent in mock mode: the default is used. */
+  volumeTolerancePct?: number;
 }
 
 export type StatusFilterTab = 'ALL' | TripStatus;

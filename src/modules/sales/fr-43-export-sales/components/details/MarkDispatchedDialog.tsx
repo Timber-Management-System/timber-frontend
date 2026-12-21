@@ -18,7 +18,7 @@ import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 import { NOTE_MAX, isoDateOffset } from '../../schemas/export-sales.schema';
 import type { ExportSaleDispatchInput, ExportSaleItem } from '../../types/export-sales.types';
 import styles from '../ExportSalesPage.module.css';
-import { formatMoney, isDispatchable } from '../status';
+import { failureText, formatMoney, isDispatchable } from '../status';
 
 const FORM_ID = 'export-sale-mark-dispatched-form';
 
@@ -41,7 +41,7 @@ export function MarkDispatchedDialog({
   const [note, setNote] = useState('');
   const [dateError, setDateError] = useState<string | null>(null);
   const [noteError, setNoteError] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const dispatchable = isDispatchable(item.orderStatus);
@@ -68,15 +68,15 @@ export function MarkDispatchedDialog({
     if (nextDateError || nextNoteError) return;
 
     setSubmitting(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await onConfirm({
         dispatchDate: cleanDate,
         note: cleanNote || undefined,
       });
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      setFailed(failureText(err, t('common.saveError')));
     } finally {
       setSubmitting(false);
     }
@@ -109,7 +109,7 @@ export function MarkDispatchedDialog({
       <form id={FORM_ID} onSubmit={(e) => void handleSubmit(e)} noValidate className={styles.releaseBody}>
         {failed && (
           <div role="alert">
-            <Callout tone="crit">{t('common.saveError')}</Callout>
+            <Callout tone="crit">{failed}</Callout>
           </div>
         )}
 

@@ -39,6 +39,8 @@ export interface LogTag {
   volumeM3: number;
   remarks: string;
   status: LogTagStatus;
+  /** Backend only: where the log is now (ACTIVE, IN_TRANSIT, RECEIVED, PROCESSED or VOIDED). */
+  stage?: string;
   /** How many times the tag was printed (0 = not printed yet). */
   printCount: number;
   lastPrintedAt?: string;

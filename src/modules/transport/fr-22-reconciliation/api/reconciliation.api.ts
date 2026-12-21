@@ -13,7 +13,11 @@ import type {
 
 const MOCK_KEY = 'fr22-reconciliation-trips:v1';
 
-/** Base endpoint path (matches backend transport/fr22_reconciliation). */
+/**
+ * Backend (FR-22): GET (a page of trips on the road or arrived), POST /{tripId}/checkpoints/{id}/pass, POST /{tripId}/arrive,
+ * PATCH /{tripId}/logs/{logId}, POST /{tripId}/reconcile. The reconciliation records (BR-07 approval) are on
+ * /transport/reconciliation/records.
+ */
 const ENDPOINT = '/transport/reconciliation/trips';
 
 function isoAt(daysOffset: number, hours: number, minutes: number): string {
@@ -542,7 +546,7 @@ function saveMockTrips(trips: TransportTrip[]): void {
 
 export async function listTrips(): Promise<TransportTrip[]> {
   if (!USE_MOCK_API) {
-    return api.get<TransportTrip[]>(ENDPOINT);
+    return api.list<TransportTrip>(ENDPOINT);
   }
   await mockDelay(180);
   return getMockTrips();
@@ -690,7 +694,7 @@ export async function submitReconciliation(input: SubmitReconciliationInput): Pr
 
   const trip = trips[idx];
   const metrics = computeTripMetrics(trip.logs);
-  const evaluation = evaluateBr11Tolerance(trip.logs);
+  const evaluation = evaluateBr11Tolerance(trip.logs, undefined, trip.volumeTolerancePct);
   const now = new Date().toISOString();
 
   const nextStatus = evaluation.withinTolerance ? 'RECONCILED_MATCHED' : 'DISCREPANCY_FLAGGED';

@@ -1,4 +1,5 @@
 import type { FormErrors, InspectionFormData, InspectionMasterData, ProductionBatchOption } from '../types';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 import { applyBatchToForm } from '../utils/inspection-helpers';
 import { FormField } from './FormField';
 
@@ -19,9 +20,10 @@ function withCurrent(options: readonly string[], current: string): string[] {
 }
 
 function SelectOptions({ options }: { options: readonly string[] }) {
+  const t = useT();
   return (
     <>
-      <option value="">Select…</option>
+      <option value="">{t('qualityGrading.field.selectPlaceholder')}</option>
       {options.map((option) => (
         <option key={option} value={option}>
           {option}
@@ -39,6 +41,7 @@ export function InspectionInformationStep({
   batchOptions,
   onChange,
 }: InspectionInformationStepProps) {
+  const t = useT();
   const orderIds = withCurrent(
     [...new Set(batchOptions.map((batch) => batch.productionOrderId))],
     form.productionOrderId,
@@ -69,16 +72,16 @@ export function InspectionInformationStep({
       <section className={styles.formSection} aria-labelledby="qi-sec-01">
         <h3 id="qi-sec-01" className={styles.sectionTitle}>
           <span className={styles.sectionNumber}>01</span>
-          Inspection Information
+          {t('qualityGrading.section.info')}
         </h3>
         <div className={styles.formGrid}>
-          <FormField label="Inspection ID" error={errors.inspectionId} hint="Generated automatically." required>
+          <FormField label={t('qualityGrading.field.inspectionId')} error={errors.inspectionId} hint={t('qualityGrading.field.inspectionIdHint')} required>
             {(control) => (
               <input {...control} className={`${styles.control} ${styles.mono}`} value={form.inspectionId} readOnly />
             )}
           </FormField>
 
-          <FormField label="Inspection Date" error={errors.inspectionDate} required>
+          <FormField label={t('qualityGrading.field.inspectionDate')} error={errors.inspectionDate} required>
             {(control) => (
               <input
                 {...control}
@@ -90,7 +93,7 @@ export function InspectionInformationStep({
             )}
           </FormField>
 
-          <FormField label="Inspector" error={errors.inspector} required>
+          <FormField label={t('qualityGrading.field.inspector')} error={errors.inspector} required>
             {(control) => (
               <select
                 {...control}
@@ -103,7 +106,7 @@ export function InspectionInformationStep({
             )}
           </FormField>
 
-          <FormField label="Production Order ID" error={errors.productionOrderId} required>
+          <FormField label={t('qualityGrading.field.productionOrderId')} error={errors.productionOrderId} required>
             {(control) => (
               <select
                 {...control}
@@ -117,9 +120,9 @@ export function InspectionInformationStep({
           </FormField>
 
           <FormField
-            label="Production Batch ID"
+            label={t('qualityGrading.field.productionBatchId')}
             error={errors.productionBatchId}
-            hint="Choosing a batch fills in the timber details below."
+            hint={t('qualityGrading.field.productionBatchHint')}
             required
             wide
           >
@@ -140,23 +143,23 @@ export function InspectionInformationStep({
       <section className={styles.formSection} aria-labelledby="qi-sec-02">
         <h3 id="qi-sec-02" className={styles.sectionTitle}>
           <span className={styles.sectionNumber}>02</span>
-          Timber Information
+          {t('qualityGrading.section.timber')}
         </h3>
         <div className={styles.formGrid}>
-          <FormField label="Timber / Batch ID" error={errors.timberBatchId} required>
+          <FormField label={t('qualityGrading.field.timberBatchId')} error={errors.timberBatchId} required>
             {(control) => (
               <input
                 {...control}
                 className={`${styles.control} ${styles.mono}`}
                 value={form.timberBatchId}
                 onChange={(event) => onChange({ timberBatchId: event.target.value })}
-                placeholder="e.g. TB-2025-0412"
+                placeholder={t('qualityGrading.field.timberBatchPlaceholder')}
                 autoComplete="off"
               />
             )}
           </FormField>
 
-          <FormField label="Timber Species" error={errors.species} required>
+          <FormField label={t('qualityGrading.field.species')} error={errors.species} required>
             {(control) => (
               <select
                 {...control}
@@ -169,7 +172,7 @@ export function InspectionInformationStep({
             )}
           </FormField>
 
-          <FormField label="Timber Type" error={errors.timberType} required>
+          <FormField label={t('qualityGrading.field.timberType')} error={errors.timberType} required>
             {(control) => (
               <select
                 {...control}
@@ -182,20 +185,20 @@ export function InspectionInformationStep({
             )}
           </FormField>
 
-          <FormField label="Dimensions" error={errors.dimensions} required>
+          <FormField label={t('qualityGrading.field.dimensions')} error={errors.dimensions} required>
             {(control) => (
               <input
                 {...control}
                 className={styles.control}
                 value={form.dimensions}
                 onChange={(event) => onChange({ dimensions: event.target.value })}
-                placeholder="e.g. 25 × 100 × 3000 mm"
+                placeholder={t('qualityGrading.field.dimensionsPlaceholder')}
                 autoComplete="off"
               />
             )}
           </FormField>
 
-          <FormField label="Quantity" error={errors.quantity} hint="Number of pieces." required>
+          <FormField label={t('qualityGrading.field.quantity')} error={errors.quantity} hint={t('qualityGrading.field.quantityHint')} required>
             {(control) => (
               <input
                 {...control}
@@ -210,7 +213,7 @@ export function InspectionInformationStep({
             )}
           </FormField>
 
-          <FormField label="Volume (m³)" error={errors.volume} required>
+          <FormField label={t('qualityGrading.field.volume')} error={errors.volume} required>
             {(control) => (
               <input
                 {...control}
@@ -225,7 +228,7 @@ export function InspectionInformationStep({
             )}
           </FormField>
 
-          <FormField label="Storage Location" error={errors.storageLocation} required wide>
+          <FormField label={t('qualityGrading.field.storageLocation')} error={errors.storageLocation} required wide>
             {(control) => (
               <select
                 {...control}

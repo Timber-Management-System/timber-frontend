@@ -32,6 +32,7 @@ import styles from './ExportSalesPage.module.css';
 import { toDateInput } from './form/export-sales.options';
 import { ExportSaleFormSteps } from './form/ExportSaleFormSteps';
 import { canEditOrderField, isInRevision, revisionFieldLabelKey } from './revision';
+import { failureText } from './status';
 
 const FORM_ID = 'export-sale-form';
 const LAST_STEP = STEP_FIELDS.length - 1;
@@ -87,7 +88,7 @@ export function ExportSaleFormDialog({
     }
   }, [confirmDiscard]);
 
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [saving, setSaving] = useState<'draft' | 'final' | null>(null);
   const busy = saving !== null;
   const isDirty = (Object.keys(initialValues) as (keyof ExportSaleFormValues)[]).some(
@@ -184,7 +185,7 @@ export function ExportSaleFormDialog({
       return;
     }
     setSaving(effectiveDraft ? 'draft' : 'final');
-    setFailed(false);
+    setFailed(null);
     try {
       const input = toExportSaleInput(values);
       const result = item
@@ -195,8 +196,8 @@ export function ExportSaleFormDialog({
         draft: effectiveDraft,
         submittedDraft: Boolean(item && item.orderStatus === 'DRAFT' && !effectiveDraft),
       });
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      setFailed(failureText(err, t('common.saveError')));
     } finally {
       setSaving(null);
     }
@@ -285,7 +286,7 @@ export function ExportSaleFormDialog({
             </div>
           </div>
         )}
-        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{failed}</Callout>}
         {inRevision && item?.revisionRequest && (
           <div className={styles.revisionBanner} role="region" aria-label={t('exportSales.revisionFormBannerTitle')}>
             <p className={styles.revisionBannerTitle}>{t('exportSales.revisionFormBannerTitle')}</p>

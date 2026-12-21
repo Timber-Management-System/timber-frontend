@@ -4,8 +4,39 @@ import type {
   StockTakeRecord,
   StockTakeSessionOption,
 } from '../types/stockTake.types';
+import {
+  type ApiStockTakeLine,
+  type ApiStockTakeSession,
+  toSessionOption,
+  toStockTakeRecord,
+} from './stock-take-mapper';
 
 const ENDPOINT = '/inventory/stock-take';
+const LOCATIONS = '/inventory/stock-by-location/locations';
+
+/** Stock take sessions for the picker, newest first (GET /inventory/stock-take/sessions). */
+export async function fetchStockTakeSessions(): Promise<StockTakeSessionOption[]> {
+  if (USE_MOCK_API) return INITIAL_SESSIONS;
+  const sessions = await api.get<ApiStockTakeSession[]>(`${ENDPOINT}/sessions`);
+  return sessions.map(toSessionOption);
+}
+
+/** Active locations for a new session (FR-30 locations, GET /inventory/stock-by-location/locations). */
+export async function fetchStockTakeLocations(): Promise<{ value: string; label: string }[]> {
+  const page = await api.get<{ items: { id: number; name: string; code: string; active: boolean }[] }>(LOCATIONS, {
+    query: { pageSize: 100 },
+  });
+  return page.items.filter((l) => l.active).map((l) => ({ value: String(l.id), label: `${l.name} (${l.code})` }));
+}
+
+/** Starts an OPEN stock take session for one location (POST /inventory/stock-take/records). */
+export async function createStockTakeSession(locationId: string, countDate: string): Promise<StockTakeSessionOption> {
+  const created = await api.post<{ id: number; sessionNo: string; countDate: string; status: ApiStockTakeSession['status'] }>(
+    `${ENDPOINT}/records`,
+    { locationId: Number(locationId), countDate },
+  );
+  return toSessionOption({ ...created, id: String(created.id), lineCount: 0 });
+}
 
 export const INITIAL_SESSIONS: StockTakeSessionOption[] = [
   { id: 'ST-2026-014', date: '13 Nov 2026', area: 'Yard A & Finished Shed', status: 'Active' },
@@ -118,9 +149,11 @@ export async function fetchStockTakeRecords(sessionId?: string): Promise<StockTa
   if (USE_MOCK_API) {
     return INITIAL_RECORDS;
   }
-  return api.get<StockTakeRecord[]>(`${ENDPOINT}/records`, {
+  // Counted lines of the session (backend id); no id = the newest session.
+  const lines = await api.get<ApiStockTakeLine[]>(`${ENDPOINT}/lines`, {
     query: sessionId ? { sessionId } : undefined,
   });
+  return lines.map(toStockTakeRecord);
 }
 
 export async function approveReconciliation(
@@ -138,7 +171,13 @@ export async function approveReconciliation(
       decisionReason: payload.auditNote,
     };
   }
-  return api.post<StockTakeRecord>(`${ENDPOINT}/records/${record.id}/approve`, payload);
+  // Books the line's variance as a stock adjustment (BR-09); the counter cannot approve it (BR-07, 403).
+  const line = await api.post<ApiStockTakeLine>(`${ENDPOINT}/lines/${record.id}/approve`, {
+    adjustmentType: payload.adjustmentType,
+    reasonCode: payload.reasonCode,
+    auditNote: payload.auditNote,
+  });
+  return toStockTakeRecord(line);
 }
 
 export async function rejectReconciliation(
@@ -152,5 +191,6 @@ export async function rejectReconciliation(
       decisionReason: reason,
     };
   }
-  return api.post<StockTakeRecord>(`${ENDPOINT}/records/${record.id}/reject`, { reason });
+  const line = await api.post<ApiStockTakeLine>(`${ENDPOINT}/lines/${record.id}/reject`, { reason });
+  return toStockTakeRecord(line);
 }

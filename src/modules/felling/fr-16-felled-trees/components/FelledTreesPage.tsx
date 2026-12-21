@@ -10,7 +10,6 @@
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
-import { FELLING_TEAMS } from '@/modules/felling/fr-15-work-orders';
 import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -32,7 +31,7 @@ import { downloadCsv } from '@/shared/lib/csv';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
-import { voidFelledTree } from '../api/felled-trees.api';
+import { FelledTreeError, voidFelledTree } from '../api/felled-trees.api';
 import { useFelledTrees } from '../hooks/useFelledTrees';
 import { REASON_MIN } from '../schemas/felled-trees.schema';
 import type { FelledTree, FelledTreeStatus } from '../types/felled-trees.types';
@@ -63,6 +62,7 @@ export function FelledTreesPage() {
   const [to, setTo] = useState('');
   const [message, setMessage] = useState('');
   const [voiding, setVoiding] = useState<FelledTree | null>(null);
+  const [voidError, setVoidError] = useState('');
   const [openId, setOpenId] = useUrlParam('record');
   const [form, setForm] = useUrlParam('form');
   const [workOrder] = useUrlParam('workOrder');
@@ -73,6 +73,10 @@ export function FelledTreesPage() {
       sites: unique(items.map((r) => r.siteLot)),
       species: unique(items.map((r) => r.species)),
       coordinators: unique(items.map((r) => r.coordinator)),
+      // The teams that felled the listed trees, so the filter matches the records in both mock and real mode.
+      teams: [...new Map(items.filter((r) => r.teamId).map((r) => [r.teamId, r.fellingTeam || r.teamId])).entries()]
+        .map(([value, label]) => ({ value, label }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
     };
   }, [items]);
 
@@ -267,7 +271,7 @@ export function FelledTreesPage() {
           value={team}
           onChange={(e) => setTeam(e.target.value)}
           placeholder={t('common.all')}
-          options={FELLING_TEAMS.map((x) => ({ value: x.id, label: x.name }))}
+          options={options.teams}
         />
         <SelectField
           label={t('felledTrees.field.coordinator')}
@@ -403,8 +407,18 @@ export function FelledTreesPage() {
         onClose={() => setVoiding(null)}
         onConfirm={async (reason) => {
           if (!voiding) return;
+          setVoidError('');
           if (reason.trim().length < REASON_MIN) throw new Error('REASON');
-          const saved = await voidFelledTree(voiding.id, reason, me);
+          let saved;
+          try {
+            saved = await voidFelledTree(voiding.id, reason, me);
+          } catch (error) {
+            // e.g. HAS_LOGS: the tree still has tagged logs (FR-17).
+            setVoidError(
+              error instanceof FelledTreeError ? t(`felledTrees.failure.${error.code}`) : t('common.saveError'),
+            );
+            throw error;
+          }
           reload();
           setMessage(t('felledTrees.done.voided', { id: saved.recordId, tree: saved.treeId }));
         }}
@@ -417,7 +431,7 @@ export function FelledTreesPage() {
           required: true,
           hint: t('felledTrees.form.reasonHint', { min: REASON_MIN }),
         }}
-        errorText={t('felledTrees.error.reason', { min: REASON_MIN })}
+        errorText={voidError || t('felledTrees.error.reason', { min: REASON_MIN })}
       />
     </PageBody>
   );

@@ -7,6 +7,7 @@ import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
+import { ApiError } from '@/shared/lib/api-client';
 
 import { useFr22T } from '../i18n/messages';
 import { validateConfirmArrival } from '../schemas/reconciliation.schema';
@@ -36,7 +37,7 @@ export function ConfirmArrivalDialog({
   const [odometerKm, setOdometerKm] = useState('');
   const [arrivalNote, setArrivalNote] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const selected = inTransitTrips.find((tr) => tr.id === tripId) ?? initialTrip ?? null;
@@ -56,12 +57,13 @@ export function ConfirmArrivalDialog({
     }
 
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await onConfirm(payload);
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      // The server's reason when it refused (for example the trip already arrived), else the general error.
+      setFailed(err instanceof ApiError && err.serverMessage ? err.serverMessage : t('common.saveError'));
     } finally {
       setBusy(false);
     }
@@ -89,7 +91,7 @@ export function ConfirmArrivalDialog({
       }
     >
       <form id={formId} onSubmit={handleSubmit} noValidate className={styles.form}>
-        {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+        {failed && <Callout tone="crit">{failed}</Callout>}
 
         {inTransitTrips.length === 0 && !initialTrip ? (
           <Callout tone="info">{t('fr22.dialog.arr.noInTransit')}</Callout>

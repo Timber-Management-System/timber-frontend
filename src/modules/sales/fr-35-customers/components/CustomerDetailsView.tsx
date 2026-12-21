@@ -2,7 +2,13 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-
+import {
+  customerDocumentsApi,
+  customersApi,
+  type BackendCustomerDocument,
+} from "../api/customers.api";
+import { extractApiErrorMessage, useUpdateCustomer } from "../hooks/useCustomers";
+import { formatDaysToPaymentTerms } from "../schemas/customer.schema";
 import { Badge, type BadgeTone } from "@/shared/components/ui/Badge";
 import { Button, buttonClassName } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
@@ -18,11 +24,10 @@ import "./CustomerListView.css";
 import {
   TaxDetailsModal,
   type CustomerTaxProfile,
+  type TaxAuditEntry,
   type TaxDocumentItem,
 } from "./TaxDetailsModal";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
-const CUSTOMERS_API = `${API_BASE}/api/customers`;
 const QUOTATIONS_STORAGE_KEY = "timber_quotations";
 
 export interface CustomerHistoryLineItem {
@@ -84,6 +89,7 @@ export interface CustomerDetailsRecord {
   taxType: string;
   taxRate: number;
   notes?: string;
+  version: number;
   history: CustomerHistoryItem[];
 }
 
@@ -120,6 +126,7 @@ type ActivePopup =
 const EDIT_TAX_TYPE_OPTIONS: SelectOption[] = [
   { value: "Standard VAT", label: "Standard VAT" },
   { value: "VAT Registered", label: "VAT Registered" },
+  { value: "VAT", label: "VAT" },
   { value: "SVAT", label: "SVAT" },
   { value: "Non-VAT", label: "Non-VAT" },
 ];
@@ -162,141 +169,27 @@ const DEFAULT_TIMBER_ITEMS: CustomerHistoryLineItem[] = [
   },
 ];
 
-const MOCK_CUSTOMER_DETAILS: Record<string, CustomerDetailsRecord> = {
-  "1": {
-    id: 1,
-    customerCode: "CUS-001",
-    name: "Green Wood Traders",
-    idOrBrNumber: "BR-204918-W",
-    type: "Wholesaler",
-    status: "Active",
-    creditLimit: 500000,
-    outstandingBalance: 125000,
-    availableCredit: 375000,
-    creditStatus: "Within credit limit",
-    paymentTerms: "Payment terms: 30 days",
-    phone: "+94 11 291 4402 / +94 77 412 8890",
-    email: "orders@greenwoodtraders.lk",
-    address: "No. 48, Main Street, Peliyagoda, Gampaha",
-    tinOrVatNumber: "1234567890",
-    taxType: "VAT Registered",
-    taxRate: 18,
-    notes: "Priority wholesale buyer for seasoned Teak and Mahogany planks.",
-    history: [
-      {
-        id: "h-1",
-        date: "16 Nov 2026",
-        createdTime: "09:52 AM",
-        validUntil: "30 Nov 2026",
-        isoDate: "2026-11-16",
-        reference: "QUO-2026-0216",
-        linkedOrderNo: "SO-2026-0184",
-        type: "Quotation",
-        timberDetails: "Sawn Timber (Teak / Grade A) • 2 × 4 in",
-        amountLkr: 245000,
-        status: "Sent",
-        notes:
-          "Customer requested delivery immediately after sales order confirmation.",
-        items: DEFAULT_TIMBER_ITEMS,
-      },
-      {
-        id: "h-2",
-        date: "12 Nov 2026",
-        createdTime: "10:15 AM",
-        isoDate: "2026-11-12",
-        reference: "SO-2026-0184",
-        fromQuoteNo: "QUO-2026-0216",
-        stockStatus: "Reserved",
-        type: "Sales Order",
-        timberDetails: "Sawn Timber (Teak / Grade A) • 2 × 4 in",
-        amountLkr: 199000,
-        status: "Confirmed",
-        notes: "Kiln-dried sawn timber packed for yard loading.",
-        items: DEFAULT_TIMBER_ITEMS,
-      },
-      {
-        id: "h-3",
-        date: "14 Nov 2026",
-        createdTime: "03:20 PM",
-        isoDate: "2026-11-14",
-        reference: "INV-2026-0312",
-        fromQuoteNo: "QUO-2026-0215",
-        type: "Invoice",
-        timberDetails: "Teak Plank • 2.50 m³",
-        amountLkr: 125000,
-        status: "Unpaid",
-        notes: "30-day credit invoice issued against confirmed dispatch.",
-        items: [
-          {
-            product: "Timber Plank",
-            speciesGrade: "Teak / Grade A",
-            size: "1 × 8 in",
-            qtyM3: 2.5,
-            unitPriceLkr: 50000,
-            totalLkr: 125000,
-          },
-        ],
-      },
-      {
-        id: "h-4",
-        date: "09 Nov 2026",
-        createdTime: "01:10 PM",
-        isoDate: "2026-11-09",
-        reference: "SO-2026-0179",
-        fromQuoteNo: "QUO-2026-0211",
-        stockStatus: "Reserved",
-        type: "Sales Order",
-        timberDetails: "Timber Beam (Kumbuk / Grade A) • 4 × 4 in",
-        amountLkr: 125000,
-        status: "Invoiced",
-        items: [
-          {
-            product: "Timber Beam",
-            speciesGrade: "Kumbuk / Grade A",
-            size: "4 × 4 in",
-            qtyM3: 3.57,
-            unitPriceLkr: 35000,
-            totalLkr: 125000,
-          },
-        ],
-      },
-      {
-        id: "h-5",
-        date: "03 Nov 2026",
-        createdTime: "11:05 AM",
-        isoDate: "2026-11-03",
-        reference: "PAY-2026-0128",
-        type: "Payment",
-        timberDetails: "Bank Transfer • Ref INV-2026-0296",
-        amountLkr: 80000,
-        status: "Received",
-        notes: "Payment received via Commercial Bank transfer.",
-      },
-      {
-        id: "h-6",
-        date: "25 Oct 2026",
-        createdTime: "04:45 PM",
-        isoDate: "2026-10-25",
-        reference: "INV-2026-0296",
-        fromQuoteNo: "QUO-2026-0205",
-        type: "Invoice",
-        timberDetails: "Mahogany Sawn Timber • 2.50 m³",
-        amountLkr: 80000,
-        status: "Paid",
-        items: [
-          {
-            product: "Sawn Timber",
-            speciesGrade: "Mahogany / Grade B",
-            size: "2 × 2 in",
-            qtyM3: 2.5,
-            unitPriceLkr: 32000,
-            totalLkr: 80000,
-          },
-        ],
-      },
-    ],
-  },
-};
+function formatFileSize(bytes: number): string {
+  const kb = Math.max(1, Math.round((bytes || 0) / 1024));
+  return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+}
+
+function mapBackendDocToTaxItem(doc: BackendCustomerDocument): TaxDocumentItem {
+  const uploadedDate = doc.createdAt
+    ? new Date(doc.createdAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "-";
+  return {
+    id: String(doc.id),
+    fileName: doc.fileName,
+    uploadedDate,
+    sizeLabel: formatFileSize(doc.fileSize),
+    uploadedBy: doc.uploadedBy || undefined,
+  };
+}
 
 function formatLkr(amount: number): string {
   return `${Number(amount || 0).toLocaleString("en-US", {
@@ -368,6 +261,54 @@ function getCustomerResponseLabel(status: CustomerHistoryItem["status"]): string
     default:
       return "Awaiting Approval";
   }
+}
+
+function parseCustomerMetaFromHoldReason(rawHoldReason?: string | null): {
+  idOrBrNumber: string;
+  taxType: string;
+  taxRate: number;
+  tinOrVatNumber: string;
+  notes: string;
+} {
+  let idOrBrNumber = "-";
+  let taxType = "VAT Registered";
+  let taxRate = 18;
+  let tinOrVatNumber = "-";
+  const plainNotes: string[] = [];
+
+  if (rawHoldReason && rawHoldReason.trim()) {
+    const parts = rawHoldReason
+      .split("|")
+      .map((p) => p.trim())
+      .filter(Boolean);
+
+    for (const part of parts) {
+      if (part.startsWith("ID/BR:")) {
+        idOrBrNumber = part.replace("ID/BR:", "").trim() || "-";
+      } else if (part.startsWith("Tax:")) {
+        const taxText = part.replace("Tax:", "").trim();
+        const match = taxText.match(/^(.+?)\s*\(([\d.]+)%\)$/);
+        if (match) {
+          taxType = match[1].trim();
+          taxRate = Number(match[2]) || 0;
+        } else if (taxText) {
+          taxType = taxText;
+        }
+      } else if (part.startsWith("TIN/VAT:")) {
+        tinOrVatNumber = part.replace("TIN/VAT:", "").trim() || "-";
+      } else {
+        plainNotes.push(part);
+      }
+    }
+  }
+
+  return {
+    idOrBrNumber,
+    taxType,
+    taxRate,
+    tinOrVatNumber,
+    notes: plainNotes.join(" | "),
+  };
 }
 
 function mergeStoredQuotationsWithCustomer(
@@ -481,12 +422,18 @@ function mergeStoredQuotationsWithCustomer(
 function EditTaxPopup({
   open,
   taxProfile,
+  saving,
   onClose,
+  onUploadDoc,
+  onDeleteDoc,
   onSave,
 }: {
   open: boolean;
   taxProfile: CustomerTaxProfile;
+  saving?: boolean;
   onClose: () => void;
+  onUploadDoc: (file: File) => Promise<void>;
+  onDeleteDoc: (docId: string) => Promise<void>;
   onSave: (updated: {
     taxType: string;
     tinOrVatNumber: string;
@@ -495,8 +442,7 @@ function EditTaxPopup({
     svatRegistrationNo: string;
     effectiveRegistrationDate: string;
     verificationStatus: string;
-    documents: TaxDocumentItem[];
-  }) => void;
+  }) => void | Promise<void>;
 }) {
   const [taxType, setTaxType] = useState(taxProfile.taxType);
   const [tinOrVatNumber, setTinOrVatNumber] = useState(
@@ -517,9 +463,8 @@ function EditTaxPopup({
   const [verificationStatus, setVerificationStatus] = useState(
     taxProfile.verificationStatus
   );
-  const [draftDocuments, setDraftDocuments] = useState<TaxDocumentItem[]>(
-    taxProfile.documents
-  );
+  const [docBusy, setDocBusy] = useState(false);
+  const [docError, setDocError] = useState<string | null>(null);
 
   const [syncedTax, setSyncedTax] = useState({ open, taxProfile });
   if (syncedTax.open !== open || syncedTax.taxProfile !== taxProfile) {
@@ -532,36 +477,41 @@ function EditTaxPopup({
       setSvatRegistrationNo(taxProfile.svatRegistrationNo);
       setEffectiveRegistrationDate(taxProfile.effectiveRegistrationDate);
       setVerificationStatus(taxProfile.verificationStatus);
-      setDraftDocuments(taxProfile.documents);
+      setDocError(null);
     }
   }
 
-  const handleUploadDocument = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadDocument = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    const kb = Math.max(1, Math.round(file.size / 1024));
-    const sizeLabel =
-      kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
-
-    const uploadedDoc: TaxDocumentItem = {
-      id: `doc-${Date.now()}`,
-      fileName: file.name,
-      uploadedDate: "01 Dec 2026",
-      sizeLabel,
-    };
-
-    setDraftDocuments((prev) => [uploadedDoc, ...prev]);
-    e.target.value = "";
+    setDocError(null);
+    setDocBusy(true);
+    try {
+      await onUploadDoc(file);
+    } catch (err) {
+      setDocError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setDocBusy(false);
+    }
   };
 
-  const handleRemoveDocument = (docId: string) => {
-    setDraftDocuments((prev) => prev.filter((doc) => doc.id !== docId));
+  const handleRemoveDocument = async (docId: string) => {
+    setDocError(null);
+    setDocBusy(true);
+    try {
+      await onDeleteDoc(docId);
+    } catch (err) {
+      setDocError(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setDocBusy(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({
+    void onSave({
       taxType: taxType.trim() || "Standard VAT",
       tinOrVatNumber: tinOrVatNumber.trim() || "-",
       applicableTaxRate: Math.max(0, Number(applicableTaxRate) || 0),
@@ -569,9 +519,8 @@ function EditTaxPopup({
         registeredLegalEntityName.trim() || taxProfile.customerName,
       svatRegistrationNo: svatRegistrationNo.trim() || "Not Applicable",
       effectiveRegistrationDate:
-        effectiveRegistrationDate.trim() || "01 Jan 2024",
+        effectiveRegistrationDate.trim() || "-",
       verificationStatus,
-      documents: draftDocuments,
     });
   };
 
@@ -593,17 +542,16 @@ function EditTaxPopup({
       description={`${taxProfile.customerCode} • ${taxProfile.customerName} • ID/BR - ${taxProfile.idOrBrNumber} • ${taxProfile.customerType}`}
       footerStart={
         <span className="edit-tax-footer-note">
-          {draftDocuments.length} document(s) attached • Updates sync with
-          Customer Tax Details
+          {taxProfile.documents.length} document(s) stored in database
         </span>
       }
       footer={
         <>
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={saving || docBusy}>
             Cancel
           </Button>
-          <Button type="submit" form="edit-tax-form" variant="primary">
-            Save Tax Details
+          <Button type="submit" form="edit-tax-form" variant="primary" disabled={saving || docBusy}>
+            {saving ? "Saving..." : "Save Tax Details"}
           </Button>
         </>
       }
@@ -692,24 +640,31 @@ function EditTaxPopup({
                   size: "sm",
                 })}
               >
-                + Upload Document
+                {docBusy ? "Uploading..." : "+ Upload Document"}
               </span>
               <input
                 type="file"
                 accept=".pdf,.png,.jpg,.jpeg"
-                onChange={handleUploadDocument}
+                disabled={docBusy}
+                onChange={(e) => void handleUploadDocument(e)}
                 style={{ display: "none" }}
               />
             </label>
           </div>
 
+          {docError && (
+            <Callout tone="crit" title="Document Error">
+              {docError}
+            </Callout>
+          )}
+
           <div className="edit-tax-doc-scroll">
-            {draftDocuments.length === 0 ? (
+            {taxProfile.documents.length === 0 ? (
               <div className="tax-doc-meta">
                 No tax documents attached for this customer.
               </div>
             ) : (
-              draftDocuments.map((doc) => (
+              taxProfile.documents.map((doc) => (
                 <div key={doc.id} className="tax-doc-row">
                   <div>
                     <div className="tax-doc-name">{doc.fileName}</div>
@@ -722,7 +677,8 @@ function EditTaxPopup({
                     type="button"
                     variant="danger"
                     size="sm"
-                    onClick={() => handleRemoveDocument(doc.id)}
+                    disabled={docBusy}
+                    onClick={() => void handleRemoveDocument(doc.id)}
                   >
                     Delete
                   </Button>
@@ -732,8 +688,8 @@ function EditTaxPopup({
           </div>
 
           <Callout tone="info">
-            Changes to tax rate, TIN/VAT number, or certificates will be
-            recorded in the Tax Modification Audit Log upon saving.
+            Documents are stored directly in the PostgreSQL database and stay
+            available across sessions.
           </Callout>
         </div>
       </form>
@@ -745,12 +701,14 @@ function EditCustomerPopup({
   open,
   customer,
   latestDocName,
+  saving,
   onClose,
   onSave,
 }: {
   open: boolean;
   customer: CustomerDetailsRecord;
   latestDocName?: string;
+  saving?: boolean;
   onClose: () => void;
   onSave: (updated: {
     name: string;
@@ -763,11 +721,11 @@ function EditCustomerPopup({
     taxType: string;
     tinOrVatNumber: string;
     taxRate: number;
-    uploadedDoc?: TaxDocumentItem;
+    pendingFile?: File;
     creditLimit: number;
     paymentTerms: string;
     notes: string;
-  }) => void;
+  }) => void | Promise<void>;
 }) {
   const [name, setName] = useState(customer.name);
   const [idOrBrNumber, setIdOrBrNumber] = useState(customer.idOrBrNumber);
@@ -781,9 +739,7 @@ function EditCustomerPopup({
     customer.tinOrVatNumber
   );
   const [taxRate, setTaxRate] = useState(String(customer.taxRate ?? 18));
-  const [uploadedDoc, setUploadedDoc] = useState<TaxDocumentItem | undefined>(
-    undefined
-  );
+  const [pendingFile, setPendingFile] = useState<File | undefined>(undefined);
   const [creditLimit, setCreditLimit] = useState(String(customer.creditLimit));
   const [paymentTerms, setPaymentTerms] = useState(customer.paymentTerms);
   const [notes, setNotes] = useState(customer.notes || "");
@@ -802,7 +758,7 @@ function EditCustomerPopup({
       setTaxType(customer.taxType || "VAT Registered");
       setTinOrVatNumber(customer.tinOrVatNumber);
       setTaxRate(String(customer.taxRate ?? 18));
-      setUploadedDoc(undefined);
+      setPendingFile(undefined);
       setCreditLimit(String(customer.creditLimit));
       setPaymentTerms(customer.paymentTerms);
       setNotes(customer.notes || "");
@@ -817,23 +773,14 @@ function EditCustomerPopup({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const kb = Math.max(1, Math.round(file.size / 1024));
-    const sizeLabel =
-      kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
-
-    setUploadedDoc({
-      id: `doc-${Date.now()}`,
-      fileName: file.name,
-      uploadedDate: "01 Dec 2026",
-      sizeLabel,
-    });
     e.target.value = "";
+    if (!file) return;
+    setPendingFile(file);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({
+    void onSave({
       name: name.trim() || customer.name,
       idOrBrNumber: idOrBrNumber.trim() || "-",
       type: type.trim() || "Wholesaler",
@@ -844,14 +791,14 @@ function EditCustomerPopup({
       taxType: taxType.trim() || "VAT Registered",
       tinOrVatNumber: tinOrVatNumber.trim() || "-",
       taxRate: Math.max(0, Number(taxRate) || 0),
-      uploadedDoc,
+      pendingFile,
       creditLimit: parsedCreditLimit,
       paymentTerms: paymentTerms.trim() || "Payment terms: 30 days",
       notes: notes.trim(),
     });
   };
 
-  const activeDocName = uploadedDoc?.fileName || latestDocName;
+  const activeDocName = pendingFile?.name || latestDocName;
 
   return (
     <Dialog
@@ -869,16 +816,16 @@ function EditCustomerPopup({
       description="Update customer profile information, tax configuration, and approved credit limit."
       footerStart={
         <span className="edit-tax-footer-note">
-          Last updated on 10 Nov 2026 by Alex Morgan.
+          Record version: {customer.version}
         </span>
       }
       footer={
         <>
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button type="submit" form="edit-customer-form" variant="primary">
-            Save Changes
+          <Button type="submit" form="edit-customer-form" variant="primary" disabled={saving}>
+            {saving ? "Saving..." : "Save Changes"}
           </Button>
         </>
       }
@@ -1037,7 +984,7 @@ function EditCustomerPopup({
                     })}
                   >
                     <span>
-                      {activeDocName ? "Replace Document" : "Upload Document"}
+                      {activeDocName ? "Upload New Document" : "Upload Document"}
                     </span>
                     <Icon name="arrowUpRight" size={15} />
                   </span>
@@ -1054,8 +1001,8 @@ function EditCustomerPopup({
                     <span className="edit-cust-doc-chip-name">
                       {activeDocName}
                     </span>
-                    <Badge tone={uploadedDoc ? "ok" : "neutral"}>
-                      {uploadedDoc ? "New" : "Attached"}
+                    <Badge tone={pendingFile ? "ok" : "neutral"}>
+                      {pendingFile ? "Ready to upload" : "Saved"}
                     </Badge>
                   </div>
                 )}
@@ -1431,13 +1378,15 @@ function LinkedQuoteOrderDetailsModal({
 
 export function CustomerDetailsView({
   customerId,
-  basePath = "/customers",
+  basePath = "/sales/customers",
 }: {
   customerId: string;
   basePath?: string;
 }) {
+  const { updateCustomer, updating, error: updateError } = useUpdateCustomer();
   const [customer, setCustomer] = useState<CustomerDetailsRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchRef, setSearchRef] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -1448,92 +1397,152 @@ export function CustomerDetailsView({
   const [undoConfirmItem, setUndoConfirmItem] =
     useState<CustomerHistoryItem | null>(null);
 
-  const [taxProfile, setTaxProfile] = useState<CustomerTaxProfile>({
-    customerCode: "CUS-001",
-    customerName: "Green Wood Traders",
-    idOrBrNumber: "BR-204918-W",
-    customerType: "Wholesaler",
-    registrationBadge: "VAT Registered",
-    taxType: "Standard VAT",
-    tinOrVatNumber: "1234567890-7000",
-    applicableTaxRate: 18,
-    verificationStatus: "Verified",
-    lastChecked: "10 Nov 2026",
-    registeredLegalEntityName: "Green Wood Traders (Pvt) Ltd",
-    svatRegistrationNo: "Not Applicable",
-    effectiveRegistrationDate: "01 Jan 2024",
-    documents: [
-      {
-        id: "doc-1",
-        fileName: "VAT_Registration_Certificate_2026.pdf",
-        uploadedDate: "12 Jan 2026",
-        sizeLabel: "1.4 MB",
-      },
-      {
-        id: "doc-2",
-        fileName: "TIN_Certificate_GreenWood.pdf",
-        uploadedDate: "12 Jan 2026",
-        sizeLabel: "890 KB",
-      },
-    ],
-    auditLog: [
-      {
-        id: "aud-1",
-        date: "10 Nov 2026",
-        updatedBy: "Amali Jayasinghe",
-        changeDescription: "Updated Standard VAT Rate",
-        previousValue: "15.00%",
-        newValue: "18.00%",
-      },
-      {
-        id: "aud-2",
-        date: "12 Jan 2026",
-        updatedBy: "Amali Jayasinghe",
-        changeDescription: "Verified VAT Certificate & TIN Number",
-        previousValue: "Pending",
-        newValue: "1234567890-7000",
-      },
-    ],
-  });
+  const [dbDocuments, setDbDocuments] = useState<TaxDocumentItem[]>([]);
+  const [auditLog, setAuditLog] = useState<TaxAuditEntry[]>([]);
+  const [taxMetaOverrides, setTaxMetaOverrides] = useState<{
+    registeredLegalEntityName?: string;
+    svatRegistrationNo?: string;
+    effectiveRegistrationDate?: string;
+    verificationStatus?: string;
+    lastChecked?: string;
+  }>({});
 
   const backHref = basePath.endsWith("/") ? basePath.slice(0, -1) : basePath;
 
-  const fetchCustomer = useCallback(async (): Promise<CustomerDetailsRecord> => {
+  const loadDocuments = useCallback(async () => {
     try {
-      const res = await fetch(
-        `${CUSTOMERS_API}/${encodeURIComponent(customerId)}`,
-        { cache: "no-store" }
-      );
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const apiData = (await res.json()) as CustomerDetailsRecord;
-      return mergeStoredQuotationsWithCustomer(apiData);
+      const docs = await customerDocumentsApi.listDocuments(customerId);
+      setDbDocuments(docs.map(mapBackendDocToTaxItem));
     } catch {
-      const fallback =
-        MOCK_CUSTOMER_DETAILS[customerId] ??
-        Object.values(MOCK_CUSTOMER_DETAILS)[0];
-      return mergeStoredQuotationsWithCustomer({ ...fallback, id: customerId });
+      setDbDocuments([]);
     }
+  }, [customerId]);
+
+  const fetchCustomer = useCallback(async (): Promise<CustomerDetailsRecord> => {
+    const row = await customersApi.getCustomer(customerId);
+    const meta = parseCustomerMetaFromHoldReason(row.holdReason);
+    const creditLimit = Number(row.creditLimit ?? 0);
+    const outstandingBalance = 0;
+    const availableCredit = Math.max(0, creditLimit - outstandingBalance);
+    const creditStatus = row.onHold
+      ? "On Hold"
+      : creditLimit <= 0
+      ? "Cash / No credit limit"
+      : "Within credit limit";
+
+    const baseRecord: CustomerDetailsRecord = {
+      id: row.id,
+      customerCode: row.customerCode,
+      name: row.name || "Unnamed Customer",
+      idOrBrNumber:
+        meta.idOrBrNumber !== "-" ? meta.idOrBrNumber : row.contactName || "-",
+      type: row.type || "Retailer",
+      status: row.onHold ? "Inactive" : "Active",
+      creditLimit,
+      outstandingBalance,
+      availableCredit,
+      creditStatus,
+      paymentTerms: formatDaysToPaymentTerms(row.paymentTermsDays),
+      phone: row.phone || "-",
+      email: row.email || "-",
+      address: row.address || "-",
+      tinOrVatNumber: meta.tinOrVatNumber,
+      taxType: meta.taxType,
+      taxRate: meta.taxRate,
+      notes: meta.notes,
+      version: row.version ?? 0,
+      history: [],
+    };
+    return mergeStoredQuotationsWithCustomer(baseRecord);
   }, [customerId]);
 
   const loadCustomer = useCallback(async () => {
     setLoading(true);
-    setCustomer(await fetchCustomer());
-    setLoading(false);
-  }, [fetchCustomer]);
+    setLoadError(null);
+    try {
+      const [custData] = await Promise.all([fetchCustomer(), loadDocuments()]);
+      setCustomer(custData);
+    } catch (err) {
+      setLoadError(extractApiErrorMessage(err, "Failed to load customer details."));
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchCustomer, loadDocuments]);
 
   useEffect(() => {
     let active = true;
-    void fetchCustomer().then((data) => {
-      if (!active) return;
-      setCustomer(data);
-      setLoading(false);
-    });
+    void (async () => {
+      setLoadError(null);
+      try {
+        const [data] = await Promise.all([fetchCustomer(), loadDocuments()]);
+        if (!active) return;
+        setCustomer(data);
+        setLoading(false);
+      } catch (err) {
+        if (!active) return;
+        setLoadError(extractApiErrorMessage(err, "Failed to load customer details."));
+        setLoading(false);
+      }
+    })();
     return () => {
       active = false;
     };
-  }, [fetchCustomer]);
+  }, [fetchCustomer, loadDocuments]);
+
+  const resolvedTaxProfile: CustomerTaxProfile = useMemo(() => {
+    if (!customer) {
+      return {
+        customerId,
+        customerCode: "",
+        customerName: "",
+        idOrBrNumber: "-",
+        customerType: "",
+        registrationBadge: "VAT Registered",
+        taxType: "Standard VAT",
+        tinOrVatNumber: "-",
+        applicableTaxRate: 0,
+        verificationStatus: "Verified",
+        lastChecked: "-",
+        registeredLegalEntityName: "",
+        svatRegistrationNo: "Not Applicable",
+        effectiveRegistrationDate: "-",
+        documents: [],
+        auditLog: [],
+      };
+    }
+
+    return {
+      customerId: customer.id,
+      customerCode: customer.customerCode,
+      customerName: customer.name,
+      idOrBrNumber: customer.idOrBrNumber,
+      customerType: customer.type,
+      registrationBadge:
+        customer.taxType === "SVAT"
+          ? "SVAT Registered"
+          : customer.taxType.toLowerCase().includes("non-vat")
+          ? "Non-VAT"
+          : "VAT Registered",
+      taxType: customer.taxType,
+      tinOrVatNumber: customer.tinOrVatNumber,
+      applicableTaxRate: customer.taxRate,
+      verificationStatus: taxMetaOverrides.verificationStatus || "Verified",
+      lastChecked:
+        taxMetaOverrides.lastChecked ||
+        new Date().toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }),
+      registeredLegalEntityName:
+        taxMetaOverrides.registeredLegalEntityName || customer.name,
+      svatRegistrationNo: taxMetaOverrides.svatRegistrationNo || "Not Applicable",
+      effectiveRegistrationDate:
+        taxMetaOverrides.effectiveRegistrationDate || "-",
+      documents: dbDocuments,
+      auditLog,
+    };
+  }, [customer, customerId, dbDocuments, auditLog, taxMetaOverrides]);
 
   const activeHistoryItem = useMemo(() => {
     if (!customer || popup?.kind !== "view-history-ref") return null;
@@ -1746,10 +1755,29 @@ export function CustomerDetailsView({
     URL.revokeObjectURL(url);
   };
 
-  if (loading || !customer) {
+  if (loading) {
     return (
       <section className="customer-details-page">
         <div className="details-kpi-card">Loading customer details...</div>
+      </section>
+    );
+  }
+
+  if (!customer) {
+    return (
+      <section className="customer-details-page">
+        <div>
+          <Link
+            href={backHref}
+            className={buttonClassName({ variant: "secondary", size: "sm" })}
+          >
+            <Icon name="arrowLeft" size={14} />
+            <span>Back to Customers</span>
+          </Link>
+        </div>
+        <Callout tone="crit" title="Could not load customer">
+          {loadError || "Customer record not found."}
+        </Callout>
       </section>
     );
   }
@@ -1800,6 +1828,12 @@ export function CustomerDetailsView({
           </Button>
         </div>
       </div>
+
+      {updateError && (
+        <Callout tone="crit" title="Update Error">
+          {updateError}
+        </Callout>
+      )}
 
       {statusBanner && (
         <Callout tone="ok" title="Updated">
@@ -2030,16 +2064,7 @@ export function CustomerDetailsView({
       {/* 1. View Tax Details Pop-up */}
       <TaxDetailsModal
         open={popup?.kind === "view-tax"}
-        taxProfile={{
-          ...taxProfile,
-          customerCode: customer.customerCode,
-          customerName: customer.name,
-          idOrBrNumber: customer.idOrBrNumber,
-          customerType: customer.type,
-          taxType: customer.taxType || taxProfile.taxType,
-          tinOrVatNumber: customer.tinOrVatNumber || taxProfile.tinOrVatNumber,
-          applicableTaxRate: customer.taxRate ?? taxProfile.applicableTaxRate,
-        }}
+        taxProfile={resolvedTaxProfile}
         onClose={() => setPopup(null)}
         onEditTax={() => setPopup({ kind: "edit-tax" })}
       />
@@ -2047,60 +2072,101 @@ export function CustomerDetailsView({
       {/* 2. Edit Tax Details Pop-up */}
       <EditTaxPopup
         open={popup?.kind === "edit-tax"}
-        taxProfile={{
-          ...taxProfile,
-          customerCode: customer.customerCode,
-          customerName: customer.name,
-          idOrBrNumber: customer.idOrBrNumber,
-          customerType: customer.type,
-          taxType: customer.taxType || taxProfile.taxType,
-          tinOrVatNumber: customer.tinOrVatNumber || taxProfile.tinOrVatNumber,
-          applicableTaxRate: customer.taxRate ?? taxProfile.applicableTaxRate,
-        }}
+        taxProfile={resolvedTaxProfile}
+        saving={updating}
         onClose={() => setPopup({ kind: "view-tax" })}
-        onSave={(updated) => {
-          const prevRateLabel = `${Number(
-            customer.taxRate ?? taxProfile.applicableTaxRate
-          ).toFixed(2)} %`;
-          const nextRateLabel = `${Number(updated.applicableTaxRate).toFixed(
-            2
-          )} %`;
-
-          setCustomer((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  taxType: updated.taxType,
-                  tinOrVatNumber: updated.tinOrVatNumber,
-                  taxRate: updated.applicableTaxRate,
-                }
-              : prev
-          );
-
-          setTaxProfile((prev) => ({
+        onUploadDoc={async (file) => {
+          await customerDocumentsApi.uploadDocument(customer.id, file);
+          await loadDocuments();
+          const todayLabel = new Date().toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+          setAuditLog((prev) => [
+            {
+              id: `aud-${Date.now()}`,
+              date: todayLabel,
+              updatedBy: "Current User",
+              changeDescription: `Uploaded tax document: ${file.name}`,
+              previousValue: "-",
+              newValue: file.name,
+            },
             ...prev,
+          ]);
+        }}
+        onDeleteDoc={async (docId) => {
+          const target = dbDocuments.find((d) => d.id === docId);
+          await customerDocumentsApi.deleteDocument(customer.id, docId);
+          await loadDocuments();
+          const todayLabel = new Date().toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+          setAuditLog((prev) => [
+            {
+              id: `aud-${Date.now()}`,
+              date: todayLabel,
+              updatedBy: "Current User",
+              changeDescription: `Deleted tax document: ${target?.fileName || docId}`,
+              previousValue: target?.fileName || docId,
+              newValue: "Removed",
+            },
+            ...prev,
+          ]);
+        }}
+        onSave={async (updated) => {
+          const prevRateLabel = `${Number(customer.taxRate).toFixed(2)} %`;
+          const nextRateLabel = `${Number(updated.applicableTaxRate).toFixed(2)} %`;
+          const todayLabel = new Date().toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+
+          const saved = await updateCustomer(customer.id, {
+            name: customer.name,
+            idOrBrNumber: customer.idOrBrNumber,
+            type: customer.type,
+            status: customer.status,
+            phone: customer.phone,
+            email: customer.email,
+            address: customer.address,
             taxType: updated.taxType,
             tinOrVatNumber: updated.tinOrVatNumber,
-            applicableTaxRate: updated.applicableTaxRate,
+            taxRate: updated.applicableTaxRate,
+            creditLimit: customer.creditLimit,
+            paymentTerms: customer.paymentTerms,
+            notes: customer.notes || "",
+            version: customer.version,
+          });
+
+          if (!saved) {
+            return;
+          }
+
+          setTaxMetaOverrides({
             registeredLegalEntityName: updated.registeredLegalEntityName,
             svatRegistrationNo: updated.svatRegistrationNo,
             effectiveRegistrationDate: updated.effectiveRegistrationDate,
             verificationStatus: updated.verificationStatus,
-            documents: updated.documents,
-            lastChecked: "01 Dec 2026",
-            auditLog: [
-              {
-                id: `aud-${Date.now()}`,
-                date: "01 Dec 2026",
-                updatedBy: "Amali Jayasinghe",
-                changeDescription: `Updated ${updated.taxType} details & tax rate`,
-                previousValue: prevRateLabel,
-                newValue: nextRateLabel,
-              },
-              ...prev.auditLog,
-            ],
-          }));
+            lastChecked: todayLabel,
+          });
 
+          setAuditLog((prev) => [
+            {
+              id: `aud-${Date.now()}`,
+              date: todayLabel,
+              updatedBy: "Current User",
+              changeDescription: `Updated ${updated.taxType} details & tax rate`,
+              previousValue: prevRateLabel,
+              newValue: nextRateLabel,
+            },
+            ...prev,
+          ]);
+
+          await loadCustomer();
           setStatusBanner("Tax details updated successfully.");
           setPopup({ kind: "view-tax" });
         }}
@@ -2110,55 +2176,26 @@ export function CustomerDetailsView({
       <EditCustomerPopup
         open={popup?.kind === "edit-customer"}
         customer={customer}
-        latestDocName={taxProfile.documents[0]?.fileName}
+        latestDocName={dbDocuments[0]?.fileName}
+        saving={updating}
         onClose={() => setPopup(null)}
-        onSave={(updated) => {
-          setCustomer((prev) => {
-            if (!prev) return prev;
-            const nextAvailableCredit = Math.max(
-              0,
-              updated.creditLimit - prev.outstandingBalance
-            );
-            const nextCreditStatus =
-              updated.creditLimit <= 0
-                ? "Cash / No credit limit"
-                : prev.outstandingBalance <= updated.creditLimit
-                ? "Within credit limit"
-                : "Exceeded credit limit";
-
-            return {
-              ...prev,
-              name: updated.name,
-              idOrBrNumber: updated.idOrBrNumber,
-              type: updated.type,
-              status: updated.status,
-              phone: updated.phone,
-              email: updated.email,
-              address: updated.address,
-              taxType: updated.taxType,
-              tinOrVatNumber: updated.tinOrVatNumber,
-              taxRate: updated.taxRate,
-              creditLimit: updated.creditLimit,
-              availableCredit: nextAvailableCredit,
-              creditStatus: nextCreditStatus,
-              paymentTerms: updated.paymentTerms,
-              notes: updated.notes,
-            };
+        onSave={async (updated) => {
+          const saved = await updateCustomer(customer.id, {
+            ...updated,
+            version: customer.version,
           });
+          if (!saved) {
+            return;
+          }
 
-          setTaxProfile((prev) => ({
-            ...prev,
-            customerName: updated.name,
-            idOrBrNumber: updated.idOrBrNumber,
-            customerType: updated.type,
-            taxType: updated.taxType,
-            tinOrVatNumber: updated.tinOrVatNumber,
-            applicableTaxRate: updated.taxRate,
-            documents: updated.uploadedDoc
-              ? [updated.uploadedDoc, ...prev.documents]
-              : prev.documents,
-          }));
+          if (updated.pendingFile) {
+            await customerDocumentsApi.uploadDocument(
+              customer.id,
+              updated.pendingFile
+            );
+          }
 
+          await loadCustomer();
           setStatusBanner("Customer details updated successfully.");
           setPopup(null);
         }}

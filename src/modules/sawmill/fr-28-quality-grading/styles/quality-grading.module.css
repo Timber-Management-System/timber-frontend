@@ -8,7 +8,7 @@
 }
 
 
-.breadcrumb ol {
+/* .breadcrumb ol {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -31,7 +31,7 @@
 }
 .breadcrumb{
   font-family:var(--stat-chip-bg);
-}
+} */
 
 .head {
   display: flex;
@@ -93,7 +93,7 @@
 .statCard {
   padding: 16px 18px;
   border: 1px solid var(--tt-border-default);
-  /* border-left: 4px solid var(--stat-accent);*/
+  border-left: 4px solid var(--stat-accent);
   border-radius: var(--radius-card);
   background: var(--tt-surface-card);
   box-shadow: var(--shadow-card);

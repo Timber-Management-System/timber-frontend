@@ -35,9 +35,12 @@ export interface StockItem {
   grade: string;
   size: string;
   location: string;
+  locationId?: number;
   subBay?: string;
   reference: string;
   quantityM3: number;
+  reservedM3?: number;
+  bucket?: AgeBucketId;
   ageDays: number;
   status: StockStatus;
   receivedDate: string;
