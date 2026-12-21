@@ -1,4 +1,5 @@
-export { Dashboard, CreateOrder, RecordOutput } from './components/Processing';
-// Read access for FR-26 (production output): the orders and the FR-24 log volumes they cut.
+// Live FR-25 uses the shared API mode; the original demonstration screens remain intact.
+export { Dashboard, CreateOrder, RecordOutput } from './components/ProcessingEntry';
+// Legacy mock-only helpers are still consumed by FR-26/FR-27. Their integrations are separate.
 export { getOrders, logs, volume } from './api/processingApi';
 export type { Order, OrderStatus } from './types/processing.types';
