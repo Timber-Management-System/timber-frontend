@@ -2611,7 +2611,7 @@
       "notEditable": "This lot can't be changed: it is closed, or it has trees or a permit and can't move to another site.",
       "versionConflict": "Someone else saved this lot first. Close the form, reload and try again."
     },
-    "intro": "Every site and lot the company may fell in, with its felling permit (FR-05) and location. Select a lot for details or directions.",
+    "intro": "Track every felling site and lot with its permit, status and map location.",
     "tilesLabel": "Sites and lots by status",
     "empty": "No sites or lots registered yet",
     "tile": {
