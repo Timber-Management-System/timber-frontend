@@ -9,6 +9,7 @@ import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 import { Icon } from '@/shared/components/ui/Icon';
 import { TextField } from '@/shared/components/ui/TextField';
+import { ApiError } from '@/shared/lib/api-client';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import type { ExportDownloadFormat, ExportRun } from '../../types/accounting-export.types';
@@ -56,7 +57,7 @@ export function ExportRunDetailsDialog({
   const [lastKey, setLastKey] = useState(key);
   const [approvalNote, setApprovalNote] = useState('');
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmAction>(null);
-  const [failed, setFailed] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [downloadingFormat, setDownloadingFormat] = useState<ExportDownloadFormat | null>(null);
   const [downloadFailed, setDownloadFailed] = useState(false);
 
@@ -64,7 +65,7 @@ export function ExportRunDetailsDialog({
     setLastKey(key);
     setApprovalNote('');
     setPendingConfirm(null);
-    setFailed(false);
+    setActionError(null);
     setDownloadFailed(false);
   }
 
@@ -76,6 +77,18 @@ export function ExportRunDetailsDialog({
   const { canSignOff, selfApprovalBlocked } = evaluateRunApproval(run, canApprove, currentUserId);
   const showRetryAction = Boolean(run && run.status === 'FAILED' && canRetry);
   const isBusy = busy || downloadingFormat !== null;
+
+  function resolveActionError(err: unknown): string {
+    if (err instanceof ApiError) {
+      if (err.code === 'SELF_APPROVAL_NOT_ALLOWED') {
+        return t('accountingExport.details.selfApprovalBlocked');
+      }
+      if (err.serverMessage) {
+        return err.serverMessage;
+      }
+    }
+    return t('accountingExport.details.actionError');
+  }
 
   async function handleDownload(format: ExportDownloadFormat) {
     if (!run || isBusy) return;
@@ -92,7 +105,7 @@ export function ExportRunDetailsDialog({
 
   async function handleRetry() {
     if (!run || isBusy) return;
-    setFailed(false);
+    setActionError(null);
     if (!retryKeyRef.current || retryKeyRef.current.runId !== run.id) {
       retryKeyRef.current = { runId: run.id, key: createIdempotencyKey() };
     }
@@ -100,19 +113,22 @@ export function ExportRunDetailsDialog({
       await onRetry(run.id, retryKeyRef.current.key);
       retryKeyRef.current = null;
       setPendingConfirm(null);
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      setActionError(resolveActionError(err));
     }
   }
 
   async function handleApprove() {
     if (!run || isBusy) return;
-    setFailed(false);
+    setActionError(null);
     try {
       await onApprove(run.id, approvalNote);
       setPendingConfirm(null);
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      setActionError(resolveActionError(err));
+      if (err instanceof ApiError && err.code === 'SELF_APPROVAL_NOT_ALLOWED') {
+        setPendingConfirm(null);
+      }
     }
   }
 
@@ -219,7 +235,7 @@ export function ExportRunDetailsDialog({
     >
       {run && (
         <div className={styles.dialogStack}>
-          {failed && <Callout tone="crit">{t('accountingExport.details.actionError')}</Callout>}
+          {actionError && <Callout tone="crit">{actionError}</Callout>}
           {downloadFailed && <Callout tone="crit">{t('accountingExport.details.downloadError')}</Callout>}
 
           {run.status === 'FAILED' && run.errorMessage && (
@@ -263,12 +279,12 @@ export function ExportRunDetailsDialog({
               <div className={styles.detailItem}>
                 <dt>{t('accountingExport.details.records')}</dt>
                 <dd className={styles.tabularNum}>
-                  {run.recordCount === null ? '-' : run.recordCount.toLocaleString()}
+                  {run.recordCount == null ? '-' : run.recordCount.toLocaleString()}
                 </dd>
               </div>
               <div className={styles.detailItem}>
                 <dt>{t('accountingExport.details.scopes')}</dt>
-                <dd>{run.scopes.map((s) => t(`accountingExport.scopes.${s}`)).join(', ')}</dd>
+                <dd>{(run.scopes ?? []).map((s) => t(`accountingExport.scopes.${s}`)).join(', ')}</dd>
               </div>
               <div className={styles.detailItem}>
                 <dt>{t('accountingExport.details.triggeredBy')}</dt>

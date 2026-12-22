@@ -31,7 +31,7 @@ export type BusyAction = 'save-config' | 'test' | 'run' | 'retry' | 'approve' | 
 export function useAccountingExport() {
   const { user } = useSession();
   const actorName = user?.fullName || 'Accountant';
-  const actorId = user?.id;
+  const actorId = user?.id != null ? String(user.id) : undefined;
 
   const [workspace, setWorkspace] = useState<AccountingExportWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
