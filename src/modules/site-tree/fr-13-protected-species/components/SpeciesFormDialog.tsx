@@ -84,7 +84,9 @@ export function SpeciesFormDialog({
     };
     const by = user?.fullName ?? '';
     try {
-      const saved = item ? await updateSpecies(item.id, input, values.reason, by) : await addSpecies(input, by);
+      const saved = item
+        ? await updateSpecies(item.id, input, values.reason, by, item.version)
+        : await addSpecies(input, by);
       onSaved(saved, !item);
       onClose();
     } catch (err) {

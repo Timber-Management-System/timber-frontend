@@ -1,4 +1,5 @@
 import { Icon } from '@/shared/components/ui/Icon';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { getValidationMessage } from '../schemas/inspection.schema';
 import type { AssessmentCriterion, AssessmentResult, FormErrors, InspectionFormData, SelectableGrade } from '../types';
@@ -23,7 +24,8 @@ const RESULT_CLASS: Record<AssessmentResult, string> = {
 
 /** Wizard step 2: sections 03 (Quality Grade) and 04 (Quality Assessment Checklist). */
 export function QualityAssessmentStep({ form, errors, onChange }: QualityAssessmentStepProps) {
-  const gradeError = getValidationMessage(errors.grade);
+  const t = useT();
+  const gradeError = errors.grade ? t('qualityGrading.validation.gradeRequired') : getValidationMessage(errors.grade);
   const showMajorWarning = form.grade === 'A' && hasMajorDefect(form.assessment);
 
   function setResult(criterion: AssessmentCriterion, result: AssessmentResult) {
@@ -35,9 +37,9 @@ export function QualityAssessmentStep({ form, errors, onChange }: QualityAssessm
       <section className={styles.formSection} aria-labelledby="qi-sec-03">
         <h3 id="qi-sec-03" className={styles.sectionTitle}>
           <span className={styles.sectionNumber}>03</span>
-          Quality Grade
+          {t('qualityGrading.section.grade')}
         </h3>
-        <p className={styles.sectionIntro}>Select the final grade based on your assessment and authorized decision.</p>
+        <p className={styles.sectionIntro}>{t('qualityGrading.grade.intro')}</p>
 
         <div
           className={styles.gradeGrid}
@@ -67,8 +69,8 @@ export function QualityAssessmentStep({ form, errors, onChange }: QualityAssessm
                   {card.value === 'REJECTED' ? <Glyph name="close" size={14} strokeWidth={2.4} /> : card.value}
                 </span>
                 <span className={styles.gradeText}>
-                  <span className={styles.gradeTitle}>{card.title}</span>
-                  <span className={styles.gradeDescription}>{card.description}</span>
+                  <span className={styles.gradeTitle}>{t(`qualityGrading.grade.${card.value}`)}</span>
+                  <span className={styles.gradeDescription}>{t(`qualityGrading.gradeCard.${card.value}`)}</span>
                 </span>
                 <span className={styles.gradeCheck} aria-hidden="true">
                   {selected && <Glyph name="tick" size={12} strokeWidth={3} />}
@@ -85,8 +87,7 @@ export function QualityAssessmentStep({ form, errors, onChange }: QualityAssessm
         {showMajorWarning && (
           <p className={styles.warning} role="status">
             <Icon name="warning" size={16} />
-            Grade A is selected, but a checklist item is marked Major Defect. You can still continue; please check the
-            grade is correct.
+            {t('qualityGrading.grade.majorWarning')}
           </p>
         )}
       </section>
@@ -94,21 +95,21 @@ export function QualityAssessmentStep({ form, errors, onChange }: QualityAssessm
       <section className={styles.formSection} aria-labelledby="qi-sec-04">
         <h3 id="qi-sec-04" className={styles.sectionTitle}>
           <span className={styles.sectionNumber}>04</span>
-          Quality Assessment Checklist
+          {t('qualityGrading.section.checklist')}
         </h3>
         <p className={styles.sectionIntro}>
-          The grade is your decision: the checklist does not change it automatically.
+          {t('qualityGrading.checklist.intro')}
         </p>
 
         <div className={styles.checklist}>
           <div className={styles.checklistHead} aria-hidden="true">
-            <span>Assessment criterion</span>
-            <span>Result</span>
+            <span>{t('qualityGrading.checklist.criterion')}</span>
+            <span>{t('qualityGrading.checklist.result')}</span>
           </div>
-          {CHECKLIST_CRITERIA.map(({ key, label }) => (
+          {CHECKLIST_CRITERIA.map(({ key }) => (
             <div key={key} className={styles.checklistRow}>
               <span id={`qi-crit-${key}`} className={styles.criterion}>
-                {label}
+                {t(`qualityGrading.criterion.${key}`)}
               </span>
               <div className={styles.resultGroup} role="radiogroup" aria-labelledby={`qi-crit-${key}`}>
                 {ASSESSMENT_RESULT_OPTIONS.map((option) => {
@@ -126,7 +127,7 @@ export function QualityAssessmentStep({ form, errors, onChange }: QualityAssessm
                         checked={selected}
                         onChange={() => setResult(key, option.value)}
                       />
-                      {option.label}
+                      {t(`qualityGrading.result.${option.value}`)}
                     </label>
                   );
                 })}

@@ -10,11 +10,14 @@ import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
+import { ApiError } from '@/shared/lib/api-client';
 import { formatDate, formatTime } from '@/shared/lib/format';
 import { useLocale } from '@/web-requirements/wr-08-multi-language';
 
 import { useFr22T } from '../i18n/messages';
 import {
+  BR11_MAX_MISSING_LOGS,
+  BR11_MAX_VOLUME_VARIANCE_PCT,
   computeTripMetrics,
   evaluateBr11Tolerance,
   validateReconciliationSubmit,
@@ -61,9 +64,20 @@ export function ReconciliationWorkspace({
   const [investigationNote, setInvestigationNote] = useState(trip.reconciliation?.investigationNote ?? '');
   const [submitErrors, setSubmitErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  /** Why the server refused a scan or the reconciliation (it repeats every check). */
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  function refusal(err: unknown): string {
+    return err instanceof ApiError && err.serverMessage ? err.serverMessage : t('common.saveError');
+  }
 
   const metrics = useMemo(() => computeTripMetrics(trip.logs), [trip.logs]);
-  const br11 = useMemo(() => evaluateBr11Tolerance(trip.logs), [trip.logs]);
+  // BR-11: the server sends the tolerance it reconciles with (admin setting), so the live check agrees with it.
+  const tolerancePct = trip.volumeTolerancePct ?? BR11_MAX_VOLUME_VARIANCE_PCT;
+  const br11 = useMemo(
+    () => evaluateBr11Tolerance(trip.logs, BR11_MAX_MISSING_LOGS, tolerancePct),
+    [trip.logs, tolerancePct],
+  );
 
   const filteredManifest = useMemo(() => {
     const q = manifestQuery.trim().toLowerCase();
@@ -84,8 +98,11 @@ export function ReconciliationWorkspace({
     if (!canEdit) return;
     setTogglingId(logId);
     setQrFeedback(null);
+    setActionError(null);
     try {
       await onToggleScan(trip.id, logId, nextReceived);
+    } catch (err) {
+      setActionError(refusal(err));
     } finally {
       setTogglingId(null);
     }
@@ -133,9 +150,12 @@ export function ReconciliationWorkspace({
       return;
     }
     setSubmitting(true);
+    setActionError(null);
     try {
       await onSubmitReconciliation(payload);
       setSubmitErrors({});
+    } catch (err) {
+      setActionError(refusal(err));
     } finally {
       setSubmitting(false);
     }
@@ -510,6 +530,8 @@ export function ReconciliationWorkspace({
               onChange={(e) => setInvestigationNote(e.target.value)}
             />
           )}
+
+          {actionError && <Callout tone="crit">{actionError}</Callout>}
 
           <div className={styles.br11Footer}>
             {canEdit && (

@@ -13,6 +13,7 @@ import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
+import { ApiError } from '@/shared/lib/api-client';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { companyToday } from '@/shared/lib/dates';
 import { formatDate } from '@/shared/lib/format';
@@ -55,7 +56,7 @@ export function TripCreatePage() {
 
   const [errors, setErrors] = useState<TripFormErrors>({});
   const [busy, setBusy] = useState<TripSubmitMode | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
 
   // BR-04: only active transport permits are offered. Expiry is checked below.
   const permits = useMemo<PermitOption[]>(
@@ -120,13 +121,36 @@ export function TripCreatePage() {
     if (mode === 'DISPATCH' && !checks.allPassed) return; // BR-04: the button is disabled too
 
     setBusy(mode);
-    setFailed(false);
+    setFailed(null);
     try {
       await submit(payload, mode === 'DISPATCH');
       router.push('/transport/trips');
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      setFailed(failureText(err));
       setBusy(null);
+    }
+  }
+
+  /** The server's reason when it refused (it repeats every check), else the general save error. */
+  function failureText(err: unknown): string {
+    if (!(err instanceof ApiError)) return t('common.saveError');
+    const body = err.body as { details?: { logIds?: unknown; reasons?: unknown } } | undefined;
+    const details = body?.details ?? {};
+    switch (err.code) {
+      case 'LOG_UNAVAILABLE':
+        return t('fr20.failure.LOG_UNAVAILABLE', {
+          logs: Array.isArray(details.logIds) ? details.logIds.join(', ') : '',
+        });
+      case 'DISPATCH_CHECKS_FAILED':
+        return t('fr20.failure.DISPATCH_CHECKS_FAILED', {
+          reason: Array.isArray(details.reasons) ? details.reasons.join('; ') : (err.serverMessage ?? ''),
+        });
+      case 'VEHICLE_OR_DRIVER_NOT_FOUND':
+      case 'UNKNOWN_SITE':
+      case 'PERMIT_NOT_FOUND':
+        return t(`fr20.failure.${err.code}`);
+      default:
+        return err.serverMessage || t('common.saveError');
     }
   }
 
@@ -173,7 +197,7 @@ export function TripCreatePage() {
 
       {!canCreate && <Callout tone="warn">{t('fr20.new.noAccess')}</Callout>}
       {error ? <Callout tone="crit">{t('common.loadError')}</Callout> : null}
-      {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+      {failed && <Callout tone="crit">{failed}</Callout>}
 
       {loading || !options ? (
         <p className={styles.subText}>{t('common.loading')}</p>

@@ -1,14 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
 import { MOCK_TRACE_RECORDS, searchTraceRecord } from '../api/traceability.api';
+import { EMPTY_TRACE_RECORD } from '../api/trace-mapper';
 import { validateTraceQuery } from '../schemas/traceSearch.schema';
 import type { TimberTraceRecord, TraceableEntityType } from '../types/traceability.types';
 
 export function useTimberTraceability() {
-  const [searchQuery, setSearchQuery] = useState('LOG-001');
+  // With the real backend the page starts empty; the sample LOG-001 record exists only in mock mode.
+  const [searchQuery, setSearchQuery] = useState(USE_MOCK_API ? 'LOG-001' : '');
   const [entityType, setEntityType] = useState<TraceableEntityType | 'ALL'>('ALL');
-  const [activeRecord, setActiveRecord] = useState<TimberTraceRecord>(MOCK_TRACE_RECORDS[0]);
+  const [activeRecord, setActiveRecord] = useState<TimberTraceRecord>(
+    USE_MOCK_API ? MOCK_TRACE_RECORDS[0] : EMPTY_TRACE_RECORD,
+  );
   const [loading, setLoading] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [notFoundQuery, setNotFoundQuery] = useState<string | null>(null);
@@ -50,7 +55,7 @@ export function useTimberTraceability() {
     setErrorKey(null);
     setNotFoundQuery(null);
 
-    if (nextType === 'ALL') return;
+    if (nextType === 'ALL' || !USE_MOCK_API) return;
     const sampleForType = MOCK_TRACE_RECORDS.find((r) => r.entityType === nextType);
     if (sampleForType) {
       setSearchQuery(sampleForType.queryCode);
@@ -65,11 +70,11 @@ export function useTimberTraceability() {
   };
 
   const resetSearch = () => {
-    setSearchQuery('LOG-001');
+    setSearchQuery(USE_MOCK_API ? 'LOG-001' : '');
     setEntityType('ALL');
     setErrorKey(null);
     setNotFoundQuery(null);
-    setActiveRecord(MOCK_TRACE_RECORDS[0]);
+    setActiveRecord(USE_MOCK_API ? MOCK_TRACE_RECORDS[0] : EMPTY_TRACE_RECORD);
   };
 
   return {

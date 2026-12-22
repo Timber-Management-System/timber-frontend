@@ -13,7 +13,11 @@ import type {
 } from '../types/trip.types';
 
 const MOCK_KEY = 'fr20-trips:v2';
-/** Endpoint paths: confirm with the backend team (docs/api/). */
+/**
+ * Backend (FR-20): GET /transport/trips (a page of trips), GET /transport/trips/form-options, POST /transport/trips
+ * ({...form, dispatch}). Errors: 404 VEHICLE_OR_DRIVER_NOT_FOUND, 409 LOG_UNAVAILABLE (details.logIds),
+ * 409 DISPATCH_CHECKS_FAILED (details.failed: permit, licence, service, logs), 422 UNKNOWN_SITE, 422 PERMIT_NOT_FOUND.
+ */
 const TRIPS_ENDPOINT = '/transport/trips';
 const OPTIONS_ENDPOINT = '/transport/trips/form-options';
 
@@ -120,7 +124,7 @@ function saveState(state: TripsListState): TripsListState {
 
 export async function fetchTripsData(): Promise<TripsListState> {
   if (!USE_MOCK_API) {
-    return api.get<TripsListState>(TRIPS_ENDPOINT);
+    return { trips: await api.list<Trip>(TRIPS_ENDPOINT) };
   }
   await mockDelay(180);
   return getState();

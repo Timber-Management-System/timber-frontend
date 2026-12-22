@@ -1,7 +1,7 @@
 /**
  * Backend calls for FR-18 equipment usage. Components never call fetch directly; they use these functions.
  *
- * USE_MOCK and the placeholder-path rule are in ./config.ts.
+ * USE_MOCK is in ./config.ts; the backend shapes and their mapping are in ./backend-mappers.ts.
  * There is no delete (BR-09): records are voided with a reason instead.
  */
 import { api } from '@/shared/lib/api-client';
@@ -10,11 +10,22 @@ import type { EquipmentUsage, EquipmentUsageInput } from '../types/equipment-usa
 import type { Fr18User } from '../types/user.types';
 import { hoursBetween } from '../utils/time';
 
+import { type BackendEquipmentUsage, equipmentUsageBody, toEquipmentUsage } from './backend-mappers';
 import { mockDelay as delay, nextMockReference, USE_MOCK } from './config';
 import { createMockStore, mockApprove, mockReturn, mockSubmit, mockVoid, requireStatus } from './mock-workflow';
-import { MOCK_WORK_ORDERS, mockWorkOrder } from './work-orders.api';
+import { rememberVersion, versionOf } from './versions';
+import { MOCK_WORK_ORDERS, mockWorkOrder, workOrderIdOf } from './work-orders.api';
 
-const ENDPOINT = '/felling/equipment-usage'; // TODO: real path from docs/api/
+const ENDPOINT = '/felling/equipment-usage';
+
+/** Maps a backend answer and remembers its version for the next change. */
+const received = (record: BackendEquipmentUsage) => toEquipmentUsage(rememberVersion(ENDPOINT, record));
+
+/** POST /{id}/{step} with the version and, for return and void, the reason. */
+async function step(id: string, name: string, reason?: string): Promise<EquipmentUsage> {
+  const version = await versionOf(ENDPOINT, id);
+  return received(await api.post<BackendEquipmentUsage>(`${ENDPOINT}/${id}/${name}`, { version, reason }));
+}
 
 // ---------------------------------------------------------------------------------------------
 // Mock data (in memory, resets on page reload)
@@ -150,7 +161,8 @@ export async function listEquipmentUsage(): Promise<EquipmentUsage[]> {
     await delay();
     return mockStore.all();
   }
-  return api.get<EquipmentUsage[]>(ENDPOINT);
+  const rows = await api.list<BackendEquipmentUsage>(ENDPOINT, { sort: 'usedOn,desc' });
+  return rows.map(received);
 }
 
 export async function createEquipmentUsage(
@@ -177,7 +189,10 @@ export async function createEquipmentUsage(
     );
     return mockStore.add(record);
   }
-  return api.post<EquipmentUsage>(ENDPOINT, { ...input, submit: options.submit });
+  const workOrderId = await workOrderIdOf(input.workOrderRef);
+  return received(
+    await api.post<BackendEquipmentUsage>(ENDPOINT, equipmentUsageBody(input, workOrderId, options.submit)),
+  );
 }
 
 export async function updateEquipmentUsage(
@@ -198,7 +213,9 @@ export async function updateEquipmentUsage(
       };
     });
   }
-  return api.put<EquipmentUsage>(`${ENDPOINT}/${id}`, { ...input, submit: options.submit });
+  const [workOrderId, version] = await Promise.all([workOrderIdOf(input.workOrderRef), versionOf(ENDPOINT, id)]);
+  const body = equipmentUsageBody(input, workOrderId, options.submit, version);
+  return received(await api.put<BackendEquipmentUsage>(`${ENDPOINT}/${id}`, body));
 }
 
 export async function submitEquipmentUsage(id: string): Promise<EquipmentUsage> {
@@ -206,7 +223,7 @@ export async function submitEquipmentUsage(id: string): Promise<EquipmentUsage> 
     await delay();
     return mockStore.update(id, mockSubmit);
   }
-  return api.post<EquipmentUsage>(`${ENDPOINT}/${id}/submit`);
+  return step(id, 'submit');
 }
 
 export async function approveEquipmentUsage(id: string, user: Fr18User): Promise<EquipmentUsage> {
@@ -214,7 +231,7 @@ export async function approveEquipmentUsage(id: string, user: Fr18User): Promise
     await delay();
     return mockStore.update(id, (r) => mockApprove(r, user));
   }
-  return api.post<EquipmentUsage>(`${ENDPOINT}/${id}/approve`);
+  return step(id, 'approve');
 }
 
 export async function returnEquipmentUsage(id: string, note: string, user: Fr18User): Promise<EquipmentUsage> {
@@ -222,7 +239,7 @@ export async function returnEquipmentUsage(id: string, note: string, user: Fr18U
     await delay();
     return mockStore.update(id, (r) => mockReturn(r, note, user));
   }
-  return api.post<EquipmentUsage>(`${ENDPOINT}/${id}/return`, { note });
+  return step(id, 'return', note);
 }
 
 export async function voidEquipmentUsage(id: string, reason: string, user: Fr18User): Promise<EquipmentUsage> {
@@ -230,5 +247,5 @@ export async function voidEquipmentUsage(id: string, reason: string, user: Fr18U
     await delay();
     return mockStore.update(id, (r) => mockVoid(r, reason, user));
   }
-  return api.post<EquipmentUsage>(`${ENDPOINT}/${id}/void`, { reason });
+  return step(id, 'void', reason);
 }

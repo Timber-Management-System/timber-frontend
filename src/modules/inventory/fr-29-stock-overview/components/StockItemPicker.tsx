@@ -1,5 +1,5 @@
 import type { StockLocation, StockRecord } from '../types';
-import { formatStockType } from '../utils/stock-helpers';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { describedBy, StockField } from './StockField';
 import styles from '../styles/stock-overview.module.css';
@@ -23,17 +23,18 @@ export function findRecordByCode(records: StockRecord[], text: string): StockRec
 
 /** Searchable item field: type to filter the browser's suggestion list, pick a code. */
 export function StockItemPicker({ id, records, locations, value, onChange, error, autoFocus }: StockItemPickerProps) {
+  const t = useT();
   const listId = `${id}-options`;
   const locationName = new Map(locations.map((location) => [location.id, location.name]));
   return (
-    <StockField id={id} label="Inventory item" error={error}>
+    <StockField id={id} label={t('stockOverview.picker.inventoryItem')} error={error}>
       <input
         id={id}
         className={styles.control}
         list={listId}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Select item code"
+        placeholder={t('stockOverview.picker.selectItemCode')}
         autoComplete="off"
         spellCheck={false}
         data-autofocus={autoFocus ? '' : undefined}
@@ -42,7 +43,7 @@ export function StockItemPicker({ id, records, locations, value, onChange, error
       <datalist id={listId}>
         {records.map((record) => (
           <option key={record.id} value={record.itemCode}>
-            {`${formatStockType(record.type)} · ${record.species} · ${locationName.get(record.locationId) ?? ''}`}
+            {`${t(`stockOverview.type.${record.type}`)} · ${record.species} · ${locationName.get(record.locationId) ?? ''}`}
           </option>
         ))}
       </datalist>

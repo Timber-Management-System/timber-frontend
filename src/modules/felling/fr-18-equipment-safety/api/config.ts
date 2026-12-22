@@ -1,10 +1,13 @@
 /**
  * Shared settings for every FR-18 API file.
  *
- * The backend contract (docs/api/) is not published yet, so USE_MOCK is on and every endpoint path in
- * this folder is a placeholder. Replace them with the real paths before turning USE_MOCK off.
+ * USE_MOCK follows NEXT_PUBLIC_USE_MOCK_API, like the rest of the app. With it off, the API files call the
+ * backend's FR-18 endpoints (/api/v1/felling/equipment-usage, /labour-records, /safety-incidents) and map the
+ * answers with ./backend-mappers.ts.
  */
-export const USE_MOCK = true; // TODO: set to false when the backend endpoints exist
+import { USE_MOCK_API } from '@/shared/lib/api-client';
+
+export const USE_MOCK = USE_MOCK_API;
 
 /** Simulated network delay for mock calls, so loading states are visible. */
 export const mockDelay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));

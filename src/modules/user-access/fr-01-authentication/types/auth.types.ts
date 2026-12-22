@@ -52,6 +52,7 @@ export interface DeviceSession {
   id: string;
   device: string;
   location: string;
+  /** When the device was last used (ISO time from the backend; 'now' or 'yesterday' in mock mode). */
   lastActive: string;
   current: boolean;
 }

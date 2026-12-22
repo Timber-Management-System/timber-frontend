@@ -3,7 +3,10 @@
  *
  * Uses mock data kept in the browser (src/shared/lib/mock-store.ts) while
  * NEXT_PUBLIC_USE_MOCK_API=true so create / edit / upload / release survive reloads.
- * Replace ENDPOINT with the real path from docs/api/ when the backend contract is ready.
+ * Backend (FR-43): /sales/export-sales answers every call with the whole order and its document checklist.
+ * Refusals carry a code: NOT_EDITABLE, FIELD_LOCKED, DOCUMENT_LOCKED, DOCUMENT_NOT_UPLOADED, NOT_VERIFIABLE,
+ * REVISION_DOCS_PENDING, DEFECTIVE_DOCUMENTS, EXPORT_DOCS_INCOMPLETE (BR-12), SELF_APPROVAL_NOT_ALLOWED (BR-07),
+ * ALREADY_DECIDED, NOT_DISPATCHABLE, DISPATCH_BEFORE_ORDER, INCOMPLETE. A browser-only (blob:) file link is not kept.
  *
  * No delete function on purpose (BR-09): records are adjusted or cancelled with a reason.
  */
@@ -70,7 +73,7 @@ function applyAllowedRevisionFields(
 }
 
 export async function listExportSales(): Promise<ExportSaleItem[]> {
-  if (!USE_MOCK_API) return api.get<ExportSaleItem[]>(ENDPOINT);
+  if (!USE_MOCK_API) return api.list<ExportSaleItem>(ENDPOINT);
   await mockDelay();
   return readItems();
 }
@@ -154,13 +157,20 @@ export async function transitionExportSaleStage(id: string, target: 'DRAFT' | 'P
 }
 
 /** Attaches/updates one export document and resets its verification state to UNVERIFIED. */
+/** With `file` the backend stores the file itself (multipart); the page's object URL is only for mock mode. */
 export async function uploadExportDocument(
   id: string,
   docType: ExportDocType,
   payload: ExportDocumentUploadInput,
+  file?: File,
 ): Promise<ExportSaleItem> {
   if (!USE_MOCK_API) {
-    return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}`, payload);
+    if (payload.fileUrl?.startsWith('blob:')) URL.revokeObjectURL(payload.fileUrl);
+    if (!file) return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}`, payload);
+    const form = new FormData();
+    form.append('file', file);
+    form.append('number', payload.number);
+    return api.upload<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}/file`, form);
   }
   await mockDelay();
   registerMockFileUrl(payload.fileUrl);
@@ -190,10 +200,14 @@ export async function uploadExportDocument(
     };
   });
 }
+/** The stored file of a document (with the session), for the inline preview and download. */
+export function fetchExportDocumentFile(id: string, docType: ExportDocType): Promise<Blob> {
+  return api.download(`${ENDPOINT}/${id}/documents/${docType}/file`);
+}
+
 // Removes an uploaded export document (restricted to allowed docs during revision).
 export async function removeExportDocument(id: string, docType: ExportDocType): Promise<ExportSaleItem> {
   if (!USE_MOCK_API) {
-    // TODO: confirm exact document removal endpoint with backend team
     return api.post<ExportSaleItem>(`${ENDPOINT}/${id}/documents/${docType}/remove`, {});
   }
   await mockDelay();

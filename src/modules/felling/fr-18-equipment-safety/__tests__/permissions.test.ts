@@ -113,10 +113,16 @@ describe('FR-18 safety incidents', () => {
 
   test('the investigation moves on with update (U)', () => {
     assert.deepEqual(allowedIncidentTransitions(FIELD_TEAM, reported('REPORTED')), ['UNDER_INVESTIGATION']);
-    assert.deepEqual(allowedIncidentTransitions(FIELD_TEAM, reported('UNDER_INVESTIGATION')), [
+    assert.deepEqual(allowedIncidentTransitions(FIELD_TEAM, reported('UNDER_INVESTIGATION')), ['ACTION_REQUIRED']);
+  });
+
+  test('marking it resolved needs approve (A), as the backend checks', () => {
+    assert.deepEqual(allowedIncidentTransitions(FIELD_TEAM, reported('ACTION_REQUIRED')), []);
+    assert.deepEqual(allowedIncidentTransitions(SUPERVISOR, reported('UNDER_INVESTIGATION')), [
       'ACTION_REQUIRED',
       'RESOLVED',
     ]);
+    assert.deepEqual(allowedIncidentTransitions(SUPERVISOR, reported('ACTION_REQUIRED')), ['RESOLVED']);
   });
 
   test('closing a resolved incident is the sign-off and needs approve (A)', () => {

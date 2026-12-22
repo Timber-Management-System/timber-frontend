@@ -11,9 +11,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 
 import {
-  FELLING_TEAMS,
   listCoordinators,
+  listTeams,
   listWorkOrders,
+  type FellingTeam,
   type FellingWorkOrder,
 } from '@/modules/felling/fr-15-work-orders';
 import { listQuotaPermits, type QuotaPermit } from '@/modules/licence-permit/fr-06-quota-tracking';
@@ -74,6 +75,7 @@ export function FelledTreeFormDialog({
   const [sites, setSites] = useState<SiteLot[]>([]);
   const [orders, setOrders] = useState<FellingWorkOrder[]>([]);
   const [coordinators, setCoordinators] = useState<string[]>([]);
+  const [teams, setTeams] = useState<FellingTeam[]>([]);
   const [permits, setPermits] = useState<QuotaPermit[]>([]);
   const [trees, setTrees] = useState<{ siteLotId: string; list: SurveyTree[] } | null>(null);
   const [logsTouched, setLogsTouched] = useState(correcting);
@@ -99,12 +101,13 @@ export function FelledTreeFormDialog({
   // Reference lists: lots (FR-10), work orders (FR-15), coordinators, permit quotas (FR-06).
   useEffect(() => {
     let cancelled = false;
-    Promise.all([listAllSiteLots(), listWorkOrders(), listCoordinators(), listQuotaPermits()])
-      .then(([siteList, orderList, people, quota]) => {
+    Promise.all([listAllSiteLots(), listWorkOrders(), listCoordinators(), listQuotaPermits(), listTeams()])
+      .then(([siteList, orderList, people, quota, teamList]) => {
         if (cancelled) return;
         setSites(siteList);
         setOrders(orderList);
         setCoordinators(people);
+        setTeams(teamList);
         setPermits(quota);
         if (initialWorkOrderId && !record) applyWorkOrder(initialWorkOrderId, orderList);
       })
@@ -137,7 +140,7 @@ export function FelledTreeFormDialog({
   const site = sites.find((s) => s.id === values.siteLotId);
   const permitId = record?.permitId ?? site?.permit ?? '';
   const permit = permits.find((p) => p.id === permitId || p.reference === permitId);
-  const team = FELLING_TEAMS.find((x) => x.id === values.teamId);
+  const team = teams.find((x) => x.id === values.teamId);
 
   const length = Number(values.actualLength);
   const diameter = Number(values.actualDiameter);
@@ -303,7 +306,7 @@ export function FelledTreeFormDialog({
             value={values.teamId}
             onChange={(e) => set('teamId', e.target.value)}
             placeholder={t('common.select')}
-            options={FELLING_TEAMS.map((x) => ({ value: x.id, label: x.name }))}
+            options={teams.map((x) => ({ value: x.id, label: x.name }))}
             error={err('teamId')}
             hint={team ? t('workOrders.form.teamHint', { leader: team.leader, members: team.members }) : undefined}
             required

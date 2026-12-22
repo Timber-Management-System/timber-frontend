@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import type { MovementField, StockLocation, StockMovementFormValues, StockRecord, ValidationErrors } from '../types';
 import {
@@ -32,6 +33,7 @@ export interface StockMovementModalProps {
 }
 
 export function StockMovementModal({ records, locations, initialItemId, onClose, onSubmit }: StockMovementModalProps) {
+  const t = useT();
   const initialRecord = records.find((record) => record.id === initialItemId);
   const [itemText, setItemText] = useState(initialRecord?.itemCode ?? '');
   const [destinationLocationId, setDestination] = useState('');
@@ -66,14 +68,14 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
     event.preventDefault();
     const result = onSubmit(values());
     if (hasErrors(result)) {
-      setErrors(itemText.trim() && !record ? { ...result, itemId: 'Choose an item code from the list.' } : result);
+      setErrors(itemText.trim() && !record ? { ...result, itemId: t('stockOverview.picker.chooseFromList') } : result);
     }
   }
 
-  const itemError = errors.itemId ?? (itemText.trim() && !record ? 'Choose an item code from the list.' : undefined);
+  const itemError = errors.itemId ?? (itemText.trim() && !record ? t('stockOverview.picker.chooseFromList') : undefined);
 
-  const qtyHint = record ? `Available: ${formatQuantity(getAvailableQuantity(record))} pcs` : undefined;
-  const volHint = record ? `Available: ${formatVolume(getAvailableVolume(record))}` : undefined;
+  const qtyHint = record ? t('stockOverview.movementModal.availableQty', { qty: formatQuantity(getAvailableQuantity(record)) }) : undefined;
+  const volHint = record ? t('stockOverview.movementModal.availableVol', { volume: formatVolume(getAvailableVolume(record)) }) : undefined;
 
   return (
     <Dialog
@@ -81,26 +83,26 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
       onClose={onClose}
       size="md"
       bodyTone="sections"
-      eyebrow="Inventory control"
-      title="Record Stock Movement"
-      description="Transfer stock between registered storage locations."
-      closeLabel="Close"
+      eyebrow={t('stockOverview.movementModal.eyebrow')}
+      title={t('stockOverview.movementModal.title')}
+      description={t('stockOverview.movementModal.description')}
+      closeLabel={t('stockOverview.movementModal.close')}
       footerStart={
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          {t('stockOverview.movementModal.cancel')}
         </Button>
       }
       footer={
         <Button type="submit" form={FORM_ID}>
-          Record Movement
+          {t('stockOverview.movementModal.submit')}
         </Button>
       }
     >
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className={styles.dialogForm}>
         <FormSection
           number="01"
-          title="Item and route"
-          description="Select the item code, then choose the destination location."
+          title={t('stockOverview.movementModal.section1Title')}
+          description={t('stockOverview.movementModal.section1Description')}
         >
           <FullWidth>
             <StockItemPicker
@@ -114,17 +116,17 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
             />
           </FullWidth>
 
-          <StockField id="movement-source" label="Source location">
+          <StockField id="movement-source" label={t('stockOverview.movementModal.sourceLocation')}>
             <input
               id="movement-source"
               className={`${styles.control} ${styles.controlReadOnly}`}
               value={source?.name ?? ''}
-              placeholder="Select an item first"
+              placeholder={t('stockOverview.movementModal.selectItemFirst')}
               readOnly
             />
           </StockField>
 
-          <StockField id="movement-destination" label="Destination location" error={errors.destinationLocationId}>
+          <StockField id="movement-destination" label={t('stockOverview.movementModal.destinationLocation')} error={errors.destinationLocationId}>
             <select
               id="movement-destination"
               className={styles.control}
@@ -137,7 +139,7 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
               data-autofocus={initialRecord ? '' : undefined}
               {...describedBy('movement-destination', errors.destinationLocationId)}
             >
-              <option value="">Select destination</option>
+              <option value="">{t('stockOverview.movementModal.selectDestination')}</option>
               {destinations.map((location) => (
                 <option key={location.id} value={location.id}>
                   {location.name}
@@ -149,10 +151,10 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
 
         <FormSection
           number="02"
-          title="Movement quantities"
-          description="Enter quantity and volume to move from the selected source."
+          title={t('stockOverview.movementModal.section2Title')}
+          description={t('stockOverview.movementModal.section2Description')}
         >
-          <StockField id="movement-quantity" label="Quantity to move" error={errors.quantity} hint={qtyHint}>
+          <StockField id="movement-quantity" label={t('stockOverview.movementModal.quantityToMove')} error={errors.quantity} hint={qtyHint}>
             <input
               id="movement-quantity"
               className={styles.control}
@@ -167,7 +169,7 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
             />
           </StockField>
 
-          <StockField id="movement-volume" label="Volume (m³)" error={errors.volume} hint={volHint}>
+          <StockField id="movement-volume" label={t('stockOverview.movementModal.volume')} error={errors.volume} hint={volHint}>
             <input
               id="movement-volume"
               className={styles.control}
@@ -183,13 +185,13 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
           </StockField>
 
           <FullWidth>
-            <StockField id="movement-remarks" label="Movement remarks" error={errors.remarks}>
+            <StockField id="movement-remarks" label={t('stockOverview.movementModal.movementRemarks')} error={errors.remarks}>
               <textarea
                 id="movement-remarks"
                 className={`${styles.control} ${styles.textarea}`}
                 rows={3}
                 value={remarks}
-                placeholder="Add a clear reason for this transaction..."
+                placeholder={t('stockOverview.movementModal.remarksPlaceholder')}
                 onChange={(event) => {
                   setRemarks(event.target.value);
                   clear('remarks');
@@ -201,8 +203,7 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
         </FormSection>
 
         <p className={styles.mockNote}>
-          Demo only: nothing is saved to a server. Reserved stock cannot be moved, and in this demo the whole record is
-          relocated to the destination.
+          {t('stockOverview.movementModal.demoNote')}
         </p>
       </form>
     </Dialog>

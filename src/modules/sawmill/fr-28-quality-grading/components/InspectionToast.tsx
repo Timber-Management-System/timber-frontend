@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
 import { Glyph } from './InspectionIcons';
 
@@ -16,6 +17,7 @@ const AUTO_DISMISS_MS = 6000;
 
 /** Small notification (the repo has no shared toast yet). Announced to screen readers, closes itself. */
 export function InspectionToast({ toast, onDismiss }: { toast: ToastMessage | null; onDismiss: () => void }) {
+  const t = useT();
   const id = toast?.id;
   useEffect(() => {
     if (id === undefined) return;
@@ -29,7 +31,7 @@ export function InspectionToast({ toast, onDismiss }: { toast: ToastMessage | nu
         <div className={`${styles.toast} ${toast.tone === 'error' ? styles.toastError : styles.toastSuccess}`}>
           <Glyph name={toast.tone === 'error' ? 'closeCircle' : 'tick'} size={18} />
           <p className={styles.toastText}>{toast.message}</p>
-          <button type="button" className={styles.toastClose} onClick={onDismiss} aria-label="Dismiss notification">
+          <button type="button" className={styles.toastClose} onClick={onDismiss} aria-label={t('qualityGrading.toast.dismiss')}>
             <Glyph name="close" size={14} />
           </button>
         </div>
