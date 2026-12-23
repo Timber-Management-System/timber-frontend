@@ -16,7 +16,7 @@ import { formatDate } from '@/shared/lib/format';
 import { useLocale, useT, useTranslateOr, type Translator } from '@/web-requirements/wr-08-multi-language';
 
 import { useGlobalSearch } from '../hooks/useGlobalSearch';
-import { SEARCH_GROUPS, type DetailPart, type SearchGroup, type SearchResult } from '../types/search.types';
+import type { DetailPart, SearchGroup, SearchResult } from '../types/search.types';
 import { ALL_SECTIONS } from '../utils/match';
 import styles from './GlobalSearchPage.module.css';
 
@@ -98,7 +98,6 @@ export function GlobalSearchPage() {
   const params = useSearchParams();
   const query = (params.get('q') ?? '').trim();
   const tabParam = params.get('type');
-  const tab: TabId = (SEARCH_GROUPS as readonly string[]).includes(tabParam ?? '') ? (tabParam as SearchGroup) : 'all';
   const [draft, setDraft] = useState(query);
   const [draftFor, setDraftFor] = useState(query);
   if (draftFor !== query) {
@@ -107,7 +106,8 @@ export function GlobalSearchPage() {
     setDraft(query);
   }
 
-  const { isLoading, loadError, failed, matches, counts, recent, clearRecent, retry } = useGlobalSearch(query);
+  const { isLoading, loadError, failed, groups, matches, counts, recent, clearRecent, retry } = useGlobalSearch(query);
+  const tab: TabId = (groups as readonly string[]).includes(tabParam ?? '') ? (tabParam as SearchGroup) : 'all';
 
   const go = (next: { q?: string; type?: TabId }) => {
     const search = new URLSearchParams();
@@ -127,7 +127,7 @@ export function GlobalSearchPage() {
   const groupLabel = (group: SearchGroup) => t(`search.group.${group}`);
   const tabs = [
     { id: 'all' as TabId, label: t('search.group.all'), count: matches.length },
-    ...SEARCH_GROUPS.map((group) => ({ id: group as TabId, label: groupLabel(group), count: counts[group] })),
+    ...groups.map((group) => ({ id: group as TabId, label: groupLabel(group), count: counts[group] })),
   ];
 
   let body;
@@ -179,6 +179,8 @@ export function GlobalSearchPage() {
         {t('search.loading')}
       </p>
     );
+  } else if (groups.length === 0) {
+    body = <EmptyState icon="search" title={t('search.noViewable')} text={t('search.noViewableHint')} />;
   } else {
     const inTab = tab === 'all' ? matches : matches.filter((result) => result.group === tab);
     body = (

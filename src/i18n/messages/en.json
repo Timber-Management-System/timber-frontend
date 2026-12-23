@@ -6568,6 +6568,8 @@
     "retry": "Try again",
     "noResults": "No results for \"{q}\"",
     "noResultsHint": "Check the code, or try part of it (for example \"PER-01\").",
+    "noViewable": "No results you can view",
+    "noViewableHint": "Your role does not have read access to any searchable area. Ask an admin if you need access.",
     "startTitle": "Search the whole system",
     "startText": "Type a code such as PER-010, LOG-001 or TRP-014, a customer name, a site or a species.",
     "recent": "Recent searches",

@@ -8,6 +8,7 @@ import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { loadSearchIndex } from '../api/search.api';
 import type { SearchIndex } from '../types/search.types';
 import { addRecent, countByGroup, findMatches } from '../utils/match';
+import { allowedGroups } from '../utils/permissions';
 
 const RECENT_KEY = 'tt-recent-searches';
 
@@ -56,9 +57,14 @@ export function useGlobalSearch(query: string) {
   const [loadError, setLoadError] = useState(false);
   const [reloads, setReloads] = useState(0);
 
+  // Only load groups the user may read. No API call is made for the other groups.
+  const allowed = useMemo(() => allowedGroups(user?.permissions), [user?.permissions]);
+
   useEffect(() => {
     let ignore = false;
-    loadSearchIndex()
+    setIndex(null);
+    setLoadError(false);
+    loadSearchIndex(allowed)
       .then((value) => {
         if (!ignore) setIndex(value);
       })
@@ -68,7 +74,7 @@ export function useGlobalSearch(query: string) {
     return () => {
       ignore = true;
     };
-  }, [reloads]);
+  }, [reloads, allowed]);
 
   // Recent searches live on this device only (WR-03 note on S-13.6).
   const recentRaw = useSyncExternalStore(subscribeRecent, readRaw, () => '[]');
@@ -81,10 +87,12 @@ export function useGlobalSearch(query: string) {
   }, [query]);
 
   // Results are limited to what the user's role may read: the same rule as the menu.
-  const visible = useMemo(
-    () => (index?.results ?? []).filter((result) => canOpenPath(user?.permissions, result.href)),
-    [index, user?.permissions],
-  );
+  const visible = useMemo(() => {
+    const allowedSet = new Set(allowed);
+    return (index?.results ?? []).filter(
+      (result) => allowedSet.has(result.group) && canOpenPath(user?.permissions, result.href),
+    );
+  }, [index, user?.permissions, allowed]);
   const matches = useMemo(() => findMatches(visible, query), [visible, query]);
   const counts = useMemo(() => countByGroup(matches), [matches]);
 
@@ -100,6 +108,7 @@ export function useGlobalSearch(query: string) {
     isLoading: !index && !loadError,
     loadError,
     failed: index?.failed ?? [],
+    groups: allowed,
     matches,
     counts,
     recent,
