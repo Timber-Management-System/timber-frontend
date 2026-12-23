@@ -1,4 +1,5 @@
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { companyToday } from '@/shared/lib/dates';
 import type {
   ReconciliationPayload,
   StockTakeRecord,
@@ -250,4 +251,29 @@ export async function rejectReconciliation(
   }
   const line = await api.post<ApiStockTakeLine>(`${ENDPOINT}/lines/${record.id}/reject`, { reason });
   return toStockTakeRecord(line);
+}
+
+/** Suppliers a purchase order can go to (FR-44). Only approved ones can be picked. */
+export async function fetchPoSuppliers(): Promise<{ value: string; label: string }[]> {
+  if (USE_MOCK_API) {
+    return ['State Timber Corporation', 'Sabaragamuwa Plantation Ltd', 'Central Forestry Suppliers'].map((name) => ({
+      value: name,
+      label: name,
+    }));
+  }
+  const suppliers = await api.list<{ id: number; name?: string; supplierCode: string }>('/procurement/suppliers', {
+    status: 'APPROVED',
+  });
+  return suppliers.map((s) => ({ value: String(s.id), label: s.name ?? s.supplierCode }));
+}
+
+/** A draft purchase order with one line. Returns its number (FR-44 sends it for approval). */
+export async function createPurchaseOrder(supplierId: string, description: string, quantityM3: number): Promise<string> {
+  if (USE_MOCK_API) return '';
+  const order = await api.post<{ id: number; poNo: string }>('/procurement/purchase-orders', {
+    supplierId: Number(supplierId),
+    orderDate: companyToday(),
+  });
+  await api.post(`/procurement/purchase-orders/${order.id}/lines`, { description, quantity: quantityM3, unit: 'm3' });
+  return order.poNo;
 }
