@@ -293,15 +293,6 @@ export function StorageLocationsPage() {
 
   return (
     <div className={styles.container}>
-      {/* Breadcrumb */}
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link href="/reports">Reports</Link>
-        <span>/</span>
-        <Link href="/reports/inventory-ageing">Inventory & Ageing</Link>
-        <span>/</span>
-        <span className={styles.breadcrumbCurrent}>Storage locations</span>
-      </nav>
-
       {/* Header */}
       <div className={styles.headerRow}>
         <div className={styles.titleArea}>

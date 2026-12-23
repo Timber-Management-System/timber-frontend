@@ -56,19 +56,8 @@ export function StockItemDetailPage({ itemId }: StockItemDetailPageProps) {
 
   return (
     <div className={styles.pageContainer}>
-      {/* Top Breadcrumb & Reference */}
+      {/* Top Reference */}
       <div className={styles.topBar}>
-        <div className={styles.breadcrumb}>
-          <Link href="/reports" className={styles.crumbLink}>
-            Reports
-          </Link>
-          <span className={styles.crumbSep}>/</span>
-          <Link href="/reports/inventory-ageing" className={styles.crumbLink}>
-            Inventory &amp; Ageing
-          </Link>
-          <span className={styles.crumbSep}>/</span>
-          <span className={styles.crumbActive}>{item.itemCode}</span>
-        </div>
         <div className={styles.timestampBadge}>Stock item #{item.id}</div>
       </div>
 
