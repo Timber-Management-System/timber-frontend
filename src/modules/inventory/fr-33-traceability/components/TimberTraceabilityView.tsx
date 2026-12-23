@@ -49,6 +49,11 @@ export function TimberTraceabilityView() {
   const currentPage = pageState.key === paginationKey ? pageState.page : 1;
 
   const hasRecord = Boolean(activeRecord.queryCode);
+  // Backend එකෙන් එන photoUrl / treePhotoUrl එකක් තිබුණොත් අරගන්නවා
+  const treePhotoUrl =
+    (activeRecord as { treePhotoUrl?: string; photoUrl?: string }).treePhotoUrl ??
+    (activeRecord as { photoUrl?: string }).photoUrl ??
+    '';
 
   function setCurrentPage(nextPage: number | ((page: number) => number)) {
     setPageState((previous) => {
@@ -460,12 +465,28 @@ export function TimberTraceabilityView() {
       >
         <div className={styles.modalBody}>
           <div className={styles.treePhotoFrame}>
-            <div className={styles.treePhotoBadge}>GEO-TAGGED FIELD SURVEY</div>
-            <div className={styles.treePhotoMain}>
-              <div className={styles.treePhotoId}>{activeRecord.treeId}</div>
-              <div className={styles.treePhotoSite}>{activeRecord.siteLot}</div>
-              <div className={styles.treePhotoGps}>{activeRecord.gpsCoordinates}</div>
-            </div>
+            {treePhotoUrl ? (
+              <img
+                src={treePhotoUrl}
+                alt={`Survey photo of ${activeRecord.treeId}`}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  borderRadius: 'inherit',
+                  display: 'block',
+                }}
+              />
+            ) : (
+              <>
+                <div className={styles.treePhotoBadge}>GEO-TAGGED FIELD SURVEY</div>
+                <div className={styles.treePhotoMain}>
+                  <div className={styles.treePhotoId}>{activeRecord.treeId}</div>
+                  <div className={styles.treePhotoSite}>{activeRecord.siteLot}</div>
+                  <div className={styles.treePhotoGps}>{activeRecord.gpsCoordinates}</div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className={styles.gpsBanner}>
@@ -537,4 +558,3 @@ export function TimberTraceabilityView() {
     </div>
   );
 }
-

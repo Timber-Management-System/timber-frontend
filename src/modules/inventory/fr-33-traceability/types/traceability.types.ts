@@ -42,6 +42,7 @@ export interface TimberTraceRecord {
   fellingPermitId: string;
   transportPermitId: string;
   approvingOfficer: string;
+  treePhotoUrl?: string;
   custodySteps: ChainOfCustodyStep[];
   events: TraceLifecycleEvent[];
   /** BR-03: false when the chain back to the felled tree and its permit is broken. Missing = compliant (mock data). */
@@ -77,6 +78,7 @@ export interface ApiCustodyChain {
     latitude?: number;
     longitude?: number;
     surveyedOn?: string;
+    photoUrl?: string | null;
   } | null;
   felledTree?: { id?: number; workOrderNo?: string; felledOn?: string; totalVolumeM3?: number; status?: string } | null;
   log: {
