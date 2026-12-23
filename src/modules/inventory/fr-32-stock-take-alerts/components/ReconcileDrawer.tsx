@@ -59,6 +59,8 @@ export function ReconcileDrawer({
   }
 
   const isBelowThreshold = record.physicalVolumeM3 < record.minThresholdM3;
+  const hasRecountNote =
+    record.status === 'PENDING_APPROVAL' && Boolean(record.decisionReason?.trim());
   const canDecide =
     canApprove && (record.status === 'VARIANCE' || record.status === 'PENDING_APPROVAL');
 
@@ -153,6 +155,12 @@ export function ReconcileDrawer({
       }
     >
       <form id={formId} onSubmit={handleSubmit} noValidate className={styles.dialogForm}>
+        {hasRecountNote && (
+          <Callout tone="warn">
+            <strong>Recount Note / Last Reason:</strong> {record.decisionReason}
+          </Callout>
+        )}
+
         <dl className={styles.kvList}>
           <div className={styles.kvRow}>
             <dt className={styles.kvLabel}>{t('stockTake.field.itemCode')}</dt>
@@ -256,4 +264,3 @@ export function ReconcileDrawer({
     </Dialog>
   );
 }
-

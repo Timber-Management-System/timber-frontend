@@ -13,6 +13,26 @@ import {
 
 const ENDPOINT = '/inventory/stock-take';
 const LOCATIONS = '/inventory/stock-by-location/locations';
+const STOCK_OVERVIEW = '/inventory/stock-overview';
+
+export interface StockItemOption {
+  id: number;
+  itemCode: string;
+  systemM3: number;
+  minThresholdM3: number;
+}
+
+export interface AddStockTakeCountPayload {
+  itemId: number;
+  systemM3: number;
+  physicalM3: number;
+  varianceM3: number;
+  variancePct: number;
+  minThresholdM3: number;
+  decisionReason: string;
+  countedBy: number;
+  countedAt: string;
+}
 
 /** Stock take sessions for the picker, newest first (GET /inventory/stock-take/sessions). */
 export async function fetchStockTakeSessions(): Promise<StockTakeSessionOption[]> {
@@ -36,6 +56,43 @@ export async function createStockTakeSession(locationId: string, countDate: stri
     { locationId: Number(locationId), countDate },
   );
   return toSessionOption({ ...created, id: String(created.id), lineCount: 0 });
+}
+
+/** Stock items for the Add Count picker (FR-29, GET /inventory/stock-overview). */
+export async function fetchStockItemOptions(): Promise<StockItemOption[]> {
+  if (USE_MOCK_API) {
+    return INITIAL_RECORDS.map((r, i) => ({
+      id: i + 1,
+      itemCode: r.itemCode,
+      systemM3: r.systemVolumeM3,
+      minThresholdM3: r.minThresholdM3,
+    }));
+  }
+  const page = await api.get<{
+    items: {
+      id: number;
+      itemCode: string;
+      onHandM3?: number;
+      systemM3?: number;
+      minThresholdM3?: number;
+    }[];
+  }>(STOCK_OVERVIEW, { query: { pageSize: 100 } });
+
+  return page.items.map((item) => ({
+    id: item.id,
+    itemCode: item.itemCode,
+    systemM3: item.onHandM3 ?? item.systemM3 ?? 0,
+    minThresholdM3: item.minThresholdM3 ?? 0,
+  }));
+}
+
+/** Adds one counted line to an OPEN stock take session (POST /inventory/stock-take/records/{id}/counts). */
+export async function addStockTakeCount(
+  sessionId: string,
+  payload: AddStockTakeCountPayload
+): Promise<void> {
+  if (USE_MOCK_API) return;
+  await api.post(`${ENDPOINT}/records/${sessionId}/counts`, payload);
 }
 
 export const INITIAL_SESSIONS: StockTakeSessionOption[] = [

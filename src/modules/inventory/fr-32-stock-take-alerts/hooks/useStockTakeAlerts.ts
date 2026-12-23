@@ -10,24 +10,40 @@ import {
 } from '../api/stockTake.api';
 import type { ReconciliationPayload, StockTakeRecord } from '../types/stockTake.types';
 
-export function useStockTakeAlerts() {
+export function useStockTakeAlerts(sessionIds: string[] = []) {
   const [allRecords, setAllRecords] = useState<StockTakeRecord[]>(USE_MOCK_API ? INITIAL_RECORDS : []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
+  const [reloadToken, setReloadToken] = useState(0);
 
   const [activeTab, setActiveTab] = useState<'ALERTS' | 'STOCK_TAKE'>('ALERTS');
-  // Backend: '' = the newest session until the session list has loaded (then its id is selected).
-  const [sessionFilter, setSessionFilter] = useState(USE_MOCK_API ? 'ST-2026-014' : '');
+  // 'ALL' loads every session; a specific id loads that session only.
+  const [sessionFilter, setSessionFilter] = useState('ALL');
   const [locationFilter, setLocationFilter] = useState('ALL');
   const [speciesFilter, setSpeciesFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+
+  const sessionIdsKey = sessionIds.join(',');
 
   useEffect(() => {
     let cancelled = false;
 
     const fetchRecords = async () => {
       try {
-        const data = await fetchStockTakeRecords(sessionFilter);
+        let data: StockTakeRecord[];
+        if (sessionFilter === 'ALL' && !USE_MOCK_API) {
+          if (sessionIds.length === 0) {
+            data = await fetchStockTakeRecords('');
+          } else {
+            const results = await Promise.all(
+              sessionIds.map((id) => fetchStockTakeRecords(id))
+            );
+            data = results.flat();
+          }
+        } else {
+          data = await fetchStockTakeRecords(sessionFilter === 'ALL' ? '' : sessionFilter);
+        }
+
         if (!cancelled) {
           setAllRecords(data);
           setError(null);
@@ -43,12 +59,19 @@ export function useStockTakeAlerts() {
     return () => {
       cancelled = true;
     };
-  }, [sessionFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionFilter, sessionIdsKey, reloadToken]);
 
   const changeSessionFilter = useCallback((session: string) => {
     setSessionFilter(session);
     setLoading(true);
     setError(null);
+  }, []);
+
+  const refreshRecords = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setReloadToken((n) => n + 1);
   }, []);
 
   const records = useMemo(() => {
@@ -122,6 +145,7 @@ export function useStockTakeAlerts() {
     statusFilter,
     setStatusFilter,
     resetFilters,
+    refreshRecords,
     handleApprove,
     handleReject,
     updateThreshold,

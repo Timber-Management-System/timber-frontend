@@ -1,5 +1,5 @@
 /**
- * Backend → page shapes for FR-32 (GET /inventory/stock-take/sessions and /lines). Pure, so unit tested.
+- Backend → page shapes for FR-32 (GET /inventory/stock-take/sessions and /lines). Pure, so unit tested.
  */
 import type { StockTakeRecord, StockTakeSessionOption, StockTakeStatus } from '../types/stockTake.types';
 
