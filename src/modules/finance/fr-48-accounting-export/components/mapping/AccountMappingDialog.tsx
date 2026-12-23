@@ -7,6 +7,7 @@ import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 import { TextField } from '@/shared/components/ui/TextField';
+import { ApiError } from '@/shared/lib/api-client';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import {
@@ -42,7 +43,7 @@ export function AccountMappingDialog({ open, mapping, existingMappings, onClose,
   const [lastKey, setLastKey] = useState(sessionKey);
   const [values, setValues] = useState<AccountMappingInput>(() => initialValues(mapping));
   const [errors, setErrors] = useState<ValidationErrors<MappingField>>({});
-  const [submitFailed, setSubmitFailed] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
@@ -51,7 +52,7 @@ export function AccountMappingDialog({ open, mapping, existingMappings, onClose,
     if (open) {
       setValues(initialValues(mapping));
       setErrors({});
-      setSubmitFailed(false);
+      setSubmitError(null);
       setConfirmDiscard(false);
     }
   }
@@ -75,6 +76,7 @@ export function AccountMappingDialog({ open, mapping, existingMappings, onClose,
   function updateField<K extends keyof AccountMappingInput>(key: K, val: AccountMappingInput[K]) {
     setValues((prev) => ({ ...prev, [key]: val }));
     setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+    if (submitError) setSubmitError(null);
     if (confirmDiscard) setConfirmDiscard(false);
   }
 
@@ -86,12 +88,14 @@ export function AccountMappingDialog({ open, mapping, existingMappings, onClose,
       return;
     }
     setSaving(true);
-    setSubmitFailed(false);
+    setSubmitError(null);
     try {
       await onSave(values, mapping?.id);
       onClose();
-    } catch {
-      setSubmitFailed(true);
+    } catch (err) {
+      const msg =
+        err instanceof ApiError && err.serverMessage ? err.serverMessage : t('accountingExport.details.actionError');
+      setSubmitError(msg);
     } finally {
       setSaving(false);
     }
@@ -134,7 +138,7 @@ export function AccountMappingDialog({ open, mapping, existingMappings, onClose,
           </div>
         )}
 
-        {submitFailed && <Callout tone="crit">{t('accountingExport.details.actionError')}</Callout>}
+        {submitError && <Callout tone="crit">{submitError}</Callout>}
 
         <FormSection number="01" title={t('accountingExport.mapping.sectionDetails')} columns={2}>
           <TextField
