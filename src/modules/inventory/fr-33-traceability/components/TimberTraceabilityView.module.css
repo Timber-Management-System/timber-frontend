@@ -404,22 +404,22 @@
   position: relative;
   min-height: 7.5rem;
   border-radius: var(--radius-item);
-  background: linear-gradient(135deg, #163828 0%, #24573e 100%);
-  color: #ffffff;
+  background: var(--tt-surface-header);
+  color: var(--tt-text-primary);
   padding: 1rem 1.15rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 0.75rem;
-  border: 1px solid #163828;
+  border: 1px solid var(--tt-border-default);
 }
 
 .treePhotoBadge {
   align-self: flex-start;
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 0.2rem 0.55rem;
@@ -436,18 +436,18 @@
   font-family: var(--font-mono);
   font-size: var(--text-base);
   font-weight: 700;
-  color: #ffffff;
+  color: var(--tt-text-primary);
 }
 
 .treePhotoSite {
   font-size: var(--text-xs);
-  color: #e2efe7;
+  color: var(--tt-text-secondary);
 }
 
 .treePhotoGps {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: #ffd38a;
+  color: var(--ok-fg);
   font-weight: 600;
 }
 
@@ -465,4 +465,5 @@
   font-size: var(--text-xs);
   margin-top: 0.15rem;
 }
+
 

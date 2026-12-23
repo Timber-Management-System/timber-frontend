@@ -41,12 +41,14 @@ export function TimberTraceabilityView() {
 
   const [modal, setModal] = useState<ActiveModal>(null);
   const qrFormId = useId();
-  const [qrInput, setQrInput] = useState('QR-LOG-001');
+  const [qrInput, setQrInput] = useState('');
 
   const [isMobile, setIsMobile] = useState(false);
   const paginationKey = `${activeRecord.queryCode}:${isMobile}`;
   const [pageState, setPageState] = useState({ key: '', page: 1 });
   const currentPage = pageState.key === paginationKey ? pageState.page : 1;
+
+  const hasRecord = Boolean(activeRecord.queryCode);
 
   function setCurrentPage(nextPage: number | ((page: number) => number)) {
     setPageState((previous) => {
@@ -95,13 +97,18 @@ export function TimberTraceabilityView() {
               variant="secondary"
               leftIcon={<Icon name="smartphone" />}
               onClick={() => {
-                setQrInput(activeRecord.qrTag);
+                setQrInput(
+                  activeRecord.qrTag && activeRecord.qrTag !== '—' ? activeRecord.qrTag : ''
+                );
                 setModal('qrScanner');
               }}
             >
               {t('traceability.scanQr')}
             </Button>
-            <Button onClick={() => openPrintableTimberReport(activeRecord, 'TRACEABILITY')}>
+            <Button
+              disabled={!hasRecord}
+              onClick={() => openPrintableTimberReport(activeRecord, 'TRACEABILITY')}
+            >
               {t('traceability.exportPdf')}
             </Button>
           </>
@@ -144,37 +151,37 @@ export function TimberTraceabilityView() {
           </div>
         </div>
 
-{USE_MOCK_API && (
-        <div className={styles.quickChips}>
-          <span className={styles.quickLabel}>{t('traceability.search.quickPicks')}</span>
-          <button
-            type="button"
-            className={`${styles.chipBtn} ${
-              activeRecord.queryCode === 'LOG-001' ? styles.chipBtnActive : ''
-            }`}
-            onClick={() => quickSelect('LOG-001')}
-          >
-            LOG-001 (Teak Round Log)
-          </button>
-          <button
-            type="button"
-            className={`${styles.chipBtn} ${
-              activeRecord.queryCode === 'FT-0102' ? styles.chipBtnActive : ''
-            }`}
-            onClick={() => quickSelect('FT-0102')}
-          >
-            FT-0102 (Teak Sawn Planks)
-          </button>
-          <button
-            type="button"
-            className={`${styles.chipBtn} ${
-              activeRecord.queryCode === 'PER-010' ? styles.chipBtnActive : ''
-            }`}
-            onClick={() => quickSelect('PER-010')}
-          >
-            PER-010 (Felling Permit)
-          </button>
-        </div>
+        {USE_MOCK_API && (
+          <div className={styles.quickChips}>
+            <span className={styles.quickLabel}>{t('traceability.search.quickPicks')}</span>
+            <button
+              type="button"
+              className={`${styles.chipBtn} ${
+                activeRecord.queryCode === 'LOG-001' ? styles.chipBtnActive : ''
+              }`}
+              onClick={() => quickSelect('LOG-001')}
+            >
+              LOG-001 (Teak Round Log)
+            </button>
+            <button
+              type="button"
+              className={`${styles.chipBtn} ${
+                activeRecord.queryCode === 'FT-0102' ? styles.chipBtnActive : ''
+              }`}
+              onClick={() => quickSelect('FT-0102')}
+            >
+              FT-0102 (Teak Sawn Planks)
+            </button>
+            <button
+              type="button"
+              className={`${styles.chipBtn} ${
+                activeRecord.queryCode === 'PER-010' ? styles.chipBtnActive : ''
+              }`}
+              onClick={() => quickSelect('PER-010')}
+            >
+              PER-010 (Felling Permit)
+            </button>
+          </div>
         )}
 
         {errorKey && <Callout tone="crit">{t(errorKey)}</Callout>}
@@ -193,7 +200,7 @@ export function TimberTraceabilityView() {
           <h2 className={styles.cardTitle}>{t('traceability.custody.heading')}</h2>
           <span className={styles.monoCode}>
             {t('traceability.custody.activeRef', {
-              ref: activeRecord.queryCode,
+              ref: activeRecord.queryCode || '—',
               species: activeRecord.species,
             })}
           </span>
@@ -230,16 +237,18 @@ export function TimberTraceabilityView() {
         <div className={styles.cardHeader}>
           <div className={styles.titleWithBadge}>
             <h2 className={styles.cardTitle}>{t('traceability.origin.heading')}</h2>
-            {activeRecord.br03Compliant === false ? (
-              <Badge tone="crit">{t('traceability.origin.complianceBroken')}</Badge>
-            ) : (
-              <Badge tone="ok">{t('traceability.origin.complianceBadge')}</Badge>
-            )}
+            {hasRecord &&
+              (activeRecord.br03Compliant === false ? (
+                <Badge tone="crit">{t('traceability.origin.complianceBroken')}</Badge>
+              ) : (
+                <Badge tone="ok">{t('traceability.origin.complianceBadge')}</Badge>
+              ))}
           </div>
           <div className={styles.headerActions}>
             <Button
               variant="secondary"
               size="sm"
+              disabled={!hasRecord}
               onClick={() => setModal('treePreview')}
             >
               {t('traceability.origin.viewTreeBtn')}
@@ -247,6 +256,7 @@ export function TimberTraceabilityView() {
             <Button
               variant="secondary"
               size="sm"
+              disabled={!hasRecord}
               onClick={() => openPrintableTimberReport(activeRecord, 'AUDIT')}
             >
               {t('traceability.origin.auditReportBtn')}
@@ -349,7 +359,9 @@ export function TimberTraceabilityView() {
                 <span className={styles.mobileCardEyebrow}>
                   {t('traceability.timeline.col.stage')}
                 </span>
-                <div className={styles.mobileCardTitle}>{evt.stageKey ? t(evt.stageKey) : evt.stage}</div>
+                <div className={styles.mobileCardTitle}>
+                  {evt.stageKey ? t(evt.stageKey) : evt.stage}
+                </div>
                 <div className={styles.mobileCardSubCode}>{evt.referenceId}</div>
               </div>
 
@@ -525,3 +537,4 @@ export function TimberTraceabilityView() {
     </div>
   );
 }
+
