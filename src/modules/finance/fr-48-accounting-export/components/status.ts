@@ -110,7 +110,7 @@ export function findOverlapSummary(runs: ExportRun[], config: AccountingConnecti
     ) {
       continue;
     }
-    const matched = run.scopes.filter((scope) => draftScopes.has(scope));
+    const matched = (run.scopes ?? []).filter((scope) => draftScopes.has(scope));
     if (matched.length > 0) {
       overlappingRuns.push(run);
       matched.forEach((s) => overlappingScopes.add(s));
@@ -131,14 +131,17 @@ export function findOverlapSummary(runs: ExportRun[], config: AccountingConnecti
 export function evaluateRunApproval(
   run: ExportRun | null,
   canApprove: boolean,
-  currentUserId?: string,
+  currentUserId?: string | number,
 ): { canSignOff: boolean; selfApprovalBlocked: boolean } {
   if (!run || run.status !== 'SUCCESS' || run.approvalStatus !== 'PENDING' || !canApprove) {
     return { canSignOff: false, selfApprovalBlocked: false };
   }
   const requiresSecondApprover = Boolean(run.overlapFlag);
   const selfTriggered =
-    requiresSecondApprover && Boolean(currentUserId && run.triggeredById && run.triggeredById === currentUserId);
+    requiresSecondApprover &&
+    currentUserId != null &&
+    run.triggeredById != null &&
+    String(run.triggeredById) === String(currentUserId);
   return { canSignOff: !selfTriggered, selfApprovalBlocked: selfTriggered };
 }
 

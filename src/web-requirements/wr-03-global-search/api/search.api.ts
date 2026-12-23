@@ -12,7 +12,7 @@ import { loadCreditControl } from '@/modules/sales/fr-40-credit-control/api/cred
 import type { BadgeTone } from '@/shared/components/ui/Badge';
 import { addDays, companyToday } from '@/shared/lib/dates';
 
-import type { SearchGroup, SearchIndex, SearchResult } from '../types/search.types';
+import { SEARCH_GROUPS, type SearchGroup, type SearchIndex, type SearchResult } from '../types/search.types';
 
 const EXPIRING_DAYS = 30;
 const m3 = (value: number, digits = 2) => `${Number(value.toFixed(digits))} m³`;
@@ -156,8 +156,14 @@ async function ledger(): Promise<{ orders: SearchResult[]; customers: SearchResu
   return { orders, customers };
 }
 
-/** Everything the search can find. A source that fails is listed in `failed`; the rest still show. */
-export async function loadSearchIndex(): Promise<SearchIndex> {
+/**
+ * Everything the search can find. Only sources for allowed groups are called. A source that fails
+ * is listed in `failed`; the rest still show.
+ */
+export async function loadSearchIndex(
+  allowed: readonly SearchGroup[] = SEARCH_GROUPS,
+): Promise<SearchIndex> {
+  const allowedSet = new Set(allowed);
   const sources: { groups: SearchGroup[]; load: () => Promise<SearchResult[]> }[] = [
     { groups: ['permits'], load: permits },
     { groups: ['trees'], load: trees },
@@ -166,12 +172,16 @@ export async function loadSearchIndex(): Promise<SearchIndex> {
     { groups: ['orders'], load: quotations },
     { groups: ['orders', 'customers'], load: async () => Object.values(await ledger()).flat() },
   ];
-  const settled = await Promise.allSettled(sources.map((source) => source.load()));
+  const active = sources.filter((source) => source.groups.some((group) => allowedSet.has(group)));
+  const settled = await Promise.allSettled(active.map((source) => source.load()));
   const results: SearchResult[] = [];
   const failed = new Set<SearchGroup>();
   settled.forEach((outcome, index) => {
-    if (outcome.status === 'fulfilled') results.push(...outcome.value);
-    else sources[index].groups.forEach((group) => failed.add(group));
+    if (outcome.status === 'fulfilled') {
+      results.push(...outcome.value.filter((result) => allowedSet.has(result.group)));
+    } else {
+      active[index].groups.filter((group) => allowedSet.has(group)).forEach((group) => failed.add(group));
+    }
   });
   return { results, failed: [...failed] };
 }

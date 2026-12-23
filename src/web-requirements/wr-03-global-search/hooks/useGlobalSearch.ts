@@ -8,6 +8,7 @@ import { useSession } from '@/shared/lib/auth/SessionProvider';
 import { loadSearchIndex } from '../api/search.api';
 import type { SearchIndex } from '../types/search.types';
 import { addRecent, countByGroup, findMatches } from '../utils/match';
+import { allowedGroups } from '../utils/permissions';
 
 const RECENT_KEY = 'tt-recent-searches';
 
@@ -52,23 +53,32 @@ function subscribeRecent(onChange: () => void): () => void {
 /** Loads what the user may search once, then matches it as the query changes. */
 export function useGlobalSearch(query: string) {
   const { user } = useSession();
-  const [index, setIndex] = useState<SearchIndex | null>(null);
-  const [loadError, setLoadError] = useState(false);
   const [reloads, setReloads] = useState(0);
+
+  // Only load groups the user may read. No API call is made for the other groups.
+  const allowed = useMemo(() => allowedGroups(user?.permissions), [user?.permissions]);
+  const requestKey = `${allowed.join(',')}|${reloads}`;
+  const [requestState, setRequestState] = useState<
+    { key: string; index: SearchIndex; error: false } | { key: string; index: null; error: true } | null
+  >(null);
 
   useEffect(() => {
     let ignore = false;
-    loadSearchIndex()
+    loadSearchIndex(allowed)
       .then((value) => {
-        if (!ignore) setIndex(value);
+        if (!ignore) setRequestState({ key: requestKey, index: value, error: false });
       })
       .catch(() => {
-        if (!ignore) setLoadError(true);
+        if (!ignore) setRequestState({ key: requestKey, index: null, error: true });
       });
     return () => {
       ignore = true;
     };
-  }, [reloads]);
+  }, [allowed, requestKey]);
+
+  const currentRequest = requestState?.key === requestKey ? requestState : null;
+  const index = currentRequest?.index ?? null;
+  const loadError = currentRequest?.error ?? false;
 
   // Recent searches live on this device only (WR-03 note on S-13.6).
   const recentRaw = useSyncExternalStore(subscribeRecent, readRaw, () => '[]');
@@ -81,16 +91,16 @@ export function useGlobalSearch(query: string) {
   }, [query]);
 
   // Results are limited to what the user's role may read: the same rule as the menu.
-  const visible = useMemo(
-    () => (index?.results ?? []).filter((result) => canOpenPath(user?.permissions, result.href)),
-    [index, user?.permissions],
-  );
+  const visible = useMemo(() => {
+    const allowedSet = new Set(allowed);
+    return (index?.results ?? []).filter(
+      (result) => allowedSet.has(result.group) && canOpenPath(user?.permissions, result.href),
+    );
+  }, [index, user?.permissions, allowed]);
   const matches = useMemo(() => findMatches(visible, query), [visible, query]);
   const counts = useMemo(() => countByGroup(matches), [matches]);
 
   const retry = useCallback(() => {
-    setIndex(null);
-    setLoadError(false);
     setReloads((count) => count + 1);
   }, []);
 
@@ -100,6 +110,7 @@ export function useGlobalSearch(query: string) {
     isLoading: !index && !loadError,
     loadError,
     failed: index?.failed ?? [],
+    groups: allowed,
     matches,
     counts,
     recent,
