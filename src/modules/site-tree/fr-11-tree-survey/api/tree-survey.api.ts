@@ -259,6 +259,21 @@ function toBody(input: SurveyTreeInput, version?: number) {
   return { siteLotId, species, girth, height, latitude, longitude, photo, notes, version };
 }
 
+/** Sends the photo file of a saved tree. In mock mode only the file name is kept. */
+export async function uploadTreePhoto(tree: SurveyTree, file: File): Promise<SurveyTree> {
+  if (USE_MOCK_API) return tree;
+  const form = new FormData();
+  form.append('file', file);
+  return fromView(await api.upload<TreeView>(`${ENDPOINT}/${encodeURIComponent(tree.id)}/photo`, form));
+}
+
+/** The stored photo of a tree (a same-site request, so the session cookie goes with it). */
+export function treePhotoSrc(tree: SurveyTree): string | null {
+  return !USE_MOCK_API && tree.photoFileId
+    ? `/api/v1${ENDPOINT}/${encodeURIComponent(tree.id)}/photo?v=${tree.photoFileId}`
+    : null;
+}
+
 /** Backend codes that belong to one form field: [field, i18n key]. */
 const FIELD_ERRORS: Record<string, [keyof TreeFormValues, string]> = {
   UNKNOWN_LOT: ['siteLotId', 'treeSurvey.errors.unknownLot'],

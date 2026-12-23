@@ -29,6 +29,7 @@ import {
   treeSaveError,
   updateTree,
   type SpeciesOption,
+  uploadTreePhoto,
 } from '../api/tree-survey.api';
 import { useOnline } from '../hooks/useOnline';
 import type { SiteLotOption } from '../hooks/useTreeFormOptions';
@@ -57,7 +58,7 @@ export function TreeFormDialog({
   /** Site/lot picked in the page filter, so new trees start there. */
   defaultSiteLotId?: string;
   onClose: () => void;
-  onSaved: (tree: SurveyTree, created: boolean) => void;
+  onSaved: (tree: SurveyTree, created: boolean, photoFailed: boolean) => void;
 }) {
   const t = useT();
   const { user } = useSession();
@@ -77,6 +78,7 @@ export function TreeFormDialog({
   /** i18n key of the message shown above the form when a save fails. */
   const [failed, setFailed] = useState<string | null>(null);
   const [added, setAdded] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
 
   // The next Tree ID, shown as "TREE-035 (auto)".
   useEffect(() => {
@@ -105,13 +107,23 @@ export function TreeFormDialog({
     setFailed(null);
     try {
       const input = toTreeInput(values, siteLotLabel);
-      const result = tree
+      let result = tree
         ? await updateTree(tree.id, input, tree.version)
         : await createTree(input, user?.fullName ?? '');
-      onSaved(result, !tree);
+      // The tree is saved by now: a refused photo must not lead to saving the tree a second time.
+      let photoFailed = false;
+      if (photoFile) {
+        try {
+          result = await uploadTreePhoto(result, photoFile);
+        } catch {
+          photoFailed = true;
+        }
+      }
+      onSaved(result, !tree, photoFailed);
       if (addAnother) {
         // Same site/lot and species, ready for the next tree.
         setValues({ ...toFormValues(null, values.siteLotId), species: values.species });
+        setPhotoFile(null);
         setGps({ status: 'idle' });
         setAdded(result.treeId);
       } else {
@@ -325,16 +337,20 @@ export function TreeFormDialog({
             </FullWidth>
           )}
           <FullWidth>
-            {/* On phones this opens the camera. Only the file name is kept until the upload endpoint exists. */}
+            {/* On phones this opens the camera. The file is uploaded after the tree is saved. */}
             <label className={styles.photo}>
               <Icon name="file" size={20} />
               <span>{values.photo || t('treeSurvey.form.photoHint')}</span>
               <input
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp"
                 capture="environment"
                 className="sr-only"
-                onChange={(e) => set('photo', e.target.files?.[0]?.name ?? '')}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  setPhotoFile(file);
+                  set('photo', file?.name ?? '');
+                }}
               />
             </label>
           </FullWidth>

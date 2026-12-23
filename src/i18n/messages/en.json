@@ -2821,7 +2821,8 @@
       "title": "Tree tags",
       "subtitle": "{count} tags · {company} · print on A4, cut along the dashed lines and fix each tag to its tree.",
       "done": "Tree tags PDF downloaded ({count} tags)."
-    }
+    },
+    "photoFailed": "The photo could not be uploaded. Open the tree and choose it again."
   },
   "traceAudit": {
     "breadcrumb": "Reports",

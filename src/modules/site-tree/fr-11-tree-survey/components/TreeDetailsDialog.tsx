@@ -14,6 +14,7 @@ import { useT } from '@/web-requirements/wr-08-multi-language';
 import type { SurveyTree } from '../types/tree-survey.types';
 
 import { MAP_TONE, STATUS_TONE, statusKey } from './status';
+import { treePhotoSrc } from '../api/tree-survey.api';
 import styles from './TreeSurvey.module.css';
 
 export function TreeDetailsDialog({
@@ -43,6 +44,7 @@ export function TreeDetailsDialog({
     </dl>
   );
 
+  const photo = treePhotoSrc(tree);
   return (
     <Dialog
       open
@@ -106,6 +108,10 @@ export function TreeDetailsDialog({
           [t('treeSurvey.col.surveyedBy'), tree.surveyedBy || '-'],
           [t('treeSurvey.view.surveyedAt'), new Date(tree.surveyedAt).toLocaleString()],
         ])}
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element -- served by the API with the session cookie
+          <img src={photo} alt={tree.photo} className={styles.detailPhoto} />
+        )}
         <div className={styles.detailMap}>
           <OsmMap
             markers={[
