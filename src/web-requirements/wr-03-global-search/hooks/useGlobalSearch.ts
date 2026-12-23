@@ -53,28 +53,32 @@ function subscribeRecent(onChange: () => void): () => void {
 /** Loads what the user may search once, then matches it as the query changes. */
 export function useGlobalSearch(query: string) {
   const { user } = useSession();
-  const [index, setIndex] = useState<SearchIndex | null>(null);
-  const [loadError, setLoadError] = useState(false);
   const [reloads, setReloads] = useState(0);
 
   // Only load groups the user may read. No API call is made for the other groups.
   const allowed = useMemo(() => allowedGroups(user?.permissions), [user?.permissions]);
+  const requestKey = `${allowed.join(',')}|${reloads}`;
+  const [requestState, setRequestState] = useState<
+    { key: string; index: SearchIndex; error: false } | { key: string; index: null; error: true } | null
+  >(null);
 
   useEffect(() => {
     let ignore = false;
-    setIndex(null);
-    setLoadError(false);
     loadSearchIndex(allowed)
       .then((value) => {
-        if (!ignore) setIndex(value);
+        if (!ignore) setRequestState({ key: requestKey, index: value, error: false });
       })
       .catch(() => {
-        if (!ignore) setLoadError(true);
+        if (!ignore) setRequestState({ key: requestKey, index: null, error: true });
       });
     return () => {
       ignore = true;
     };
-  }, [reloads, allowed]);
+  }, [allowed, requestKey]);
+
+  const currentRequest = requestState?.key === requestKey ? requestState : null;
+  const index = currentRequest?.index ?? null;
+  const loadError = currentRequest?.error ?? false;
 
   // Recent searches live on this device only (WR-03 note on S-13.6).
   const recentRaw = useSyncExternalStore(subscribeRecent, readRaw, () => '[]');
@@ -97,8 +101,6 @@ export function useGlobalSearch(query: string) {
   const counts = useMemo(() => countByGroup(matches), [matches]);
 
   const retry = useCallback(() => {
-    setIndex(null);
-    setLoadError(false);
     setReloads((count) => count + 1);
   }, []);
 
