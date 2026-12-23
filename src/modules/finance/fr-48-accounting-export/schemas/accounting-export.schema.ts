@@ -60,6 +60,14 @@ export function validateAccountMapping(
     errors.systemItem = 'accountingExport.validation.systemItemMax';
   } else if (UNSAFE_FORMULA_PREFIX.test(item)) {
     errors.systemItem = 'accountingExport.validation.unsafeFormulaPrefix';
+  } else {
+    const normalizedItem = item.toLowerCase();
+    const duplicateItem = existing.some(
+      (m) => m.id !== editingId && m.systemItem.trim().toLowerCase() === normalizedItem,
+    );
+    if (duplicateItem) {
+      errors.systemItem = 'accountingExport.validation.duplicateSystemItem';
+    }
   }
 
   if (!code) {
