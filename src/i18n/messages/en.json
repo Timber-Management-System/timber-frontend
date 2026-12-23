@@ -4068,6 +4068,7 @@
       "systemItemMax": "System item must be 80 characters or fewer.",
       "accountCodeFormat": "Use 2–20 letters, digits, or hyphens (e.g. 4010 or EXP-01).",
       "duplicateCode": "Another mapping already uses this account code.",
+      "duplicateSystemItem": "A mapping for this system item already exists.",
       "unsafeFormulaPrefix": "Cannot start with =, +, -, or @.",
       "accountNameMax": "Account name must be 100 characters or fewer."
     }

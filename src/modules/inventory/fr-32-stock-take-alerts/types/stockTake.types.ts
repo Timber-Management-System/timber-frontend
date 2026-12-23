@@ -1,4 +1,8 @@
-export type StockTakeStatus = 'LOW_STOCK' | 'VARIANCE' | 'MATCHED' | 'PENDING_APPROVAL';
+export type StockTakeStatus =
+  | 'LOW_STOCK'
+  | 'VARIANCE'
+  | 'MATCHED'
+  | 'PENDING_APPROVAL';
 
 export interface StockTakeRecord {
   id: string;

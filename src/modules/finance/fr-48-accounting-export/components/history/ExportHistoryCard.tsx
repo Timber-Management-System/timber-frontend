@@ -89,7 +89,7 @@ export function ExportHistoryCard({ runs, onSelectRun }: ExportHistoryCardProps)
                 </button>
                 <span className={tableStyles.sub}>{formatRunTimestamp(run.ranAt, locale)}</span>
               </td>
-              <td className={tableStyles.num}>{run.recordCount === null ? '-' : run.recordCount.toLocaleString()}</td>
+            <td className={tableStyles.num}>{run.recordCount == null ? '-' : run.recordCount.toLocaleString()}</td>
               <td>
                 <div className={styles.statusStack}>
                   <Badge tone={runStatusTone(run.status)}>{t(`accountingExport.history.status.${run.status}`)}</Badge>
