@@ -79,6 +79,7 @@ export function TreeSurveyPage() {
 
   const activeCount = [site, species, status, surveyor].filter(Boolean).length;
   const filtered = activeCount > 0 || search.trim() !== '';
+
   function clearFilters() {
     setSearch('');
     setSite('');
@@ -97,6 +98,7 @@ export function TreeSurveyPage() {
     for (const tr of rows) groups.set(tr.siteLotId, [...(groups.get(tr.siteLotId) ?? []), tr]);
     return groups;
   }, [rows]);
+
   const siteTrees = activeSite ? (siteGroups.get(activeSite) ?? []) : [];
   const pins: MapMarker[] = activeSite
     ? siteTrees.map((tr) => ({
@@ -119,6 +121,7 @@ export function TreeSurveyPage() {
   const openTree = openId ? items.find((r) => r.id === openId) : undefined;
   const editTree = form && form !== 'new' ? items.find((r) => r.id === form) : undefined;
   const editable = (tree: SurveyTree) => canEdit && isEditable(tree.status);
+
   // Tags go on standing trees only.
   const taggable = rows.filter((r) => r.status !== 'FELLED');
 
@@ -280,7 +283,7 @@ export function TreeSurveyPage() {
         actions={
           <>
             <Button
-              variant="secondary"
+              variant="primary"
               leftIcon={<Icon name="download" />}
               onClick={() => void printTags(taggable, 'tree-tags')}
               disabled={taggable.length === 0 || printing}
@@ -288,7 +291,7 @@ export function TreeSurveyPage() {
               {printing ? t('ui.preparingPdf') : t('treeSurvey.printTags', { count: taggable.length })}
             </Button>
             <Button
-              variant="secondary"
+              variant="primary"
               leftIcon={<Icon name="download" />}
               onClick={exportCsv}
               disabled={rows.length === 0}
