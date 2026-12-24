@@ -1697,8 +1697,8 @@
     "breadcrumb": "Licences & Permits",
     "navTitle": "Documents & Compliance",
     "title": "Permit Documents & Compliance Reports",
-    "description": "Enforces BR-06 & BR-09: All permit documents are retained for {years}+ years (non-deletable) and linked to regulator audit trails.",
-    "generate": "Generate Compliance Report",
+    "description": "Store permit documents securely and generate compliance reports for regulator audits.",
+    "generate": "Generate Report",
     "filters": "Document filters",
     "categoryFilter": "Document category",
     "allDocuments": "All Documents",
@@ -2808,7 +2808,7 @@
       "allHint": "{count} sites with surveyed trees. Select a site to zoom in and see its trees.",
       "allSites": "All sites"
     },
-    "intro": "Every tree measured on a lot, with its location. Trees wait for approval before they can be felled; protected species are blocked (BR-02).",
+    "intro": "View, manage, and track tree survey records across all sites.",
     "searchPlaceholder": "Tree number, lot, species, surveyor…",
     "empty": "No trees surveyed yet",
     "printTag": "Download tree tag (PDF)",
@@ -4705,7 +4705,7 @@
   },
   "transportPermit": {
     "title": "Transport permits",
-    "description": "Every load of timber travels under an active transport permit and a delivery note (BR-04). Expired or rejected permits cannot be used (BR-06).",
+    "description": "Record and track transport permits and delivery notes for every timber load.",
     "record": "Record transport permit",
     "searchHint": "Permit, delivery note, vehicle or driver",
     "deliveryNote": "Delivery note",
@@ -4853,7 +4853,7 @@
   "workOrders": {
     "module": "Felling & Logs",
     "title": "Felling work orders",
-    "intro": "Plan which team fells which lot and when, and who coordinates the work. Start, complete or cancel each order as the work goes.",
+    "intro": "Manage felling work orders and track their progress.",
     "new": "New work order",
     "searchPlaceholder": "Work order, lot, permit, team, person…",
     "tilesLabel": "Work orders by status",
@@ -4976,7 +4976,7 @@
   "felledTrees": {
     "module": "Felling & Logs",
     "title": "Felled trees",
-    "intro": "One record per tree cut down: the approved tree, its lot and permit, the team and coordinator, its measured size and who recorded it. The volume is taken from the permit quota.",
+    "intro": "Manage felled tree records and track timber measurements.",
     "add": "Record felled tree",
     "searchPlaceholder": "Record, tree, lot, permit, work order, person…",
     "tilesLabel": "Felled trees by status",
@@ -5112,7 +5112,7 @@
   "logTags": {
     "module": "Felling & Logs",
     "title": "Log IDs & QR tags",
-    "intro": "Each felled tree is cut into logs. Every log gets its own ID on a QR tag that stays with it through transport, the yard and the sawmill (BR-03).",
+    "intro": "Give every log a unique QR tag ID so it can be traced from the forest to the sawmill.",
     "tagLogs": "Tag logs",
     "searchPlaceholder": "Log ID, tree, felled record, permit, lot…",
     "tilesLabel": "Log tags at a glance",
@@ -5228,7 +5228,7 @@
   },
   "treeApprovalPage": {
     "title": "Tree approval",
-    "description": "Check each surveyed tree against its permit, quota and the protected list, then approve it for felling or send it back. Only approved trees can be felled.",
+    "description": "Review each surveyed tree, then approve it for felling or send it back.",
     "readOnly": "You can see the queue, but approving needs the Forestry Supervisor role.",
     "tilesLabel": "Trees by approval status",
     "tile": {
@@ -5335,7 +5335,7 @@
   },
   "speciesPage": {
     "title": "Protected species",
-    "description": "The species list the survey and the approval checks use (BR-02). Protected species can never be felled; restricted ones only under a permit that names them.",
+    "description": "Manage the species list used in tree surveys and approvals.",
     "banner": "Changes here apply at once: a tree of a protected species cannot be approved or felled, and trees already approved are checked again when they are felled.",
     "add": "Add species",
     "searchLabel": "Species, scientific name or reference",
@@ -5414,7 +5414,7 @@
   "replanting": {
     "module": "Replanting",
     "title": "Replanting",
-    "description": "Planting jobs on each lot after felling: what was planted, by which team, and how many seedlings survive.",
+    "description": "Manage replanting records and monitor seedling survival.",
     "add": "Add replanting job",
     "cancel": "Cancel job",
     "recordSurvival": "Update / survival check",
