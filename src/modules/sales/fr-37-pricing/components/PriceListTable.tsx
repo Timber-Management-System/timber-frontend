@@ -18,6 +18,7 @@ interface PriceListTableProps {
   onEdit: (item: PriceItem) => void;
   onDelete: (id: number) => void;
   onOpenExportModal?: () => void;
+  onStatusChange?: (item: PriceItem, action: "submit" | "approve") => void;
 }
 
 const GRADE_OPTIONS = [
@@ -38,6 +39,7 @@ export default function PriceListTable({
   onEdit,
   onDelete,
   onOpenExportModal,
+  onStatusChange,
 }: PriceListTableProps) {
   const t = useT();
   const [search, setSearch] = useState("");
@@ -117,8 +119,23 @@ export default function PriceListTable({
                 <td className={tableStyles.num}>{formatPrice(item.price)}</td>
                 <td>{item.discount > 0 ? <Badge tone="warn">{item.discount}% off</Badge> : null}</td>
                 <td className={`${tableStyles.num} ${tableStyles.strong}`}>{formatPrice(finalPrice)}</td>
-                <td>{item.effectiveDate}</td>
+                <td>
+                  {item.effectiveDate}{" "}
+                  {item.status && (
+                    <Badge tone={item.status === "APPROVED" ? "ok" : "neutral"}>{item.status.toLowerCase()}</Badge>
+                  )}
+                </td>
                 <td className={tableStyles.actions}>
+                  {(item.status === "DRAFT" || item.status === "REJECTED") && (
+                    <Button variant="secondary" size="sm" onClick={() => onStatusChange?.(item, "submit")}>
+                      Submit
+                    </Button>
+                  )}
+                  {item.status === "PENDING" && (
+                    <Button variant="secondary" size="sm" onClick={() => onStatusChange?.(item, "approve")}>
+                      Approve
+                    </Button>
+                  )}
                   <Button
                     iconOnly
                     variant="ghost"

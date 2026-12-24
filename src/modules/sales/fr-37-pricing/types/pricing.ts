@@ -1,3 +1,5 @@
+export type PriceStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETIRED';
+
 export interface PriceItem {
   id: number;
   species: string;
@@ -6,6 +8,9 @@ export interface PriceItem {
   price: number;
   discount: number;
   effectiveDate: string;
+  /** Set for prices saved on the server. */
+  status?: PriceStatus;
+  version?: number;
 }
 
 export interface PriceFormData {
