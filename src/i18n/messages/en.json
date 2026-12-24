@@ -5533,6 +5533,8 @@
   "productionOutput": {
     "title": "Production output",
     "titleFor": "Record output: {id}",
+    "notStarted": "The logs of this order are not issued to the saw yet. Start the order before saving its output.",
+    "start": "Start cutting",
     "description": "What the processing order produced from its logs. Yield and wastage are worked out for you (BR-14).",
     "order": "Processing order",
     "orderOption": "{id} · {date} · {logs} logs",
@@ -5610,6 +5612,7 @@
       "text": "The output becomes a draft again so it can be corrected. Your reason is kept in its history."
     },
     "done": {
+      "started": "The order is started and its logs are issued.",
       "draft": "Draft saved.",
       "saved": "Output saved. Stock updated for {count} timber products.",
       "reopened": "{id} is open for correction."

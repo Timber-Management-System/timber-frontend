@@ -1,28 +1,32 @@
 'use client';
 
 /** FR-27 · Start a machine session for an FR-25 processing order. The start time is now. */
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { SelectField } from '@/shared/components/ui/SelectField';
+import { ApiError } from '@/shared/lib/api-client';
 import { formatDateTime } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { startSession } from '../api/machineApi';
 import { hasErrors, validateSession } from '../schemas/validate';
 import type { Machine, MachineSession, SessionInput } from '../types';
-import { activeOrders, operators } from '../utils/options';
 
 export function StartSessionDialog({
   machines,
   sessions,
+  operators,
+  orders,
   onClose,
   onStarted,
 }: {
   machines: Machine[];
   sessions: MachineSession[];
+  operators: string[];
+  orders: string[];
   onClose: () => void;
   onStarted: () => void;
 }) {
@@ -30,12 +34,10 @@ export function StartSessionDialog({
   const locale = useLocale();
   const busyIds = new Set(sessions.filter((s) => s.status === 'running').map((s) => s.machineId));
   const firstFree = machines.find((m) => m.status === 'active' && !busyIds.has(m.id));
-  const orderList = useMemo(() => activeOrders(), []);
-  const operatorList = useMemo(() => operators(sessions.map((s) => s.operator)), [sessions]);
   const [form, setForm] = useState<SessionInput>({
     machineId: firstFree?.id ?? '',
     operator: '',
-    orderId: orderList[0] ?? '',
+    orderId: orders[0] ?? '',
   });
   const [touched, setTouched] = useState(false);
   const [error, setError] = useState('');
@@ -54,7 +56,11 @@ export function StartSessionDialog({
       onStarted();
       onClose();
     } catch (e) {
-      setError(t(e instanceof Error && e.message.startsWith('machines.') ? e.message : 'machines.error.start'));
+      setError(
+        e instanceof ApiError && e.serverMessage
+          ? e.serverMessage
+          : t(e instanceof Error && e.message.startsWith('machines.') ? e.message : 'machines.error.start'),
+      );
       setBusy(false);
     }
   }
@@ -102,7 +108,7 @@ export function StartSessionDialog({
         value={form.operator}
         onChange={(e) => setForm({ ...form, operator: e.target.value })}
         placeholder={t('common.select')}
-        options={operatorList.map((o) => ({ value: o, label: o }))}
+        options={operators.map((o) => ({ value: o, label: o }))}
         error={fieldError('operator')}
         required
       />
@@ -111,9 +117,9 @@ export function StartSessionDialog({
         value={form.orderId}
         onChange={(e) => setForm({ ...form, orderId: e.target.value })}
         placeholder={t('common.select')}
-        options={orderList.map((o) => ({ value: o, label: o }))}
+        options={orders.map((o) => ({ value: o, label: o }))}
         error={fieldError('orderId')}
-        hint={orderList.length === 0 ? t('machines.noOrders') : undefined}
+        hint={orders.length === 0 ? t('machines.noOrders') : undefined}
         required
       />
     </Dialog>

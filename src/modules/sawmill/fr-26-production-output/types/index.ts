@@ -49,6 +49,8 @@ export type ProductionOutput = {
 /** A FR-25 order that has logs and can have its output recorded. */
 export type OutputOrder = {
   orderId: string;
+  /** The number people read, for example PO-2026-000001. */
+  orderNo: string;
   date: string;
   location: string;
   operator: string;

@@ -190,7 +190,34 @@ export const EMPTY_SESSION_ACTIVITY: SessionActivity = { submittedIds: new Set()
  *  - completing a record that was pending lowers the pending count by one.
  * Drafts never count. These are demonstration numbers, not live data.
  */
-export function calculateStats(records: InspectionRecord[], session: SessionActivity): InspectionStats {
+/** Figures of the records themselves, for data that comes from the server. */
+function liveStats(records: InspectionRecord[], today: string): InspectionStats {
+  const sum = (list: InspectionRecord[]) => round1(list.reduce((total, r) => total + r.timber.volume, 0));
+  const pending = records.filter((r) => r.status === 'PENDING');
+  const done = records.filter(
+    (r) => (r.status === 'PASSED' || r.status === 'REJECTED') && r.information.inspectionDate === today,
+  );
+  const passed = done.filter((r) => r.status === 'PASSED').length;
+  const rejected = records.filter((r) => r.status === 'REJECTED');
+  return {
+    pending: pending.length,
+    dueToday: pending.filter((r) => r.information.inspectionDate <= today).length,
+    inspectedToday: done.length,
+    assessedVolume: sum(done),
+    passed,
+    passRate: done.length > 0 ? round1((passed / done.length) * 100) : 0,
+    rejected: rejected.length,
+    isolatedVolume: round1(rejected.reduce((total, r) => total + r.stock.isolated, 0)),
+  };
+}
+
+/** `liveToday` is the server date; without it the sample figures of the mock screen are used. */
+export function calculateStats(
+  records: InspectionRecord[],
+  session: SessionActivity,
+  liveToday?: string,
+): InspectionStats {
+  if (liveToday !== undefined) return liveStats(records, liveToday);
   const base = MOCK_STATS_BASELINE;
   let inspectedToday: number = base.inspectedToday;
   let assessedVolume: number = base.assessedVolume;
