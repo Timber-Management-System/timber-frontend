@@ -337,7 +337,7 @@ export function TransportPermitsPage() {
           onClear={activeFilters ? clearFilters : undefined}
           summary={t('ui.showing', { count: rows.length, total: items.length })}
           actions={
-            <Button variant="secondary" size="sm" leftIcon={<Icon name="download" />} onClick={exportCsv}>
+            <Button variant="primary" size="sm" leftIcon={<Icon name="download" />} onClick={exportCsv}>
               {t('ui.exportCsv')}
             </Button>
           }
