@@ -7,180 +7,75 @@ import { Card } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Icon } from '@/shared/components/ui/Icon';
 
+import type { BatchCost } from '../types/costing.types';
+import { CATEGORIES, formatCurrency, formatVolume, statusLabel } from '../utils';
 import styles from './IndividualLogCostDetailsView.module.css';
 
-type IndividualLogCostDetailsViewProps = {
-  selectedLogId?: string;
-};
+export function IndividualLogCostDetailsView({
+  orders,
+  selectedOrderId,
+}: {
+  orders: BatchCost[];
+  selectedOrderId?: string;
+}) {
+  const [chosen, setChosen] = useState(selectedOrderId);
+  const order = orders.find((item) => item.id === chosen) ?? orders[0];
 
-const logs = [
-  {
-    id: 'LOG-1024',
-    species: 'Teak',
-    location: 'Main Sawmill',
-    volume: 12.5,
-    date: '28 Nov 2026',
-    labour: 105000,
-    transport: 77500,
-    processing: 130000,
-    status: 'Completed',
-  },
-  {
-    id: 'LOG-1025',
-    species: 'Mahogany',
-    location: 'Warehouse A',
-    volume: 8,
-    date: '27 Nov 2026',
-    labour: 68000,
-    transport: 48000,
-    processing: 80000,
-    status: 'Completed',
-  },
-  {
-    id: 'LOG-1026',
-    species: 'Nedun',
-    location: 'Main Sawmill',
-    volume: 10.2,
-    date: '26 Nov 2026',
-    labour: 86700,
-    transport: 61200,
-    processing: 102000,
-    status: 'Pending',
-  },
-  {
-    id: 'LOG-1027',
-    species: 'Teak',
-    location: 'Warehouse B',
-    volume: 9.5,
-    date: '25 Nov 2026',
-    labour: 80750,
-    transport: 57000,
-    processing: 95000,
-    status: 'Completed',
-  },
-];
+  if (!order) {
+    return <Card title="No processing orders">There is no order to show yet.</Card>;
+  }
 
-const formatCurrency = (amount: number) =>
-  `Rs. ${amount.toLocaleString('en-US', {
-    maximumFractionDigits: 2,
-  })}`;
-
-export function IndividualLogCostDetailsView({ selectedLogId }: IndividualLogCostDetailsViewProps) {
-  const [internalSelectedLogId, setInternalSelectedLogId] = useState(() =>
-    logs.some((log) => log.id === selectedLogId) ? selectedLogId! : logs[0].id,
-  );
-
-  // Always use internal state so the dropdown can change the selected log.
-  const selectedLog = logs.find((log) => log.id === internalSelectedLogId) ?? logs[0];
-
-  const handleLogChange = (logId: string) => {
-    setInternalSelectedLogId(logId);
-  };
-
-  const totalCost = selectedLog.labour + selectedLog.transport + selectedLog.processing;
-
-  const costPerCubicMetre = totalCost / selectedLog.volume;
-
-  const costItems = [
-    {
-      label: 'Labour Cost',
-      description: 'Worker wages allocated to this log',
-      amount: selectedLog.labour,
-      icon: 'users' as const,
-    },
-    {
-      label: 'Transport Cost',
-      description: 'Transportation expenses for this log',
-      amount: selectedLog.transport,
-      icon: 'truck' as const,
-    },
-    {
-      label: 'Processing Cost',
-      description: 'Sawmill and processing expenses',
-      amount: selectedLog.processing,
-      icon: 'factory' as const,
-    },
-  ];
+  const costItems = CATEGORIES.map((category) => ({ ...category, amount: order[category.key] }));
 
   return (
     <div className={styles.page}>
       <PageHeader
-        title="Individual Log Cost Details"
-        description="Inspect the complete production cost breakdown of an individual timber log."
+        title="Processing Order Cost Details"
+        description="Inspect the complete cost breakdown of one processing order."
       />
 
-      <Card title="Select Timber Log" subtitle="Choose a timber log to view its individual cost information">
+      <Card title="Select Processing Order" subtitle="Choose an order to view its cost information">
         <div className={styles.logSelector}>
           <div className={styles.selectorField}>
-            <label htmlFor="log-select">Timber Log ID</label>
-
-            <select id="log-select" value={selectedLog.id} onChange={(event) => handleLogChange(event.target.value)}>
-              {logs.map((log) => (
-                <option key={log.id} value={log.id}>
-                  {log.id} - {log.species}
+            <label htmlFor="order-select">Processing Order</label>
+            <select id="order-select" value={order.id} onChange={(event) => setChosen(event.target.value)}>
+              {orders.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.orderNo}
                 </option>
               ))}
             </select>
           </div>
-
           <div className={styles.selectorStatus}>
-            <span>Selected log status</span>
-
-            <Badge tone={selectedLog.status === 'Completed' ? 'ok' : 'warn'}>{selectedLog.status}</Badge>
+            <span>Order status</span>
+            <Badge tone={order.status === 'COMPLETED' ? 'ok' : 'warn'}>{statusLabel(order.status)}</Badge>
           </div>
         </div>
       </Card>
 
       <section className={styles.summaryGrid}>
         <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Total Log Cost</span>
-          <strong className={styles.summaryValue}>{formatCurrency(totalCost)}</strong>
+          <span className={styles.summaryLabel}>Total Cost</span>
+          <strong className={styles.summaryValue}>{formatCurrency(order.total)}</strong>
           <span className={styles.summaryNote}>Complete production cost</span>
         </Card>
-
         <Card className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Log Volume</span>
-          <strong className={styles.summaryValue}>{selectedLog.volume.toFixed(1)} m³</strong>
-          <span className={styles.summaryNote}>Recorded timber volume</span>
+          <span className={styles.summaryLabel}>Input / Output</span>
+          <strong className={styles.summaryValue}>
+            {formatVolume(order.inputM3)} / {formatVolume(order.outputM3)}
+          </strong>
+          <span className={styles.summaryNote}>Logs used and timber produced</span>
         </Card>
-
         <Card className={styles.summaryCard}>
           <span className={styles.summaryLabel}>Cost per m³</span>
-          <strong className={styles.summaryValue}>{formatCurrency(costPerCubicMetre)}</strong>
-          <span className={styles.summaryNote}>Average cost by volume</span>
+          <strong className={styles.summaryValue}>
+            {order.costPerM3 === null ? '—' : formatCurrency(order.costPerM3)}
+          </strong>
+          <span className={styles.summaryNote}>Over the posted output</span>
         </Card>
       </section>
 
-      <Card title="Log Information" subtitle="Basic information about the selected timber log">
-        <div className={styles.logInfoGrid}>
-          <div className={styles.infoItem}>
-            <span>Log ID</span>
-            <strong className={styles.logId}>{selectedLog.id}</strong>
-          </div>
-
-          <div className={styles.infoItem}>
-            <span>Timber Species</span>
-            <strong>{selectedLog.species}</strong>
-          </div>
-
-          <div className={styles.infoItem}>
-            <span>Location</span>
-            <strong>{selectedLog.location}</strong>
-          </div>
-
-          <div className={styles.infoItem}>
-            <span>Recorded Date</span>
-            <strong>{selectedLog.date}</strong>
-          </div>
-
-          <div className={styles.infoItem}>
-            <span>Log Volume</span>
-            <strong>{selectedLog.volume.toFixed(1)} m³</strong>
-          </div>
-        </div>
-      </Card>
-
-      <Card title="Individual Cost Breakdown" subtitle="Cost components assigned to the selected timber log">
+      <Card title="Individual Cost Breakdown" subtitle="Cost components assigned to the selected order">
         <div className={styles.costList}>
           {costItems.map((item) => (
             <div className={styles.costRow} key={item.label}>
@@ -202,17 +97,9 @@ export function IndividualLogCostDetailsView({ selectedLogId }: IndividualLogCos
 
         <div className={styles.totalRow}>
           <span>Total Production Cost</span>
-          <strong>{formatCurrency(totalCost)}</strong>
+          <strong>{formatCurrency(order.total)}</strong>
         </div>
       </Card>
-
-      <div className={styles.footerNote}>
-        <Icon name="info" size={17} />
-        <span>
-          These are sample figures for the current interface. Actual individual log cost details will be connected
-          through the backend API.
-        </span>
-      </div>
     </div>
   );
 }

@@ -3,36 +3,12 @@ import { Card } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Icon } from '@/shared/components/ui/Icon';
 
+import type { BatchCost } from '../types/costing.types';
+import { formatCurrency, totals } from '../utils';
 import styles from './CostBreakdownView.module.css';
 
-const costCategories = [
-  {
-    name: 'Labour Cost',
-    description: 'Worker wages and production labour',
-    amount: 850000,
-    percentage: 34.7,
-    icon: 'users' as const,
-  },
-  {
-    name: 'Transport Cost',
-    description: 'Timber transportation and delivery',
-    amount: 620000,
-    percentage: 25.3,
-    icon: 'truck' as const,
-  },
-  {
-    name: 'Processing Cost',
-    description: 'Sawmill and timber processing expenses',
-    amount: 980000,
-    percentage: 40,
-    icon: 'factory' as const,
-  },
-];
-
-const formatCurrency = (amount: number) => `Rs. ${amount.toLocaleString('en-US')}`;
-
-export function CostBreakdownView() {
-  const totalCost = costCategories.reduce((total, category) => total + category.amount, 0);
+export function CostBreakdownView({ orders }: { orders: BatchCost[] }) {
+  const { total: totalCost, categories: costCategories } = totals(orders);
 
   const highestCost = costCategories.reduce((highest, category) =>
     category.amount > highest.amount ? category : highest,
@@ -80,7 +56,9 @@ export function CostBreakdownView() {
             <span className={styles.summaryLabel}>Highest Cost</span>
           </div>
 
-          <strong className={styles.summaryValue}>{highestCost.name.replace(' Cost', '')}</strong>
+          <strong className={styles.summaryValue}>
+            {totalCost > 0 ? highestCost.label.replace(' Cost', '') : '—'}
+          </strong>
 
           <span className={styles.summaryNote}>{highestCost.percentage}% of total production cost</span>
         </Card>
@@ -89,14 +67,14 @@ export function CostBreakdownView() {
       <Card title="Production Cost Breakdown" subtitle="Cost amount and percentage contribution by category">
         <div className={styles.distribution}>
           {costCategories.map((category) => (
-            <div className={styles.distributionItem} key={category.name}>
+            <div className={styles.distributionItem} key={category.label}>
               <div className={styles.categoryInfo}>
                 <span className={styles.categoryIcon}>
                   <Icon name={category.icon} size={21} />
                 </span>
 
                 <div className={styles.categoryText}>
-                  <strong>{category.name}</strong>
+                  <strong>{category.label}</strong>
                   <span>{category.description}</span>
                 </div>
               </div>
@@ -111,7 +89,7 @@ export function CostBreakdownView() {
                 <div
                   className={styles.progressTrack}
                   role="progressbar"
-                  aria-label={`${category.name} percentage`}
+                  aria-label={`${category.label} percentage`}
                   aria-valuenow={category.percentage}
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -139,15 +117,6 @@ export function CostBreakdownView() {
           <strong>{formatCurrency(totalCost)}</strong>
         </div>
       </Card>
-
-      <div className={styles.footerNote}>
-        <Icon name="info" size={17} />
-
-        <span>
-          These are sample figures for the current interface. Actual cost breakdowns will be connected through the
-          backend API.
-        </span>
-      </div>
     </div>
   );
 }
