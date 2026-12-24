@@ -147,21 +147,23 @@ export function StockAdjustmentModal({
           title={t('stockOverview.adjustmentModal.section2Title')}
           description={t('stockOverview.adjustmentModal.section2Description')}
         >
-          <StockField id="adjustment-quantity" label={t('stockOverview.adjustmentModal.adjustmentQuantity')} error={errors.quantity} hint={currentHint}>
-            <input
-              id="adjustment-quantity"
-              className={styles.control}
-              inputMode="numeric"
-              value={quantity}
-              placeholder="0"
-              onChange={(event) => {
-                setQuantity(event.target.value);
-                clear('quantity');
-                clear('volume');
-              }}
-              {...describedBy('adjustment-quantity', errors.quantity, currentHint)}
-            />
-          </StockField>
+          {record?.quantity !== 0 && (
+            <StockField id="adjustment-quantity" label={t('stockOverview.adjustmentModal.adjustmentQuantity')} error={errors.quantity} hint={currentHint}>
+              <input
+                id="adjustment-quantity"
+                className={styles.control}
+                inputMode="numeric"
+                value={quantity}
+                placeholder="0"
+                onChange={(event) => {
+                  setQuantity(event.target.value);
+                  clear('quantity');
+                  clear('volume');
+                }}
+                {...describedBy('adjustment-quantity', errors.quantity, currentHint)}
+              />
+            </StockField>
+          )}
 
           <StockField id="adjustment-volume" label={t('stockOverview.adjustmentModal.volume')} error={errors.volume}>
             <input

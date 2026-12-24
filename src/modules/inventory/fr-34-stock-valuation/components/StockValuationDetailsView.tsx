@@ -10,13 +10,9 @@ import { Button } from "@/shared/components/ui/Button";
 
 import type { ValuationMethod } from "./ValuationMethodView";
 
-import {
-  stockValuationData,
-  formatCurrency,
-  totalStockVolume,
-  totalStockValue,
-  weightedAverageCost,
-} from "../stockValuationData";
+import { Callout } from "@/shared/components/ui/Callout";
+import { useValuation } from "../hooks/useValuation";
+import { formatCurrency } from "../stockValuationData";
 
 import styles from "./StockValuationDetailsView.module.css";
 
@@ -29,6 +25,14 @@ export function StockValuationDetailsView({
   onBack,
   selectedMethod,
 }: StockValuationDetailsViewProps) {
+  const {
+    batches: stockValuationData,
+    totalStockVolume,
+    totalStockValue,
+    weightedAverageCost,
+    error,
+    unpriced,
+  } = useValuation();
   const [search, setSearch] = useState("");
 
   const [selectedBatchId, setSelectedBatchId] = useState(
@@ -46,7 +50,7 @@ export function StockValuationDetailsView({
         .toLowerCase()
         .includes(searchValue)
     );
-  }, [search]);
+  }, [search, stockValuationData]);
 
   const selectedBatch =
     filteredDetails.find((item) => item.id === selectedBatchId) ??
@@ -65,6 +69,14 @@ export function StockValuationDetailsView({
         title="Stock Valuation Details"
         description="Review timber stock batches and their current inventory values."
       />
+
+      {error && <Callout tone="crit">{error}</Callout>}
+      {!error && unpriced > 0 && (
+        <Callout tone="warn">
+          {unpriced} stock lines have no unit cost yet and count as Rs. 0.00. A cost is set when goods are received against
+          a purchase order.
+        </Callout>
+      )}
 
       {/* Back to Overview */}
       <div className={styles.backButton}>

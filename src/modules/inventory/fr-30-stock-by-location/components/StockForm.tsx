@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/shared/components/ui/Button';
+import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection } from '@/shared/components/ui/FormSection';
 import { SelectField } from '@/shared/components/ui/SelectField';
@@ -29,7 +30,7 @@ export function StockForm({
 }: {
   items: StockItem[];
   item?: StockItem; // set = edit mode
-  onSubmit: (input: NewStockInput) => SaveResult;
+  onSubmit: (input: NewStockInput) => Promise<SaveResult>;
   onClose: () => void;
 }) {
   const copy = useStockCopy();
@@ -44,15 +45,18 @@ export function StockForm({
   const [qty, setQty] = useState(item ? String(item.onHandM3) : '');
   const [low, setLow] = useState('5');
   const [errors, setErrors] = useState<AddStockErrors>({});
+  const [server, setServer] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
   const stageOptions = (editing ? allowedStages(item.type) : ITEM_TYPES).map((k) => ({
     value: k,
     label: copy.itemType[k],
   }));
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const res = onSubmit({
+    setBusy(true);
+    const res = await onSubmit({
       type,
       code,
       species,
@@ -63,8 +67,10 @@ export function StockForm({
       qtyM3: Number(qty),
       lowStockM3: Number(low) || 0,
     });
-    if (res.ok) onClose();
-    else setErrors(res.errors);
+    setBusy(false);
+    if (res.ok) return onClose();
+    setErrors(res.errors);
+    setServer(res.server);
   };
 
   const err = (k: keyof NewStockInput) => {
@@ -91,12 +97,13 @@ export function StockForm({
         </Button>
       }
       footer={
-        <Button type="submit" form={FORM_ID}>
+        <Button type="submit" form={FORM_ID} disabled={busy}>
           {editing ? copy.editStock.submit : copy.addStock.submit}
         </Button>
       }
     >
       <form id={FORM_ID} onSubmit={submit} noValidate className={styles.formStack}>
+        {server && <Callout tone="crit">{server}</Callout>}
         <FormSection number="01" title={copy.form.sectionDetails}>
           <SelectField
             label={editing ? copy.form.stage : copy.form.stockType}

@@ -1,13 +1,17 @@
 'use client';
 
 /**
- * State for the FR-29 Stock Overview screen. MOCK: everything lives in client state and resets on
- * refresh. The hook owns data and rules; rendering stays in the components.
+ * State for the FR-29 Stock Overview screen. In mock mode everything lives in client state and resets on
+ * refresh; otherwise it is read from and written to the backend. Rendering stays in the components.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { errorText } from '@/shared/hooks/useRecord';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
+import { recordLedger } from '@/shared/lib/inventory-stock';
 import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
-import { loadStockSnapshot } from '../api/stock-overview.api';
+import { initialSnapshot, loadLiveSnapshot } from '../api/stock-overview.api';
 import type {
   AdjustmentField,
   MovementField,
@@ -70,13 +74,14 @@ function downloadCsv(content: string, fileName: string): void {
 
 export function useStockOverview() {
   const t = useT();
-  const [snapshot] = useState(loadStockSnapshot);
+  const [snapshot, setSnapshot] = useState(initialSnapshot);
   const { locations, traceability } = snapshot;
 
   const [records, setRecords] = useState<StockRecord[]>(snapshot.records);
   const [history, setHistory] = useState<Record<string, StockMovementHistory[]>>(snapshot.history);
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [adjustments, setAdjustments] = useState<StockAdjustment[]>([]);
+  const saving = useRef(false);
 
   /** Applied filters (search is live) and the draft the select boxes edit until "Apply Filters". */
   const [filters, setFilters] = useState<StockFilters>(DEFAULT_FILTERS);
@@ -130,11 +135,11 @@ export function useStockOverview() {
         productionOrder: null,
         qualityInspection: 'Pending',
       },
-      information: getStockInformation(record),
+      information: snapshot.information[record.id] ?? getStockInformation(record),
       history: history[record.id] ?? [],
       pendingAdjustments: adjustments.filter((a) => a.itemId === record.id && a.status === 'PENDING_APPROVAL'),
     };
-  }, [records, selectedId, locations, traceability, history, adjustments]);
+  }, [records, selectedId, locations, traceability, history, adjustments, snapshot.information]);
 
   /* ---------- Toast ---------- */
 
@@ -142,6 +147,45 @@ export function useStockOverview() {
     setToast({ id: Date.now(), tone, text });
   }, []);
   const dismissToast = useCallback(() => setToast(null), []);
+
+  /* ---------- Backend ---------- */
+
+  const reload = useCallback(
+    () =>
+      loadLiveSnapshot().then(
+        (next) => {
+          setSnapshot(next);
+          setRecords(next.records);
+          setHistory(next.history);
+          setAdjustments(next.adjustments);
+        },
+        (error: unknown) => showToast('error', errorText(error)),
+      ),
+    [showToast],
+  );
+
+  useEffect(() => {
+    if (!USE_MOCK_API) void reload();
+  }, [reload]);
+
+  /** Sends one change, then reloads. The dialog stays open when the server refuses it. */
+  const send = useCallback(
+    async (action: () => Promise<string>, close: () => void) => {
+      if (saving.current) return;
+      saving.current = true;
+      try {
+        const message = await action();
+        await reload();
+        close();
+        showToast('success', message);
+      } catch (error) {
+        showToast('error', errorText(error));
+      } finally {
+        saving.current = false;
+      }
+    },
+    [reload, showToast],
+  );
 
   /* ---------- Filters, tabs, pagination ---------- */
 
@@ -209,6 +253,26 @@ export function useStockOverview() {
       const destination = locations.find((l) => l.id === values.destinationLocationId);
       if (!destination) return { destinationLocationId: 'Select a registered storage location.' };
 
+      if (!USE_MOCK_API) {
+        void send(
+          async () => {
+            await recordLedger({
+              itemId: Number(record.id),
+              type: 'TRANSFER',
+              quantityM3: volume,
+              toLocation: destination.name,
+              reason: values.remarks.trim(),
+            });
+            return t('stockOverview.toast.movementRecorded', {
+              itemCode: record.itemCode,
+              destination: destination.name,
+            });
+          },
+          () => setMovementDialog(CLOSED),
+        );
+        return {};
+      }
+
       const timestamp = nowTimestamp();
       const sequence = movements.length + 1;
       const movement: StockMovement = {
@@ -241,7 +305,7 @@ export function useStockOverview() {
       showToast('success', t('stockOverview.toast.movementRecorded', { itemCode: record.itemCode, destination: destination.name }));
       return {};
     },
-    [records, locations, movements.length, showToast, t],
+    [records, locations, movements.length, send, showToast, t],
   );
 
   /* ---------- Mock adjustment request ---------- */
@@ -255,6 +319,24 @@ export function useStockOverview() {
 
       const quantity = parseQuantity(values.quantity) ?? 0;
       const volume = round2(parseVolume(values.volume) ?? 0);
+
+      if (!USE_MOCK_API) {
+        void send(
+          async () => {
+            await recordLedger({
+              itemId: Number(record.id),
+              type: values.type === 'DAMAGE_WRITE_OFF' ? 'SCRAP' : 'ADJUST',
+              quantityM3: Math.abs(volume),
+              direction: volume < 0 ? 'decrease' : 'increase',
+              reason: values.reason.trim(),
+            });
+            return t('stockOverview.toast.adjustmentSubmitted', { itemCode: record.itemCode });
+          },
+          () => setAdjustmentDialog(CLOSED),
+        );
+        return {};
+      }
+
       const timestamp = nowTimestamp();
       const adjustment: StockAdjustment = {
         id: `ADJ-${String(adjustments.length + 1).padStart(4, '0')}`,
@@ -286,7 +368,7 @@ export function useStockOverview() {
       );
       return {};
     },
-    [records, adjustments.length, showToast, t],
+    [records, adjustments.length, send, showToast, t],
   );
 
   /* ---------- CSV export ---------- */

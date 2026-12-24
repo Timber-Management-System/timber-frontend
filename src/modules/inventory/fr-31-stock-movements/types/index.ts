@@ -41,6 +41,8 @@ export interface StockMovement {
   status: MovementStatus;
   violation?: Violation; // set when status is 'blocked'
   rejected?: boolean; // set when status is 'rejected'
+  adjustmentId?: number; // backend: the adjustment waiting for approval
+  version?: number;
 }
 
 export interface MovementInput {

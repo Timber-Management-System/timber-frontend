@@ -77,7 +77,7 @@ export function StockTable({ records, locationName, hasActiveFilters, onView, on
                 </td>
                 <td>{record.size}</td>
                 <td>{locationName.get(record.locationId) ?? '-'}</td>
-                <td className={tableStyles.num}>{formatQuantity(record.quantity)}</td>
+                <td className={tableStyles.num}>{record.quantity ? formatQuantity(record.quantity) : '-'}</td>
                 <td className={tableStyles.num}>{formatVolumeNumber(record.volume)} m³</td>
                 <td className={`${tableStyles.num} ${styles.strong}`}>
                   {formatVolumeNumber(getAvailableVolume(record))} m³
