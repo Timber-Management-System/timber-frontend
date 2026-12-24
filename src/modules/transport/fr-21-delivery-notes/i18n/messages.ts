@@ -29,6 +29,7 @@ const EN: Dictionary = {
   'fr21.preview.title': 'Delivery note {no}',
   'fr21.preview.download': 'Download PDF',
   'fr21.preview.print': 'Print',
+  'fr21.preview.downloadFailed': 'The PDF could not be downloaded. Try again.',
   'fr21.preview.notFound': 'This delivery note was not found.',
   'fr21.preview.back': 'Back to delivery notes',
 
