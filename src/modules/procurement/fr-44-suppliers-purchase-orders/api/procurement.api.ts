@@ -229,6 +229,8 @@ export async function createOrder(input: PurchaseOrderInput): Promise<string> {
       description: item.productName.trim(),
       quantity: item.quantity,
       unitPrice: item.unitPrice,
+      stockItemId: item.stockItemId ?? null,
+      unit: item.stockItemId ? 'm3' : null,
     });
   }
   return String(order.id);

@@ -9,7 +9,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { listSuppliers } from '../api/procurement.api';
-import { useRecord } from '../api/useRecord';
+import { useRecord } from '@/shared/hooks/useRecord';
 import styles from './SuppliersPage.module.css';
 
 export function SuppliersPage() {

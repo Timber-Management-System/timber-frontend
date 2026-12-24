@@ -482,7 +482,7 @@ export function StockTakeAlertsView() {
     setPoError('');
     setPoSaving(true);
     try {
-      const poNo = await createPurchaseOrder(poSupplier, `${code} - ${speciesAndSize}`, quantity);
+      const poNo = await createPurchaseOrder(poSupplier, `${code} - ${speciesAndSize}`, quantity, code);
       setModal(null);
       setFeedbackMsg(`${t('stockTake.msg.poSubmitted', { code })}${poNo ? ` (${poNo})` : ''}`);
     } catch {

@@ -1,26 +1,46 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { recordPayment, type PaymentStatus } from '../api/goods-received.api';
+import { listPurchaseOrders, listSuppliers } from '@/modules/procurement/fr-44-suppliers-purchase-orders/api/procurement.api';
+import { errorText, useRecord } from '@/shared/hooks/useRecord';
+import { companyToday } from '@/shared/lib/dates';
 import styles from './RecordPaymentPage.module.css';
 
 export function RecordPaymentPage() {
   const [supplier, setSupplier] = useState('');
   const [poNumber, setPoNumber] = useState('');
-  const [paymentDate, setPaymentDate] = useState('2026-11-29');
+  const [paymentDate, setPaymentDate] = useState(companyToday());
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('Bank Transfer');
   const [reference, setReference] = useState('');
-  const [status, setStatus] = useState('Paid');
+  const [status, setStatus] = useState<PaymentStatus>('Paid');
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+  const router = useRouter();
+  const { data: suppliers, error: suppliersError } = useRecord(listSuppliers);
+  const { data: orders } = useRecord(listPurchaseOrders);
+  const supplierOrders = (orders ?? []).filter(
+    (order) => order.supplierId === supplier && order.status !== 'Cancelled',
+  );
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage('Payment details validated successfully. Database saving will be connected when the API is available.');
+    setSaving(true);
+    setMessage('');
+    recordPayment({ supplierId: supplier, poId: poNumber, date: paymentDate, amount: Number(amount), method, reference, notes, status }).then(
+      (id) => router.push(`/procurement/goods-received/payments/${id}`),
+      (failure: unknown) => {
+        setMessage(errorText(failure));
+        setSaving(false);
+      },
+    );
   }
 
   return (
@@ -47,16 +67,17 @@ export function RecordPaymentPage() {
               <select
                 required
                 value={supplier}
-                onChange={(event) => setSupplier(event.target.value)}
+                onChange={(event) => {
+                  setSupplier(event.target.value);
+                  setPoNumber('');
+                }}
               >
                 <option value="">Select supplier</option>
-                <option value="Lanka Timber Suppliers">Lanka Timber Suppliers</option>
-                <option value="Green Wood Industries">Green Wood Industries</option>
-                <option value="Forest Products Lanka">Forest Products Lanka</option>
-                <option value="National Timber Mart">National Timber Mart</option>
-                <option value="Prime Packaging Solutions">Prime Packaging Solutions</option>
-                <option value="Ceylon Forest Resources">Ceylon Forest Resources</option>
+                {(suppliers ?? []).map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
               </select>
+              {suppliersError && <small>{suppliersError}</small>}
             </label>
 
             <label className={styles.field}>
@@ -66,11 +87,9 @@ export function RecordPaymentPage() {
                 onChange={(event) => setPoNumber(event.target.value)}
               >
                 <option value="">Select purchase order</option>
-                <option value="PO-2026-001">PO-2026-001</option>
-                <option value="PO-2026-002">PO-2026-002</option>
-                <option value="PO-2026-003">PO-2026-003</option>
-                <option value="PO-2026-004">PO-2026-004</option>
-                <option value="PO-2026-005">PO-2026-005</option>
+                {supplierOrders.map((order) => (
+                  <option key={order.id} value={order.id}>{order.number}</option>
+                ))}
               </select>
             </label>
 
@@ -123,7 +142,7 @@ export function RecordPaymentPage() {
               <select
                 required
                 value={status}
-                onChange={(event) => setStatus(event.target.value)}
+                onChange={(event) => setStatus(event.target.value as PaymentStatus)}
               >
                 <option value="Paid">Paid</option>
                 <option value="Pending">Pending</option>
@@ -160,7 +179,7 @@ export function RecordPaymentPage() {
           >
             Cancel
           </Link>
-          <Button type="submit">Save Payment</Button>
+          <Button type="submit" disabled={saving}>Save Payment</Button>
         </div>
       </form>
     </div>

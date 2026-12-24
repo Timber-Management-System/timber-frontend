@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -8,39 +8,22 @@ import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { listPayments } from '../api/goods-received.api';
+import { useRecord } from '@/shared/hooks/useRecord';
 import styles from './SupplierPaymentsPage.module.css';
-
-type PaymentStatus = 'Paid' | 'Pending';
-
-type SupplierPayment = {
-  id: string;
-  supplier: string;
-  date: string;
-  method: string;
-  amount: number;
-  status: PaymentStatus;
-};
-
-const initialPayments: SupplierPayment[] = [
-  { id: 'PAY-2026-001', supplier: 'Lanka Timber Suppliers', date: '2026-11-25', method: 'Bank Transfer', amount: 125000, status: 'Paid' },
-  { id: 'PAY-2026-002', supplier: 'Green Wood Industries', date: '2026-11-24', method: 'Cheque', amount: 85000, status: 'Paid' },
-  { id: 'PAY-2026-003', supplier: 'Forest Products Lanka', date: '2026-11-23', method: 'Bank Transfer', amount: 67500, status: 'Pending' },
-  { id: 'PAY-2026-004', supplier: 'National Timber Mart', date: '2026-11-22', method: 'Cash', amount: 45000, status: 'Paid' },
-  { id: 'PAY-2026-005', supplier: 'Prime Packaging Solutions', date: '2026-11-21', method: 'Bank Transfer', amount: 92000, status: 'Pending' },
-  { id: 'PAY-2026-006', supplier: 'Ceylon Forest Resources', date: '2026-11-20', method: 'Cheque', amount: 78000, status: 'Paid' },
-];
 
 export function SupplierPaymentsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All Statuses');
-  const [payments] = useState(initialPayments);
+  const { data, error, loading } = useRecord(listPayments);
+  const payments = useMemo(() => data ?? [], [data]);
 
   const filteredPayments = useMemo(() => {
     const term = search.toLowerCase();
 
     return payments.filter((payment) => {
       const matchesSearch =
-        payment.id.toLowerCase().includes(term) ||
+        payment.number.toLowerCase().includes(term) ||
         payment.supplier.toLowerCase().includes(term);
 
       const matchesStatus =
@@ -141,7 +124,7 @@ export function SupplierPaymentsPage() {
             <tbody>
               {filteredPayments.map((payment) => (
                 <tr key={payment.id}>
-                  <td className={tableStyles.mono}>{payment.id}</td>
+                  <td className={tableStyles.mono}>{payment.number}</td>
                   <td className={styles.supplierName}>{payment.supplier}</td>
                   <td>{new Date(`${payment.date}T00:00:00`).toLocaleDateString('en-GB', {
                     day: '2-digit',
@@ -169,7 +152,7 @@ export function SupplierPaymentsPage() {
               {filteredPayments.length === 0 && (
                 <tr>
                   <td colSpan={7} className={styles.empty}>
-                    No payment records found.
+                    {loading ? 'Loading…' : (error ?? 'No payment records found.')}
                   </td>
                 </tr>
               )}

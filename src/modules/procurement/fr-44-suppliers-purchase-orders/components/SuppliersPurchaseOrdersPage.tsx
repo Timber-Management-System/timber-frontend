@@ -13,7 +13,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 
 import messages from '../messages.en.json';
 import { listPurchaseOrders } from '../api/procurement.api';
-import { useRecord } from '../api/useRecord';
+import { useRecord } from '@/shared/hooks/useRecord';
 import type { OrderStatus } from '../types/suppliers-purchase-orders.types';
 import styles from './SuppliersPurchaseOrdersPage.module.css';
 

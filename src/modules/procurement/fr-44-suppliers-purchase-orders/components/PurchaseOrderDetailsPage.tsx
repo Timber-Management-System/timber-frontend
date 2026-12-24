@@ -10,7 +10,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { changeOrderStatus, getPurchaseOrder, type OrderAction } from '../api/procurement.api';
-import { errorText, useRecord } from '../api/useRecord';
+import { errorText, useRecord } from '@/shared/hooks/useRecord';
 import styles from './PurchaseOrderDetailsPage.module.css';
 
 const money = (value: number) => `Rs. ${value.toLocaleString('en-LK')}`;
