@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { PageBody } from "@/shared/components/layout/PageBody";
 import { PageHeader } from "@/shared/components/layout/PageHeader";
+import { Callout } from "@/shared/components/ui/Callout";
+import { ApiError, USE_MOCK_API } from "@/shared/lib/api-client";
 import { useTranslateOr } from "@/web-requirements/wr-08-multi-language";
 
+import { changePrice, loadPrices, savePrice, type Species } from "../api/pricingApi";
 import PriceListForm from "./PriceListForm";
 import PriceListTable from "./PriceListTable";
 import type { PriceItem, PriceFormData } from "../types/pricing";
@@ -59,12 +62,46 @@ const emptyForm: PriceFormData = {
 
 export default function PricingPage() {
   const tOr = useTranslateOr();
-  const [priceList, setPriceList] = useState<PriceItem[]>(initialData);
+  const [priceList, setPriceList] = useState<PriceItem[]>(USE_MOCK_API ? initialData : []);
+  const [species, setSpecies] = useState<Species[]>([]);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState<PriceFormData>(emptyForm);
-  const [effectiveDate, setEffectiveDate] = useState("2026-11-16");
+  const [effectiveDate, setEffectiveDate] = useState(() =>
+    USE_MOCK_API ? "2026-11-16" : new Date().toLocaleDateString("en-CA"),
+  );
   const [showForm, setShowForm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+
+  const fail = (e: unknown) =>
+    setError(e instanceof ApiError && e.serverMessage ? e.serverMessage : "The price list could not be saved or loaded.");
+
+  const reload = useCallback(async () => {
+    const data = await loadPrices();
+    setPriceList(data.items);
+    setSpecies(data.species);
+  }, []);
+
+  useEffect(() => {
+    if (USE_MOCK_API) return;
+    loadPrices()
+      .then((data) => {
+        setPriceList(data.items);
+        setSpecies(data.species);
+      })
+      .catch(fail);
+  }, []);
+
+  /** Runs a change on the server, then shows what the server now holds. */
+  const run = async (change: () => Promise<void>) => {
+    setError("");
+    try {
+      await change();
+    } catch (e) {
+      fail(e);
+    }
+    await reload().catch(fail);
+  };
 
   const stats = useMemo(() => {
     const totalRecords = priceList.length;
@@ -86,6 +123,8 @@ export default function PricingPage() {
 
   const handleEffectiveDateChange = (newDate: string) => {
     setEffectiveDate(newDate);
+    // Saved prices keep their own date; the new date is used for the next price saved.
+    if (!USE_MOCK_API) return;
     setPriceList((prev) =>
       prev.map((item) => ({ ...item, effectiveDate: newDate }))
     );
@@ -152,7 +191,7 @@ export default function PricingPage() {
     addText("OFFICIAL TIMBER PRICE LIST", 40, 756, 13, true);
 
     addText(`Effective Date: ${effectiveDate}`, 415, 795, 10, true);
-    addText("Price Basis: Per Piece (LKR)", 415, 780, 9.5, false);
+    addText("Price Basis: Per m3 (LKR)", 415, 780, 9.5, false);
     addText(`Total Items: ${priceList.length}`, 415, 765, 9.5, false);
 
     addLine(40, 744, 555, 744, 1.8, [0.12, 0.42, 0.28]);
@@ -190,7 +229,7 @@ export default function PricingPage() {
     addLine(40, footerY + 14, 555, footerY + 14, 0.8);
     addText("Notes:", 40, footerY, 9.5, true);
     addText(
-      `- All prices are quoted in LKR per piece and are valid from ${effectiveDate}.`,
+      `- All prices are quoted in LKR per m3 and are valid from ${effectiveDate}.`,
       40,
       footerY - 14,
       8.5
@@ -276,7 +315,23 @@ export default function PricingPage() {
       return;
     }
 
-    if (isEditing && editingId !== null) {
+    if (!USE_MOCK_API) {
+      const match = species.find((x) => x.name.toLowerCase() === formData.species.trim().toLowerCase());
+      if (!match) {
+        alert(`Unknown species. Choose one of: ${species.map((x) => x.name).join(", ")}.`);
+        return;
+      }
+      const current = isEditing ? priceList.find((item) => item.id === editingId) : undefined;
+      const input = {
+        species: match.name,
+        grade: formData.grade,
+        size: formData.size.trim(),
+        price,
+        discount,
+        effectiveDate,
+      };
+      void run(() => savePrice(input, match.id, current));
+    } else if (isEditing && editingId !== null) {
       setPriceList((previous) =>
         previous.map((item) =>
           item.id === editingId
@@ -328,6 +383,11 @@ export default function PricingPage() {
 
   const handleDelete = (id: number) => {
     if (window.confirm("Are you sure you want to delete this price?")) {
+      const item = priceList.find((x) => x.id === id);
+      if (!USE_MOCK_API) {
+        if (item) void run(() => changePrice(item, "retire"));
+        return;
+      }
       setPriceList((previous) => previous.filter((item) => item.id !== id));
     }
   };
@@ -336,13 +396,19 @@ export default function PricingPage() {
     if (
       priceList.length > 0 &&
       !window.confirm(
-        "Create a new price list? Current records will be cleared."
+        "Create a new price list? Current prices will be taken out of use."
       )
     ) {
       return;
     }
 
-    setPriceList([]);
+    if (!USE_MOCK_API) {
+      void run(async () => {
+        for (const item of priceList) await changePrice(item, "retire");
+      });
+    } else {
+      setPriceList([]);
+    }
     setShowForm(false);
     setFormData(emptyForm);
     setIsEditing(false);
@@ -388,6 +454,8 @@ export default function PricingPage() {
           gap: 20,
         }}
       >
+        {error && <Callout tone="crit">{error}</Callout>}
+
         {/* EFFECTIVE DATE WHITE CARD */}
         <section style={cardStyle}>
           <div
@@ -442,7 +510,9 @@ export default function PricingPage() {
                   color: "var(--tt-text-muted, #8A8175)",
                 }}
               >
-                Effective date applies to all prices in this price list.
+                {USE_MOCK_API
+                  ? "Effective date applies to all prices in this price list."
+                  : "New and edited prices take effect from this date, once approved."}
               </p>
             </div>
 
@@ -496,7 +566,7 @@ export default function PricingPage() {
               Price BASIS
             </div>
             <div style={{ marginTop: 6, fontSize: 22, fontWeight: 800 }}>
-              Per Piece
+              Per m³
             </div>
           </div>
         </section>
@@ -508,6 +578,7 @@ export default function PricingPage() {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onOpenExportModal={handleDownloadPdf}
+            onStatusChange={(item, action) => void run(() => changePrice(item, action))}
           />
 
           <div style={{ marginTop: 18 }}>
