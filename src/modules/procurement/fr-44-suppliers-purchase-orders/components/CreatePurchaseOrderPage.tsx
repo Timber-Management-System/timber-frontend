@@ -1,13 +1,16 @@
-﻿'use client';
+'use client';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { createOrder, listSuppliers } from '../api/procurement.api';
+import { errorText, useRecord } from '../api/useRecord';
 import styles from './CreatePurchaseOrderPage.module.css';
 
 interface OrderItem {
@@ -17,17 +20,6 @@ interface OrderItem {
   unitPrice: string;
 }
 
-const suppliers = [
-  'Lanka Timber Suppliers',
-  'Green Wood Industries',
-  'Forest Products Lanka',
-  'ABC Hardware',
-  'National Timber Mart',
-  'Prime Packaging Solutions',
-  'Wood Tech Supplies',
-  'Ceylon Forest Resources',
-];
-
 export function CreatePurchaseOrderPage() {
   const [supplier, setSupplier] = useState('');
   const [orderDate, setOrderDate] = useState('');
@@ -36,6 +28,10 @@ export function CreatePurchaseOrderPage() {
     { id: 1, productName: '', quantity: '', unitPrice: '' },
   ]);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const router = useRouter();
+  const { data: allSuppliers, error: loadError } = useRecord(listSuppliers);
+  const suppliers = (allSuppliers ?? []).filter((item) => item.status === 'Active');
 
   const totalAmount = useMemo(
     () =>
@@ -101,7 +97,23 @@ export function CreatePurchaseOrderPage() {
       return;
     }
 
-    setError('The form is valid. Saving will be enabled when the approved procurement API is available.');
+    setSaving(true);
+    createOrder({
+      supplierId: supplier,
+      orderDate,
+      expectedDate,
+      items: items.map((item) => ({
+        productName: item.productName,
+        quantity: Number(item.quantity),
+        unitPrice: Number(item.unitPrice),
+      })),
+    }).then(
+      (id) => router.push(`/procurement/suppliers-purchase-orders/${id}`),
+      (failure: unknown) => {
+        setError(errorText(failure));
+        setSaving(false);
+      },
+    );
   }
 
   function formatCurrency(amount: number) {
@@ -154,15 +166,16 @@ export function CreatePurchaseOrderPage() {
                 required
               >
                 <option value="">Select Supplier</option>
-                {suppliers.map((name) => (
-                  <option key={name} value={name}>{name}</option>
+                {suppliers.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
                 ))}
               </select>
+              <small>{loadError ?? 'Only approved suppliers are listed.'}</small>
             </label>
 
             <label className={styles.field}>
               <span>PO Number</span>
-              <input value="PO-2026-009" readOnly className={styles.readOnly} />
+              <input value="" placeholder="Assigned when saved" readOnly className={styles.readOnly} />
               <small>Automatically generated</small>
             </label>
 
@@ -242,8 +255,8 @@ export function CreatePurchaseOrderPage() {
                       <td>
                         <input
                           type="number"
-                          min="1"
-                          step="1"
+                          min="0.001"
+                          step="0.001"
                           value={item.quantity}
                           onChange={(event) =>
                             updateItem(item.id, 'quantity', event.target.value)
@@ -320,7 +333,7 @@ export function CreatePurchaseOrderPage() {
           >
             Cancel
           </Link>
-          <Button type="submit" leftIcon={<Icon name="check" size={16} />}>
+          <Button type="submit" disabled={saving} leftIcon={<Icon name="check" size={16} />}>
             Save Purchase Order
           </Button>
         </div>

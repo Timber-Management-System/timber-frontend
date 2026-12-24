@@ -12,32 +12,13 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 
 import messages from '../messages.en.json';
+import { listPurchaseOrders } from '../api/procurement.api';
+import { useRecord } from '../api/useRecord';
+import type { OrderStatus } from '../types/suppliers-purchase-orders.types';
 import styles from './SuppliersPurchaseOrdersPage.module.css';
 
-type OrderStatus = 'Pending' | 'Approved' | 'Completed' | 'Cancelled';
-
-interface PurchaseOrder {
-  id: string;
-  supplier: string;
-  orderDate: string;
-  expectedDate: string;
-  amount: number;
-  status: OrderStatus;
-  itemCount: number;
-}
-
-const initialOrders: PurchaseOrder[] = [
-  { id: 'PO-2026-001', supplier: 'Lanka Timber Suppliers', orderDate: '2026-11-25', expectedDate: '2026-12-05', amount: 185000, status: 'Pending', itemCount: 3 },
-  { id: 'PO-2026-002', supplier: 'Greenwood Trading', orderDate: '2026-11-24', expectedDate: '2026-12-02', amount: 245000, status: 'Approved', itemCount: 4 },
-  { id: 'PO-2026-003', supplier: 'Ceylon Wood Products', orderDate: '2026-11-22', expectedDate: '2026-11-28', amount: 97500, status: 'Completed', itemCount: 2 },
-  { id: 'PO-2026-004', supplier: 'National Timber Mart', orderDate: '2026-11-20', expectedDate: '2026-12-01', amount: 320000, status: 'Pending', itemCount: 5 },
-  { id: 'PO-2026-005', supplier: 'Forest Edge Supplies', orderDate: '2026-11-18', expectedDate: '2026-11-27', amount: 142500, status: 'Completed', itemCount: 3 },
-  { id: 'PO-2026-006', supplier: 'Lanka Timber Suppliers', orderDate: '2026-11-16', expectedDate: '2026-11-30', amount: 210000, status: 'Approved', itemCount: 4 },
-  { id: 'PO-2026-007', supplier: 'Woodline Enterprises', orderDate: '2026-11-14', expectedDate: '2026-11-25', amount: 86500, status: 'Cancelled', itemCount: 2 },
-  { id: 'PO-2026-008', supplier: 'Ceylon Wood Products', orderDate: '2026-11-12', expectedDate: '2026-11-22', amount: 178000, status: 'Completed', itemCount: 3 },
-];
-
 const statusTone: Record<OrderStatus, 'warn' | 'ok' | 'neutral' | 'crit'> = {
+  Draft: 'neutral',
   Pending: 'warn',
   Approved: 'neutral',
   Completed: 'ok',
@@ -48,7 +29,7 @@ const formatCurrency = (amount: number) =>
   `Rs. ${amount.toLocaleString('en-LK', { maximumFractionDigits: 2 })}`;
 
 const formatDate = (date: string) =>
-  new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', {
+  !date ? '—' : new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -64,17 +45,18 @@ export function SuppliersPurchaseOrdersPage() {
   const [appliedSearch, setAppliedSearch] = useState('');
   const [appliedStatus, setAppliedStatus] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
+  const { data, error, loading } = useRecord(listPurchaseOrders);
+  const orders = useMemo(() => data ?? [], [data]);
 
   const pageSize = 5;
 
   const filteredOrders = useMemo(() => {
     const term = appliedSearch.trim().toLowerCase();
 
-    return initialOrders.filter((order) => {
+    return orders.filter((order) => {
       const matchesSearch =
         !term ||
-        order.id.toLowerCase().includes(term) ||
+        order.number.toLowerCase().includes(term) ||
         order.supplier.toLowerCase().includes(term);
 
       const matchesStatus =
@@ -82,7 +64,7 @@ export function SuppliersPurchaseOrdersPage() {
 
       return matchesSearch && matchesStatus;
     });
-  }, [appliedSearch, appliedStatus]);
+  }, [orders, appliedSearch, appliedStatus]);
 
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
   const visibleOrders = filteredOrders.slice(
@@ -90,15 +72,14 @@ export function SuppliersPurchaseOrdersPage() {
     currentPage * pageSize,
   );
 
-  const pendingCount = initialOrders.filter((order) => order.status === 'Pending').length;
-  const approvedCount = initialOrders.filter((order) => order.status === 'Approved').length;
-  const completedCount = initialOrders.filter((order) => order.status === 'Completed').length;
+  const pendingCount = orders.filter((order) => order.status === 'Pending').length;
+  const approvedCount = orders.filter((order) => order.status === 'Approved').length;
+  const completedCount = orders.filter((order) => order.status === 'Completed').length;
 
   function handleSearch() {
     setAppliedSearch(searchInput);
     setAppliedStatus(statusInput);
     setCurrentPage(1);
-    setSelectedOrder(null);
   }
 
   function handleReset() {
@@ -107,7 +88,6 @@ export function SuppliersPurchaseOrdersPage() {
     setAppliedSearch('');
     setAppliedStatus('all');
     setCurrentPage(1);
-    setSelectedOrder(null);
   }
 
   return (
@@ -138,7 +118,7 @@ export function SuppliersPurchaseOrdersPage() {
             <span className={styles.statLabel}>{copy.totalOrders}</span>
             <span className={styles.statIcon}><Icon name="clipboard" size={19} /></span>
           </div>
-          <p className={styles.statValue}>{initialOrders.length}</p>
+          <p className={styles.statValue}>{orders.length}</p>
           <p className={styles.statHint}>All purchase orders</p>
         </Card>
 
@@ -192,6 +172,7 @@ export function SuppliersPurchaseOrdersPage() {
             onChange={(event) => setStatusInput(event.target.value)}
           >
             <option value="all">{copy.allStatuses}</option>
+            <option value="Draft">Draft</option>
             <option value="Pending">Pending</option>
             <option value="Approved">Approved</option>
             <option value="Completed">Completed</option>
@@ -236,7 +217,7 @@ export function SuppliersPurchaseOrdersPage() {
                       href={`/procurement/suppliers-purchase-orders/${order.id}`}
                       className={styles.orderLink}
                     >
-                      {order.id}
+                      {order.number}
                     </Link>
                   </td>
                   <td>
@@ -264,7 +245,7 @@ export function SuppliersPurchaseOrdersPage() {
                 <tr>
                   <td colSpan={7} className={styles.emptyState}>
                     <Icon name="inbox" size={28} />
-                    <strong>{common.noRecords}</strong>
+                    <strong>{loading ? 'Loading…' : (error ?? common.noRecords)}</strong>
                     <span>Try changing your search or filters.</span>
                   </td>
                 </tr>
@@ -303,34 +284,6 @@ export function SuppliersPurchaseOrdersPage() {
           </div>
         </div>
       </Card>
-
-      {selectedOrder && (
-        <Card className={styles.detailsCard}>
-          <div className={styles.detailsHeading}>
-            <div>
-              <span className={styles.detailsEyebrow}>PURCHASE ORDER DETAILS</span>
-              <h2>{selectedOrder.id}</h2>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
-              aria-label="Close purchase order details"
-              onClick={() => setSelectedOrder(null)}
-            >
-              <Icon name="close" />
-            </Button>
-          </div>
-          <div className={styles.detailsGrid}>
-            <div><span>Supplier</span><strong>{selectedOrder.supplier}</strong></div>
-            <div><span>Order date</span><strong>{formatDate(selectedOrder.orderDate)}</strong></div>
-            <div><span>Expected delivery</span><strong>{formatDate(selectedOrder.expectedDate)}</strong></div>
-            <div><span>Items</span><strong>{selectedOrder.itemCount}</strong></div>
-            <div><span>Total amount</span><strong>{formatCurrency(selectedOrder.amount)}</strong></div>
-            <div><span>Status</span><Badge tone={statusTone[selectedOrder.status]}>{selectedOrder.status}</Badge></div>
-          </div>
-        </Card>
-      )}
     </main>
   );
 }

@@ -1,27 +1,40 @@
-﻿'use client';
+'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { Button } from '@/shared/components/ui/Button';
+import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { approveSupplier, blockSupplier, getSupplier } from '../api/procurement.api';
+import { errorText, useRecord } from '../api/useRecord';
+import type { Supplier } from '../types/suppliers-purchase-orders.types';
 import styles from './SupplierDetailsPage.module.css';
 
-const suppliers = [
-  { id: 'SUP-001', name: 'Lanka Timber Suppliers', category: 'Timber', contactPerson: 'Nimal Perera', phone: '071 234 5678', email: 'info@lankatimber.lk', status: 'Active' },
-  { id: 'SUP-002', name: 'Green Wood Industries', category: 'Timber', contactPerson: 'Kamal Silva', phone: '077 345 6789', email: 'sales@greenwood.lk', status: 'Active' },
-  { id: 'SUP-003', name: 'Forest Products Lanka', category: 'Raw Materials', contactPerson: 'Sunil Fernando', phone: '076 456 7890', email: 'contact@forestproducts.lk', status: 'Active' },
-  { id: 'SUP-004', name: 'ABC Hardware', category: 'Hardware', contactPerson: 'Ruwan Jayasinghe', phone: '075 567 8901', email: 'abc@hardware.lk', status: 'Inactive' },
-  { id: 'SUP-005', name: 'National Timber Mart', category: 'Timber', contactPerson: 'Saman Kumara', phone: '072 678 9012', email: 'info@nationaltimber.lk', status: 'Active' },
-  { id: 'SUP-006', name: 'Prime Packaging Solutions', category: 'Packaging', contactPerson: 'Dilshan Perera', phone: '070 789 0123', email: 'prime@packaging.lk', status: 'Active' },
-  { id: 'SUP-007', name: 'Wood Tech Supplies', category: 'Equipment', contactPerson: 'Ajith Silva', phone: '078 890 1234', email: 'woodtech@example.lk', status: 'Inactive' },
-  { id: 'SUP-008', name: 'Ceylon Forest Resources', category: 'Raw Materials', contactPerson: 'Chamara Bandara', phone: '074 901 2345', email: 'ceylonforest@example.lk', status: 'Active' },
-];
-
 export function SupplierDetailsPage() {
-  const params = useParams<{ supplierId: string }>();
-  const supplier = suppliers.find((item) => item.id === params.supplierId);
+  const { supplierId } = useParams<{ supplierId: string }>();
+  const { data: supplier, error, loading, reload } = useRecord(() => getSupplier(supplierId), supplierId);
+  const canApprove = usePermission('procurement', 'A');
+  const [reason, setReason] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  function run(action: Promise<Supplier>) {
+    setBusy(true);
+    setMessage('');
+    action
+      .then(
+        () => {
+          setReason('');
+          reload();
+        },
+        (failure: unknown) => setMessage(errorText(failure)),
+      )
+      .finally(() => setBusy(false));
+  }
 
   if (!supplier) {
     return (
@@ -37,8 +50,8 @@ export function SupplierDetailsPage() {
         />
         <Card className={styles.notFound}>
           <Icon name="info" size={22} />
-          <h2>Supplier Not Found</h2>
-          <p>The requested supplier record could not be found.</p>
+          <h2>{loading ? 'Loading…' : 'Supplier Not Found'}</h2>
+          <p>{error}</p>
           <Link href="/procurement/suppliers" className={styles.backLink}>
             <Icon name="arrowLeft" size={16} />
             Back to Suppliers
@@ -49,13 +62,13 @@ export function SupplierDetailsPage() {
   }
 
   const details = [
-    { label: 'Supplier ID', value: supplier.id },
+    { label: 'Supplier ID', value: supplier.code },
     { label: 'Supplier Name', value: supplier.name },
     { label: 'Supplier Category', value: supplier.category },
     { label: 'Contact Person', value: supplier.contactPerson },
     { label: 'Phone Number', value: supplier.phone },
     { label: 'Email Address', value: supplier.email },
-    { label: 'Address', value: 'Not provided' },
+    { label: 'Address', value: supplier.address || 'Not provided' },
   ];
 
   return (
@@ -93,9 +106,9 @@ export function SupplierDetailsPage() {
           </div>
           <div className={styles.profileInfo}>
             <h2>{supplier.name}</h2>
-            <span>{supplier.id}</span>
+            <span>{supplier.code}</span>
           </div>
-          <Badge tone={supplier.status === 'Active' ? 'ok' : 'neutral'}>
+          <Badge tone={supplier.status === 'Active' ? 'ok' : supplier.status === 'Pending' ? 'warn' : 'crit'}>
             {supplier.status}
           </Badge>
         </div>
@@ -122,13 +135,43 @@ export function SupplierDetailsPage() {
           <div className={styles.detailItem}>
             <span className={styles.detailLabel}>Supplier Status</span>
             <div>
-              <Badge tone={supplier.status === 'Active' ? 'ok' : 'neutral'}>
+              <Badge tone={supplier.status === 'Active' ? 'ok' : supplier.status === 'Pending' ? 'warn' : 'crit'}>
                 {supplier.status}
               </Badge>
             </div>
           </div>
         </div>
       </Card>
+
+      {canApprove && (
+        <Card title="Approval" subtitle="Only active suppliers can be chosen on a purchase order.">
+          <div className={styles.headerActions}>
+            {supplier.status !== 'Active' && (
+              <Button disabled={busy} onClick={() => run(approveSupplier(supplier))}>
+                Approve Supplier
+              </Button>
+            )}
+            {supplier.status !== 'Blocked' && (
+              <>
+                <input
+                  aria-label="Reason for blocking"
+                  placeholder="Reason for blocking"
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                />
+                <Button
+                  variant="secondary"
+                  disabled={busy || !reason.trim()}
+                  onClick={() => run(blockSupplier(supplier, reason.trim()))}
+                >
+                  Block Supplier
+                </Button>
+              </>
+            )}
+          </div>
+          {message && <p role="alert">{message}</p>}
+        </Card>
+      )}
 
       <div className={styles.bottomActions}>
         <Link href="/procurement/suppliers" className={styles.backLink}>

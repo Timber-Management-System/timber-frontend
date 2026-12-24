@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -8,31 +8,13 @@ import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { listSuppliers } from '../api/procurement.api';
+import { useRecord } from '../api/useRecord';
 import styles from './SuppliersPage.module.css';
 
-type Supplier = {
-  id: string;
-  name: string;
-  category: string;
-  contactPerson: string;
-  phone: string;
-  email: string;
-  status: 'Active' | 'Inactive';
-};
-
-const initialSuppliers: Supplier[] = [
-  { id: 'SUP-001', name: 'Lanka Timber Suppliers', category: 'Timber', contactPerson: 'Nimal Perera', phone: '071 234 5678', email: 'info@lankatimber.lk', status: 'Active' },
-  { id: 'SUP-002', name: 'Green Wood Industries', category: 'Timber', contactPerson: 'Kamal Silva', phone: '077 345 6789', email: 'sales@greenwood.lk', status: 'Active' },
-  { id: 'SUP-003', name: 'Forest Products Lanka', category: 'Raw Materials', contactPerson: 'Sunil Fernando', phone: '076 456 7890', email: 'contact@forestproducts.lk', status: 'Active' },
-  { id: 'SUP-004', name: 'ABC Hardware', category: 'Hardware', contactPerson: 'Ruwan Jayasinghe', phone: '075 567 8901', email: 'abc@hardware.lk', status: 'Inactive' },
-  { id: 'SUP-005', name: 'National Timber Mart', category: 'Timber', contactPerson: 'Saman Kumara', phone: '072 678 9012', email: 'info@nationaltimber.lk', status: 'Active' },
-  { id: 'SUP-006', name: 'Prime Packaging Solutions', category: 'Packaging', contactPerson: 'Dilshan Perera', phone: '070 789 0123', email: 'prime@packaging.lk', status: 'Active' },
-  { id: 'SUP-007', name: 'Wood Tech Supplies', category: 'Equipment', contactPerson: 'Ajith Silva', phone: '078 890 1234', email: 'woodtech@example.lk', status: 'Inactive' },
-  { id: 'SUP-008', name: 'Ceylon Forest Resources', category: 'Raw Materials', contactPerson: 'Chamara Bandara', phone: '074 901 2345', email: 'ceylonforest@example.lk', status: 'Active' },
-];
-
 export function SuppliersPage() {
-  const [suppliers] = useState(initialSuppliers);
+  const { data, error, loading } = useRecord(listSuppliers);
+  const suppliers = useMemo(() => data ?? [], [data]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All Categories');
   const [status, setStatus] = useState('All Statuses');
@@ -50,7 +32,7 @@ export function SuppliersPage() {
     const term = appliedSearch.toLowerCase();
     const matchesSearch =
       supplier.name.toLowerCase().includes(term) ||
-      supplier.id.toLowerCase().includes(term);
+      supplier.code.toLowerCase().includes(term);
     const matchesCategory =
       appliedCategory === 'All Categories' || supplier.category === appliedCategory;
     const matchesStatus =
@@ -112,9 +94,9 @@ export function SuppliersPage() {
           <span className={styles.statHint}>Currently active</span>
         </Card>
         <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Inactive Suppliers</span>
+          <span className={styles.statLabel}>Not Yet Active</span>
           <strong className={styles.statValue}>{inactiveCount}</strong>
-          <span className={styles.statHint}>Currently inactive</span>
+          <span className={styles.statHint}>Pending approval or blocked</span>
         </Card>
         <Card className={styles.statCard}>
           <span className={styles.statLabel}>Supplier Categories</span>
@@ -145,7 +127,8 @@ export function SuppliersPage() {
             <select value={status} onChange={(event) => setStatus(event.target.value)}>
               <option>All Statuses</option>
               <option>Active</option>
-              <option>Inactive</option>
+              <option>Pending</option>
+              <option>Blocked</option>
             </select>
           </label>
           <div className={styles.filterActions}>
@@ -170,7 +153,7 @@ export function SuppliersPage() {
             <tbody>
               {visibleSuppliers.map((supplier) => (
                 <tr key={supplier.id}>
-                  <td className={tableStyles.mono}>{supplier.id}</td>
+                  <td className={tableStyles.mono}>{supplier.code}</td>
                   <td>
                     <div className={styles.supplierName}>{supplier.name}</div>
                     <div className={styles.email}>{supplier.email}</div>
@@ -178,7 +161,7 @@ export function SuppliersPage() {
                   <td>{supplier.category}</td>
                   <td>{supplier.phone}</td>
                   <td>
-                    <Badge tone={supplier.status === 'Active' ? 'ok' : 'neutral'}>
+                    <Badge tone={supplier.status === 'Active' ? 'ok' : supplier.status === 'Pending' ? 'warn' : 'crit'}>
                       {supplier.status}
                     </Badge>
                   </td>
@@ -196,7 +179,7 @@ export function SuppliersPage() {
               ))}
               {visibleSuppliers.length === 0 && (
                 <tr>
-                  <td colSpan={6} className={styles.empty}>No supplier records found.</td>
+                  <td colSpan={6} className={styles.empty}>{loading ? 'Loading suppliers…' : (error ?? 'No supplier records found.')}</td>
                 </tr>
               )}
             </tbody>
