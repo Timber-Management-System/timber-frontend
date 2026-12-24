@@ -27,6 +27,7 @@ import { useUrlParam } from '@/shared/hooks/useUrlParam';
 import type { Area } from '@/shared/lib/auth/permissions';
 import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
 import { downloadCsv } from '@/shared/lib/csv';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
 import { companyToday } from '@/shared/lib/dates';
 import { formatDate } from '@/shared/lib/format';
 import { directionsUrl, hasLocation } from '@/web-requirements/wr-06-map-view';
@@ -36,6 +37,7 @@ import { changeWorkOrderStatus, listTeams, workOrderActionError } from '../api/w
 import { useWorkOrders } from '../hooks/useWorkOrders';
 import type { FellingTeam, FellingWorkOrder, WorkOrderStatus } from '../types/work-orders.types';
 
+import { TeamsDialog } from './TeamsDialog';
 import { isOpen, STATUS_ICON, STATUS_TONE, WORK_ORDER_STATUSES } from './status';
 import { WorkOrderDetailsDialog } from './WorkOrderDetailsDialog';
 import { WorkOrderFormDialog } from './WorkOrderFormDialog';
@@ -57,6 +59,8 @@ export function WorkOrdersPage() {
   /** Cancelling is a supervisor decision (approve right). */
   const canCancel = usePermission(AREA, 'A');
   const { items, loading, error, reload } = useWorkOrders();
+  const [teamsOpen, setTeamsOpen] = useState(false);
+  const [teamsVersion, setTeamsVersion] = useState(0);
   const today = companyToday();
 
   const [search, setSearch] = useState('');
@@ -79,7 +83,7 @@ export function WorkOrdersPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [teamsVersion]);
   const [decision, setDecision] = useState<Decision>(null);
   const [openId, setOpenId] = useUrlParam('order');
   const [form, setForm] = useUrlParam('form');
@@ -220,11 +224,18 @@ export function WorkOrdersPage() {
         title={t('workOrders.title')}
         description={t('workOrders.intro')}
         actions={
-          canCreate && (
-            <Button leftIcon={<Icon name="plus" />} onClick={() => setForm('new')}>
-              {t('workOrders.new')}
-            </Button>
-          )
+          <>
+            {canCancel && !USE_MOCK_API && (
+              <Button variant="secondary" onClick={() => setTeamsOpen(true)}>
+                {t('workOrders.teams.button')}
+              </Button>
+            )}
+            {canCreate && (
+              <Button leftIcon={<Icon name="plus" />} onClick={() => setForm('new')}>
+                {t('workOrders.new')}
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -419,6 +430,7 @@ export function WorkOrdersPage() {
             : undefined
         }
       />
+      {teamsOpen && <TeamsDialog onClose={() => setTeamsOpen(false)} onChanged={() => setTeamsVersion((v) => v + 1)} />}
     </PageBody>
   );
 }

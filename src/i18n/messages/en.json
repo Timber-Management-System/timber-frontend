@@ -2821,7 +2821,8 @@
       "title": "Tree tags",
       "subtitle": "{count} tags · {company} · print on A4, cut along the dashed lines and fix each tag to its tree.",
       "done": "Tree tags PDF downloaded ({count} tags)."
-    }
+    },
+    "photoFailed": "The photo could not be uploaded. Open the tree and choose it again."
   },
   "traceAudit": {
     "breadcrumb": "Reports",
@@ -3250,7 +3251,8 @@
       "poDesc": "Raise a replenishment request for low-stock timber.",
       "poQtyLabel": "Order Quantity (m³)",
       "poSupplierLabel": "Preferred Supplier",
-      "submitPoBtn": "Submit PO Request"
+      "submitPoBtn": "Submit PO Request",
+      "poNoSupplier": "No approved supplier yet. Add and approve a supplier in Procurement first."
     },
     "field": {
       "itemCode": "Item Code",
@@ -4972,7 +4974,18 @@
       "versionConflict": "Someone else changed this work order. Close the form, refresh and try again.",
       "reason": "Write a reason of at least {min} characters."
     },
-    "recordFelled": "Record felled tree"
+    "recordFelled": "Record felled tree",
+    "teams": {
+      "title": "Felling teams",
+      "add": "Add team",
+      "code": "Team code",
+      "name": "Team name",
+      "members": "Members",
+      "inactive": "Inactive",
+      "activate": "Make active",
+      "deactivate": "Make inactive",
+      "button": "Teams"
+    }
   },
   "felledTrees": {
     "module": "Felling & Logs",

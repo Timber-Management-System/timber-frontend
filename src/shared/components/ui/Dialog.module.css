@@ -1,6 +1,7 @@
 .dialog {
   width: calc(100% - 32px);
   max-height: calc(100vh - 48px);
+  overflow: hidden;
   padding: 0;
   border: 1px solid var(--tt-border-default);
   border-radius: var(--radius-panel);
@@ -73,6 +74,8 @@
 }
 
 .body {
+  /* Holds absolutely placed children (e.g. hidden file inputs): without it focusing one scrolls the popup. */
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;

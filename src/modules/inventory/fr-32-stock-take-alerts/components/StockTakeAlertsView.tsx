@@ -16,7 +16,9 @@ import { useT } from '@/web-requirements/wr-08-multi-language';
 import { USE_MOCK_API } from '@/shared/lib/api-client';
 import {
   addStockTakeCount,
+  createPurchaseOrder,
   createStockTakeSession,
+  fetchPoSuppliers,
   fetchStockItemOptions,
   fetchStockTakeLocations,
   fetchStockTakeSessions,
@@ -51,6 +53,8 @@ export function StockTakeAlertsView() {
   const canCreate = usePermission(AREA, 'C');
   const canUpdate = usePermission(AREA, 'U');
   const canApprove = usePermission(AREA, 'A');
+  // A purchase order needs procurement rights: one call creates it, a second adds its line.
+  const canRaisePo = [usePermission('procurement', 'C'), usePermission('procurement', 'U')].every(Boolean);
 
   const [sessions, setSessions] = useState<StockTakeSessionOption[]>(
     USE_MOCK_API ? INITIAL_SESSIONS : []
@@ -155,7 +159,25 @@ export function StockTakeAlertsView() {
   // Create PO Modal state
   const poFormId = useId();
   const [poQuantity, setPoQuantity] = useState('15.00');
-  const [poSupplier, setPoSupplier] = useState('State Timber Corporation');
+  const [poSupplier, setPoSupplier] = useState('');
+  const [poSuppliers, setPoSuppliers] = useState<{ value: string; label: string }[]>([]);
+  const [poError, setPoError] = useState('');
+  const [poSaving, setPoSaving] = useState(false);
+
+  useEffect(() => {
+    if (!canRaisePo) return undefined;
+    let active = true;
+    fetchPoSuppliers()
+      .then((list) => {
+        if (!active) return;
+        setPoSuppliers(list);
+        setPoSupplier(list[0]?.value ?? '');
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [canRaisePo]);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 768px)');
@@ -264,7 +286,8 @@ export function StockTakeAlertsView() {
           size="sm"
           className={styles.actionBtn}
           onClick={() => {
-            if (canCreate) {
+            if (canRaisePo) {
+              setPoError('');
               setPoQuantity(
                 Math.max(5, row.minThresholdM3 * 1.5 - row.physicalVolumeM3).toFixed(2)
               );
@@ -274,7 +297,7 @@ export function StockTakeAlertsView() {
             }
           }}
         >
-          {canCreate ? t('stockTake.action.createPo') : t('stockTake.action.view')}
+          {canRaisePo ? t('stockTake.action.createPo') : t('stockTake.action.view')}
         </Button>
       );
     }
@@ -450,12 +473,23 @@ export function StockTakeAlertsView() {
     }
   }
 
-  function handleSubmitPo(e: FormEvent) {
+  async function handleSubmitPo(e: FormEvent) {
     e.preventDefault();
-    if (modal?.kind !== 'createPo') return;
-    const code = modal.record.itemCode;
-    setModal(null);
-    setFeedbackMsg(t('stockTake.msg.poSubmitted', { code }));
+    if (modal?.kind !== 'createPo' || poSaving) return;
+    const { itemCode: code, speciesAndSize } = modal.record;
+    const quantity = Number(poQuantity);
+    if (!poSupplier || !(quantity > 0)) return;
+    setPoError('');
+    setPoSaving(true);
+    try {
+      const poNo = await createPurchaseOrder(poSupplier, `${code} - ${speciesAndSize}`, quantity);
+      setModal(null);
+      setFeedbackMsg(`${t('stockTake.msg.poSubmitted', { code })}${poNo ? ` (${poNo})` : ''}`);
+    } catch {
+      setPoError(t('common.saveError'));
+    } finally {
+      setPoSaving(false);
+    }
   }
 
   return (
@@ -1065,12 +1099,14 @@ export function StockTakeAlertsView() {
             </Button>
           }
           footer={
-            <Button type="submit" form={poFormId}>
+            <Button type="submit" form={poFormId} loading={poSaving} disabled={!poSupplier}>
               {t('stockTake.dialog.submitPoBtn')}
             </Button>
           }
         >
           <form id={poFormId} onSubmit={handleSubmitPo} className={styles.dialogForm}>
+            {poError && <Callout tone="crit">{poError}</Callout>}
+            {poSuppliers.length === 0 && <Callout tone="warn">{t('stockTake.dialog.poNoSupplier')}</Callout>}
             <TextField
               label={t('stockTake.field.itemCode')}
               value={`${modal.record.itemCode} - ${modal.record.speciesAndSize}`}
@@ -1089,11 +1125,7 @@ export function StockTakeAlertsView() {
               label={t('stockTake.dialog.poSupplierLabel')}
               value={poSupplier}
               onChange={(e) => setPoSupplier(e.target.value)}
-              options={[
-                { value: 'State Timber Corporation', label: 'State Timber Corporation' },
-                { value: 'Sabaragamuwa Plantation Ltd', label: 'Sabaragamuwa Plantation Ltd' },
-                { value: 'Central Forestry Suppliers', label: 'Central Forestry Suppliers' },
-              ]}
+              options={poSuppliers}
             />
           </form>
         </Dialog>

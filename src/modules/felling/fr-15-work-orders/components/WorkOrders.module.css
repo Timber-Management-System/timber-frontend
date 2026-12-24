@@ -80,3 +80,23 @@
   font-size: var(--text-sm);
   white-space: nowrap;
 }
+
+.teamList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teamList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.teamForm {
+  display: grid;
+  gap: 12px;
+}
