@@ -3,14 +3,17 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
+import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Icon } from '@/shared/components/ui/Icon';
+import { ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { formatDate } from '@/shared/lib/format';
 import { useLocale } from '@/web-requirements/wr-08-multi-language';
 
+import { downloadDeliveryNotePdf } from '../api/delivery-notes.api';
 import { useDeliveryNote } from '../hooks/useDeliveryNotes';
 import { useFr21T } from '../i18n/messages';
 import { DEFAULT_ISSUER, verificationCode } from '../schemas/delivery-note.schema';
@@ -26,8 +29,18 @@ export function DeliveryNotePage() {
   const { note, loading, error } = useDeliveryNote(noteNo);
   const issuer = DEFAULT_ISSUER;
 
-  // The browser's print dialog also has "Save as PDF". A generated PDF file comes later with WR-07.
+  const [downloadError, setDownloadError] = useState('');
+  // In mock mode there is no server PDF, so Download also opens the print dialog ("Save as PDF").
   const print = () => window.print();
+  const download = async () => {
+    if (USE_MOCK_API) return print();
+    setDownloadError('');
+    try {
+      await downloadDeliveryNotePdf(noteNo);
+    } catch (e) {
+      setDownloadError((e instanceof ApiError && e.serverMessage) || t('fr21.preview.downloadFailed'));
+    }
+  };
 
   return (
     <div className={styles.page}>
@@ -43,7 +56,7 @@ export function DeliveryNotePage() {
           actions={
             note ? (
               <div className={styles.headerActions}>
-                <Button variant="secondary" leftIcon={<Icon name="download" size={16} />} onClick={print}>
+                <Button variant="secondary" leftIcon={<Icon name="download" size={16} />} onClick={download}>
                   {t('fr21.preview.download')}
                 </Button>
                 <Button onClick={print}>{t('fr21.preview.print')}</Button>
@@ -52,6 +65,12 @@ export function DeliveryNotePage() {
           }
         />
       </div>
+
+      {downloadError && (
+        <div className={styles.noPrint}>
+          <Callout tone="warn">{downloadError}</Callout>
+        </div>
+      )}
 
       {loading && <p className={styles.message}>{t('common.loading')}</p>}
 
