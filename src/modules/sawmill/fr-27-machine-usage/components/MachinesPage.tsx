@@ -33,7 +33,7 @@ export function MachinesPage() {
   const t = useT();
   const canCreate = usePermission('production', 'C');
   const canUpdate = usePermission('production', 'U');
-  const { machines, sessions, downtime, loading, reload } = useMachineData();
+  const { machines, sessions, downtime, operators, orders, loading, reload } = useMachineData();
   const [tabParam, setTabParam] = useUrlParam('tab');
   const tab: Tab = TABS.includes(tabParam as Tab) ? (tabParam as Tab) : 'sessions';
   const [startOpen, setStartOpen] = useState(false);
@@ -121,6 +121,8 @@ export function MachinesPage() {
         <StartSessionDialog
           machines={machines}
           sessions={sessions}
+          operators={operators}
+          orders={orders}
           onClose={() => setStartOpen(false)}
           onStarted={() => void reload()}
         />

@@ -28,3 +28,14 @@ export async function fetchDeliveryNote(noteNo: string): Promise<DeliveryNote> {
   if (!note) throw new MockApiError('NOT_FOUND', 404);
   return note;
 }
+
+/** Saves the server's PDF of the note. Live mode only: in mock mode the page prints instead. */
+export async function downloadDeliveryNotePdf(noteNo: string): Promise<void> {
+  const file = await api.download(`${ENDPOINT}/${encodeURIComponent(noteNo)}/pdf`);
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${noteNo}.pdf`;
+  link.click();
+  URL.revokeObjectURL(url);
+}

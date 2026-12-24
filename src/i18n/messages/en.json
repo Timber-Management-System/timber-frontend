@@ -2821,7 +2821,8 @@
       "title": "Tree tags",
       "subtitle": "{count} tags · {company} · print on A4, cut along the dashed lines and fix each tag to its tree.",
       "done": "Tree tags PDF downloaded ({count} tags)."
-    }
+    },
+    "photoFailed": "The photo could not be uploaded. Open the tree and choose it again."
   },
   "traceAudit": {
     "breadcrumb": "Reports",
@@ -3250,7 +3251,8 @@
       "poDesc": "Raise a replenishment request for low-stock timber.",
       "poQtyLabel": "Order Quantity (m³)",
       "poSupplierLabel": "Preferred Supplier",
-      "submitPoBtn": "Submit PO Request"
+      "submitPoBtn": "Submit PO Request",
+      "poNoSupplier": "No approved supplier yet. Add and approve a supplier in Procurement first."
     },
     "field": {
       "itemCode": "Item Code",
@@ -4068,6 +4070,7 @@
       "systemItemMax": "System item must be 80 characters or fewer.",
       "accountCodeFormat": "Use 2–20 letters, digits, or hyphens (e.g. 4010 or EXP-01).",
       "duplicateCode": "Another mapping already uses this account code.",
+      "duplicateSystemItem": "A mapping for this system item already exists.",
       "unsafeFormulaPrefix": "Cannot start with =, +, -, or @.",
       "accountNameMax": "Account name must be 100 characters or fewer."
     }
@@ -4971,7 +4974,18 @@
       "versionConflict": "Someone else changed this work order. Close the form, refresh and try again.",
       "reason": "Write a reason of at least {min} characters."
     },
-    "recordFelled": "Record felled tree"
+    "recordFelled": "Record felled tree",
+    "teams": {
+      "title": "Felling teams",
+      "add": "Add team",
+      "code": "Team code",
+      "name": "Team name",
+      "members": "Members",
+      "inactive": "Inactive",
+      "activate": "Make active",
+      "deactivate": "Make inactive",
+      "button": "Teams"
+    }
   },
   "felledTrees": {
     "module": "Felling & Logs",
@@ -5519,6 +5533,8 @@
   "productionOutput": {
     "title": "Production output",
     "titleFor": "Record output: {id}",
+    "notStarted": "The logs of this order are not issued to the saw yet. Start the order before saving its output.",
+    "start": "Start cutting",
     "description": "What the processing order produced from its logs. Yield and wastage are worked out for you (BR-14).",
     "order": "Processing order",
     "orderOption": "{id} · {date} · {logs} logs",
@@ -5596,6 +5612,7 @@
       "text": "The output becomes a draft again so it can be corrected. Your reason is kept in its history."
     },
     "done": {
+      "started": "The order is started and its logs are issued.",
       "draft": "Draft saved.",
       "saved": "Output saved. Stock updated for {count} timber products.",
       "reopened": "{id} is open for correction."
@@ -6568,6 +6585,8 @@
     "retry": "Try again",
     "noResults": "No results for \"{q}\"",
     "noResultsHint": "Check the code, or try part of it (for example \"PER-01\").",
+    "noViewable": "No results you can view",
+    "noViewableHint": "Your role does not have read access to any searchable area. Ask an admin if you need access.",
     "startTitle": "Search the whole system",
     "startText": "Type a code such as PER-010, LOG-001 or TRP-014, a customer name, a site or a species.",
     "recent": "Recent searches",

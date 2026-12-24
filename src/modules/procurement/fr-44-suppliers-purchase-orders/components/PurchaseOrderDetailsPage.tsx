@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -7,21 +8,13 @@ import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { usePermission } from '@/shared/lib/auth/SessionProvider';
+import { changeOrderStatus, getPurchaseOrder, type OrderAction } from '../api/procurement.api';
+import { errorText, useRecord } from '@/shared/hooks/useRecord';
 import styles from './PurchaseOrderDetailsPage.module.css';
 
-const orders = [
-  { id: 'PO-2026-001', supplier: 'Lanka Timber Suppliers', orderDate: '2026-11-25', expectedDate: '2026-12-05', amount: 185000, status: 'Pending', count: 3 },
-  { id: 'PO-2026-002', supplier: 'Greenwood Trading', orderDate: '2026-11-24', expectedDate: '2026-12-02', amount: 245000, status: 'Approved', count: 4 },
-  { id: 'PO-2026-003', supplier: 'Ceylon Wood Products', orderDate: '2026-11-22', expectedDate: '2026-11-28', amount: 97500, status: 'Completed', count: 2 },
-  { id: 'PO-2026-004', supplier: 'National Timber Mart', orderDate: '2026-11-20', expectedDate: '2026-12-01', amount: 320000, status: 'Pending', count: 5 },
-  { id: 'PO-2026-005', supplier: 'Forest Edge Supplies', orderDate: '2026-11-18', expectedDate: '2026-11-27', amount: 142500, status: 'Completed', count: 3 },
-  { id: 'PO-2026-006', supplier: 'Lanka Timber Suppliers', orderDate: '2026-11-16', expectedDate: '2026-11-30', amount: 210000, status: 'Approved', count: 4 },
-  { id: 'PO-2026-007', supplier: 'Woodline Enterprises', orderDate: '2026-11-14', expectedDate: '2026-11-25', amount: 86500, status: 'Cancelled', count: 2 },
-  { id: 'PO-2026-008', supplier: 'Ceylon Wood Products', orderDate: '2026-11-12', expectedDate: '2026-11-22', amount: 178000, status: 'Completed', count: 3 },
-];
-
 const money = (value: number) => `Rs. ${value.toLocaleString('en-LK')}`;
-const date = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const date = (value: string) => !value ? '—' : new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const tone = (status: string): 'warn' | 'ok' | 'neutral' | 'crit' => {
   if (status === 'Pending') return 'warn';
@@ -31,27 +24,42 @@ const tone = (status: string): 'warn' | 'ok' | 'neutral' | 'crit' => {
 };
 
 export function PurchaseOrderDetailsPage() {
-  const params = useParams<{ poId: string }>();
-  const order = orders.find((item) => item.id === params.poId);
+  const { poId } = useParams<{ poId: string }>();
+  const { data, error, loading, reload } = useRecord(() => getPurchaseOrder(poId), poId);
+  const canUpdate = usePermission('procurement', 'U');
+  const canApprove = usePermission('procurement', 'A');
+  const [reason, setReason] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  if (!order) {
+  if (!data) {
     return (
       <main className={styles.page}>
         <Card>
-          <h2>Purchase Order Not Found</h2>
-          <p>The requested purchase order could not be found.</p>
+          <h2>{loading ? 'Loading…' : 'Purchase Order Not Found'}</h2>
+          <p>{error}</p>
           <Link href="/procurement/suppliers-purchase-orders">Back to Purchase Orders</Link>
         </Card>
       </main>
     );
   }
 
-  const itemAmount = Math.floor(order.amount / order.count);
-  const items = Array.from({ length: order.count }, (_, index) => ({
-    name: `Timber / Material Item ${index + 1}`,
-    quantity: 1,
-    unitPrice: itemAmount,
-  }));
+  const { order, supplier, items } = data;
+  const open = order.status === 'Draft' || order.status === 'Pending' || order.status === 'Approved';
+
+  function run(action: OrderAction) {
+    setBusy(true);
+    setMessage('');
+    changeOrderStatus(order, action, reason.trim() || undefined)
+      .then(
+        () => {
+          setReason('');
+          reload();
+        },
+        (failure: unknown) => setMessage(errorText(failure)),
+      )
+      .finally(() => setBusy(false));
+  }
 
   return (
     <main className={styles.page}>
@@ -60,7 +68,7 @@ export function PurchaseOrderDetailsPage() {
           { label: 'Dashboard', href: '/dashboard' },
           { label: 'Procurement' },
           { label: 'Purchase Orders', href: '/procurement/suppliers-purchase-orders' },
-          { label: order.id },
+          { label: order.number },
         ]}
         title="Purchase Order Details"
         description="View the complete information for this purchase order."
@@ -71,7 +79,7 @@ export function PurchaseOrderDetailsPage() {
         <div className={styles.heading}>
           <div>
             <span className={styles.eyebrow}>PURCHASE ORDER NUMBER</span>
-            <h2>{order.id}</h2>
+            <h2>{order.number}</h2>
           </div>
           <Badge tone={tone(order.status)}>{order.status}</Badge>
         </div>
@@ -80,7 +88,7 @@ export function PurchaseOrderDetailsPage() {
           <div><span>Order Date</span><strong>{date(order.orderDate)}</strong></div>
           <div><span>Expected Delivery Date</span><strong>{date(order.expectedDate)}</strong></div>
           <div><span>Supplier</span><strong>{order.supplier}</strong></div>
-          <div><span>Total Items</span><strong>{order.count}</strong></div>
+          <div><span>Total Items</span><strong>{items.length}</strong></div>
         </div>
       </Card>
 
@@ -88,9 +96,9 @@ export function PurchaseOrderDetailsPage() {
         <h2 className={styles.sectionTitle}>Supplier Information</h2>
         <div className={styles.infoGrid}>
           <div><span>Supplier Name</span><strong>{order.supplier}</strong></div>
-          <div><span>Supplier ID</span><strong>Not available</strong></div>
-          <div><span>Contact Person</span><strong>Not available</strong></div>
-          <div><span>Contact Details</span><strong>Not available</strong></div>
+          <div><span>Supplier ID</span><strong>{supplier.code}</strong></div>
+          <div><span>Contact Person</span><strong>{supplier.contactPerson || 'Not provided'}</strong></div>
+          <div><span>Contact Details</span><strong>{supplier.phone || supplier.email || 'Not provided'}</strong></div>
         </div>
       </Card>
 
@@ -107,11 +115,11 @@ export function PurchaseOrderDetailsPage() {
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.name}>
-                  <td>{item.name}</td>
+                <tr key={item.id}>
+                  <td>{item.productName}</td>
                   <td>{item.quantity}</td>
                   <td>{money(item.unitPrice)}</td>
-                  <td className={tableStyles.num}>{money(item.unitPrice)}</td>
+                  <td className={tableStyles.num}>{money(item.amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -124,7 +132,28 @@ export function PurchaseOrderDetailsPage() {
           </DataTable>
       </Card>
 
+      {message && <p role="alert">{message}</p>}
+
       <div className={styles.actions}>
+        {order.status === 'Draft' && canUpdate && (
+          <Button disabled={busy} onClick={() => run('submit')}>Send for Approval</Button>
+        )}
+        {order.status === 'Pending' && canApprove && (
+          <Button disabled={busy} onClick={() => run('approve')}>Approve Order</Button>
+        )}
+        {open && canApprove && (
+          <>
+            <input
+              aria-label="Reason for cancelling"
+              placeholder="Reason for cancelling"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+            />
+            <Button variant="secondary" disabled={busy || !reason.trim()} onClick={() => run('cancel')}>
+              Cancel Order
+            </Button>
+          </>
+        )}
         <Link href="/procurement/suppliers-purchase-orders" className={styles.backLink}>
           <Button variant="secondary">Back to Purchase Orders</Button>
         </Link>

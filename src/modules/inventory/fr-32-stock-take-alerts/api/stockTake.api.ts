@@ -1,4 +1,5 @@
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+import { companyToday } from '@/shared/lib/dates';
 import type {
   ReconciliationPayload,
   StockTakeRecord,
@@ -13,6 +14,26 @@ import {
 
 const ENDPOINT = '/inventory/stock-take';
 const LOCATIONS = '/inventory/stock-by-location/locations';
+const STOCK_OVERVIEW = '/inventory/stock-overview';
+
+export interface StockItemOption {
+  id: number;
+  itemCode: string;
+  systemM3: number;
+  minThresholdM3: number;
+}
+
+export interface AddStockTakeCountPayload {
+  itemId: number;
+  systemM3: number;
+  physicalM3: number;
+  varianceM3: number;
+  variancePct: number;
+  minThresholdM3: number;
+  decisionReason: string;
+  countedBy: number;
+  countedAt: string;
+}
 
 /** Stock take sessions for the picker, newest first (GET /inventory/stock-take/sessions). */
 export async function fetchStockTakeSessions(): Promise<StockTakeSessionOption[]> {
@@ -36,6 +57,43 @@ export async function createStockTakeSession(locationId: string, countDate: stri
     { locationId: Number(locationId), countDate },
   );
   return toSessionOption({ ...created, id: String(created.id), lineCount: 0 });
+}
+
+/** Stock items for the Add Count picker (FR-29, GET /inventory/stock-overview). */
+export async function fetchStockItemOptions(): Promise<StockItemOption[]> {
+  if (USE_MOCK_API) {
+    return INITIAL_RECORDS.map((r, i) => ({
+      id: i + 1,
+      itemCode: r.itemCode,
+      systemM3: r.systemVolumeM3,
+      minThresholdM3: r.minThresholdM3,
+    }));
+  }
+  const page = await api.get<{
+    items: {
+      id: number;
+      itemCode: string;
+      onHandM3?: number;
+      systemM3?: number;
+      minThresholdM3?: number;
+    }[];
+  }>(STOCK_OVERVIEW, { query: { pageSize: 100 } });
+
+  return page.items.map((item) => ({
+    id: item.id,
+    itemCode: item.itemCode,
+    systemM3: item.onHandM3 ?? item.systemM3 ?? 0,
+    minThresholdM3: item.minThresholdM3 ?? 0,
+  }));
+}
+
+/** Adds one counted line to an OPEN stock take session (POST /inventory/stock-take/records/{id}/counts). */
+export async function addStockTakeCount(
+  sessionId: string,
+  payload: AddStockTakeCountPayload
+): Promise<void> {
+  if (USE_MOCK_API) return;
+  await api.post(`${ENDPOINT}/records/${sessionId}/counts`, payload);
 }
 
 export const INITIAL_SESSIONS: StockTakeSessionOption[] = [
@@ -193,4 +251,40 @@ export async function rejectReconciliation(
   }
   const line = await api.post<ApiStockTakeLine>(`${ENDPOINT}/lines/${record.id}/reject`, { reason });
   return toStockTakeRecord(line);
+}
+
+/** Suppliers a purchase order can go to (FR-44). Only approved ones can be picked. */
+export async function fetchPoSuppliers(): Promise<{ value: string; label: string }[]> {
+  if (USE_MOCK_API) {
+    return ['State Timber Corporation', 'Sabaragamuwa Plantation Ltd', 'Central Forestry Suppliers'].map((name) => ({
+      value: name,
+      label: name,
+    }));
+  }
+  const suppliers = await api.list<{ id: number; name?: string; supplierCode: string }>('/procurement/suppliers', {
+    status: 'APPROVED',
+  });
+  return suppliers.map((s) => ({ value: String(s.id), label: s.name ?? s.supplierCode }));
+}
+
+/** A draft purchase order with one line. Returns its number (FR-44 sends it for approval). */
+export async function createPurchaseOrder(
+  supplierId: string,
+  description: string,
+  quantityM3: number,
+  itemCode: string,
+): Promise<string> {
+  if (USE_MOCK_API) return '';
+  const order = await api.post<{ id: number; poNo: string }>('/procurement/purchase-orders', {
+    supplierId: Number(supplierId),
+    orderDate: companyToday(),
+  });
+  const item = (await fetchStockItemOptions()).find((option) => option.itemCode === itemCode);
+  await api.post(`/procurement/purchase-orders/${order.id}/lines`, {
+    description,
+    quantity: quantityM3,
+    unit: 'm3',
+    stockItemId: item?.id ?? null,
+  });
+  return order.poNo;
 }

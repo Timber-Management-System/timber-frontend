@@ -1,41 +1,51 @@
 'use client';
 
 import { useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import { getSupplier, updateSupplier } from '../api/procurement.api';
+import { errorText, useRecord } from '@/shared/hooks/useRecord';
+import type { Supplier } from '../types/suppliers-purchase-orders.types';
 import styles from './AddSupplierPage.module.css';
 
-const suppliers = [
-  { id: 'SUP-001', name: 'Lanka Timber Suppliers', category: 'Timber', contactPerson: 'Nimal Perera', phone: '071 234 5678', email: 'info@lankatimber.lk', address: 'Not provided', status: 'Active' },
-  { id: 'SUP-002', name: 'Green Wood Industries', category: 'Timber', contactPerson: 'Kamal Silva', phone: '077 345 6789', email: 'sales@greenwood.lk', address: 'Not provided', status: 'Active' },
-  { id: 'SUP-003', name: 'Forest Products Lanka', category: 'Raw Materials', contactPerson: 'Sunil Fernando', phone: '076 456 7890', email: 'contact@forestproducts.lk', address: 'Not provided', status: 'Active' },
-  { id: 'SUP-004', name: 'ABC Hardware', category: 'Hardware', contactPerson: 'Ruwan Jayasinghe', phone: '075 567 8901', email: 'abc@hardware.lk', address: 'Not provided', status: 'Inactive' },
-  { id: 'SUP-005', name: 'National Timber Mart', category: 'Timber', contactPerson: 'Saman Kumara', phone: '072 678 9012', email: 'info@nationaltimber.lk', address: 'Not provided', status: 'Active' },
-  { id: 'SUP-006', name: 'Prime Packaging Solutions', category: 'Packaging', contactPerson: 'Dilshan Perera', phone: '070 789 0123', email: 'prime@packaging.lk', address: 'Not provided', status: 'Active' },
-  { id: 'SUP-007', name: 'Wood Tech Supplies', category: 'Equipment', contactPerson: 'Ajith Silva', phone: '078 890 1234', email: 'woodtech@example.lk', address: 'Not provided', status: 'Inactive' },
-  { id: 'SUP-008', name: 'Ceylon Forest Resources', category: 'Raw Materials', contactPerson: 'Chamara Bandara', phone: '074 901 2345', email: 'ceylonforest@example.lk', address: 'Not provided', status: 'Active' },
-];
-
 export function EditSupplierPage() {
-  const params = useParams<{ supplierId: string }>();
-  const supplier = suppliers.find((item) => item.id === params.supplierId);
+  const { supplierId } = useParams<{ supplierId: string }>();
+  const { data: supplier, error, loading } = useRecord(() => getSupplier(supplierId), supplierId);
 
-  const [form, setForm] = useState(() => ({
-    name: supplier?.name ?? '',
-    category: supplier?.category ?? '',
-    contactPerson: supplier?.contactPerson ?? '',
-    phone: supplier?.phone ?? '',
-    email: supplier?.email ?? '',
-    address: supplier?.address === 'Not provided' ? '' : supplier?.address ?? '',
-    status: supplier?.status ?? 'Active',
-  }));
+  if (!supplier) {
+    return (
+      <div className={styles.page}>
+        <Card>
+          <h2>{loading ? 'Loading…' : 'Supplier Not Found'}</h2>
+          <p>{error}</p>
+          <Link href="/procurement/suppliers">Back to Suppliers</Link>
+        </Card>
+      </div>
+    );
+  }
+
+  return <EditSupplierForm key={supplier.id} supplier={supplier} />;
+}
+
+function EditSupplierForm({ supplier }: { supplier: Supplier }) {
+
+  const [form, setForm] = useState({
+    name: supplier.name,
+    category: supplier.category,
+    contactPerson: supplier.contactPerson,
+    phone: supplier.phone,
+    email: supplier.email,
+    address: supplier.address,
+  });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+  const router = useRouter();
 
   function updateField(field: string, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -59,18 +69,13 @@ export function EditSupplierPage() {
 
     if (Object.keys(nextErrors).length > 0) return;
 
-    setMessage('Supplier details are valid. Updating will be enabled when the procurement API is available.');
-  }
-
-  if (!supplier) {
-    return (
-      <div className={styles.page}>
-        <Card>
-          <h2>Supplier Not Found</h2>
-          <p>The requested supplier could not be found.</p>
-          <Link href="/procurement/suppliers">Back to Suppliers</Link>
-        </Card>
-      </div>
+    setSaving(true);
+    updateSupplier(supplier, form).then(
+      () => router.push(`/procurement/suppliers/${supplier.id}`),
+      (error: unknown) => {
+        setMessage(errorText(error));
+        setSaving(false);
+      },
     );
   }
 
@@ -82,7 +87,7 @@ export function EditSupplierPage() {
           { label: 'Dashboard', href: '/dashboard' },
           { label: 'Procurement' },
           { label: 'Suppliers', href: '/procurement/suppliers' },
-          { label: supplier.id, href: `/procurement/suppliers/${supplier.id}` },
+          { label: supplier.code, href: `/procurement/suppliers/${supplier.id}` },
           { label: 'Edit Supplier' },
         ]}
         description="Update the supplier's contact and business information."
@@ -99,7 +104,7 @@ export function EditSupplierPage() {
           <div className={styles.formGrid}>
             <div className={styles.field}>
               <label htmlFor="supplierId">Supplier ID</label>
-              <input id="supplierId" value={supplier.id} readOnly className={styles.readOnly} />
+              <input id="supplierId" value={supplier.code} readOnly className={styles.readOnly} />
               <small>Supplier ID cannot be changed.</small>
             </div>
 
@@ -144,15 +149,6 @@ export function EditSupplierPage() {
               <label htmlFor="address">Address</label>
               <textarea id="address" rows={3} value={form.address} onChange={(event) => updateField('address', event.target.value)} placeholder="Enter supplier address" />
             </div>
-
-            <div className={styles.field}>
-              <label htmlFor="status">Supplier Status</label>
-              <select id="status" value={form.status} onChange={(event) => updateField('status', event.target.value)}>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-              <small>Inactive suppliers cannot be selected for new transactions.</small>
-            </div>
           </div>
         </Card>
 
@@ -165,7 +161,7 @@ export function EditSupplierPage() {
 
         <div className={styles.formActions}>
           <Link href={`/procurement/suppliers/${supplier.id}`} className={styles.cancelLink}>Cancel</Link>
-          <Button type="submit" leftIcon={<Icon name="check" size={16} />}>
+          <Button type="submit" disabled={saving} leftIcon={<Icon name="check" size={16} />}>
             Update Supplier
           </Button>
         </div>

@@ -378,3 +378,37 @@ export async function changeWorkOrderStatus(
 }
 
 export const canMoveTo = (from: WorkOrderStatus, to: WorkOrderStatus) => NEXT[from].includes(to);
+
+/** A team as the teams popup manages it (the backend's TeamView). */
+export interface ManagedTeam extends FellingTeam {
+  active: boolean;
+  version: number;
+}
+
+export interface TeamForm {
+  code: string;
+  name: string;
+  leader: string;
+  members: number;
+}
+
+/** All teams, inactive ones included. Adding and changing teams needs the backend (there is no mock register). */
+export function listAllTeams(): Promise<ManagedTeam[]> {
+  return api.get<ManagedTeam[]>('/felling/teams', { query: { includeInactive: true } });
+}
+
+export function createTeam(team: TeamForm): Promise<ManagedTeam> {
+  return api.post<ManagedTeam>('/felling/teams', team);
+}
+
+export function setTeamActive(team: ManagedTeam, active: boolean): Promise<ManagedTeam> {
+  const { id, name, leader, members, version } = team;
+  return api.put<ManagedTeam>(`/felling/teams/${encodeURIComponent(id)}`, {
+    code: id,
+    name,
+    leader,
+    members,
+    active,
+    version,
+  });
+}

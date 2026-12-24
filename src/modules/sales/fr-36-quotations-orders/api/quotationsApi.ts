@@ -114,6 +114,7 @@ export interface PriceListApiRow {
   size?: string | null;
   pricePerM3?: number | string | null;
   maxDiscountPct?: number | string | null;
+  effectiveFrom?: string | null;
   status?: string;
 }
 
@@ -276,7 +277,15 @@ export async function fetchReferenceLookups(): Promise<{
     api.list<PriceListApiRow>(PRICE_LISTS_ENDPOINT, { sort: 'id,desc' }).catch(() => []),
   ]);
 
-  return { customers, species, stockItems, priceLists };
+  return { customers, species, stockItems, priceLists: pricesInEffect(priceLists) };
+}
+
+/** Only approved prices that have taken effect can be quoted (FR-37), newest first. */
+function pricesInEffect(rows: PriceListApiRow[]): PriceListApiRow[] {
+  const today = new Date().toLocaleDateString('en-CA');
+  return rows
+    .filter((p) => p.status === 'APPROVED' && (!p.effectiveFrom || p.effectiveFrom <= today))
+    .sort((a, b) => (b.effectiveFrom ?? '').localeCompare(a.effectiveFrom ?? '') || b.id - a.id);
 }
 
 export async function fetchQuotations(

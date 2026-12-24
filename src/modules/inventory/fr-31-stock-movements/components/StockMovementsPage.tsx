@@ -41,7 +41,7 @@ export function StockMovementsPage() {
   const t = copy.page;
   const canRecord = usePermission(AREA, 'C');
   const canApprove = usePermission(AREA, 'A');
-  const { items, movements, notice, record, decide } = useStockMovements();
+  const { items, movements, notice, loadError, record, decide } = useStockMovements();
   const [tab, setTab] = useState<Tab>('all');
   const [status, setStatus] = useState<MovementStatus | ''>('');
   const [q, setQ] = useState('');
@@ -125,6 +125,8 @@ export function StockMovementsPage() {
           <Callout tone={NOTICE_TONE[notice.tone]}>{notice.message}</Callout>
         </div>
       )}
+
+      {loadError && <Callout tone="crit">{loadError}</Callout>}
 
       <StatTiles
         label={tr('ui.summary')}

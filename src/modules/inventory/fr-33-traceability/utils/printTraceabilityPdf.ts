@@ -15,6 +15,8 @@ export function openPrintableTimberReport(
   mode: ReportMode
 ): void {
   const isAudit = mode === 'AUDIT';
+  const isCompliant = record.br03Compliant !== false;
+
   const docTitle = isAudit
     ? `TimberTrack-Audit-Report-${record.queryCode}`
     : `TimberTrack-Traceability-Certificate-${record.queryCode}`;
@@ -26,6 +28,10 @@ export function openPrintableTimberReport(
   const reportSubtitle = isAudit
     ? 'Statutory Harvest Quota, GPS Coupe Boundary & Custody Verification'
     : 'Verified Timber Origin, Processing Lineage & Legal Traceability Record';
+
+  const stampHtml = isCompliant
+    ? `<span class="legal-stamp">&#10003; Verified Legal Origin</span>`
+    : `<span class="legal-stamp" style="background:#FDECEC;color:#B42318;border-color:#F5C2C0;">&#10007; Chain of Custody Broken (BR-03)</span>`;
 
   const generatedDate = new Date().toLocaleDateString('en-GB', {
     day: '2-digit',
@@ -393,7 +399,7 @@ export function openPrintableTimberReport(
       <h1>${escapeHtml(reportHeading)}</h1>
       <p>${escapeHtml(reportSubtitle)}</p>
     </div>
-    <span class="legal-stamp">&#10003; Verified Legal Origin</span>
+    ${stampHtml}
   </div>
 
   <section class="section">
@@ -459,3 +465,4 @@ export function openPrintableTimberReport(
   printWindow.document.write(html);
   printWindow.document.close();
 }
+

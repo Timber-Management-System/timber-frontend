@@ -465,9 +465,10 @@ export function TreeSurveyPage() {
           species={speciesOptions}
           defaultSiteLotId={site}
           onClose={() => setForm(null)}
-          onSaved={(tree, created) => {
+          onSaved={(tree, created, photoFailed) => {
             reload();
-            setMessage(t(created ? 'treeSurvey.createdMsg' : 'treeSurvey.updatedMsg', { id: tree.treeId }));
+            const saved = t(created ? 'treeSurvey.createdMsg' : 'treeSurvey.updatedMsg', { id: tree.treeId });
+            setMessage(photoFailed ? `${saved} ${t('treeSurvey.photoFailed')}` : saved);
           }}
         />
       )}

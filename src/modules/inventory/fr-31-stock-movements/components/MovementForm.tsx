@@ -25,7 +25,7 @@ export function MovementForm({
   onClose,
 }: {
   items: StockLine[];
-  onSubmit: (input: MovementInput) => RecordResult;
+  onSubmit: (input: MovementInput) => Promise<RecordResult>;
   onClose: () => void;
 }) {
   const copy = useMovementCopy();
@@ -39,6 +39,8 @@ export function MovementForm({
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<MovementErrors>({});
   const [blocked, setBlocked] = useState<Violation | null>(null);
+  const [server, setServer] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
   const item = items.find((i) => i.id === itemId);
   const input: MovementInput = {
@@ -54,12 +56,15 @@ export function MovementForm({
   const live = item && Number(qty) > 0 ? stockViolation({ type, qtyM3: Number(qty), direction }, item) : null;
   const readyForApproval = needsApproval(type) && Object.keys(validateMovement(input, item)).length === 0;
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const res = onSubmit(input);
+    setBusy(true);
+    const res = await onSubmit(input);
+    setBusy(false);
     if (res.ok) return onClose();
     setErrors(res.errors ?? {});
     setBlocked(res.blocked ?? null);
+    setServer(res.server);
   };
 
   const err = (k: keyof MovementInput) => (errors[k] ? copy.errors[errors[k]] : undefined);
@@ -81,12 +86,13 @@ export function MovementForm({
         </Button>
       }
       footer={
-        <Button type="submit" form={FORM_ID}>
+        <Button type="submit" form={FORM_ID} disabled={busy}>
           {needsApproval(type) ? t.submitApproval : t.submitPost}
         </Button>
       }
     >
       <form id={FORM_ID} onSubmit={submit} noValidate className={styles.formStack}>
+        {server && <Callout tone="crit">{server}</Callout>}
         {blocked && (
           <Callout tone="crit">
             {t.blockedPrefix} {copy.violation(blocked)} {t.blockedSuffix}

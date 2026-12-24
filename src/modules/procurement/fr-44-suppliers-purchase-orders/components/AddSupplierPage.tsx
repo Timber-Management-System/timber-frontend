@@ -1,11 +1,14 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import { createSupplier } from '../api/procurement.api';
+import { errorText } from '@/shared/hooks/useRecord';
 import styles from './AddSupplierPage.module.css';
 
 export function AddSupplierPage() {
@@ -16,12 +19,11 @@ export function AddSupplierPage() {
     phone: '',
     email: '',
     address: '',
-    status: 'Active',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
-
-  const supplierId = 'SUP-009';
+  const [saving, setSaving] = useState(false);
+  const router = useRouter();
 
   function updateField(field: string, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -45,7 +47,14 @@ export function AddSupplierPage() {
 
     if (Object.keys(nextErrors).length > 0) return;
 
-    setMessage('Supplier details are valid. Saving will be enabled when the procurement API is available.');
+    setSaving(true);
+    createSupplier(form).then(
+      (supplier) => router.push(`/procurement/suppliers/${supplier.id}`),
+      (error: unknown) => {
+        setMessage(errorText(error));
+        setSaving(false);
+      },
+    );
   }
 
   return (
@@ -72,7 +81,7 @@ export function AddSupplierPage() {
           <div className={styles.formGrid}>
             <div className={styles.field}>
               <label htmlFor="supplierId">Supplier ID</label>
-              <input id="supplierId" value={supplierId} readOnly className={styles.readOnly} />
+              <input id="supplierId" value="" placeholder="Assigned when saved" readOnly className={styles.readOnly} />
               <small>Automatically generated</small>
             </div>
 
@@ -153,19 +162,6 @@ export function AddSupplierPage() {
                 placeholder="Enter supplier address"
               />
             </div>
-
-            <div className={styles.field}>
-              <label htmlFor="status">Supplier Status</label>
-              <select
-                id="status"
-                value={form.status}
-                onChange={(event) => updateField('status', event.target.value)}
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-              <small>Inactive suppliers cannot be selected for new transactions.</small>
-            </div>
           </div>
         </Card>
 
@@ -178,7 +174,7 @@ export function AddSupplierPage() {
 
         <div className={styles.formActions}>
           <Link href="/procurement/suppliers" className={styles.cancelLink}>Cancel</Link>
-          <Button type="submit" leftIcon={<Icon name="check" size={16} />}>
+          <Button type="submit" disabled={saving} leftIcon={<Icon name="check" size={16} />}>
             Save Supplier
           </Button>
         </div>

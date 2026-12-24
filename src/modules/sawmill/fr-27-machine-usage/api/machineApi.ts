@@ -1,3 +1,6 @@
+import { getOrders } from '@/modules/sawmill/fr-25-processing-orders';
+import { api, USE_MOCK_API } from '@/shared/lib/api-client';
+
 import type {
   DowntimeInput,
   DowntimeRecord,
@@ -71,21 +74,101 @@ function read(): Store {
   return fresh;
 }
 
+const FLOOR = '/sawmill/machine-usage/floor';
+
+/** What GET /sawmill/machine-usage/floor answers. */
+type FloorDto = {
+  machines: { id: number; name: string; type: string | null; status: Machine['status']; hoursThisMonth: number }[];
+  sessions: {
+    id: number;
+    machineId: number;
+    operator: string | null;
+    orderNo: string | null;
+    startAt: string;
+    endAt: string | null;
+  }[];
+  downtime: {
+    id: number;
+    machineId: number;
+    reason: DowntimeRecord['reason'] | null;
+    planned: boolean;
+    startAt: string;
+    endAt: string | null;
+    notes: string | null;
+  }[];
+  operators: string[];
+  orders: string[];
+};
+
+export type MachineData = {
+  machines: Machine[];
+  sessions: MachineSession[];
+  downtime: DowntimeRecord[];
+  /** Choices for a new session. */
+  operators: string[];
+  orders: string[];
+};
+
+function fromFloor(f: FloorDto): MachineData {
+  return {
+    machines: f.machines.map((m) => ({ ...m, id: String(m.id), type: m.type ?? '' })),
+    sessions: f.sessions.map((s) => ({
+      id: String(s.id),
+      machineId: String(s.machineId),
+      operator: s.operator ?? '',
+      orderId: s.orderNo ?? '',
+      startAt: s.startAt,
+      endAt: s.endAt,
+      status: s.endAt ? 'completed' : 'running',
+    })),
+    downtime: f.downtime.map((d) => ({
+      id: String(d.id),
+      machineId: String(d.machineId),
+      reason: d.reason ?? 'other',
+      planned: d.planned,
+      startAt: d.startAt,
+      endAt: d.endAt ?? d.startAt,
+      notes: d.notes ?? '',
+    })),
+    operators: f.operators,
+    orders: f.orders,
+  };
+}
+
+/** Sample choices: the people and the unfinished work of the FR-25 sample orders. */
+function mockData(): MachineData {
+  const store = read();
+  const orders = getOrders();
+  return {
+    ...store,
+    operators: [...new Set([...orders.map((o) => o.operator), ...store.sessions.map((s) => s.operator)].filter(Boolean))].sort(),
+    orders: orders
+      .filter((o) => o.status === 'In progress' || o.status === 'Not Started')
+      .map((o) => o.id)
+      .sort()
+      .reverse(),
+  };
+}
+
+export async function getMachineData(): Promise<MachineData> {
+  return USE_MOCK_API ? mockData() : fromFloor(await api.get<FloorDto>(FLOOR));
+}
+
 export async function getMachines(): Promise<Machine[]> {
-  return read().machines;
-}
-
-export async function getSessions(): Promise<MachineSession[]> {
-  return read().sessions;
-}
-
-export async function getDowntime(): Promise<DowntimeRecord[]> {
-  return read().downtime;
+  return (await getMachineData()).machines;
 }
 
 export async function startSession(
   input: SessionInput,
-): Promise<MachineSession> {
+): Promise<void> {
+  if (!USE_MOCK_API) {
+    await api.post(`${FLOOR}/sessions`, {
+      machineId: Number(input.machineId),
+      operator: input.operator,
+      orderNo: input.orderId,
+    });
+    return;
+  }
   const store = read();
   const errors = validateSession(input, store.machines, store.sessions);
   if (hasErrors(errors)) throw new Error(firstMessage(errors));
@@ -98,10 +181,13 @@ export async function startSession(
     status: 'running',
   };
   write({ ...store, sessions: [session, ...store.sessions] });
-  return session;
 }
 
-export async function stopSession(id: string): Promise<MachineSession> {
+export async function stopSession(id: string): Promise<void> {
+  if (!USE_MOCK_API) {
+    await api.post(`${FLOOR}/sessions/${id}/stop`, {});
+    return;
+  }
   const store = read();
   const found = store.sessions.find((s: MachineSession) => s.id === id);
   if (!found) throw new Error('machines.error.sessionNotFound');
@@ -117,26 +203,37 @@ export async function stopSession(id: string): Promise<MachineSession> {
       s.id === id ? stopped : s,
     ),
   });
-  return stopped;
 }
 
 export async function logDowntime(
   input: DowntimeInput,
-): Promise<DowntimeRecord> {
+): Promise<void> {
   const errors = validateDowntime(input);
   if (hasErrors(errors)) throw new Error(firstMessage(errors));
+  if (!USE_MOCK_API) {
+    await api.post(`${FLOOR}/downtime`, {
+      ...input,
+      machineId: Number(input.machineId),
+      startAt: new Date(input.startAt).toISOString(),
+      endAt: new Date(input.endAt).toISOString(),
+    });
+    return;
+  }
 
   const store = read();
   const record: DowntimeRecord = { id: crypto.randomUUID(), ...input };
   write({ ...store, downtime: [record, ...store.downtime] });
-  return record;
 }
 
 export function resetDemoData(): void {
   write(seed());
 }
 
-export async function addMachine(input: MachineInput): Promise<Machine> {
+export async function addMachine(input: MachineInput): Promise<void> {
+  if (!USE_MOCK_API) {
+    await api.post(`${FLOOR}/machines`, input);
+    return;
+  }
   const store = read();
   const name = input.name.trim();
   if (!name) throw new Error('machines.error.nameRequired');
@@ -156,5 +253,4 @@ export async function addMachine(input: MachineInput): Promise<Machine> {
     hoursThisMonth: 0,
   };
   write({ ...store, machines: [...store.machines, machine] });
-  return machine;
 }

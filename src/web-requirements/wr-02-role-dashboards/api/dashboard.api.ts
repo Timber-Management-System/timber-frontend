@@ -1,7 +1,7 @@
 /**
  * WR-02: the dashboard for the signed-in user's role.
- * Mock mode returns the wireframe dashboards; the Administrator's user counts are live
- * (from the FR-02 mock users). TODO: confirm GET /dashboard with the backend (docs/api/).
+ * With a backend the figures come from GET /dashboard. Mock mode returns the wireframe dashboards, with the
+ * Administrator's user counts from the FR-02 mock users.
  */
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
 import type { PermissionSet } from '@/shared/lib/auth/permissions';
@@ -67,7 +67,12 @@ function withLiveUserCounts(dashboard: Dashboard): Dashboard {
 }
 
 export async function getDashboard(role: RoleKey, permissions: PermissionSet): Promise<Dashboard> {
-  if (!USE_MOCK_API) return api.get<Dashboard>('/dashboard');
+  if (!USE_MOCK_API) {
+    // The figures and widgets are live; the intro and quick actions are this app's own navigation.
+    const live = await api.get<Dashboard>('/dashboard');
+    const own = DASHBOARDS[BY_ROLE[role] ?? 'management'];
+    return BY_ROLE[role] ? { ...live, intro: own.intro, quickActions: own.quickActions } : live;
+  }
 
   await mockDelay(250);
   const id = BY_ROLE[role];

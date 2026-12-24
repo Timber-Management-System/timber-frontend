@@ -227,6 +227,7 @@ export function toTraceRecord(
     fellingPermitId: c.permit?.permitNo || DASH,
     transportPermitId: c.trip?.transportPermitNo || DASH,
     approvingOfficer: c.permit?.issuingOfficer || DASH,
+    treePhotoUrl: tree?.photoUrl ?? undefined,
     custodySteps: custodySteps(c),
     events: events(c, location),
     br03Compliant: c.br03Compliant,
@@ -252,6 +253,7 @@ export const EMPTY_TRACE_RECORD: TimberTraceRecord = {
   fellingPermitId: DASH,
   transportPermitId: DASH,
   approvingOfficer: DASH,
+  treePhotoUrl: undefined,
   custodySteps: [],
   events: [],
 };

@@ -8,6 +8,7 @@ import { Callout } from '@/shared/components/ui/Callout';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextField } from '@/shared/components/ui/TextField';
+import { ApiError } from '@/shared/lib/api-client';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
 import { addMachine } from '../api/machineApi';
@@ -36,7 +37,11 @@ export function AddMachineDialog({ onClose, onAdded }: { onClose: () => void; on
       onAdded();
       onClose();
     } catch (e) {
-      setError(t(e instanceof Error && e.message.startsWith('machines.') ? e.message : 'machines.error.add'));
+      setError(
+        e instanceof ApiError && e.serverMessage
+          ? e.serverMessage
+          : t(e instanceof Error && e.message.startsWith('machines.') ? e.message : 'machines.error.add'),
+      );
       setBusy(false);
     }
   }

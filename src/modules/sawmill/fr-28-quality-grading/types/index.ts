@@ -209,4 +209,7 @@ export interface InspectionMasterData {
   timberTypes: readonly string[];
   storageLocations: readonly string[];
   batches: ProductionBatchOption[];
+  /** The date and inspector a new inspection starts with. */
+  today: string;
+  currentInspector: string;
 }

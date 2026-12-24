@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
@@ -16,10 +15,15 @@ import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 import { USE_MOCK_API } from '@/shared/lib/api-client';
 import {
+  addStockTakeCount,
+  createPurchaseOrder,
   createStockTakeSession,
+  fetchPoSuppliers,
+  fetchStockItemOptions,
   fetchStockTakeLocations,
   fetchStockTakeSessions,
   INITIAL_SESSIONS,
+  type StockItemOption,
 } from '../api/stockTake.api';
 import { useStockTakeAlerts } from '../hooks/useStockTakeAlerts';
 import type {
@@ -33,12 +37,13 @@ import styles from './StockTakeAlertsView.module.css';
 
 const AREA: Area = 'inventory';
 const MOBILE_PAGE_SIZE = 5;
-const DESKTOP_PAGE_SIZE = 10;
+const DESKTOP_PAGE_SIZE = 5;
 
 type ActiveModal =
   | { kind: 'reconcile'; record: StockTakeRecord }
   | { kind: 'reject'; record: StockTakeRecord }
   | { kind: 'newSession' }
+  | { kind: 'addCount' }
   | { kind: 'thresholds' }
   | { kind: 'createPo'; record: StockTakeRecord }
   | null;
@@ -48,6 +53,13 @@ export function StockTakeAlertsView() {
   const canCreate = usePermission(AREA, 'C');
   const canUpdate = usePermission(AREA, 'U');
   const canApprove = usePermission(AREA, 'A');
+  // A purchase order needs procurement rights: one call creates it, a second adds its line.
+  const canRaisePo = [usePermission('procurement', 'C'), usePermission('procurement', 'U')].every(Boolean);
+
+  const [sessions, setSessions] = useState<StockTakeSessionOption[]>(
+    USE_MOCK_API ? INITIAL_SESSIONS : []
+  );
+  const sessionIds = useMemo(() => sessions.map((s) => s.id), [sessions]);
 
   const {
     records,
@@ -65,14 +77,18 @@ export function StockTakeAlertsView() {
     statusFilter,
     setStatusFilter,
     resetFilters,
+    refreshRecords,
     handleApprove,
     handleReject,
     updateThreshold,
-  } = useStockTakeAlerts();
+  } = useStockTakeAlerts(sessionIds);
 
-  const [sessions, setSessions] = useState<StockTakeSessionOption[]>(USE_MOCK_API ? INITIAL_SESSIONS : []);
+  const isAllSessions = sessionFilter === 'ALL';
+
   // Backend: locations for a new session (value = location id).
   const [locationOptions, setLocationOptions] = useState<{ value: string; label: string }[]>([]);
+  // Stock items for the Add Count modal picker (FR-29).
+  const [stockItemOptions, setStockItemOptions] = useState<StockItemOption[]>([]);
   const sessionLabel = (s: StockTakeSessionOption | undefined) => s?.sessionNo ?? s?.id ?? '';
   const [modal, setModal] = useState<ActiveModal>(null);
   const [feedbackMsg, setFeedbackMsg] = useState('');
@@ -90,17 +106,38 @@ export function StockTakeAlertsView() {
   const newSessionFormId = useId();
   const [newSessionArea, setNewSessionArea] = useState(USE_MOCK_API ? 'Yard A & Finished Shed' : '');
   const [newSessionDate, setNewSessionDate] = useState(
-    USE_MOCK_API ? '27 Nov 2026' : new Date().toISOString().slice(0, 10),
+    USE_MOCK_API ? '27 Nov 2026' : new Date().toISOString().slice(0, 10)
   );
+  const [newSessionAssignee, setNewSessionAssignee] = useState('Dilini Fernando');
+
+  // Add Count Modal fields
+  const addCountFormId = useId();
+  const [countItemId, setCountItemId] = useState('');
+  const [countPhysicalM3, setCountPhysicalM3] = useState('');
+  const [countReason, setCountReason] = useState('');
+  const [countSubmitting, setCountSubmitting] = useState(false);
+  const [countError, setCountError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (USE_MOCK_API) return;
     let cancelled = false;
+    void fetchStockItemOptions()
+      .then((list) => {
+        if (cancelled) return;
+        setStockItemOptions(list);
+        if (list.length > 0) setCountItemId((cur) => cur || String(list[0].id));
+      })
+      .catch(() => undefined);
+
+    if (USE_MOCK_API) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
     void fetchStockTakeSessions()
       .then((list) => {
         if (cancelled) return;
         setSessions(list);
-        if (list.length > 0 && !list.some((s) => s.id === sessionFilter)) setSessionFilter(list[0].id);
       })
       .catch(() => undefined);
     void fetchStockTakeLocations()
@@ -113,10 +150,7 @@ export function StockTakeAlertsView() {
     return () => {
       cancelled = true;
     };
-    // Load once; sessionFilter is only read to keep a valid selection.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [newSessionAssignee, setNewSessionAssignee] = useState('Dilini Fernando');
 
   // Threshold Modal state
   const thresholdFormId = useId();
@@ -125,7 +159,25 @@ export function StockTakeAlertsView() {
   // Create PO Modal state
   const poFormId = useId();
   const [poQuantity, setPoQuantity] = useState('15.00');
-  const [poSupplier, setPoSupplier] = useState('State Timber Corporation');
+  const [poSupplier, setPoSupplier] = useState('');
+  const [poSuppliers, setPoSuppliers] = useState<{ value: string; label: string }[]>([]);
+  const [poError, setPoError] = useState('');
+  const [poSaving, setPoSaving] = useState(false);
+
+  useEffect(() => {
+    if (!canRaisePo) return undefined;
+    let active = true;
+    fetchPoSuppliers()
+      .then((list) => {
+        if (!active) return;
+        setPoSuppliers(list);
+        setPoSupplier(list[0]?.value ?? '');
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [canRaisePo]);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 768px)');
@@ -157,14 +209,38 @@ export function StockTakeAlertsView() {
 
   const activeSessionObj =
     sessions.find((s) => s.id === sessionFilter) ??
-    sessions[0] ??
     ({ id: '', date: '', area: '', status: 'Active' } satisfies StockTakeSessionOption);
+
+  const selectedCountItem = stockItemOptions.find((item) => String(item.id) === countItemId);
+  const countSystemVal = selectedCountItem?.systemM3 ?? 0;
+  const countPhysicalVal = Number(countPhysicalM3) || 0;
+  const countVarianceM3 = Number((countPhysicalVal - countSystemVal).toFixed(2));
+  const countVariancePct =
+    countSystemVal > 0 ? Number(((countVarianceM3 / countSystemVal) * 100).toFixed(2)) : 0;
 
   const lowStockCount = allRecords.filter((r) => r.status === 'LOW_STOCK').length;
   const varianceCount = allRecords.filter(
     (r) => r.status === 'VARIANCE' || r.status === 'PENDING_APPROVAL'
   ).length;
   const activeSessionCount = sessions.filter((s) => s.status === 'Active').length;
+
+  const lastReconciledDate = useMemo(() => {
+    const matched = allRecords.filter((r) => r.status === 'MATCHED' && r.countedAt);
+    if (matched.length === 0) return '—';
+    const latest = matched
+      .map((r) => new Date(r.countedAt))
+      .filter((d) => !Number.isNaN(d.getTime()))
+      .sort((a, b) => b.getTime() - a.getTime())[0];
+    return latest
+      ? latest.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      : '—';
+  }, [allRecords]);
+
+  // Unique items by itemCode for the Thresholds modal
+  const uniqueThresholdItems = useMemo(
+    () => Array.from(new Map(allRecords.map((row) => [row.itemCode, row])).values()),
+    [allRecords]
+  );
 
   // Filter rows based on selected tab: Low-Stock Alerts vs Full Stock Take & Reconciliation
   const displayedRecords =
@@ -210,7 +286,8 @@ export function StockTakeAlertsView() {
           size="sm"
           className={styles.actionBtn}
           onClick={() => {
-            if (canCreate) {
+            if (canRaisePo) {
+              setPoError('');
               setPoQuantity(
                 Math.max(5, row.minThresholdM3 * 1.5 - row.physicalVolumeM3).toFixed(2)
               );
@@ -220,7 +297,7 @@ export function StockTakeAlertsView() {
             }
           }}
         >
-          {canCreate ? t('stockTake.action.createPo') : t('stockTake.action.view')}
+          {canRaisePo ? t('stockTake.action.createPo') : t('stockTake.action.view')}
         </Button>
       );
     }
@@ -287,7 +364,8 @@ export function StockTakeAlertsView() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `TimberTrack-StockTake-${sessionLabel(activeSessionObj)}.csv`);
+    const fileTag = isAllSessions ? 'All-Sessions' : sessionLabel(activeSessionObj);
+    link.setAttribute('download', `TimberTrack-StockTake-${fileTag}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -309,7 +387,7 @@ export function StockTakeAlertsView() {
 
   const openThresholdModal = () => {
     const initial: Record<string, string> = {};
-    allRecords.forEach((r) => {
+    uniqueThresholdItems.forEach((r) => {
       initial[r.itemCode] = r.minThresholdM3.toFixed(2);
     });
     setThresholdDrafts(initial);
@@ -356,12 +434,62 @@ export function StockTakeAlertsView() {
     setFeedbackMsg(t('stockTake.msg.sessionCreated', { id: newId }));
   }
 
-  function handleSubmitPo(e: FormEvent) {
+  async function handleAddCount(e: FormEvent) {
     e.preventDefault();
-    if (modal?.kind !== 'createPo') return;
-    const code = modal.record.itemCode;
-    setModal(null);
-    setFeedbackMsg(t('stockTake.msg.poSubmitted', { code }));
+    if (isAllSessions || !activeSessionObj.id) {
+      setCountError('Please select a specific stock take session first.');
+      return;
+    }
+    if (!selectedCountItem) {
+      setCountError('Please select a stock item.');
+      return;
+    }
+
+    setCountSubmitting(true);
+    setCountError(null);
+    try {
+      await addStockTakeCount(activeSessionObj.id, {
+        itemId: selectedCountItem.id,
+        systemM3: countSystemVal,
+        physicalM3: countPhysicalVal,
+        varianceM3: countVarianceM3,
+        variancePct: countVariancePct,
+        minThresholdM3: selectedCountItem.minThresholdM3,
+        decisionReason: countReason.trim() || 'Physical stock count',
+        countedBy: 1,
+        countedAt: new Date().toISOString(),
+      });
+      setModal(null);
+      setCountPhysicalM3('');
+      setCountReason('');
+      setFeedbackMsg(
+        `Count added for ${selectedCountItem.itemCode} in ${sessionLabel(activeSessionObj)}.`
+      );
+      refreshRecords();
+    } catch {
+      setCountError(t('common.saveError'));
+    } finally {
+      setCountSubmitting(false);
+    }
+  }
+
+  async function handleSubmitPo(e: FormEvent) {
+    e.preventDefault();
+    if (modal?.kind !== 'createPo' || poSaving) return;
+    const { itemCode: code, speciesAndSize } = modal.record;
+    const quantity = Number(poQuantity);
+    if (!poSupplier || !(quantity > 0)) return;
+    setPoError('');
+    setPoSaving(true);
+    try {
+      const poNo = await createPurchaseOrder(poSupplier, `${code} - ${speciesAndSize}`, quantity, code);
+      setModal(null);
+      setFeedbackMsg(`${t('stockTake.msg.poSubmitted', { code })}${poNo ? ` (${poNo})` : ''}`);
+    } catch {
+      setPoError(t('common.saveError'));
+    } finally {
+      setPoSaving(false);
+    }
   }
 
   return (
@@ -420,8 +548,15 @@ export function StockTakeAlertsView() {
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiLabel}>{t('stockTake.kpi.lastReconciled')}</div>
-          <div className={styles.kpiValue}>{t('stockTake.kpi.lastReconciledValue')}</div>
-          <div className={styles.kpiHint}>{t('stockTake.kpi.lastReconciledHint')}</div>
+          <div className={styles.kpiValue}>{lastReconciledDate}</div>
+          <div className={styles.kpiHint}>
+            {allRecords.length > 0
+              ? `${Math.round(
+                  (allRecords.filter((r) => r.status === 'MATCHED').length / allRecords.length) *
+                    100
+                )}% matched`
+              : t('stockTake.kpi.lastReconciledHint')}
+          </div>
         </div>
       </div>
 
@@ -467,8 +602,14 @@ export function StockTakeAlertsView() {
               }}
             >
               <span className={styles.comboboxValueText}>
-                <strong className={styles.monoCode}>{sessionLabel(activeSessionObj)}</strong> (
-                {activeSessionObj.date})
+                {isAllSessions ? (
+                  <strong>All Sessions</strong>
+                ) : (
+                  <>
+                    <strong className={styles.monoCode}>{sessionLabel(activeSessionObj)}</strong> (
+                    {activeSessionObj.date})
+                  </>
+                )}
               </span>
               <Icon name="chevronDown" />
             </button>
@@ -484,6 +625,25 @@ export function StockTakeAlertsView() {
                   onChange={(e) => setSessionSearchText(e.target.value)}
                 />
                 <div className={styles.comboboxList}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isAllSessions}
+                    className={`${styles.comboboxOption} ${
+                      isAllSessions ? styles.comboboxOptionActive : ''
+                    }`}
+                    onClick={() => {
+                      setSessionFilter('ALL');
+                      setSessionDropdownOpen(false);
+                      setSessionSearchText('');
+                    }}
+                  >
+                    <span className={styles.comboboxOptionTitle}>All Sessions</span>
+                    <span className={styles.comboboxOptionSub}>
+                      View & export all stock take sessions
+                    </span>
+                  </button>
+
                   {filteredSessions.length === 0 ? (
                     <div className={styles.comboboxEmpty}>
                       {t('stockTake.filter.noSessions')}
@@ -560,12 +720,28 @@ export function StockTakeAlertsView() {
         />
 
         <div className={styles.filterBtns}>
+          {canCreate && (
+            <Button
+              size="sm"
+              leftIcon={<Icon name="plus" />}
+              disabled={isAllSessions || !activeSessionObj.id}
+              title={isAllSessions ? 'Select a specific session to add a count' : undefined}
+              onClick={() => {
+                setCountError(null);
+                setModal({ kind: 'addCount' });
+              }}
+            >
+              Add Count
+            </Button>
+          )}
           <Button
             variant="secondary"
             size="sm"
             onClick={() => {
               resetFilters();
-              setSessionFilter('ST-2026-014');
+              if (sessionFilter !== 'ALL') {
+                setSessionFilter('ALL');
+              }
             }}
           >
             {t('stockTake.filter.reset')}
@@ -583,6 +759,7 @@ export function StockTakeAlertsView() {
               <table className={styles.table}>
                 <thead>
                   <tr>
+                    <th scope="col">{t('stockTake.filter.session')}</th>
                     <th scope="col">{t('stockTake.col.itemCode')}</th>
                     <th scope="col">{t('stockTake.col.speciesSize')}</th>
                     <th scope="col">{t('stockTake.col.grade')}</th>
@@ -597,7 +774,8 @@ export function StockTakeAlertsView() {
                 </thead>
                 <tbody>
                   {paginatedRecords.map((row) => (
-                    <tr key={row.id}>
+                    <tr key={`${row.sessionId}-${row.id}`}>
+                      <td className={styles.monoCode}>{row.sessionId}</td>
                       <td className={styles.monoCode}>{row.itemCode}</td>
                       <td>{row.speciesAndSize}</td>
                       <td className={styles.nowrap}>{row.grade}</td>
@@ -621,11 +799,13 @@ export function StockTakeAlertsView() {
             {/* Mobile Card List View (5 items per page, no horizontal scroll) */}
             <div className={styles.mobileCardList}>
               {paginatedRecords.map((row) => (
-                <article key={row.id} className={styles.mobileItemCard}>
+                <article key={`${row.sessionId}-${row.id}`} className={styles.mobileItemCard}>
                   <div className={styles.mobileCardHeader}>
                     <span className={styles.mobileCardEyebrow}>{t('stockTake.col.speciesSize')}</span>
                     <div className={styles.mobileCardTitle}>{row.speciesAndSize}</div>
-                    <div className={styles.mobileCardSubCode}>{row.itemCode}</div>
+                    <div className={styles.mobileCardSubCode}>
+                      {row.itemCode} • {row.sessionId}
+                    </div>
                   </div>
 
                   <div className={styles.mobileCardGrid}>
@@ -802,6 +982,65 @@ export function StockTakeAlertsView() {
       </Dialog>
 
       <Dialog
+        open={modal?.kind === 'addCount'}
+        onClose={() => setModal(null)}
+        size="sm"
+        eyebrow={t('stockTake.dialog.eyebrow')}
+        title={`Add Count — ${sessionLabel(activeSessionObj)}`}
+        description="Record a physical count line for the selected stock take session."
+        closeLabel={t('common.close')}
+        footerStart={
+          <Button variant="ghost" onClick={() => setModal(null)}>
+            {t('common.cancel')}
+          </Button>
+        }
+        footer={
+          <Button type="submit" form={addCountFormId} disabled={countSubmitting}>
+            {countSubmitting ? 'Saving...' : 'Save Count'}
+          </Button>
+        }
+      >
+        <form id={addCountFormId} onSubmit={handleAddCount} className={styles.dialogForm}>
+          <SelectField
+            label="Stock Item"
+            value={countItemId}
+            onChange={(e) => setCountItemId(e.target.value)}
+            options={stockItemOptions.map((item) => ({
+              value: String(item.id),
+              label: `${item.itemCode} (System: ${item.systemM3.toFixed(2)} m³)`,
+            }))}
+          />
+          <TextField
+            label="System Stock (m³)"
+            value={selectedCountItem ? countSystemVal.toFixed(2) : ''}
+            readOnly
+          />
+          <TextField
+            label="Physical Count (m³)"
+            type="number"
+            step="0.01"
+            min="0"
+            value={countPhysicalM3}
+            onChange={(e) => setCountPhysicalM3(e.target.value)}
+            required
+          />
+          {selectedCountItem && countPhysicalM3 !== '' && (
+            <Callout tone={countVarianceM3 === 0 ? 'ok' : 'warn'}>
+              Variance: {countVarianceM3 > 0 ? `+${countVarianceM3}` : countVarianceM3} m³ (
+              {countVariancePct}%)
+            </Callout>
+          )}
+          <TextField
+            label="Reason / Note"
+            value={countReason}
+            onChange={(e) => setCountReason(e.target.value)}
+            placeholder="Optional note or variance reason"
+          />
+          {countError && <Callout tone="crit">{countError}</Callout>}
+        </form>
+      </Dialog>
+
+      <Dialog
         open={modal?.kind === 'thresholds'}
         onClose={() => setModal(null)}
         size="md"
@@ -821,7 +1060,7 @@ export function StockTakeAlertsView() {
         }
       >
         <form id={thresholdFormId} onSubmit={handleSaveThresholds} className={styles.dialogForm}>
-          {allRecords.map((row) => (
+          {uniqueThresholdItems.map((row) => (
             <div key={row.itemCode} className={styles.thresholdEditRow}>
               <div>
                 <div className={styles.monoCode}>{row.itemCode}</div>
@@ -860,12 +1099,14 @@ export function StockTakeAlertsView() {
             </Button>
           }
           footer={
-            <Button type="submit" form={poFormId}>
+            <Button type="submit" form={poFormId} loading={poSaving} disabled={!poSupplier}>
               {t('stockTake.dialog.submitPoBtn')}
             </Button>
           }
         >
           <form id={poFormId} onSubmit={handleSubmitPo} className={styles.dialogForm}>
+            {poError && <Callout tone="crit">{poError}</Callout>}
+            {poSuppliers.length === 0 && <Callout tone="warn">{t('stockTake.dialog.poNoSupplier')}</Callout>}
             <TextField
               label={t('stockTake.field.itemCode')}
               value={`${modal.record.itemCode} - ${modal.record.speciesAndSize}`}
@@ -884,11 +1125,7 @@ export function StockTakeAlertsView() {
               label={t('stockTake.dialog.poSupplierLabel')}
               value={poSupplier}
               onChange={(e) => setPoSupplier(e.target.value)}
-              options={[
-                { value: 'State Timber Corporation', label: 'State Timber Corporation' },
-                { value: 'Sabaragamuwa Plantation Ltd', label: 'Sabaragamuwa Plantation Ltd' },
-                { value: 'Central Forestry Suppliers', label: 'Central Forestry Suppliers' },
-              ]}
+              options={poSuppliers}
             />
           </form>
         </Dialog>

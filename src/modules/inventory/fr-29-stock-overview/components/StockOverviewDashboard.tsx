@@ -17,7 +17,7 @@ import { StockTable } from './StockTable';
 import { StockToast } from './StockToast';
 import styles from '../styles/stock-overview.module.css';
 
-/** FR-29 Stock Overview. Frontend demo: all data is mock data held in client state. */
+/** FR-29 Stock Overview. */
 export function StockOverviewDashboard() {
   const s = useStockOverview();
   const t = useT();

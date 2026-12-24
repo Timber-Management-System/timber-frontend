@@ -12,97 +12,23 @@ import { CostBreakdownView } from './CostBreakdownView';
 import { CostDetailsView } from './CostDetailsView';
 import { IndividualLogCostDetailsView } from './IndividualLogCostDetailsView';
 
+import { useRecord } from '@/shared/hooks/useRecord';
+import { listBatchCosts } from '../api/costing.api';
+import { formatCurrency, formatVolume, statusLabel, totals } from '../utils';
 import styles from './CostOverView.module.css';
 
 type CostScreen = 'overview' | 'breakdown' | 'details' | 'individual';
 
-const summary = [
-  {
-    label: 'Total Production Cost',
-    value: 'Rs. 2,450,000',
-    icon: 'wallet' as const,
-    note: 'Across all production logs',
-  },
-  {
-    label: 'Total Logs',
-    value: '128',
-    icon: 'tree' as const,
-    note: 'Recorded logs',
-  },
-  {
-    label: 'Average Cost / Log',
-    value: 'Rs. 19,140',
-    icon: 'chart' as const,
-    note: 'Average production cost',
-  },
-  {
-    label: 'Average Cost / m³',
-    value: 'Rs. 24,500',
-    icon: 'box' as const,
-    note: 'Cost per cubic metre',
-  },
-];
-
-const costBreakdown = [
-  {
-    label: 'Labour Cost',
-    value: 'Rs. 850,000',
-    percentage: 34.7,
-  },
-  {
-    label: 'Transport Cost',
-    value: 'Rs. 620,000',
-    percentage: 25.3,
-  },
-  {
-    label: 'Processing Cost',
-    value: 'Rs. 980,000',
-    percentage: 40,
-  },
-];
-
-const recentCosts = [
-  {
-    id: 'LOG-1024',
-    species: 'Teak',
-    location: 'Main Sawmill',
-    volume: '12.5 m³',
-    cost: 'Rs. 312,500',
-    status: 'Completed',
-  },
-  {
-    id: 'LOG-1025',
-    species: 'Mahogany',
-    location: 'Warehouse A',
-    volume: '8.0 m³',
-    cost: 'Rs. 196,000',
-    status: 'Completed',
-  },
-  {
-    id: 'LOG-1026',
-    species: 'Nedun',
-    location: 'Main Sawmill',
-    volume: '10.2 m³',
-    cost: 'Rs. 249,900',
-    status: 'Pending',
-  },
-  {
-    id: 'LOG-1027',
-    species: 'Teak',
-    location: 'Warehouse B',
-    volume: '9.5 m³',
-    cost: 'Rs. 232,750',
-    status: 'Completed',
-  },
-];
-
 export function CostOverviewView() {
   const [activeScreen, setActiveScreen] = useState<CostScreen>('overview');
 
-  const [selectedLogId, setSelectedLogId] = useState('LOG-1024');
+  const [selectedOrderId, setSelectedOrderId] = useState<string>();
+  const { data, error, loading } = useRecord(listBatchCosts);
+  const orders = data ?? [];
+  const sum = totals(orders);
 
-  const openIndividualDetails = (logId: string) => {
-    setSelectedLogId(logId);
+  const openIndividualDetails = (orderId: string) => {
+    setSelectedOrderId(orderId);
     setActiveScreen('individual');
   };
 
@@ -110,13 +36,44 @@ export function CostOverviewView() {
     setActiveScreen('overview');
   };
 
+  const summary = [
+    {
+      label: 'Total Production Cost',
+      value: formatCurrency(sum.total),
+      icon: 'wallet' as const,
+      note: 'Across all processing orders',
+    },
+    { label: 'Processing Orders', value: String(orders.length), icon: 'tree' as const, note: 'Recorded orders' },
+    {
+      label: 'Average Cost / Order',
+      value: formatCurrency(sum.perOrder),
+      icon: 'chart' as const,
+      note: 'Average production cost',
+    },
+    {
+      label: 'Average Cost / m³',
+      value: sum.perM3 === null ? '—' : formatCurrency(sum.perM3),
+      icon: 'box' as const,
+      note: 'Over posted output',
+    },
+  ];
+
+  if (!data) {
+    return (
+      <div className={styles.page}>
+        <PageHeader title="Cost Overview" />
+        <Card>{loading ? 'Loading…' : error}</Card>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
       {activeScreen === 'overview' && (
         <>
           <PageHeader
             title="Cost Overview"
-            description="Monitor production costs and individual log cost performance."
+            description="Monitor production costs and the cost of each processing order."
           />
 
           <section className={styles.summaryGrid}>
@@ -140,16 +97,16 @@ export function CostOverviewView() {
           <Card title="Production Cost Summary" subtitle="Overall production cost distribution">
             <div className={styles.costSummary}>
               <div className={styles.summaryMetric}>
-                <span>Total Timber Volume</span>
-                <strong>100.2 m³</strong>
-                <small className={styles.metricNote}>Total recorded production volume</small>
+                <span>Total Input Volume</span>
+                <strong>{formatVolume(sum.input)}</strong>
+                <small className={styles.metricNote}>Logs used in processing</small>
               </div>
 
-              {costBreakdown.map((item) => (
+              {sum.categories.map((item) => (
                 <div className={styles.summaryMetric} key={item.label}>
                   <div className={styles.distributionInfo}>
                     <span>{item.label}</span>
-                    <strong>{item.value}</strong>
+                    <strong>{formatCurrency(item.amount)}</strong>
                   </div>
 
                   <div className={styles.distributionTrack}>
@@ -176,15 +133,13 @@ export function CostOverviewView() {
             </div>
           </Card>
 
-          <Card title="Recent Log Costs" subtitle="Latest individual log cost records">
-            <DataTable caption="Recent Log Costs" minWidth={820}>
+          <Card title="Recent Order Costs" subtitle="Latest processing orders">
+            <DataTable caption="Recent Order Costs" minWidth={720}>
               <thead>
                 <tr>
-                  <th scope="col">Log ID</th>
-                  <th scope="col">Species</th>
-                  <th scope="col">Location</th>
+                  <th scope="col">Order</th>
                   <th scope="col" className={tableStyles.num}>
-                    Volume
+                    Output
                   </th>
                   <th scope="col" className={tableStyles.num}>
                     Total Cost
@@ -195,24 +150,21 @@ export function CostOverviewView() {
                   </th>
                 </tr>
               </thead>
-
               <tbody>
-                {recentCosts.map((item) => (
-                  <tr key={item.id}>
-                    <td className={tableStyles.mono}>{item.id}</td>
-
-                    <td>{item.species}</td>
-                    <td>{item.location}</td>
-                    <td className={tableStyles.num}>{item.volume}</td>
-
-                    <td className={`${tableStyles.num} ${tableStyles.strong}`}>{item.cost}</td>
-
+                {orders.slice(0, 5).map((order) => (
+                  <tr key={order.id}>
+                    <td className={tableStyles.mono}>{order.orderNo}</td>
+                    <td className={tableStyles.num}>{formatVolume(order.outputM3)}</td>
+                    <td className={`${tableStyles.num} ${tableStyles.strong}`}>{formatCurrency(order.total)}</td>
                     <td>
-                      <Badge tone={item.status === 'Completed' ? 'ok' : 'warn'}>{item.status}</Badge>
+                      <Badge tone={order.status === 'COMPLETED' ? 'ok' : 'warn'}>{statusLabel(order.status)}</Badge>
                     </td>
-
                     <td className={tableStyles.actions}>
-                      <button type="button" className={styles.rowAction} onClick={() => openIndividualDetails(item.id)}>
+                      <button
+                        type="button"
+                        className={styles.rowAction}
+                        onClick={() => openIndividualDetails(order.id)}
+                      >
                         View Details
                       </button>
                     </td>
@@ -227,21 +179,12 @@ export function CostOverviewView() {
               </button>
             </div>
           </Card>
-
-          <div className={styles.footerNote}>
-            <Icon name="info" size={17} />
-
-            <span>
-              The figures displayed are sample data for the current interface. Live costing data will be connected
-              through the backend API.
-            </span>
-          </div>
         </>
       )}
 
       {activeScreen === 'breakdown' && (
         <>
-          <CostBreakdownView />
+          <CostBreakdownView orders={orders} />
 
           <div className={styles.backAction}>
             <button type="button" className={styles.actionButton} onClick={goToOverview}>
@@ -254,7 +197,7 @@ export function CostOverviewView() {
 
       {activeScreen === 'details' && (
         <>
-          <CostDetailsView />
+          <CostDetailsView orders={orders} />
 
           <div className={styles.backAction}>
             <button type="button" className={styles.actionButton} onClick={goToOverview}>
@@ -267,7 +210,7 @@ export function CostOverviewView() {
 
       {activeScreen === 'individual' && (
         <>
-          <IndividualLogCostDetailsView selectedLogId={selectedLogId} />
+          <IndividualLogCostDetailsView orders={orders} selectedOrderId={selectedOrderId} />
 
           <div className={styles.backAction}>
             <button type="button" className={styles.actionButton} onClick={goToOverview}>

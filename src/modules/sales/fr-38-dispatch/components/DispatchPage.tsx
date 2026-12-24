@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/shared/components/ui/Badge";
 import { Button } from "@/shared/components/ui/Button";
@@ -10,6 +10,9 @@ import { EmptyState } from "@/shared/components/ui/EmptyState";
 import { PageBody } from "@/shared/components/layout/PageBody";
 import { PageHeader } from "@/shared/components/layout/PageHeader";
 
+import { ApiError, USE_MOCK_API } from "@/shared/lib/api-client";
+
+import { loadDesk, saveDelivery } from "../api/dispatchApi";
 import styles from "./DispatchPage.module.css";
 
 interface DispatchItem {
@@ -36,6 +39,10 @@ interface SalesOrderData {
   vehicle: string;
   driver: string;
   items: DispatchItem[];
+  /** Set for orders from the server. */
+  orderId?: number;
+  dispatchNo?: string;
+  receivedBy?: string;
 }
 
 interface ActiveNoteModalData {
@@ -50,6 +57,22 @@ interface ActiveNoteModalData {
   driver: string;
   items: DispatchItem[];
 }
+
+/** The sample data counts pieces; real sales orders are in m³. */
+const UNIT = USE_MOCK_API ? "pieces" : "m³";
+
+const EMPTY_ORDER: SalesOrderData = {
+  orderNo: "",
+  customerId: "",
+  deliveryDate: "",
+  status: "Planned",
+  customerName: "",
+  deliveryAddress: "",
+  customerMobile: "",
+  vehicle: "",
+  driver: "",
+  items: [],
+};
 
 const PRICE_LIST_PER_PIECE: Record<string, number> = {
   "Teak|A|2×4": 3375,
@@ -331,7 +354,7 @@ function createStyledDispatchPdf(data: ActiveNoteModalData): Blob {
   drawText("Unit Price", cUnit, tableTop + 16, 8.5, true);
   drawText("Disc.", cDisc, tableTop + 16, 8.5, true);
   drawText("Final Price", cFinal, tableTop + 16, 8.5, true);
-  drawRightText("Qty (pcs)", cQtyRight, tableTop + 16, 8.5, true);
+  drawRightText(USE_MOCK_API ? "Qty (pcs)" : "Qty (m3)", cQtyRight, tableTop + 16, 8.5, true);
 
   let y = tableTop + headerH;
   let totalPieces = 0;
@@ -357,7 +380,7 @@ function createStyledDispatchPdf(data: ActiveNoteModalData): Blob {
   // Summary Row
   const summaryTop = y + 12;
   drawText(
-    `${data.items.length} line items  |  Total dispatched: ${totalPieces} pieces`,
+    `${data.items.length} line items  |  Total dispatched: ${totalPieces} ${USE_MOCK_API ? "pieces" : "m3"}`,
     left,
     summaryTop,
     9.5,
@@ -440,7 +463,12 @@ function createStyledDispatchPdf(data: ActiveNoteModalData): Blob {
 }
 
 export default function DispatchPage() {
-  const initial = ORDERS[0];
+  const initial = USE_MOCK_API ? ORDERS[0] : EMPTY_ORDER;
+  const [orders, setOrders] = useState<SalesOrderData[]>(USE_MOCK_API ? ORDERS : []);
+  const [vehicles, setVehicles] = useState<string[]>([]);
+  const [receivedBy, setReceivedBy] = useState("");
+  const [loaded, setLoaded] = useState(USE_MOCK_API);
+  const [saving, setSaving] = useState(false);
 
   const [selectedOrderNo, setSelectedOrderNo] = useState(initial.orderNo);
   const [customerName, setCustomerName] = useState(initial.customerName);
@@ -456,20 +484,67 @@ export default function DispatchPage() {
   const [modalNote, setModalNote] = useState<ActiveNoteModalData | null>(null);
   const [message, setMessage] = useState("");
 
+  const show = (found: SalesOrderData) => {
+    setSelectedOrderNo(found.orderNo);
+    setCustomerName(found.customerName);
+    setDeliveryAddress(found.deliveryAddress);
+    setCustomerMobile(found.customerMobile);
+    setDeliveryDate(found.deliveryDate);
+    setStatus(found.status);
+    setVehicle(found.vehicle);
+    setDriver(found.driver);
+    setReceivedBy(found.receivedBy ?? "");
+    setItems(found.items.map((i) => ({ ...i })));
+  };
+
   const handleSelectOrder = (orderNo: string) => {
-    setSelectedOrderNo(orderNo);
     setModalNote(null);
     setMessage("");
-    const found = ORDERS.find((o) => o.orderNo === orderNo);
-    if (found) {
-      setCustomerName(found.customerName);
-      setDeliveryAddress(found.deliveryAddress);
-      setCustomerMobile(found.customerMobile);
-      setDeliveryDate(found.deliveryDate);
-      setStatus(found.status);
-      setVehicle(found.vehicle);
-      setDriver(found.driver);
-      setItems(found.items.map((i) => ({ ...i })));
+    const found = orders.find((o) => o.orderNo === orderNo);
+    if (found) show(found);
+  };
+
+  const failureText = (e: unknown) =>
+    e instanceof ApiError && e.serverMessage ? e.serverMessage : "The delivery could not be saved or loaded.";
+
+  useEffect(() => {
+    if (USE_MOCK_API) return;
+    loadDesk()
+      .then((desk) => {
+        setOrders(desk.orders);
+        setVehicles(desk.vehicles);
+        if (desk.orders[0]) show(desk.orders[0]);
+      })
+      .catch((e) => setMessage(failureText(e)))
+      .finally(() => setLoaded(true));
+  }, []);
+
+  const handleSave = async () => {
+    if (USE_MOCK_API) {
+      setMessage(`Delivery & Dispatch details saved for ${selectedOrderNo}.`);
+      return;
+    }
+    const current = orders.find((o) => o.orderNo === selectedOrderNo);
+    if (!current?.orderId) return;
+    setSaving(true);
+    setMessage("");
+    try {
+      const saved = await saveDelivery({
+        orderId: current.orderId,
+        deliveryDate,
+        status,
+        vehicle,
+        driver,
+        receivedBy,
+        items,
+      });
+      setOrders((list) => list.map((o) => (o.orderNo === saved.orderNo ? saved : o)));
+      show(saved);
+      setMessage(`Delivery ${saved.dispatchNo} saved as ${saved.status.toLowerCase()}.`);
+    } catch (e) {
+      setMessage(failureText(e));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -504,8 +579,10 @@ export default function DispatchPage() {
 
   const buildNoteData = (): ActiveNoteModalData => {
     const clean = selectedOrderNo.trim() || "SO-2026-0184";
-    const noteNo =
-      clean === "SO-0037"
+    const saved = orders.find((o) => o.orderNo === selectedOrderNo)?.dispatchNo;
+    const noteNo = !USE_MOCK_API
+      ? saved || "Draft"
+      : clean === "SO-0037"
         ? "DN-2026-0037"
         : `DN-2026-${clean.replace(/[^A-Za-z0-9]/g, "")}`;
 
@@ -574,6 +651,23 @@ export default function DispatchPage() {
     cursor: "pointer",
   };
 
+  if (!USE_MOCK_API && (!loaded || orders.length === 0)) {
+    return (
+      <PageBody>
+        <PageHeader title="Delivery & dispatch" description="Plan, send and confirm the deliveries of sales orders." />
+        {loaded ? (
+          <EmptyState
+            icon="truck"
+            title="No orders to deliver"
+            text={message || "Confirm a sales order under Quotations & orders first."}
+          />
+        ) : (
+          <p>Loading…</p>
+        )}
+      </PageBody>
+    );
+  }
+
   return (
     <PageBody>
     <div
@@ -589,7 +683,7 @@ export default function DispatchPage() {
         description={
           <>
             Order: <strong>{selectedOrderNo}</strong> • Total dispatched:{" "}
-            <strong>{totalDispatched} pieces</strong> • Net Total:{" "}
+            <strong>{totalDispatched} {UNIT}</strong> • Net Total:{" "}
             <strong>{formatLkr(grandTotal)}</strong>
           </>
         }
@@ -629,7 +723,7 @@ export default function DispatchPage() {
               onChange={(e) => handleSelectOrder(e.target.value)}
               style={{ ...controlStyle, fontWeight: 700, minWidth: "150px" }}
             >
-              {ORDERS.map((o) => (
+              {orders.map((o) => (
                 <option key={o.orderNo} value={o.orderNo}>
                   {o.orderNo}
                 </option>
@@ -659,6 +753,7 @@ export default function DispatchPage() {
               Deliver To (Customer Name)
             </label>
             <input aria-label="Deliver To (Customer Name)"
+              readOnly={!USE_MOCK_API}
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
@@ -722,6 +817,7 @@ export default function DispatchPage() {
               Delivery Address
             </label>
             <input aria-label="Delivery Address"
+              readOnly={!USE_MOCK_API}
               type="text"
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
@@ -742,6 +838,7 @@ export default function DispatchPage() {
               Mobile
             </label>
             <input aria-label="Mobile"
+              readOnly={!USE_MOCK_API}
               type="text"
               value={customerMobile}
               onChange={(e) => setCustomerMobile(e.target.value)}
@@ -769,6 +866,7 @@ export default function DispatchPage() {
                 Vehicle
               </label>
               <input aria-label="Vehicle"
+                list="fr38-vehicles"
                 type="text"
                 value={vehicle}
                 onChange={(e) => setVehicle(e.target.value)}
@@ -788,12 +886,26 @@ export default function DispatchPage() {
               >
                 Driver
               </label>
+              <datalist id="fr38-vehicles">
+                {vehicles.map((v) => (
+                  <option key={v} value={v} />
+                ))}
+              </datalist>
               <input aria-label="Driver"
                 type="text"
                 value={driver}
                 onChange={(e) => setDriver(e.target.value)}
                 style={{ ...controlStyle, width: "100%" }}
               />
+              {!USE_MOCK_API && status === "Delivered" && (
+                <input aria-label="Received by"
+                  type="text"
+                  placeholder="Received by"
+                  value={receivedBy}
+                  onChange={(e) => setReceivedBy(e.target.value)}
+                  style={{ ...controlStyle, width: "100%", marginTop: 8 }}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -885,7 +997,7 @@ export default function DispatchPage() {
       {/* Previous Delivery & Dispatch Items Table */}
       <Card
         title="Delivery & Dispatch Items"
-        subtitle={`${items.length} records • Total dispatched: ${totalDispatched} pieces`}
+        subtitle={`${items.length} records • Total dispatched: ${totalDispatched} ${UNIT}`}
       >
         <DataTable
           caption="Delivery and dispatch items"
@@ -984,11 +1096,8 @@ export default function DispatchPage() {
           </button>
           <button
             type="button"
-            onClick={() =>
-              setMessage(
-                `Delivery & Dispatch details saved for ${selectedOrderNo}.`
-              )
-            }
+            onClick={() => void handleSave()}
+            disabled={saving}
             style={btnStyle}
           >
             Save
@@ -1381,7 +1490,7 @@ export default function DispatchPage() {
                         textAlign: "right",
                       }}
                     >
-                      Qty (pcs)
+                      {USE_MOCK_API ? "Qty (pcs)" : "Qty (m³)"}
                     </th>
                   </tr>
                 </thead>
@@ -1432,7 +1541,7 @@ export default function DispatchPage() {
                   {modalNote.items.length} line items • Total dispatched:{" "}
                   <strong>
                     {modalNote.items.reduce((s, i) => s + i.dispatchQty, 0)}{" "}
-                    pieces
+                    {UNIT}
                   </strong>
                 </span>
                 <span style={{ fontWeight: 700, color: "#184e37" }}>
