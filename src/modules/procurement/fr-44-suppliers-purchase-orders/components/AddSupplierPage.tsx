@@ -8,7 +8,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 import { createSupplier } from '../api/procurement.api';
-import { errorText } from '../api/useRecord';
+import { errorText } from '@/shared/hooks/useRecord';
 import styles from './AddSupplierPage.module.css';
 
 export function AddSupplierPage() {

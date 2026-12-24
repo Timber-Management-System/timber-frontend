@@ -10,7 +10,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { approveSupplier, blockSupplier, getSupplier } from '../api/procurement.api';
-import { errorText, useRecord } from '../api/useRecord';
+import { errorText, useRecord } from '@/shared/hooks/useRecord';
 import type { Supplier } from '../types/suppliers-purchase-orders.types';
 import styles from './SupplierDetailsPage.module.css';
 

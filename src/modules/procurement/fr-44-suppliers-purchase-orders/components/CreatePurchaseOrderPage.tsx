@@ -10,7 +10,8 @@ import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { createOrder, listSuppliers } from '../api/procurement.api';
-import { errorText, useRecord } from '../api/useRecord';
+import { errorText, useRecord } from '@/shared/hooks/useRecord';
+import { fetchStockItemOptions } from '@/modules/inventory/fr-32-stock-take-alerts/api/stockTake.api';
 import styles from './CreatePurchaseOrderPage.module.css';
 
 interface OrderItem {
@@ -18,6 +19,7 @@ interface OrderItem {
   productName: string;
   quantity: string;
   unitPrice: string;
+  stockItemId: string;
 }
 
 export function CreatePurchaseOrderPage() {
@@ -25,12 +27,14 @@ export function CreatePurchaseOrderPage() {
   const [orderDate, setOrderDate] = useState('');
   const [expectedDate, setExpectedDate] = useState('');
   const [items, setItems] = useState<OrderItem[]>([
-    { id: 1, productName: '', quantity: '', unitPrice: '' },
+    { id: 1, productName: '', quantity: '', unitPrice: '', stockItemId: '' },
   ]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const router = useRouter();
   const { data: allSuppliers, error: loadError } = useRecord(listSuppliers);
+  // Without inventory access the list stays empty and the order is simply not linked to stock.
+  const { data: stockItems } = useRecord(fetchStockItemOptions);
   const suppliers = (allSuppliers ?? []).filter((item) => item.status === 'Active');
 
   const totalAmount = useMemo(
@@ -60,6 +64,7 @@ export function CreatePurchaseOrderPage() {
         productName: '',
         quantity: '',
         unitPrice: '',
+        stockItemId: '',
       },
     ]);
     setError('');
@@ -106,6 +111,7 @@ export function CreatePurchaseOrderPage() {
         productName: item.productName,
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
+        stockItemId: item.stockItemId ? Number(item.stockItemId) : undefined,
       })),
     }).then(
       (id) => router.push(`/procurement/suppliers-purchase-orders/${id}`),
@@ -251,6 +257,16 @@ export function CreatePurchaseOrderPage() {
                           aria-label="Product or timber name"
                           required
                         />
+                        <select
+                          value={item.stockItemId}
+                          onChange={(event) => updateItem(item.id, 'stockItemId', event.target.value)}
+                          aria-label="Stock item to add to when received"
+                        >
+                          <option value="">Not a stock item</option>
+                          {(stockItems ?? []).map((stock) => (
+                            <option key={stock.id} value={stock.id}>Adds to {stock.itemCode}</option>
+                          ))}
+                        </select>
                       </td>
                       <td>
                         <input

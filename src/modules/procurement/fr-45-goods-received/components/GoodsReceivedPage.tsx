@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -8,32 +8,13 @@ import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { listGrns } from '../api/goods-received.api';
+import { useRecord } from '@/shared/hooks/useRecord';
 import styles from './GoodsReceivedPage.module.css';
 
-type GRNStatus = 'Received' | 'Pending';
-
-type GoodsReceivedNote = {
-  id: string;
-  poNumber: string;
-  supplier: string;
-  receivedDate: string;
-  quantity: number;
-  status: GRNStatus;
-};
-
-const initialGRNs: GoodsReceivedNote[] = [
-  { id: 'GRN-2026-001', poNumber: 'PO-2026-001', supplier: 'Lanka Timber Suppliers', receivedDate: '2026-11-25', quantity: 150, status: 'Received' },
-  { id: 'GRN-2026-002', poNumber: 'PO-2026-002', supplier: 'Green Wood Industries', receivedDate: '2026-11-24', quantity: 200, status: 'Received' },
-  { id: 'GRN-2026-003', poNumber: 'PO-2026-003', supplier: 'Forest Products Lanka', receivedDate: '2026-11-23', quantity: 75, status: 'Pending' },
-  { id: 'GRN-2026-004', poNumber: 'PO-2026-004', supplier: 'National Timber Mart', receivedDate: '2026-11-22', quantity: 120, status: 'Received' },
-  { id: 'GRN-2026-005', poNumber: 'PO-2026-005', supplier: 'Prime Packaging Solutions', receivedDate: '2026-11-21', quantity: 300, status: 'Received' },
-  { id: 'GRN-2026-006', poNumber: 'PO-2026-006', supplier: 'Ceylon Forest Resources', receivedDate: '2026-11-20', quantity: 90, status: 'Pending' },
-  { id: 'GRN-2026-007', poNumber: 'PO-2026-007', supplier: 'Lanka Timber Suppliers', receivedDate: '2026-11-19', quantity: 180, status: 'Received' },
-  { id: 'GRN-2026-008', poNumber: 'PO-2026-008', supplier: 'ABC Hardware', receivedDate: '2026-11-18', quantity: 50, status: 'Received' },
-];
-
 export function GoodsReceivedPage() {
-  const [grns] = useState(initialGRNs);
+  const { data, error, loading } = useRecord(listGrns);
+  const grns = useMemo(() => data ?? [], [data]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All Statuses');
   const [dateFrom, setDateFrom] = useState('');
@@ -49,7 +30,7 @@ export function GoodsReceivedPage() {
 
     return grns.filter((grn) => {
       const matchesSearch =
-        grn.id.toLowerCase().includes(term) ||
+        grn.number.toLowerCase().includes(term) ||
         grn.poNumber.toLowerCase().includes(term) ||
         grn.supplier.toLowerCase().includes(term);
 
@@ -203,7 +184,7 @@ export function GoodsReceivedPage() {
             <tbody>
               {visibleGRNs.map((grn) => (
                 <tr key={grn.id}>
-                  <td className={tableStyles.mono}>{grn.id}</td>
+                  <td className={tableStyles.mono}>{grn.number}</td>
                   <td>{grn.poNumber}</td>
                   <td>
                     <span className={styles.supplierName}>{grn.supplier}</span>
@@ -235,7 +216,7 @@ export function GoodsReceivedPage() {
               {visibleGRNs.length === 0 && (
                 <tr>
                   <td colSpan={7} className={styles.empty}>
-                    No goods received records found.
+                    {loading ? 'Loading…' : (error ?? 'No goods received records found.')}
                   </td>
                 </tr>
               )}

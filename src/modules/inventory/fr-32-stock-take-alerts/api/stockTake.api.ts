@@ -268,12 +268,23 @@ export async function fetchPoSuppliers(): Promise<{ value: string; label: string
 }
 
 /** A draft purchase order with one line. Returns its number (FR-44 sends it for approval). */
-export async function createPurchaseOrder(supplierId: string, description: string, quantityM3: number): Promise<string> {
+export async function createPurchaseOrder(
+  supplierId: string,
+  description: string,
+  quantityM3: number,
+  itemCode: string,
+): Promise<string> {
   if (USE_MOCK_API) return '';
   const order = await api.post<{ id: number; poNo: string }>('/procurement/purchase-orders', {
     supplierId: Number(supplierId),
     orderDate: companyToday(),
   });
-  await api.post(`/procurement/purchase-orders/${order.id}/lines`, { description, quantity: quantityM3, unit: 'm3' });
+  const item = (await fetchStockItemOptions()).find((option) => option.itemCode === itemCode);
+  await api.post(`/procurement/purchase-orders/${order.id}/lines`, {
+    description,
+    quantity: quantityM3,
+    unit: 'm3',
+    stockItemId: item?.id ?? null,
+  });
   return order.poNo;
 }

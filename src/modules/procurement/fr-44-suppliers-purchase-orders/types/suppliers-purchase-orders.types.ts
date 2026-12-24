@@ -51,5 +51,5 @@ export interface PurchaseOrderInput {
   supplierId: string;
   orderDate: string;
   expectedDate: string;
-  items: { productName: string; quantity: number; unitPrice: number }[];
+  items: { productName: string; quantity: number; unitPrice: number; stockItemId?: number }[];
 }
