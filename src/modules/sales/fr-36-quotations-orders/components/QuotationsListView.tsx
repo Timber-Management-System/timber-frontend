@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { ApiError } from "@/shared/lib/api-client";
+import { ApiError, USE_MOCK_API } from "@/shared/lib/api-client";
 import { Badge, type BadgeTone } from "@/shared/components/ui/Badge";
 import { Button } from "@/shared/components/ui/Button";
 import { Callout } from "@/shared/components/ui/Callout";
@@ -637,7 +637,11 @@ useEffect(() => {
       return {
         availableQty,
         unitPrice:
-          matchingPrice?.pricePerM3 != null ? String(Number(matchingPrice.pricePerM3)) : "45000",
+          matchingPrice?.pricePerM3 != null
+            ? String(Number(matchingPrice.pricePerM3))
+            : USE_MOCK_API
+              ? "45000"
+              : "",
         priceListId: matchingPrice?.id ?? null,
       };
     },
@@ -956,7 +960,8 @@ useEffect(() => {
         return {
           ...updatedFields,
           availableQty: resolved.availableQty,
-          unitPrice: resolved.unitPrice || row.unitPrice,
+          // Never carry the price of the previous product over to this one.
+          unitPrice: USE_MOCK_API ? resolved.unitPrice || row.unitPrice : resolved.unitPrice,
           priceListId: resolved.priceListId,
         };
       });
@@ -1048,6 +1053,12 @@ useEffect(() => {
       );
       if (hasDuplicateSpec) {
         setErrorMsg(DUPLICATE_ITEM_MESSAGE);
+        setSubmitting(false);
+        return;
+      }
+
+      if (items.some((r) => r.speciesId && Number(r.qty || 0) > 0 && !(Number(r.unitPrice) > 0))) {
+        setErrorMsg("A line has no price. Enter one, or approve a price for it under Price lists.");
         setSubmitting(false);
         return;
       }
