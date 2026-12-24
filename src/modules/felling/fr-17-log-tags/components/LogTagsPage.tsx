@@ -287,7 +287,7 @@ export function LogTagsPage() {
               {printing ? t('ui.preparingPdf') : t('logTags.downloadShown', { count: printable.length })}
             </Button>
             <Button
-              variant="secondary"
+              variant="primary"
               leftIcon={<Icon name="download" />}
               onClick={exportCsv}
               disabled={rows.length === 0}

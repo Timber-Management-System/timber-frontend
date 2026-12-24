@@ -709,7 +709,7 @@
   "fellingPermit": {
     "breadcrumb": "Licence & permit",
     "title": "Felling permits",
-    "description": "Permits from the Forest Department, their quota and what has been felled against them.",
+    "description": "Track felling permit quotas, validity and approval status.",
     "new": "New permit",
     "newCrumb": "New",
     "createTitle": "New felling permit",
@@ -1697,8 +1697,8 @@
     "breadcrumb": "Licences & Permits",
     "navTitle": "Documents & Compliance",
     "title": "Permit Documents & Compliance Reports",
-    "description": "Enforces BR-06 & BR-09: All permit documents are retained for {years}+ years (non-deletable) and linked to regulator audit trails.",
-    "generate": "Generate Compliance Report",
+    "description": "Store permit documents securely and generate compliance reports for regulator audits.",
+    "generate": "Generate Report",
     "filters": "Document filters",
     "categoryFilter": "Document category",
     "allDocuments": "All Documents",
@@ -2611,7 +2611,7 @@
       "notEditable": "This lot can't be changed: it is closed, or it has trees or a permit and can't move to another site.",
       "versionConflict": "Someone else saved this lot first. Close the form, reload and try again."
     },
-    "intro": "Every site and lot the company may fell in, with its felling permit (FR-05) and location. Select a lot for details or directions.",
+    "intro": "Track every felling site and lot with its permit, status and map location.",
     "tilesLabel": "Sites and lots by status",
     "empty": "No sites or lots registered yet",
     "tile": {
@@ -2808,7 +2808,7 @@
       "allHint": "{count} sites with surveyed trees. Select a site to zoom in and see its trees.",
       "allSites": "All sites"
     },
-    "intro": "Every tree measured on a lot, with its location. Trees wait for approval before they can be felled; protected species are blocked (BR-02).",
+    "intro": "View, manage, and track tree survey records across all sites.",
     "searchPlaceholder": "Tree number, lot, species, surveyor…",
     "empty": "No trees surveyed yet",
     "printTag": "Download tree tag (PDF)",
@@ -4352,7 +4352,7 @@
   },
   "licences": {
     "title": "Company licences",
-    "description": "The licences the company trades, saws and transports timber under: when each one expires, its documents, and every renewal or correction.",
+    "description": "Track company licences, expiry dates and renewals in one place.",
     "readOnly": "You can view licences. Adding, renewing or correcting them is done by the compliance officer.",
     "searchHint": "Licence number, authority or remark",
     "allStatuses": "All statuses",
@@ -4481,7 +4481,7 @@
   },
   "quota": {
     "title": "Felling quota tracking",
-    "description": "How much of each felling permit's quota is used and how much is left. Felling above what is left is blocked (BR-01).",
+    "description": "Track allocated, used and remaining felling volume for each permit.",
     "permit": "Permit",
     "record": "Record felling entry",
     "recordFirst": "Record the first felling entry",
@@ -4590,7 +4590,7 @@
     },
     "blocked": {
       "title": "Blocked felling attempts",
-      "text": "Felling entries the system refused because the permit did not have enough quota left (BR-01). They are kept as a record and never count towards the quota.",
+      "text": "Felling entries refused for insufficient permit quota, kept for audit checks.",
       "searchHint": "Entry, permit, site, species or person",
       "period": "Period",
       "none": "No blocked attempts",
@@ -4605,7 +4605,7 @@
   },
   "expiry": {
     "title": "Licence & permit expiry alerts",
-    "description": "Every licence and permit that runs out within 30 days, most urgent first. Alerts are raised 30, 14 and 7 days before expiry, and once on expiry.",
+    "description": "Monitor licences and permits nearing expiry and acknowledge alerts before they lapse.",
     "refresh": "Refresh",
     "loadFailed": "Could not load the latest alerts",
     "loadFailedText": "What you see may be out of date.",
@@ -4708,7 +4708,7 @@
   },
   "transportPermit": {
     "title": "Transport permits",
-    "description": "Every load of timber travels under an active transport permit and a delivery note (BR-04). Expired or rejected permits cannot be used (BR-06).",
+    "description": "Record and track transport permits and delivery notes for every timber load.",
     "record": "Record transport permit",
     "searchHint": "Permit, delivery note, vehicle or driver",
     "deliveryNote": "Delivery note",
@@ -4856,7 +4856,7 @@
   "workOrders": {
     "module": "Felling & Logs",
     "title": "Felling work orders",
-    "intro": "Plan which team fells which lot and when, and who coordinates the work. Start, complete or cancel each order as the work goes.",
+    "intro": "Manage felling work orders and track their progress.",
     "new": "New work order",
     "searchPlaceholder": "Work order, lot, permit, team, person…",
     "tilesLabel": "Work orders by status",
@@ -4990,7 +4990,7 @@
   "felledTrees": {
     "module": "Felling & Logs",
     "title": "Felled trees",
-    "intro": "One record per tree cut down: the approved tree, its lot and permit, the team and coordinator, its measured size and who recorded it. The volume is taken from the permit quota.",
+    "intro": "Manage felled tree records and track timber measurements.",
     "add": "Record felled tree",
     "searchPlaceholder": "Record, tree, lot, permit, work order, person…",
     "tilesLabel": "Felled trees by status",
@@ -5126,7 +5126,7 @@
   "logTags": {
     "module": "Felling & Logs",
     "title": "Log IDs & QR tags",
-    "intro": "Each felled tree is cut into logs. Every log gets its own ID on a QR tag that stays with it through transport, the yard and the sawmill (BR-03).",
+    "intro": "Give every log a unique QR tag ID so it can be traced from the forest to the sawmill.",
     "tagLogs": "Tag logs",
     "searchPlaceholder": "Log ID, tree, felled record, permit, lot…",
     "tilesLabel": "Log tags at a glance",
@@ -5242,7 +5242,7 @@
   },
   "treeApprovalPage": {
     "title": "Tree approval",
-    "description": "Check each surveyed tree against its permit, quota and the protected list, then approve it for felling or send it back. Only approved trees can be felled.",
+    "description": "Review each surveyed tree, then approve it for felling or send it back.",
     "readOnly": "You can see the queue, but approving needs the Forestry Supervisor role.",
     "tilesLabel": "Trees by approval status",
     "tile": {
@@ -5349,7 +5349,7 @@
   },
   "speciesPage": {
     "title": "Protected species",
-    "description": "The species list the survey and the approval checks use (BR-02). Protected species can never be felled; restricted ones only under a permit that names them.",
+    "description": "Manage the species list used in tree surveys and approvals.",
     "banner": "Changes here apply at once: a tree of a protected species cannot be approved or felled, and trees already approved are checked again when they are felled.",
     "add": "Add species",
     "searchLabel": "Species, scientific name or reference",
@@ -5428,7 +5428,7 @@
   "replanting": {
     "module": "Replanting",
     "title": "Replanting",
-    "description": "Planting jobs on each lot after felling: what was planted, by which team, and how many seedlings survive.",
+    "description": "Manage replanting records and monitor seedling survival.",
     "add": "Add replanting job",
     "cancel": "Cancel job",
     "recordSurvival": "Update / survival check",

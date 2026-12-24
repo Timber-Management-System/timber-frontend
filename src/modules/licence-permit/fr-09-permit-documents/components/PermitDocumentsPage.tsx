@@ -229,14 +229,14 @@ export function PermitDocumentsPage() {
         description={t('permitDocs.description', { years: summary.retentionYears })}
         actions={
           canCreate && (
-            <>
-              <Button variant="secondary" leftIcon={<Icon name="clipboard" />} onClick={() => open({ kind: 'report' })}>
+            <div className={styles.headerActions}>
+              <Button variant="primary" leftIcon={<Icon name="clipboard" />} onClick={() => open({ kind: 'report' })}>
                 {t('permitDocs.generate')}
               </Button>
               <Button leftIcon={<Icon name="plus" />} onClick={() => open({ kind: 'upload' })}>
                 {t('permitDocs.upload.button')}
               </Button>
-            </>
+            </div>
           )
         }
       />

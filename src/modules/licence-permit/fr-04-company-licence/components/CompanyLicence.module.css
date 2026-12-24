@@ -94,12 +94,25 @@
   font-size: var(--text-sm);
 }
 
+.notice {
+  margin-bottom: 16px;
+}
+
+/* Export CSV wrapper: no effect on desktop. */
+.exportAction {
+  display: contents;
+}
+
 @media (max-width: 640px) {
   .grid2 {
     grid-template-columns: 1fr;
   }
-}
 
-.notice {
-  margin-bottom: 16px;
+  /* Phones: Export CSV sits on the right. */
+  .exportAction {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-left: auto;
+  }
 }

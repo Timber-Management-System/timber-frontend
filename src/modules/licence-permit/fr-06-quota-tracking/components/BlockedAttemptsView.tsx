@@ -10,6 +10,7 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { downloadCsv } from '@/shared/lib/csv';
 import { companyToday } from '@/shared/lib/dates';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
@@ -35,6 +36,7 @@ export function blockedReasonText(entry: FellingEntry, t: (key: string) => strin
 export function BlockedAttemptsView() {
   const t = useT();
   const locale = useLocale();
+  const isPhone = useMediaQuery('(max-width: 640px)');
   const [items, setItems] = useState<FellingEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -96,6 +98,12 @@ export function BlockedAttemptsView() {
     );
   }
 
+  const exportButton = (
+    <Button variant="primary" rightIcon={<Icon name="download" />} onClick={exportCsv} disabled={!rows.length}>
+      {t('ui.exportCsv')}
+    </Button>
+  );
+
   return (
     <section aria-labelledby="blocked-title" className={styles.stack}>
       <div>
@@ -125,11 +133,7 @@ export function BlockedAttemptsView() {
             : undefined
         }
         summary={t('ui.showing', { count: rows.length, total: items.length })}
-        actions={
-          <Button variant="secondary" leftIcon={<Icon name="download" />} onClick={exportCsv} disabled={!rows.length}>
-            {t('ui.exportCsv')}
-          </Button>
-        }
+        actions={isPhone ? undefined : exportButton}
       >
         <SelectField
           label={t('quota.blocked.period')}
@@ -141,12 +145,15 @@ export function BlockedAttemptsView() {
             { value: 'ALL', label: t('common.all') },
           ]}
         />
-        <SelectField
-          label={t('quota.permit')}
-          value={permit}
-          onChange={(e) => setPermit(e.target.value)}
-          options={[{ value: '', label: t('common.all') }, ...permits.map((p) => ({ value: p, label: p }))]}
-        />
+        <div className={styles.filterRow}>
+          <SelectField
+            label={t('quota.permit')}
+            value={permit}
+            onChange={(e) => setPermit(e.target.value)}
+            options={[{ value: '', label: t('common.all') }, ...permits.map((p) => ({ value: p, label: p }))]}
+          />
+          {isPhone && exportButton}
+        </div>
       </FilterBar>
 
       {loading ? (

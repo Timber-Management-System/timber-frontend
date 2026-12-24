@@ -108,7 +108,12 @@
   white-space: normal;
 }
 
-/* A left edge marks rows that need attention (not colour alone: the status badge says why). */
+/* A left edge marks a row's state (not colour alone: the status badge says why).
+   .rowOk comes first, so a warning or critical class wins if a row has both. */
+.rowOk > :first-child {
+  box-shadow: inset 4px 0 0 var(--tt-green-400);
+}
+
 .rowCrit > :first-child {
   box-shadow: inset 4px 0 0 var(--crit-solid);
 }
@@ -283,9 +288,14 @@
     content: none;
   }
 
+  .cards .table .rowOk > :first-child,
   .cards .table .rowCrit > :first-child,
   .cards .table .rowWarn > :first-child {
     box-shadow: none;
+  }
+
+  .cards .table tr.rowOk {
+    box-shadow: var(--shadow-card), inset 4px 0 0 var(--tt-green-400);
   }
 
   .cards .table tr.rowCrit {

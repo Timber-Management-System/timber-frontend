@@ -119,6 +119,11 @@
   gap: 10px;
 }
 
+/* Desktop: the wrapper is ignored, so FilterBar lays the two selects out as before. */
+.filterPair {
+  display: contents;
+}
+
 @media (max-width: 760px) {
   .formRow {
     grid-template-columns: 1fr;
@@ -126,5 +131,24 @@
 
   .formActions > * {
     flex: 1;
+  }
+
+  .filterPair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    grid-column: 1 / -1;
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .filterPair > * {
+    min-width: 0;
+  }
+
+  .filterPair select {
+    width: 100%;
+    min-width: 0;
+    font-size: var(--text-xs);
   }
 }

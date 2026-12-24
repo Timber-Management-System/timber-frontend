@@ -124,7 +124,9 @@ export function SpeciesTable() {
         {message && <Callout tone="ok">{message}</Callout>}
       </div>
 
-      <Callout tone="warn">{t('speciesPage.banner')}</Callout>
+      <div className={styles.banner}>
+        <Callout tone="warn">{t('speciesPage.banner')}</Callout>
+      </div>
 
       <StatTiles
         label={t('speciesPage.tilesLabel')}
@@ -160,30 +162,34 @@ export function SpeciesTable() {
         onClear={filtered ? clearFilters : undefined}
         summary={t('speciesPage.showing', { count: rows.length, total: species.length })}
         actions={
-          <Button
-            variant="secondary"
-            leftIcon={<Icon name="download" />}
-            onClick={exportCsv}
-            disabled={rows.length === 0}
-          >
-            {t('ui.exportCsv')}
-          </Button>
+          <div className={styles.exportAction}>
+            <Button
+              variant="primary"
+              leftIcon={<Icon name="download" />}
+              onClick={exportCsv}
+              disabled={rows.length === 0}
+            >
+              {t('ui.exportCsv')}
+            </Button>
+          </div>
         }
       >
-        <SelectField
-          label={t('speciesPage.col.status')}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as SpeciesStatus | '')}
-          placeholder={t('common.all')}
-          options={SPECIES_STATUSES.map((st) => ({ value: st, label: t(`speciesPage.status.${st}`) }))}
-        />
-        <SelectField
-          label={t('speciesPage.col.authority')}
-          value={authority}
-          onChange={(e) => setAuthority(e.target.value as SpeciesAuthority | '')}
-          placeholder={t('common.all')}
-          options={AUTHORITIES.map((a) => ({ value: a, label: t(`speciesPage.authority.${a}`) }))}
-        />
+        <div className={styles.filterPair}>
+          <SelectField
+            label={t('speciesPage.col.status')}
+            value={status}
+            onChange={(e) => setStatus(e.target.value as SpeciesStatus | '')}
+            placeholder={t('common.all')}
+            options={SPECIES_STATUSES.map((st) => ({ value: st, label: t(`speciesPage.status.${st}`) }))}
+          />
+          <SelectField
+            label={t('speciesPage.col.authority')}
+            value={authority}
+            onChange={(e) => setAuthority(e.target.value as SpeciesAuthority | '')}
+            placeholder={t('common.all')}
+            options={AUTHORITIES.map((a) => ({ value: a, label: t(`speciesPage.authority.${a}`) }))}
+          />
+        </div>
       </FilterBar>
 
       {Boolean(error) && <Callout tone="crit">{t('common.loadError')}</Callout>}

@@ -196,14 +196,16 @@ export function CompanyLicencePage() {
         onClear={data.activeFilters || filters.search ? data.clearFilters : undefined}
         summary={t('ui.showing', { count: data.filtered.length, total: data.licences.length })}
         actions={
-          <Button
-            variant="secondary"
-            leftIcon={<Icon name="download" />}
-            onClick={exportCsv}
-            disabled={!data.filtered.length}
-          >
-            {t('ui.exportCsv')}
-          </Button>
+          <div className={styles.exportAction}>
+            <Button
+              variant="primary"
+              rightIcon={<Icon name="download" />}
+              onClick={exportCsv}
+              disabled={!data.filtered.length}
+            >
+              {t('ui.exportCsv')}
+            </Button>
+          </div>
         }
       >
         <SelectField
@@ -282,7 +284,7 @@ export function CompanyLicencePage() {
                     ? tableStyles.rowCrit
                     : l.status === 'expiring-soon'
                       ? tableStyles.rowWarn
-                      : undefined
+                      : tableStyles.rowOk
                 }
               >
                 <td>
