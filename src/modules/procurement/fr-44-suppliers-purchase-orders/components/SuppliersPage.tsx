@@ -1,37 +1,48 @@
-﻿'use client';
+'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { api } from '@/shared/lib/api-client';
 import styles from './SuppliersPage.module.css';
 
-type Supplier = {
-  id: string;
-  name: string;
-  category: string;
-  contactPerson: string;
-  phone: string;
-  email: string;
-  status: 'Active' | 'Inactive';
+type BackendSupplier = {
+  id: number;
+  supplierCode: string;
+  name: string | null;
+  category: string | null;
+  contactName: string | null;
+  phone: string | null;
+  email: string | null;
+  status: string;
+  version: number;
 };
 
-const initialSuppliers: Supplier[] = [
-  { id: 'SUP-001', name: 'Lanka Timber Suppliers', category: 'Timber', contactPerson: 'Nimal Perera', phone: '071 234 5678', email: 'info@lankatimber.lk', status: 'Active' },
-  { id: 'SUP-002', name: 'Green Wood Industries', category: 'Timber', contactPerson: 'Kamal Silva', phone: '077 345 6789', email: 'sales@greenwood.lk', status: 'Active' },
-  { id: 'SUP-003', name: 'Forest Products Lanka', category: 'Raw Materials', contactPerson: 'Sunil Fernando', phone: '076 456 7890', email: 'contact@forestproducts.lk', status: 'Active' },
-  { id: 'SUP-004', name: 'ABC Hardware', category: 'Hardware', contactPerson: 'Ruwan Jayasinghe', phone: '075 567 8901', email: 'abc@hardware.lk', status: 'Inactive' },
-  { id: 'SUP-005', name: 'National Timber Mart', category: 'Timber', contactPerson: 'Saman Kumara', phone: '072 678 9012', email: 'info@nationaltimber.lk', status: 'Active' },
-  { id: 'SUP-006', name: 'Prime Packaging Solutions', category: 'Packaging', contactPerson: 'Dilshan Perera', phone: '070 789 0123', email: 'prime@packaging.lk', status: 'Active' },
-  { id: 'SUP-007', name: 'Wood Tech Supplies', category: 'Equipment', contactPerson: 'Ajith Silva', phone: '078 890 1234', email: 'woodtech@example.lk', status: 'Inactive' },
-  { id: 'SUP-008', name: 'Ceylon Forest Resources', category: 'Raw Materials', contactPerson: 'Chamara Bandara', phone: '074 901 2345', email: 'ceylonforest@example.lk', status: 'Active' },
-];
+type Supplier = {
+  id: number;
+  supplierCode: string;
+  name: string;
+  category: string;
+  phone: string;
+  email: string;
+  status: string;
+};
+
+type SupplierPageResponse = {
+  items: BackendSupplier[];
+  page: number;
+  pageSize: number;
+  totalItems: number;
+};
 
 export function SuppliersPage() {
-  const [suppliers] = useState(initialSuppliers);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All Categories');
   const [status, setStatus] = useState('All Statuses');
@@ -40,20 +51,71 @@ export function SuppliersPage() {
   const [appliedStatus, setAppliedStatus] = useState('All Statuses');
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    let active = true;
+
+    async function loadSuppliers() {
+      try {
+        setLoading(true);
+        setError('');
+
+        const response = await api.get<SupplierPageResponse>(
+          '/procurement/suppliers',
+          { query: { page: 1, pageSize: 100 } },
+        );
+
+        if (!active) return;
+
+        setSuppliers((response.items ?? []).map((item) => ({
+          id: item.id,
+          supplierCode: item.supplierCode,
+          name: item.name ?? '',
+          category: item.category ?? '',
+          phone: item.phone ?? '',
+          email: item.email ?? '',
+          status: item.status ?? 'PENDING',
+        })));
+      } catch (err) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Could not load suppliers.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadSuppliers();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const categories = useMemo(
-    () => ['All Categories', ...Array.from(new Set(suppliers.map((supplier) => supplier.category)))],
+    () => ['All Categories', ...Array.from(
+      new Set(suppliers.map((supplier) => supplier.category).filter(Boolean)),
+    )],
     [suppliers],
   );
 
   const filtered = useMemo(() => suppliers.filter((supplier) => {
     const term = appliedSearch.toLowerCase();
+
     const matchesSearch =
       supplier.name.toLowerCase().includes(term) ||
-      supplier.id.toLowerCase().includes(term);
+      supplier.supplierCode.toLowerCase().includes(term);
+
     const matchesCategory =
-      appliedCategory === 'All Categories' || supplier.category === appliedCategory;
+      appliedCategory === 'All Categories' ||
+      supplier.category === appliedCategory;
+
+    const normalizedStatus =
+      supplier.status === 'APPROVED' ? 'Approved' :
+      supplier.status === 'PENDING' ? 'Pending' :
+      supplier.status === 'BLOCKED' ? 'Blocked' : supplier.status;
+
     const matchesStatus =
-      appliedStatus === 'All Statuses' || supplier.status === appliedStatus;
+      appliedStatus === 'All Statuses' ||
+      normalizedStatus === appliedStatus;
 
     return matchesSearch && matchesCategory && matchesStatus;
   }), [suppliers, appliedSearch, appliedCategory, appliedStatus]);
@@ -61,8 +123,9 @@ export function SuppliersPage() {
   const pageSize = 5;
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visibleSuppliers = filtered.slice((page - 1) * pageSize, page * pageSize);
-  const activeCount = suppliers.filter((supplier) => supplier.status === 'Active').length;
-  const inactiveCount = suppliers.length - activeCount;
+  const approvedCount = suppliers.filter((item) => item.status === 'APPROVED').length;
+  const pendingCount = suppliers.filter((item) => item.status === 'PENDING').length;
+  const blockedCount = suppliers.filter((item) => item.status === 'BLOCKED').length;
 
   function applyFilters() {
     setAppliedSearch(search);
@@ -79,6 +142,19 @@ export function SuppliersPage() {
     setAppliedCategory('All Categories');
     setAppliedStatus('All Statuses');
     setPage(1);
+  }
+
+  function displayStatus(value: string) {
+    if (value === 'APPROVED') return 'Approved';
+    if (value === 'PENDING') return 'Pending';
+    if (value === 'BLOCKED') return 'Blocked';
+    return value;
+  }
+
+  function statusTone(value: string): 'ok' | 'neutral' | 'crit' {
+    if (value === 'APPROVED') return 'ok';
+    if (value === 'BLOCKED') return 'crit';
+    return 'neutral';
   }
 
   return (
@@ -106,19 +182,19 @@ export function SuppliersPage() {
           <span className={styles.statHint}>All registered suppliers</span>
         </Card>
         <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Active Suppliers</span>
-          <strong className={styles.statValue}>{activeCount}</strong>
-          <span className={styles.statHint}>Currently active</span>
+          <span className={styles.statLabel}>Approved Suppliers</span>
+          <strong className={styles.statValue}>{approvedCount}</strong>
+          <span className={styles.statHint}>Approved by management</span>
         </Card>
         <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Inactive Suppliers</span>
-          <strong className={styles.statValue}>{inactiveCount}</strong>
-          <span className={styles.statHint}>Currently inactive</span>
+          <span className={styles.statLabel}>Pending Suppliers</span>
+          <strong className={styles.statValue}>{pendingCount}</strong>
+          <span className={styles.statHint}>Awaiting approval</span>
         </Card>
         <Card className={styles.statCard}>
-          <span className={styles.statLabel}>Supplier Categories</span>
-          <strong className={styles.statValue}>{categories.length - 1}</strong>
-          <span className={styles.statHint}>Available categories</span>
+          <span className={styles.statLabel}>Blocked Suppliers</span>
+          <strong className={styles.statValue}>{blockedCount}</strong>
+          <span className={styles.statHint}>Currently blocked</span>
         </Card>
       </div>
 
@@ -130,31 +206,38 @@ export function SuppliersPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               onKeyDown={(event) => event.key === 'Enter' && applyFilters()}
-              placeholder="Search supplier name or ID"
+              placeholder="Search supplier name or code"
             />
           </label>
           <label className={styles.field}>
             <span>Category</span>
             <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+              {categories.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
             </select>
           </label>
           <label className={styles.field}>
             <span>Status</span>
             <select value={status} onChange={(event) => setStatus(event.target.value)}>
               <option>All Statuses</option>
-              <option>Active</option>
-              <option>Inactive</option>
+              <option>Pending</option>
+              <option>Approved</option>
+              <option>Blocked</option>
             </select>
           </label>
           <div className={styles.filterActions}>
-            <Button onClick={applyFilters} leftIcon={<Icon name="search" size={16} />}>Search</Button>
+            <Button onClick={applyFilters} leftIcon={<Icon name="search" size={16} />}>
+              Search
+            </Button>
             <Button variant="secondary" onClick={resetFilters}>Reset</Button>
           </div>
         </div>
       </Card>
 
       <Card className={styles.tableCard} title="Supplier List" subtitle={`${filtered.length} supplier records`}>
+        {error && <p role="alert">{error}</p>}
+
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
@@ -168,18 +251,22 @@ export function SuppliersPage() {
               </tr>
             </thead>
             <tbody>
-              {visibleSuppliers.map((supplier) => (
+              {loading && (
+                <tr><td colSpan={6} className={styles.empty}>Loading suppliers...</td></tr>
+              )}
+
+              {!loading && visibleSuppliers.map((supplier) => (
                 <tr key={supplier.id}>
-                  <td className={styles.idCell}>{supplier.id}</td>
+                  <td className={styles.idCell}>{supplier.supplierCode}</td>
                   <td>
                     <div className={styles.supplierName}>{supplier.name}</div>
                     <div className={styles.email}>{supplier.email}</div>
                   </td>
-                  <td>{supplier.category}</td>
-                  <td>{supplier.phone}</td>
+                  <td>{supplier.category || '—'}</td>
+                  <td>{supplier.phone || '—'}</td>
                   <td>
-                    <Badge tone={supplier.status === 'Active' ? 'ok' : 'neutral'}>
-                      {supplier.status}
+                    <Badge tone={statusTone(supplier.status)}>
+                      {displayStatus(supplier.status)}
                     </Badge>
                   </td>
                   <td>
@@ -194,7 +281,8 @@ export function SuppliersPage() {
                   </td>
                 </tr>
               ))}
-              {visibleSuppliers.length === 0 && (
+
+              {!loading && visibleSuppliers.length === 0 && (
                 <tr>
                   <td colSpan={6} className={styles.empty}>No supplier records found.</td>
                 </tr>

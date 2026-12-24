@@ -1,51 +1,125 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import { api } from '@/shared/lib/api-client';
 import styles from './AddSupplierPage.module.css';
 
+type SupplierForm = {
+  supplierCode: string;
+  name: string;
+  category: string;
+  contactPerson: string;
+  phone: string;
+  email: string;
+  address: string;
+  taxNo: string;
+  paymentTermsDays: string;
+};
+
 export function AddSupplierPage() {
-  const [form, setForm] = useState({
+  const router = useRouter();
+
+  const [form, setForm] = useState<SupplierForm>({
+    supplierCode: '',
     name: '',
     category: '',
     contactPerson: '',
     phone: '',
     email: '',
     address: '',
-    status: 'Active',
+    taxNo: '',
+    paymentTermsDays: '',
   });
+
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const supplierId = 'SUP-009';
-
-  function updateField(field: string, value: string) {
+  function updateField(field: keyof SupplierForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: '' }));
     setMessage('');
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const nextErrors: Record<string, string> = {};
 
-    if (!form.name.trim()) nextErrors.name = 'Supplier name is required.';
-    if (!form.category) nextErrors.category = 'Please select a supplier category.';
-    if (!form.phone.trim()) nextErrors.phone = 'Phone number is required.';
+    if (!form.supplierCode.trim()) {
+      nextErrors.supplierCode = 'Supplier code is required.';
+    }
+
+    if (!form.name.trim()) {
+      nextErrors.name = 'Supplier name is required.';
+    }
+
+    if (!form.category.trim()) {
+      nextErrors.category = 'Please select a supplier category.';
+    }
+
+    if (!form.phone.trim()) {
+      nextErrors.phone = 'Phone number is required.';
+    }
+
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       nextErrors.email = 'Please enter a valid email address.';
+    }
+
+    if (
+      form.paymentTermsDays.trim() &&
+      (!Number.isInteger(Number(form.paymentTermsDays)) ||
+        Number(form.paymentTermsDays) < 0)
+    ) {
+      nextErrors.paymentTermsDays = 'Payment terms must be zero or a positive whole number.';
     }
 
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) return;
 
-    setMessage('Supplier details are valid. Saving will be enabled when the procurement API is available.');
+    try {
+      setSaving(true);
+      setMessage('');
+
+      const payload = {
+        supplierCode: form.supplierCode.trim(),
+        name: form.name.trim(),
+        category: form.category,
+        contactName: form.contactPerson.trim() || null,
+        phone: form.phone.trim(),
+        email: form.email.trim() || null,
+        address: form.address.trim() || null,
+        taxNo: form.taxNo.trim() || null,
+        paymentTermsDays: form.paymentTermsDays.trim()
+          ? Number(form.paymentTermsDays)
+          : null,
+      };
+
+      await api.post('/procurement/suppliers', payload, {
+        headers: {
+          'Idempotency-Key': crypto.randomUUID(),
+        },
+      });
+
+      setMessage('Supplier created successfully. Redirecting...');
+      router.push('/procurement/suppliers');
+      router.refresh();
+    } catch (err) {
+      setMessage(
+        err instanceof Error
+          ? err.message
+          : 'Could not save supplier. Please try again.',
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -68,12 +142,24 @@ export function AddSupplierPage() {
       />
 
       <form onSubmit={handleSubmit} noValidate>
-        <Card title="Supplier Information" subtitle="Provide the supplier's contact and business details.">
+        <Card
+          title="Supplier Information"
+          subtitle="Provide the supplier's contact and business details."
+        >
           <div className={styles.formGrid}>
             <div className={styles.field}>
-              <label htmlFor="supplierId">Supplier ID</label>
-              <input id="supplierId" value={supplierId} readOnly className={styles.readOnly} />
-              <small>Automatically generated</small>
+              <label htmlFor="supplierCode">Supplier Code <span>*</span></label>
+              <input
+                id="supplierCode"
+                value={form.supplierCode}
+                onChange={(event) => updateField('supplierCode', event.target.value)}
+                placeholder="e.g. SUP-009"
+                aria-invalid={!!errors.supplierCode}
+              />
+              {errors.supplierCode && (
+                <small className={styles.error}>{errors.supplierCode}</small>
+              )}
+              <small>Enter a unique supplier code.</small>
             </div>
 
             <div className={styles.field}>
@@ -104,7 +190,9 @@ export function AddSupplierPage() {
                 <option value="Equipment">Equipment</option>
                 <option value="Other">Other</option>
               </select>
-              {errors.category && <small className={styles.error}>{errors.category}</small>}
+              {errors.category && (
+                <small className={styles.error}>{errors.category}</small>
+              )}
             </div>
 
             <div className={styles.field}>
@@ -143,6 +231,33 @@ export function AddSupplierPage() {
               {errors.email && <small className={styles.error}>{errors.email}</small>}
             </div>
 
+            <div className={styles.field}>
+              <label htmlFor="taxNo">Tax Number</label>
+              <input
+                id="taxNo"
+                value={form.taxNo}
+                onChange={(event) => updateField('taxNo', event.target.value)}
+                placeholder="Enter tax number"
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="paymentTermsDays">Payment Terms (Days)</label>
+              <input
+                id="paymentTermsDays"
+                type="number"
+                min="0"
+                step="1"
+                value={form.paymentTermsDays}
+                onChange={(event) => updateField('paymentTermsDays', event.target.value)}
+                placeholder="e.g. 30"
+                aria-invalid={!!errors.paymentTermsDays}
+              />
+              {errors.paymentTermsDays && (
+                <small className={styles.error}>{errors.paymentTermsDays}</small>
+              )}
+            </div>
+
             <div className={`${styles.field} ${styles.fullWidth}`}>
               <label htmlFor="address">Address</label>
               <textarea
@@ -153,21 +268,13 @@ export function AddSupplierPage() {
                 placeholder="Enter supplier address"
               />
             </div>
-
-            <div className={styles.field}>
-              <label htmlFor="status">Supplier Status</label>
-              <select
-                id="status"
-                value={form.status}
-                onChange={(event) => updateField('status', event.target.value)}
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-              <small>Inactive suppliers cannot be selected for new transactions.</small>
-            </div>
           </div>
         </Card>
+
+        <div className={styles.notice} role="status">
+          <Icon name="info" size={17} />
+          New suppliers are created with Pending status and require management approval.
+        </div>
 
         {message && (
           <div className={styles.notice} role="status">
@@ -177,9 +284,15 @@ export function AddSupplierPage() {
         )}
 
         <div className={styles.formActions}>
-          <Link href="/procurement/suppliers" className={styles.cancelLink}>Cancel</Link>
-          <Button type="submit" leftIcon={<Icon name="check" size={16} />}>
-            Save Supplier
+          <Link href="/procurement/suppliers" className={styles.cancelLink}>
+            Cancel
+          </Link>
+          <Button
+            type="submit"
+            disabled={saving}
+            leftIcon={<Icon name="check" size={16} />}
+          >
+            {saving ? 'Saving...' : 'Save Supplier'}
           </Button>
         </div>
       </form>

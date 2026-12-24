@@ -1,12 +1,13 @@
 ﻿'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { api } from '@/shared/lib/api-client';
 import styles from './SupplierPaymentsPage.module.css';
 
 type PaymentStatus = 'Paid' | 'Pending';
@@ -20,19 +21,84 @@ type SupplierPayment = {
   status: PaymentStatus;
 };
 
-const initialPayments: SupplierPayment[] = [
-  { id: 'PAY-2026-001', supplier: 'Lanka Timber Suppliers', date: '2026-11-25', method: 'Bank Transfer', amount: 125000, status: 'Paid' },
-  { id: 'PAY-2026-002', supplier: 'Green Wood Industries', date: '2026-11-24', method: 'Cheque', amount: 85000, status: 'Paid' },
-  { id: 'PAY-2026-003', supplier: 'Forest Products Lanka', date: '2026-11-23', method: 'Bank Transfer', amount: 67500, status: 'Pending' },
-  { id: 'PAY-2026-004', supplier: 'National Timber Mart', date: '2026-11-22', method: 'Cash', amount: 45000, status: 'Paid' },
-  { id: 'PAY-2026-005', supplier: 'Prime Packaging Solutions', date: '2026-11-21', method: 'Bank Transfer', amount: 92000, status: 'Pending' },
-  { id: 'PAY-2026-006', supplier: 'Ceylon Forest Resources', date: '2026-11-20', method: 'Cheque', amount: 78000, status: 'Paid' },
-];
+interface Supplier {
+  id: number | string;
+  name: string;
+}
+
+function unwrap(value: any): any {
+  return value?.data ?? value;
+}
+
+function getItems(value: any): any[] {
+  const result = unwrap(value);
+  if (Array.isArray(result)) return result;
+  if (Array.isArray(result?.items)) return result.items;
+  if (Array.isArray(result?.content)) return result.content;
+  return [];
+}
+
+function formatMethod(method: string): string {
+  const labels: Record<string, string> = {
+    BANK_TRANSFER: 'Bank Transfer',
+    CHEQUE: 'Cheque',
+    CASH: 'Cash',
+    ONLINE_TRANSFER: 'Online Transfer',
+  };
+
+  return labels[method] ?? method;
+}
 
 export function SupplierPaymentsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All Statuses');
-  const [payments] = useState(initialPayments);
+  const [payments, setPayments] = useState<SupplierPayment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadPayments = useCallback(async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const [paymentResponse, supplierResponse] = await Promise.all([
+        api.get('/procurement/supplier-payments?page=1&pageSize=100'),
+        api.get('/procurement/suppliers?page=1&pageSize=100'),
+      ]);
+
+      const supplierItems = getItems(supplierResponse) as Supplier[];
+      const supplierMap = new Map(
+        supplierItems.map((item) => [String(item.id), item.name]),
+      );
+
+      const paymentItems = getItems(paymentResponse);
+
+      const mappedPayments: SupplierPayment[] = paymentItems.map((item: any) => ({
+        id: String(item.id),
+        supplier:
+          supplierMap.get(String(item.supplierId)) ??
+          `Supplier #${item.supplierId}`,
+        date: item.paymentDate ?? '',
+        method: formatMethod(item.paymentMethod ?? ''),
+        amount: Number(item.amountLkr ?? 0),
+        status: String(item.status).toUpperCase() === 'PAID' ? 'Paid' : 'Pending',
+      }));
+
+      setPayments(mappedPayments);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load supplier payments.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadPayments();
+  }, [loadPayments]);
 
   const filteredPayments = useMemo(() => {
     const term = search.toLowerCase();
@@ -52,10 +118,14 @@ export function SupplierPaymentsPage() {
   const totalAmount = payments.reduce((sum, payment) => sum + payment.amount, 0);
   const paidPayments = payments.filter((payment) => payment.status === 'Paid');
   const pendingPayments = payments.filter((payment) => payment.status === 'Pending');
+  const paidAmount = paidPayments.reduce((sum, payment) => sum + payment.amount, 0);
   const pendingAmount = pendingPayments.reduce((sum, payment) => sum + payment.amount, 0);
 
   function formatAmount(amount: number) {
-    return `Rs. ${amount.toLocaleString('en-US')}`;
+    return `Rs. ${amount.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
   }
 
   return (
@@ -85,7 +155,7 @@ export function SupplierPaymentsPage() {
 
         <Card className={styles.statCard}>
           <span className={styles.statLabel}>Total Paid Amount</span>
-          <strong className={styles.statValue}>{formatAmount(totalAmount - pendingAmount)}</strong>
+          <strong className={styles.statValue}>{formatAmount(paidAmount)}</strong>
           <span className={styles.statHint}>{paidPayments.length} completed payments</span>
         </Card>
 
@@ -117,14 +187,35 @@ export function SupplierPaymentsPage() {
           </label>
 
           <div className={styles.filterActions}>
-            <Button variant="secondary" onClick={() => { setSearch(''); setStatus('All Statuses'); }}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSearch('');
+                setStatus('All Statuses');
+              }}
+            >
               Reset Filters
             </Button>
           </div>
         </div>
       </Card>
 
-      <Card className={styles.tableCard} title="Payment Records" subtitle={`${filteredPayments.length} payment records`}>
+      {error && (
+        <Card>
+          <p>{error}</p>
+          <Button onClick={() => void loadPayments()}>Retry</Button>
+        </Card>
+      )}
+
+      <Card
+        className={styles.tableCard}
+        title="Payment Records"
+        subtitle={
+          loading
+            ? 'Loading payment records...'
+            : `${filteredPayments.length} payment records`
+        }
+      >
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
@@ -143,11 +234,15 @@ export function SupplierPaymentsPage() {
                 <tr key={payment.id}>
                   <td className={styles.idCell}>{payment.id}</td>
                   <td className={styles.supplierName}>{payment.supplier}</td>
-                  <td>{new Date(`${payment.date}T00:00:00`).toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                  })}</td>
+                  <td>
+                    {payment.date
+                      ? new Date(`${payment.date}T00:00:00`).toLocaleDateString('en-GB', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : '-'}
+                  </td>
                   <td>{payment.method}</td>
                   <td className={styles.amount}>{formatAmount(payment.amount)}</td>
                   <td>
@@ -166,7 +261,7 @@ export function SupplierPaymentsPage() {
                 </tr>
               ))}
 
-              {filteredPayments.length === 0 && (
+              {!loading && filteredPayments.length === 0 && (
                 <tr>
                   <td colSpan={7} className={styles.empty}>
                     No payment records found.

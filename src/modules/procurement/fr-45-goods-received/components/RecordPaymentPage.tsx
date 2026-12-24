@@ -1,26 +1,161 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
+import { api } from '@/shared/lib/api-client';
 import styles from './RecordPaymentPage.module.css';
 
+interface Supplier {
+  id: number | string;
+  name: string;
+  status?: string;
+}
+
+interface PurchaseOrder {
+  id: number | string;
+  poNo: string;
+  supplierId: number | string;
+  status?: string;
+}
+
+function unwrap(value: any): any {
+  return value?.data ?? value;
+}
+
+function getItems(value: any): any[] {
+  const result = unwrap(value);
+  if (Array.isArray(result)) return result;
+  if (Array.isArray(result?.items)) return result.items;
+  if (Array.isArray(result?.content)) return result.content;
+  return [];
+}
+
+function getLocalDate(): string {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function RecordPaymentPage() {
+  const router = useRouter();
+
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
   const [supplier, setSupplier] = useState('');
   const [poNumber, setPoNumber] = useState('');
-  const [paymentDate, setPaymentDate] = useState('2026-11-29');
+  const [paymentDate, setPaymentDate] = useState(getLocalDate());
   const [amount, setAmount] = useState('');
-  const [method, setMethod] = useState('Bank Transfer');
+  const [method, setMethod] = useState('BANK_TRANSFER');
   const [reference, setReference] = useState('');
-  const [status, setStatus] = useState('Paid');
+  const [status, setStatus] = useState('PAID');
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    let active = true;
+
+    async function loadOptions() {
+      setIsLoading(true);
+      setMessage('');
+
+      try {
+        const [supplierResponse, poResponse] = await Promise.all([
+          api.get('/procurement/suppliers?page=1&pageSize=100'),
+          api.get('/procurement/purchase-orders?page=1&pageSize=100'),
+        ]);
+
+        if (!active) return;
+
+        setSuppliers(getItems(supplierResponse));
+        setPurchaseOrders(getItems(poResponse));
+      } catch (error) {
+        if (active) {
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : 'Unable to load suppliers and purchase orders.',
+          );
+        }
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    loadOptions();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredPurchaseOrders = useMemo(
+    () =>
+      purchaseOrders.filter(
+        (po) => String(po.supplierId) === String(supplier),
+      ),
+    [purchaseOrders, supplier],
+  );
+
+  function handleSupplierChange(value: string) {
+    setSupplier(value);
+    setPoNumber('');
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage('Payment details validated successfully. Database saving will be connected when the API is available.');
+    setMessage('');
+
+    if (!supplier) {
+      setMessage('Please select a supplier.');
+      return;
+    }
+
+    if (!paymentDate || Number(amount) < 0.01 || !Number.isFinite(Number(amount))) {
+      setMessage('Please enter a valid payment date and amount.');
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      const response = await api.post('/procurement/supplier-payments', {
+        supplierId: Number(supplier),
+        poId: poNumber ? Number(poNumber) : null,
+        paymentDate,
+        amountLkr: Number(amount),
+        paymentMethod: method,
+        status,
+        transactionReference: reference.trim() || null,
+        notes: notes.trim() || null,
+      });
+
+      const created = unwrap(response);
+      const paymentId = created?.id ?? created?.payment?.id;
+
+      if (paymentId === undefined || paymentId === null) {
+        setMessage('Payment was submitted, but the response did not include its ID. Please check the payment list before retrying.');
+        return;
+      }
+
+      router.push(`/procurement/goods-received/payments/${paymentId}`);
+      router.refresh();
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Failed to save supplier payment. Please try again.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -47,15 +182,17 @@ export function RecordPaymentPage() {
               <select
                 required
                 value={supplier}
-                onChange={(event) => setSupplier(event.target.value)}
+                disabled={isLoading || isSaving}
+                onChange={(event) => handleSupplierChange(event.target.value)}
               >
-                <option value="">Select supplier</option>
-                <option value="Lanka Timber Suppliers">Lanka Timber Suppliers</option>
-                <option value="Green Wood Industries">Green Wood Industries</option>
-                <option value="Forest Products Lanka">Forest Products Lanka</option>
-                <option value="National Timber Mart">National Timber Mart</option>
-                <option value="Prime Packaging Solutions">Prime Packaging Solutions</option>
-                <option value="Ceylon Forest Resources">Ceylon Forest Resources</option>
+                <option value="">
+                  {isLoading ? 'Loading suppliers...' : 'Select supplier'}
+                </option>
+                {suppliers.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
               </select>
             </label>
 
@@ -63,14 +200,15 @@ export function RecordPaymentPage() {
               <span>Related Purchase Order</span>
               <select
                 value={poNumber}
+                disabled={!supplier || isSaving}
                 onChange={(event) => setPoNumber(event.target.value)}
               >
-                <option value="">Select purchase order</option>
-                <option value="PO-2026-001">PO-2026-001</option>
-                <option value="PO-2026-002">PO-2026-002</option>
-                <option value="PO-2026-003">PO-2026-003</option>
-                <option value="PO-2026-004">PO-2026-004</option>
-                <option value="PO-2026-005">PO-2026-005</option>
+                <option value="">No purchase order</option>
+                {filteredPurchaseOrders.map((po) => (
+                  <option key={po.id} value={po.id}>
+                    {po.poNo}
+                  </option>
+                ))}
               </select>
             </label>
 
@@ -79,6 +217,7 @@ export function RecordPaymentPage() {
               <input
                 type="date"
                 required
+                max={getLocalDate()}
                 value={paymentDate}
                 onChange={(event) => setPaymentDate(event.target.value)}
               />
@@ -111,10 +250,10 @@ export function RecordPaymentPage() {
                 value={method}
                 onChange={(event) => setMethod(event.target.value)}
               >
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Cheque">Cheque</option>
-                <option value="Cash">Cash</option>
-                <option value="Online Transfer">Online Transfer</option>
+                <option value="BANK_TRANSFER">Bank Transfer</option>
+                <option value="CHEQUE">Cheque</option>
+                <option value="CASH">Cash</option>
+                <option value="ONLINE_TRANSFER">Online Transfer</option>
               </select>
             </label>
 
@@ -125,14 +264,15 @@ export function RecordPaymentPage() {
                 value={status}
                 onChange={(event) => setStatus(event.target.value)}
               >
-                <option value="Paid">Paid</option>
-                <option value="Pending">Pending</option>
+                <option value="PAID">Paid</option>
+                <option value="PENDING">Pending</option>
               </select>
             </label>
 
             <label className={`${styles.field} ${styles.fullWidth}`}>
               <span>Transaction Reference</span>
               <input
+                maxLength={150}
                 value={reference}
                 onChange={(event) => setReference(event.target.value)}
                 placeholder="Enter cheque number or bank transaction reference"
@@ -143,6 +283,7 @@ export function RecordPaymentPage() {
               <span>Notes</span>
               <textarea
                 rows={4}
+                maxLength={4000}
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 placeholder="Add payment notes..."
@@ -160,7 +301,9 @@ export function RecordPaymentPage() {
           >
             Cancel
           </Link>
-          <Button type="submit">Save Payment</Button>
+          <Button type="submit" disabled={isLoading || isSaving}>
+            {isSaving ? 'Saving...' : 'Save Payment'}
+          </Button>
         </div>
       </form>
     </div>

@@ -1,11 +1,10 @@
-import { NextResponse, type NextRequest } from 'next/server';
+﻿import { NextResponse, type NextRequest } from 'next/server';
 
 import { isPublicPath, SESSION_COOKIE } from '@/shared/lib/auth/session';
 
 /**
- * FR-01 route protection (Next.js 16 "proxy", formerly middleware).
- * Only checks that a session cookie exists - fast, before the page loads. The real checks
- * (is the session valid, may this role open the page) happen in the backend and in RouteGuard.
+ * FR-01 route protection.
+ * API requests are excluded from this page-level authentication proxy.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -29,8 +28,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals and static files.
   matcher: [
-    '/((?!_next/|favicon.ico|icons/|images/|fonts/|sw.js|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2?)$).*)',
+    '/((?!api/|_next/|favicon.ico|icons/|images/|fonts/|sw.js|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2?)$).*)',
   ],
 };
