@@ -10,13 +10,9 @@ import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Button } from "@/shared/components/ui/Button";
 import { Icon } from "@/shared/components/ui/Icon";
 
-import {
-  stockValuationData,
-  formatCurrency,
-  totalStockVolume,
-  totalStockValue,
-  weightedAverageCost,
-} from "../stockValuationData";
+import { Callout } from "@/shared/components/ui/Callout";
+import { useValuation } from "../hooks/useValuation";
+import { formatCurrency } from "../stockValuationData";
 
 import {
   ValuationMethodView,
@@ -28,6 +24,14 @@ import { StockValuationDetailsView } from "./StockValuationDetailsView";
 type Screen = "overview" | "method-details" | "details";
 
 export function StockValuationView() {
+  const {
+    batches: stockValuationData,
+    totalStockVolume,
+    totalStockValue,
+    weightedAverageCost,
+    error,
+    unpriced,
+  } = useValuation();
   const [activeScreen, setActiveScreen] =
     useState<Screen>("overview");
 
@@ -47,7 +51,7 @@ export function StockValuationView() {
 
       return recordText.includes(searchText);
     });
-  }, [search]);
+  }, [search, stockValuationData]);
 
   const resetOverview = () => {
     setActiveScreen("overview");
@@ -61,6 +65,14 @@ export function StockValuationView() {
             title="Stock Valuation Overview"
             description="Monitor and manage the financial value of timber inventory."
           />
+
+          {error && <Callout tone="crit">{error}</Callout>}
+          {!error && unpriced > 0 && (
+            <Callout tone="warn">
+              {unpriced} stock lines have no unit cost yet and count as Rs. 0.00. A cost is set when goods are received against
+              a purchase order.
+            </Callout>
+          )}
 
           {/* KPI Summary */}
           <section

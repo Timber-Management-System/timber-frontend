@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { FormSection, FullWidth } from '@/shared/components/ui/FormSection';
 import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
+import { USE_MOCK_API } from '@/shared/lib/api-client';
 
 import type { MovementField, StockLocation, StockMovementFormValues, StockRecord, ValidationErrors } from '../types';
 import {
@@ -154,20 +155,22 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
           title={t('stockOverview.movementModal.section2Title')}
           description={t('stockOverview.movementModal.section2Description')}
         >
-          <StockField id="movement-quantity" label={t('stockOverview.movementModal.quantityToMove')} error={errors.quantity} hint={qtyHint}>
-            <input
-              id="movement-quantity"
-              className={styles.control}
-              inputMode="numeric"
-              value={quantity}
-              placeholder="0"
-              onChange={(event) => {
-                setQuantity(event.target.value);
-                clear('quantity');
-              }}
-              {...describedBy('movement-quantity', errors.quantity, qtyHint)}
-            />
-          </StockField>
+          {record?.quantity !== 0 && (
+            <StockField id="movement-quantity" label={t('stockOverview.movementModal.quantityToMove')} error={errors.quantity} hint={qtyHint}>
+              <input
+                id="movement-quantity"
+                className={styles.control}
+                inputMode="numeric"
+                value={quantity}
+                placeholder="0"
+                onChange={(event) => {
+                  setQuantity(event.target.value);
+                  clear('quantity');
+                }}
+                {...describedBy('movement-quantity', errors.quantity, qtyHint)}
+              />
+            </StockField>
+          )}
 
           <StockField id="movement-volume" label={t('stockOverview.movementModal.volume')} error={errors.volume} hint={volHint}>
             <input
@@ -202,9 +205,7 @@ export function StockMovementModal({ records, locations, initialItemId, onClose,
           </FullWidth>
         </FormSection>
 
-        <p className={styles.mockNote}>
-          {t('stockOverview.movementModal.demoNote')}
-        </p>
+        {USE_MOCK_API && <p className={styles.mockNote}>{t('stockOverview.movementModal.demoNote')}</p>}
       </form>
     </Dialog>
   );

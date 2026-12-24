@@ -23,20 +23,25 @@ export function ReserveForm({
   onClose,
 }: {
   item: StockItem;
-  onSubmit: (qtyM3: number, reference: string) => ReserveResult;
+  onSubmit: (qtyM3: number, reference: string) => Promise<ReserveResult>;
   onClose: () => void;
 }) {
   const copy = useStockCopy();
   const [qty, setQty] = useState('');
   const [reference, setReference] = useState('');
   const [error, setError] = useState<string | undefined>();
+  const [server, setServer] = useState<string>();
+  const [busy, setBusy] = useState(false);
   const available = fmt(availableM3(item));
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const res = onSubmit(Number(qty), reference);
+    setBusy(true);
+    const res = await onSubmit(Number(qty), reference);
+    setBusy(false);
     if (res.ok) return onClose();
-    setError(copy.errors[res.error].replace('{available}', available));
+    setError(res.error && copy.errors[res.error].replace('{available}', available));
+    setServer(res.server);
   };
 
   return (
@@ -56,12 +61,13 @@ export function ReserveForm({
         </Button>
       }
       footer={
-        <Button type="submit" form={FORM_ID}>
+        <Button type="submit" form={FORM_ID} disabled={busy}>
           {copy.reserve.submit}
         </Button>
       }
     >
       <form id={FORM_ID} onSubmit={submit} noValidate className={styles.formStack}>
+        {server && <Callout tone="crit">{server}</Callout>}
         <Callout tone="info">
           {item.species}
           {item.grade ? ` ${item.grade}` : ''} · {item.size} · {item.location}. {copy.reserve.available(available)}

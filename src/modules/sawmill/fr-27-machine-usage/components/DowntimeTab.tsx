@@ -11,6 +11,7 @@ import { SelectField } from '@/shared/components/ui/SelectField';
 import { TextAreaField } from '@/shared/components/ui/TextAreaField';
 import { TextField } from '@/shared/components/ui/TextField';
 import { formatDate } from '@/shared/lib/format';
+import { ApiError } from '@/shared/lib/api-client';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { logDowntime } from '../api/machineApi';
@@ -105,7 +106,11 @@ export function DowntimeTab({
       setTouched(false);
       setNotice(t('machines.downtimeSaved'));
     } catch (e) {
-      setSaveError(t(e instanceof Error && e.message.startsWith('machines.') ? e.message : 'machines.error.save'));
+      setSaveError(
+        e instanceof ApiError && e.serverMessage
+          ? e.serverMessage
+          : t(e instanceof Error && e.message.startsWith('machines.') ? e.message : 'machines.error.save'),
+      );
     } finally {
       setBusy(false);
     }

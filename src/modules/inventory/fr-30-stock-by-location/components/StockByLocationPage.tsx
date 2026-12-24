@@ -52,7 +52,7 @@ export function StockByLocationPage() {
   const t = copy.page;
   const canAdd = usePermission(AREA, 'C');
   const canEdit = usePermission(AREA, 'U');
-  const { items, notice, addStock, editStock, reserveStock, releaseStock } = useStockLines();
+  const { items, notice, loadError, addStock, editStock, reserveStock, releaseStock } = useStockLines();
   const [tab, setTab] = useState<Tab>('all');
   const [species, setSpecies] = useState('');
   const [grade, setGrade] = useState('');
@@ -158,6 +158,8 @@ export function StockByLocationPage() {
           <Callout tone="ok">{notice}</Callout>
         </div>
       )}
+
+      {loadError && <Callout tone="crit">{loadError}</Callout>}
 
       <StatTiles
         label={tr('ui.summary')}

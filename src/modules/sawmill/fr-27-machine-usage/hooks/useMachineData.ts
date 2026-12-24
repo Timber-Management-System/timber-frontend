@@ -1,38 +1,26 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { DowntimeRecord, Machine, MachineSession } from '../types';
-import { getDowntime, getMachines, getSessions } from '../api/machineApi';
-
-type Data = {
-  machines: Machine[];
-  sessions: MachineSession[];
-  downtime: DowntimeRecord[];
-};
-
-async function fetchAll(): Promise<Data> {
-  const [machines, sessions, downtime] = await Promise.all([
-    getMachines(),
-    getSessions(),
-    getDowntime(),
-  ]);
-  return { machines, sessions, downtime };
-}
+import { getMachineData, type MachineData } from '../api/machineApi';
 
 export function useMachineData() {
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<MachineData | null>(null);
 
   // Used by the screens after they change something.
   const reload = useCallback(async (): Promise<void> => {
-    setData(await fetchAll());
+    setData(await getMachineData());
   }, []);
 
   // First load. State is set only after the data arrives, not inside the effect body.
   useEffect(() => {
     let active = true;
-    void fetchAll().then((result: Data) => {
-      if (active) setData(result);
-    });
+    void getMachineData()
+      .then((result) => {
+        if (active) setData(result);
+      })
+      .catch(() => {
+        if (active) setData({ machines: [], sessions: [], downtime: [], operators: [], orders: [] });
+      });
     return () => {
       active = false;
     };
@@ -42,6 +30,8 @@ export function useMachineData() {
     machines: data?.machines ?? [],
     sessions: data?.sessions ?? [],
     downtime: data?.downtime ?? [],
+    operators: data?.operators ?? [],
+    orders: data?.orders ?? [],
     loading: data === null,
     reload,
   };

@@ -186,18 +186,21 @@ export const countFilters = (filters: StockFilters): number =>
 const sum = (records: StockRecord[], pick: (record: StockRecord) => number): number =>
   records.reduce((total, record) => total + pick(record), 0);
 
+/** A line whose pieces are not counted still counts as one item. */
+const pieces = (record: StockRecord): number => record.quantity || 1;
+
 /** Dashboard cards. Derived from the whole dataset (not from the active filters). */
 export function calculateStats(records: StockRecord[]): StockStats {
   const raw = filterByType(records, 'RAW_LOG');
   const wip = filterByType(records, 'WORK_IN_PROGRESS');
   const finished = filterByType(records, 'FINISHED_TIMBER');
   return {
-    rawLogCount: sum(raw, (r) => r.quantity),
+    rawLogCount: sum(raw, pieces),
     rawLogVolume: round2(sum(raw, (r) => r.volume)),
     wipBatchCount: wip.length,
     wipVolume: round2(sum(wip, (r) => r.volume)),
     finishedVolume: round2(sum(finished, (r) => r.volume)),
-    finishedItemCount: sum(finished, (r) => r.quantity),
+    finishedItemCount: sum(finished, pieces),
     reservedVolume: round2(sum(records, (r) => r.reservedVolume)),
     reservedRecordCount: records.filter((r) => r.reservedVolume > 0).length,
   };
@@ -318,8 +321,11 @@ export function validateMovement(
     errors.destinationLocationId = 'Destination must be different from the source location.';
   }
 
-  const quantity = parseQuantity(values.quantity);
-  if (quantity === null || quantity <= 0) {
+  const counted = record.quantity > 0; // pieces are optional: stock is measured by volume
+  const quantity = counted ? parseQuantity(values.quantity) : null;
+  if (!counted) {
+    // nothing to check
+  } else if (quantity === null || quantity <= 0) {
     errors.quantity = 'Enter a whole number greater than 0.';
   } else if (quantity > availableQty) {
     errors.quantity = `Only ${formatQuantity(availableQty)} available (reserved stock cannot be moved).`;
@@ -359,17 +365,26 @@ export function validateAdjustment(
   }
   if (!ADJUSTMENT_TYPES.includes(values.type)) errors.type = 'Select an adjustment type.';
 
-  const quantity = parseQuantity(values.quantity);
+  const counted = record.quantity > 0;
+  const quantity = counted ? parseQuantity(values.quantity) : null;
   const volume = parseVolume(values.volume);
 
-  if (quantity === null || quantity === 0) {
+  if (counted && (quantity === null || quantity === 0)) {
     errors.quantity = 'Enter a whole number other than 0 (negative reduces stock).';
   }
   if (volume === null || volume === 0) {
     errors.volume = 'Enter a volume other than 0 (negative reduces stock).';
   }
 
-  if (!errors.quantity && !errors.volume && quantity !== null && volume !== null) {
+  if (!counted && !errors.volume && volume !== null) {
+    if (values.type === 'DAMAGE_WRITE_OFF' && volume > 0) {
+      errors.volume = 'A write-off must reduce stock (use a negative number).';
+    } else if (values.type === 'FOUND_STOCK' && volume < 0) {
+      errors.volume = 'Found stock must increase stock (use a positive number).';
+    } else if (round2(record.volume + volume) < record.reservedVolume) {
+      errors.volume = `Volume cannot fall below the reserved volume (${formatVolume(record.reservedVolume)}).`;
+    }
+  } else if (!errors.quantity && !errors.volume && quantity !== null && volume !== null) {
     if (Math.sign(quantity) !== Math.sign(volume)) {
       errors.volume = 'Quantity and volume must both increase or both decrease stock.';
     } else if (values.type === 'DAMAGE_WRITE_OFF' && quantity > 0) {

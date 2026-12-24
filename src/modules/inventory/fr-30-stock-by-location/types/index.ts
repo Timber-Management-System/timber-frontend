@@ -6,6 +6,7 @@ export type Tone = BadgeTone;
 /** Timber held back for a sales order (the order itself is built in FR-36). */
 export interface Reservation {
   reference: string; // SO-118 … (may be empty)
+  id?: number; // backend hold
   qtyM3: number;
 }
 

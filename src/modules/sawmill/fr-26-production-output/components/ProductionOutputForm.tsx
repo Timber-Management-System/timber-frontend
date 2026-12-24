@@ -19,16 +19,18 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { useUrlParam } from '@/shared/hooks/useUrlParam';
 import { usePermission, useSession } from '@/shared/lib/auth/SessionProvider';
+import { ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import {
   getProductionOutput,
+  listMachines,
   listOutputOrders,
-  MACHINES,
   reopenOutput,
   saveDraft,
   saveOutput,
+  startOrder,
 } from '../api/productionOutputApi';
 import { hasErrors, outputResults, outputTotal, validateOutput } from '../schemas/validateOutput';
 import type { Message, OutputLine, OutputOrder, ProductionOutput, WastageKey } from '../types';
@@ -55,10 +57,17 @@ export function ProductionOutputForm() {
   const [notice, setNotice] = useState('');
   const [saveError, setSaveError] = useState('');
   const [reopening, setReopening] = useState(false);
+  const [machines, setMachines] = useState<{ id: string; name: string }[]>([]);
+  const [starting, setStarting] = useState(false);
 
   useEffect(() => {
     let active = true;
-    listOutputOrders().then((list) => active && setOrders(list));
+    listOutputOrders()
+      .then((list) => active && setOrders(list))
+      .catch(() => active && setOrders([]));
+    listMachines()
+      .then((list) => active && setMachines(list))
+      .catch(() => undefined);
     return () => {
       active = false;
     };
@@ -98,7 +107,7 @@ export function ProductionOutputForm() {
       options={orders.map((o) => ({
         value: o.orderId,
         label: t('productionOutput.orderOption', {
-          id: o.orderId,
+          id: o.orderNo,
           date: formatDate(o.date, locale),
           logs: o.logIds.length,
         }),
@@ -152,10 +161,33 @@ export function ProductionOutputForm() {
   const changeWastage = (key: WastageKey, patch: Partial<ProductionOutput['wastage'][WastageKey]>) =>
     data && update({ ...data, wastage: { ...data.wastage, [key]: { ...data.wastage[key], ...patch } } });
 
+  const failed = (e: unknown) =>
+    setSaveError(e instanceof ApiError && e.serverMessage ? e.serverMessage : t('productionOutput.error.save'));
+
   async function onSaveDraft() {
     if (!data) return;
-    setData(await saveDraft(data));
-    setNotice(t('productionOutput.done.draft'));
+    try {
+      setData(await saveDraft(data));
+      setSaveError('');
+      setNotice(t('productionOutput.done.draft'));
+    } catch (e) {
+      failed(e);
+    }
+  }
+
+  async function onStart() {
+    if (!order) return;
+    setStarting(true);
+    setSaveError('');
+    try {
+      await startOrder(order);
+      setOrders(await listOutputOrders());
+      setNotice(t('productionOutput.done.started'));
+    } catch (e) {
+      failed(e);
+    } finally {
+      setStarting(false);
+    }
   }
 
   async function onSave() {
@@ -164,9 +196,10 @@ export function ProductionOutputForm() {
       const saved = await saveOutput(data, me);
       const products = new Set(saved.lines.map((l) => `${l.species}-${l.grade}`)).size;
       setData(saved);
+      setSaveError('');
       setNotice(t('productionOutput.done.saved', { count: products }));
-    } catch {
-      setSaveError(t('productionOutput.error.save'));
+    } catch (e) {
+      failed(e);
     }
   }
 
@@ -175,7 +208,7 @@ export function ProductionOutputForm() {
   return (
     <PageBody>
       <PageHeader
-        title={t('productionOutput.titleFor', { id: data.orderId })}
+        title={t('productionOutput.titleFor', { id: order.orderNo })}
         description={t('productionOutput.description')}
         actions={
           <Badge tone={data.status === 'saved' ? 'ok' : 'neutral'}>{t(`productionOutput.status.${data.status}`)}</Badge>
@@ -186,6 +219,14 @@ export function ProductionOutputForm() {
 
       {errors.banner && !readOnly && <Callout tone="crit">{say(errors.banner)}</Callout>}
       {saveError && <Callout tone="crit">{saveError}</Callout>}
+      {!USE_MOCK_API && canEdit && (order.status === 'DRAFT' || order.status === 'NOT_STARTED') && (
+        <Callout tone="warn">
+          {t('productionOutput.notStarted')}{' '}
+          <Button size="sm" variant="secondary" onClick={onStart} loading={starting}>
+            {t('productionOutput.start')}
+          </Button>
+        </Callout>
+      )}
       <div aria-live="polite">{notice && <Callout tone="ok">{notice}</Callout>}</div>
 
       <div className={styles.layout}>
@@ -228,7 +269,8 @@ export function ProductionOutputForm() {
                   disabled={readOnly}
                   onChange={(e) => update({ ...data, machineId: e.target.value })}
                 >
-                  {MACHINES.map((m) => (
+                  {!data.machineId && <option value="">{t('common.select')}</option>}
+                  {machines.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name}
                     </option>
@@ -440,10 +482,15 @@ export function ProductionOutputForm() {
         onClose={() => setReopening(false)}
         onConfirm={async (reason) => {
           if (reason.trim().length < REASON_MIN) throw new Error('REASON');
-          setData(await reopenOutput(data, reason, me));
-          setNotice(t('productionOutput.done.reopened', { id: data.orderId }));
+          try {
+            setData(await reopenOutput(data, reason, me));
+            setSaveError('');
+            setNotice(t('productionOutput.done.reopened', { id: order.orderNo }));
+          } catch (e) {
+            failed(e);
+          }
         }}
-        title={t('productionOutput.confirmReopen.title', { id: data.orderId })}
+        title={t('productionOutput.confirmReopen.title', { id: order.orderNo })}
         description={t('productionOutput.confirmReopen.text')}
         confirmLabel={t('productionOutput.reopen')}
         reason={{

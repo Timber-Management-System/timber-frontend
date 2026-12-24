@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Icon } from '@/shared/components/ui/Icon';
 import { formatTime } from '@/shared/lib/format';
+import { ApiError } from '@/shared/lib/api-client';
 import { useLocale, useT } from '@/web-requirements/wr-08-multi-language';
 
 import { stopSession } from '../api/machineApi';
@@ -60,7 +61,11 @@ export function RunningSessionCard({
       await stopSession(session.id);
       onChanged();
     } catch (e) {
-      setError(t(e instanceof Error && e.message.startsWith('machines.') ? e.message : 'machines.error.stop'));
+      setError(
+        e instanceof ApiError && e.serverMessage
+          ? e.serverMessage
+          : t(e instanceof Error && e.message.startsWith('machines.') ? e.message : 'machines.error.stop'),
+      );
     } finally {
       setBusy(false);
     }

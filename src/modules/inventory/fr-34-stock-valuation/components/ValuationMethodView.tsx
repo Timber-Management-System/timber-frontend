@@ -5,13 +5,9 @@ import { Card } from "@/shared/components/ui/Card";
 import { DataTable, tableStyles } from "@/shared/components/ui/DataTable";
 import { Button } from "@/shared/components/ui/Button";
 
-import {
-  stockValuationData,
-  formatCurrency,
-  totalStockVolume,
-  totalStockValue,
-  weightedAverageCost,
-} from "../stockValuationData";
+import { Callout } from "@/shared/components/ui/Callout";
+import { useValuation } from "../hooks/useValuation";
+import { formatCurrency } from "../stockValuationData";
 
 import styles from "./ValuationMethodView.module.css";
 
@@ -26,6 +22,14 @@ export function ValuationMethodView({
   selectedMethod,
   onBack,
 }: ValuationMethodViewProps) {
+  const {
+    batches: stockValuationData,
+    totalStockVolume,
+    totalStockValue,
+    weightedAverageCost,
+    error,
+    unpriced,
+  } = useValuation();
   const isFIFO = selectedMethod === "FIFO";
 
   // Prepare batch valuation values
@@ -77,6 +81,14 @@ export function ValuationMethodView({
   </div>
 }
       />
+
+      {error && <Callout tone="crit">{error}</Callout>}
+      {!error && unpriced > 0 && (
+        <Callout tone="warn">
+          {unpriced} stock lines have no unit cost yet and count as Rs. 0.00. A cost is set when goods are received against
+          a purchase order.
+        </Callout>
+      )}
 
       {/* WEIGHTED AVERAGE VIEW */}
       {!isFIFO && (

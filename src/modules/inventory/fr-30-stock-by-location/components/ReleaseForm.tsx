@@ -24,13 +24,15 @@ export function ReleaseForm({
   onClose,
 }: {
   item: StockItem;
-  onSubmit: (index: number, qtyM3: number) => ReleaseResult;
+  onSubmit: (index: number, qtyM3: number) => Promise<ReleaseResult>;
   onClose: () => void;
 }) {
   const copy = useStockCopy();
   const [index, setIndex] = useState(0);
   const [qty, setQty] = useState(String(item.reservations[0]?.qtyM3 ?? ''));
   const [error, setError] = useState<string | undefined>();
+  const [server, setServer] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
   const selected = item.reservations[index];
   const label = (r: { reference: string; qtyM3: number }) =>
@@ -42,11 +44,14 @@ export function ReleaseForm({
     setError(undefined);
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const res = onSubmit(index, Number(qty));
+    setBusy(true);
+    const res = await onSubmit(index, Number(qty));
+    setBusy(false);
     if (res.ok) return onClose();
-    setError(copy.errors[res.error].replace('{reserved}', fmt(selected?.qtyM3 ?? 0)));
+    setError(res.error && copy.errors[res.error].replace('{reserved}', fmt(selected?.qtyM3 ?? 0)));
+    setServer(res.server);
   };
 
   return (
@@ -66,12 +71,13 @@ export function ReleaseForm({
         </Button>
       }
       footer={
-        <Button type="submit" form={FORM_ID}>
+        <Button type="submit" form={FORM_ID} disabled={busy}>
           {copy.release.submit}
         </Button>
       }
     >
       <form id={FORM_ID} onSubmit={submit} noValidate className={styles.formStack}>
+        {server && <Callout tone="crit">{server}</Callout>}
         <Callout tone="info">
           {item.species}
           {item.grade ? ` ${item.grade}` : ''} · {item.size} · {item.location}. {copy.detail.reserved}:{' '}

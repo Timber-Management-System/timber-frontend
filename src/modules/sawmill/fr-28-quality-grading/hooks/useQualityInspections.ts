@@ -8,10 +8,10 @@
  * Presentation details (toast text styling, layout, focus handling) stay in the components.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError, USE_MOCK_API } from '@/shared/lib/api-client';
 import { useT } from '@/web-requirements/wr-08-multi-language/I18nProvider';
 
-import { getInspectionMasterData, listInspections, saveInspection } from '../api/quality-inspection.api';
-import { MOCK_CURRENT_INSPECTOR, MOCK_TODAY } from '../data/mock-inspections';
+import { loadInspections, saveInspection } from '../api/quality-inspection.api';
 import { validateAll, validateStep } from '../schemas/inspection.schema';
 import type {
   FormErrors,
@@ -66,6 +66,8 @@ const EMPTY_MASTER_DATA: InspectionMasterData = {
   timberTypes: [],
   storageLocations: [],
   batches: [],
+  today: '',
+  currentInspector: '',
 };
 
 export function useQualityInspections() {
@@ -95,11 +97,11 @@ export function useQualityInspections() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([listInspections(), getInspectionMasterData()])
-      .then(([loadedRecords, loadedMasterData]) => {
+    loadInspections()
+      .then(({ records: loadedRecords, master }) => {
         if (cancelled) return;
         setRecords(loadedRecords);
-        setMasterData(loadedMasterData);
+        setMasterData(master);
         setLoadError(false);
       })
       .catch(() => {
@@ -139,7 +141,8 @@ export function useQualityInspections() {
   const currentPage = clampPage(page, filtered.length, pageSize);
   const visibleRecords = useMemo(() => paginate(filtered, currentPage, pageSize), [filtered, currentPage, pageSize]);
   const speciesOptions = useMemo(() => getSpeciesOptions(records), [records]);
-  const stats = useMemo(() => calculateStats(records, session), [records, session]);
+  const liveToday = USE_MOCK_API ? undefined : masterData.today;
+  const stats = useMemo(() => calculateStats(records, session, liveToday), [records, session, liveToday]);
 
   const setPendingFilter = useCallback(<K extends keyof InspectionFilters>(key: K, value: InspectionFilters[K]) => {
     setPendingFilters((current) => ({ ...current, [key]: value }));
@@ -175,8 +178,8 @@ export function useQualityInspections() {
 
   const openNewInspection = useCallback(() => {
     const id = generateInspectionId(records.map((r) => r.id));
-    openWizard('new', createEmptyFormData(id, MOCK_TODAY, MOCK_CURRENT_INSPECTOR), null);
-  }, [records, openWizard]);
+    openWizard('new', createEmptyFormData(id, masterData.today, masterData.currentInspector), null);
+  }, [records, masterData, openWizard]);
 
   /** "Inspect" on a pending row: the wizard opens with that record's details. */
   const openInspect = useCallback(
@@ -187,11 +190,11 @@ export function useQualityInspections() {
       const form = recordToFormData(record);
       openWizard(
         'inspect',
-        { ...form, inspectionDate: MOCK_TODAY, inspector: form.inspector || MOCK_CURRENT_INSPECTOR },
+        { ...form, inspectionDate: masterData.today, inspector: form.inspector || masterData.currentInspector },
         id,
       );
     },
-    [records, openWizard],
+    [records, masterData, openWizard],
   );
 
   /** Pencil on a row: resumes a draft, or edits a submitted record. */
@@ -268,13 +271,14 @@ export function useQualityInspections() {
     setWizard((current) => (current ? { ...current, busy: 'draft' } : current));
     try {
       const base = wizard.baseId ? records.find((r) => r.id === wizard.baseId) : undefined;
-      const saved = await saveInspection(formDataToRecord(wizard.form, 'DRAFT', base), 'DRAFT');
+      const saved = await saveInspection(formDataToRecord(wizard.form, 'DRAFT', base), 'DRAFT', !base);
       storeRecord(saved);
       setWizard(null);
       return { ok: true, message: t('qualityGrading.toast.draftSaved', { id: saved.id }) };
-    } catch {
+    } catch (e) {
       setWizard((current) => (current ? { ...current, busy: 'idle' } : current));
-      return { ok: false, message: t('qualityGrading.toast.draftError') };
+      const reason = e instanceof ApiError ? e.serverMessage : undefined;
+      return { ok: false, message: reason ?? t('qualityGrading.toast.draftError') };
     } finally {
       busyRef.current = false;
     }
@@ -300,7 +304,7 @@ export function useQualityInspections() {
     try {
       const status = getSubmittedStatus(grade);
       const base = wizard.baseId ? records.find((r) => r.id === wizard.baseId) : undefined;
-      const saved = await saveInspection(formDataToRecord(wizard.form, status, base), status);
+      const saved = await saveInspection(formDataToRecord(wizard.form, status, base), status, !base);
       storeRecord(saved);
       setSession((current) => ({
         submittedIds: new Set(current.submittedIds).add(saved.id),
@@ -316,9 +320,10 @@ export function useQualityInspections() {
           ? t('qualityGrading.toast.updated', { id: saved.id, result })
           : t('qualityGrading.toast.submitted', { id: saved.id, result }),
       };
-    } catch {
+    } catch (e) {
       setWizard((current) => (current ? { ...current, busy: 'idle' } : current));
-      return { ok: false, message: t('qualityGrading.toast.submitError') };
+      const reason = e instanceof ApiError ? e.serverMessage : undefined;
+      return { ok: false, message: reason ?? t('qualityGrading.toast.submitError') };
     } finally {
       busyRef.current = false;
     }
