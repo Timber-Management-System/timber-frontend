@@ -8,6 +8,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 import { getSupplier, updateSupplier } from '../api/procurement.api';
+import { SUPPLIER_CATEGORIES } from '../types/suppliers-purchase-orders.types';
 import { errorText, useRecord } from '@/shared/hooks/useRecord';
 import type { Supplier } from '../types/suppliers-purchase-orders.types';
 import styles from './AddSupplierPage.module.css';
@@ -118,12 +119,11 @@ function EditSupplierForm({ supplier }: { supplier: Supplier }) {
               <label htmlFor="category">Supplier Category <span>*</span></label>
               <select id="category" value={form.category} onChange={(event) => updateField('category', event.target.value)} aria-invalid={!!errors.category}>
                 <option value="">Select category</option>
-                <option value="Timber">Timber</option>
-                <option value="Raw Materials">Raw Materials</option>
-                <option value="Hardware">Hardware</option>
-                <option value="Packaging">Packaging</option>
-                <option value="Equipment">Equipment</option>
-                <option value="Other">Other</option>
+                {SUPPLIER_CATEGORIES.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
               </select>
               {errors.category && <small className={styles.error}>{errors.category}</small>}
             </div>
