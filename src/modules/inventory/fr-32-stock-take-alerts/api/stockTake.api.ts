@@ -6,22 +6,20 @@ import type {
   StockTakeSessionOption,
 } from '../types/stockTake.types';
 import {
+  type ApiStockLine,
   type ApiStockTakeLine,
   type ApiStockTakeSession,
+  type StockItemOption,
+  toStockItemOption,
   toSessionOption,
   toStockTakeRecord,
 } from './stock-take-mapper';
 
 const ENDPOINT = '/inventory/stock-take';
 const LOCATIONS = '/inventory/stock-by-location/locations';
-const STOCK_OVERVIEW = '/inventory/stock-overview';
+const STOCK_LINES = '/inventory/stock-lines';
 
-export interface StockItemOption {
-  id: number;
-  itemCode: string;
-  systemM3: number;
-  minThresholdM3: number;
-}
+export type { StockItemOption } from './stock-take-mapper';
 
 export interface AddStockTakeCountPayload {
   itemId: number;
@@ -31,7 +29,6 @@ export interface AddStockTakeCountPayload {
   variancePct: number;
   minThresholdM3: number;
   decisionReason: string;
-  countedBy: number;
   countedAt: string;
 }
 
@@ -59,32 +56,28 @@ export async function createStockTakeSession(locationId: string, countDate: stri
   return toSessionOption({ ...created, id: String(created.id), lineCount: 0 });
 }
 
-/** Stock items for the Add Count picker (FR-29, GET /inventory/stock-overview). */
+/** Every stock item with its level and minimum, for counting and low-stock alerts (GET /inventory/stock-lines). */
 export async function fetchStockItemOptions(): Promise<StockItemOption[]> {
   if (USE_MOCK_API) {
     return INITIAL_RECORDS.map((r, i) => ({
       id: i + 1,
       itemCode: r.itemCode,
+      itemType: 'SAWN',
+      speciesAndSize: r.speciesAndSize,
+      species: r.speciesAndSize.split(' ')[0],
+      grade: r.grade,
+      location: r.location,
       systemM3: r.systemVolumeM3,
       minThresholdM3: r.minThresholdM3,
     }));
   }
-  const page = await api.get<{
-    items: {
-      id: number;
-      itemCode: string;
-      onHandM3?: number;
-      systemM3?: number;
-      minThresholdM3?: number;
-    }[];
-  }>(STOCK_OVERVIEW, { query: { pageSize: 100 } });
+  return (await api.get<ApiStockLine[]>(STOCK_LINES)).map(toStockItemOption);
+}
 
-  return page.items.map((item) => ({
-    id: item.id,
-    itemCode: item.itemCode,
-    systemM3: item.onHandM3 ?? item.systemM3 ?? 0,
-    minThresholdM3: item.minThresholdM3 ?? 0,
-  }));
+/** Saves the minimum level of an item (PUT /inventory/stock-take/thresholds/{itemId}). */
+export async function saveThreshold(itemId: number, minThresholdM3: number): Promise<void> {
+  if (USE_MOCK_API) return;
+  await api.put(`${ENDPOINT}/thresholds/${itemId}`, { minThresholdM3 });
 }
 
 /** Adds one counted line to an OPEN stock take session (POST /inventory/stock-take/records/{id}/counts). */

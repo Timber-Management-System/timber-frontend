@@ -2,6 +2,18 @@ export type OrderStatus = 'Draft' | 'Pending' | 'Approved' | 'Completed' | 'Canc
 
 export type SupplierStatus = 'Pending' | 'Active' | 'Blocked';
 
+/** The category codes the database accepts for a supplier. */
+export const SUPPLIER_CATEGORIES: { value: string; label: string }[] = [
+  { value: 'LOGS', label: 'Logs / timber' },
+  { value: 'CONSUMABLES', label: 'Consumables' },
+  { value: 'SPARES', label: 'Spare parts' },
+  { value: 'SERVICES', label: 'Services' },
+  { value: 'TRANSPORT', label: 'Transport' },
+];
+
+export const supplierCategoryLabel = (value: string): string =>
+  SUPPLIER_CATEGORIES.find((item) => item.value === value)?.label ?? value;
+
 export interface Supplier {
   /** Database id, used in links. */
   id: string;

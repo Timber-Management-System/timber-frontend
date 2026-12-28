@@ -87,8 +87,10 @@ const DATE_RANGE_OPTIONS: SelectOption[] = [
 ];
 
 const PRODUCT_OPTIONS = ["Sawn Timber", "Timber Plank", "Timber Beam"];
-const GRADE_OPTIONS = ["Grade A", "Grade B", "Grade C"];
-const SIZE_OPTIONS = ["2 × 4 in", "2 × 2 in", "3 × 4 in", "4 × 4 in", "1 × 8 in", "1 × 6 in"];
+// Grades are the codes used by stock and price lists; only the label says "Grade".
+const GRADE_OPTIONS = ["A", "B", "C"];
+/** Sample sizes of the demo. The live form offers the sizes that are in stock or priced. */
+const DEMO_SIZE_OPTIONS = ["2 × 4 in", "2 × 2 in", "3 × 4 in", "4 × 4 in", "1 × 8 in", "1 × 6 in"];
 
 interface QuoteItemRow {
   rowId: string;
@@ -134,8 +136,8 @@ function createEmptyItemRow(seq: number): QuoteItemRow {
     rowId: `quote-row-${seq}`,
     productType: "Sawn Timber",
     speciesId: "",
-    grade: "Grade A",
-    size: "2 × 4 in",
+    grade: "A",
+    size: USE_MOCK_API ? "2 × 4 in" : "",
     availableQty: null,
     qty: "",
     unitPrice: "",
@@ -596,6 +598,14 @@ useEffect(() => {
     [customers]
   );
 
+  const sizeOptions = useMemo(
+    () =>
+      USE_MOCK_API
+        ? DEMO_SIZE_OPTIONS
+        : [...new Set([...stockItems, ...priceLists].map((row) => row.size ?? "").filter(Boolean))].sort(),
+    [stockItems, priceLists]
+  );
+
   const resolveStockAndPrice = useCallback(
     (speciesIdStr: string, grade: string, size: string) => {
       if (!speciesIdStr) {
@@ -607,17 +617,24 @@ useEffect(() => {
       const matchingStocks = stockItems.filter(
         (s) =>
           s.speciesId === spId &&
-          (!grade || !s.grade || s.grade.toLowerCase() === grade.toLowerCase()) &&
-          (!size || !s.size || s.size.toLowerCase() === size.toLowerCase())
+          (USE_MOCK_API
+            ? (!grade || !s.grade || s.grade.toLowerCase() === grade.toLowerCase()) &&
+              (!size || !s.size || s.size.toLowerCase() === size.toLowerCase())
+            : // What an order can reserve: sawn timber of this grade and size. Raw logs are not for sale here.
+              s.itemType !== 'LOG' &&
+              s.itemType !== 'WIP' &&
+              (!grade || s.grade?.toLowerCase() === grade.toLowerCase()) &&
+              (!size || s.size?.toLowerCase() === size.toLowerCase()))
       );
 
+      // Only the demo falls back to other sizes: an order reserves the exact product quoted.
       const fallbackStocks =
-        matchingStocks.length > 0
+        matchingStocks.length > 0 || !USE_MOCK_API
           ? matchingStocks
           : stockItems.filter((s) => s.speciesId === spId);
 
       const availableQty =
-        fallbackStocks.length > 0
+        fallbackStocks.length > 0 || !USE_MOCK_API
           ? fallbackStocks.reduce((sum, s) => {
               const onHand = Number(s.onHandM3 ?? 0);
               const reserved = Number(s.reservedM3 ?? 0);
@@ -632,7 +649,7 @@ useEffect(() => {
             p.speciesId === spId &&
             (!grade || !p.grade || p.grade.toLowerCase() === grade.toLowerCase()) &&
             (!size || !p.size || p.size.toLowerCase() === size.toLowerCase())
-        ) ?? priceLists.find((p) => p.speciesId === spId);
+        ) ?? (USE_MOCK_API ? priceLists.find((p) => p.speciesId === spId) : undefined);
 
       return {
         availableQty,
@@ -1088,8 +1105,8 @@ useEffect(() => {
           lines: validItems.map((r) => ({
             priceListId: r.priceListId,
             speciesId: Number(r.speciesId),
-            grade: r.grade || "Grade A",
-            size: r.size || "2 × 4 in",
+            grade: r.grade || "A",
+            size: r.size,
             quantityM3: Number(r.qty),
             unitPrice: Number(r.unitPrice || 0),
           })),
@@ -2252,7 +2269,7 @@ useEffect(() => {
                                   options={GRADE_OPTIONS}
                                   placeholder="Grade..."
                                   getOptionValue={(o) => o}
-                                  getOptionLabel={(o) => o}
+                                  getOptionLabel={(o) => `Grade ${o}`}
                                 />
                               </td>
 
@@ -2263,7 +2280,7 @@ useEffect(() => {
                                   onChange={(val) =>
                                     updateItemField(row.rowId, "size", val)
                                   }
-                                  options={SIZE_OPTIONS}
+                                  options={sizeOptions}
                                   placeholder="Size..."
                                   getOptionValue={(o) => o}
                                   getOptionLabel={(o) => o}

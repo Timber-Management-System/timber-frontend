@@ -178,19 +178,32 @@ test('output create/edit/void and input void use correct child versions', async 
   ]);
 });
 
-test('cancel sends current order version and mandatory trimmed reason; no released writes', async () => {
+test('cancel sends current order version and mandatory trimmed reason; released orders are not editable', async () => {
   const { service, calls } = fixture();
-  await assert.rejects(service.cancelDraft(order, '   '), /reason/);
-  await service.cancelDraft(order, ' Change of plan ');
+  await assert.rejects(service.cancelOrder(order, '   '), /reason/);
+  await service.cancelOrder(order, ' Change of plan ');
   const released = { ...order, header: { ...header, status: 'NOT_STARTED' } };
-  await assert.rejects(service.cancelDraft(released, 'Change'), /drafts/);
+  const running = { ...order, header: { ...header, status: 'IN_PROGRESS' } };
+  await assert.rejects(service.cancelOrder(running, 'Change'), /not started/);
   await assert.rejects(service.addInput(released, 10), /drafts/);
   await assert.rejects(service.updateDraft(released, { draftStep: 2 }), /drafts/);
   await assert.rejects(service.savePlan(released, fields), /drafts/);
   assert.deepEqual(calls, [{ method: 'POST', path: `${base}/12/cancel`, body: { version: 7, reason: 'Change of plan' } }]);
-  assert.equal('release' in service, false);
-  assert.equal('start' in service, false);
-  assert.equal('complete' in service, false);
+});
+
+test('release, start and complete send the order version and only from the right status', async () => {
+  const { service, calls } = fixture();
+  const at = (status: string) => ({ ...order, header: { ...header, status } });
+  await service.release(at('DRAFT'));
+  await service.start(at('NOT_STARTED'));
+  await service.complete(at('IN_PROGRESS'));
+  await assert.rejects(service.start(at('DRAFT')), /cannot be started/);
+  await assert.rejects(service.complete(at('NOT_STARTED')), /cannot be completed/);
+  assert.deepEqual(calls, [
+    { method: 'POST', path: `${base}/12/release`, body: { version: 7 } },
+    { method: 'POST', path: `${base}/12/start`, body: { version: 7 } },
+    { method: 'POST', path: `${base}/12/complete`, body: { version: 7 } },
+  ]);
 });
 
 test('FR-17 page tags normalize string IDs, log numbers and lifecycle stages', () => {

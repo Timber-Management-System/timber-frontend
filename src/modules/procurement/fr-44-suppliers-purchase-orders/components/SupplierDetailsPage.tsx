@@ -10,6 +10,7 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { approveSupplier, blockSupplier, getSupplier } from '../api/procurement.api';
+import { supplierCategoryLabel } from '../types/suppliers-purchase-orders.types';
 import { errorText, useRecord } from '@/shared/hooks/useRecord';
 import type { Supplier } from '../types/suppliers-purchase-orders.types';
 import styles from './SupplierDetailsPage.module.css';
@@ -64,7 +65,7 @@ export function SupplierDetailsPage() {
   const details = [
     { label: 'Supplier ID', value: supplier.code },
     { label: 'Supplier Name', value: supplier.name },
-    { label: 'Supplier Category', value: supplier.category },
+    { label: 'Supplier Category', value: supplierCategoryLabel(supplier.category) },
     { label: 'Contact Person', value: supplier.contactPerson },
     { label: 'Phone Number', value: supplier.phone },
     { label: 'Email Address', value: supplier.email },

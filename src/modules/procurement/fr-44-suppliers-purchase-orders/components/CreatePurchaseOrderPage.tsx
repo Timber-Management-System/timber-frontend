@@ -35,6 +35,8 @@ export function CreatePurchaseOrderPage() {
   const { data: allSuppliers, error: loadError } = useRecord(listSuppliers);
   // Without inventory access the list stays empty and the order is simply not linked to stock.
   const { data: stockItems } = useRecord(fetchStockItemOptions);
+  // A received quantity is added to the chosen stock line, so single logs and work in progress are left out.
+  const receivableStock = (stockItems ?? []).filter((item) => item.itemType !== 'LOG' && item.itemType !== 'WIP');
   const suppliers = (allSuppliers ?? []).filter((item) => item.status === 'Active');
 
   const totalAmount = useMemo(
@@ -263,7 +265,7 @@ export function CreatePurchaseOrderPage() {
                           aria-label="Stock item to add to when received"
                         >
                           <option value="">Not a stock item</option>
-                          {(stockItems ?? []).map((stock) => (
+                          {receivableStock.map((stock) => (
                             <option key={stock.id} value={stock.id}>Adds to {stock.itemCode}</option>
                           ))}
                         </select>

@@ -96,6 +96,9 @@ type ReplantingView = Omit<ReplantingRecord, 'notes' | 'teamName' | 'supervisor'
 function fromView(v: ReplantingView): ReplantingRecord {
   return {
     ...v,
+    // The server leaves empty fields out of the reply.
+    survivingCount: v.survivingCount ?? null,
+    lastCheckDate: v.lastCheckDate ?? null,
     notes: v.notes ?? '',
     teamName: v.teamName ?? '',
     supervisor: v.supervisor ?? '',

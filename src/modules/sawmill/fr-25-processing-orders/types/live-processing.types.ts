@@ -77,6 +77,7 @@ export interface OperatorDto {
   id: number;
   fullName: string;
   status?: string;
+  role?: string;
 }
 
 export interface SessionDto extends OperatorDto {

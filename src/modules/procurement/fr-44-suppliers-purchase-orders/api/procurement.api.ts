@@ -101,10 +101,10 @@ const supplierBody = (input: SupplierInput) => ({
 /* ---------- mock records ---------- */
 
 const mockSuppliers: Supplier[] = [
-  { id: '1', code: 'SUP-001', name: 'Lanka Timber Suppliers', category: 'Timber', contactPerson: 'Nimal Perera', phone: '071 234 5678', email: 'info@lankatimber.lk', address: '', status: 'Active', version: 0 },
-  { id: '2', code: 'SUP-002', name: 'Green Wood Industries', category: 'Timber', contactPerson: 'Kamal Silva', phone: '077 345 6789', email: 'sales@greenwood.lk', address: '', status: 'Active', version: 0 },
-  { id: '3', code: 'SUP-003', name: 'Forest Products Lanka', category: 'Raw Materials', contactPerson: 'Sunil Fernando', phone: '076 456 7890', email: 'contact@forestproducts.lk', address: '', status: 'Pending', version: 0 },
-  { id: '4', code: 'SUP-004', name: 'ABC Hardware', category: 'Hardware', contactPerson: 'Ruwan Jayasinghe', phone: '075 567 8901', email: 'abc@hardware.lk', address: '', status: 'Blocked', version: 0 },
+  { id: '1', code: 'SUP-001', name: 'Lanka Timber Suppliers', category: 'LOGS', contactPerson: 'Nimal Perera', phone: '071 234 5678', email: 'info@lankatimber.lk', address: '', status: 'Active', version: 0 },
+  { id: '2', code: 'SUP-002', name: 'Green Wood Industries', category: 'LOGS', contactPerson: 'Kamal Silva', phone: '077 345 6789', email: 'sales@greenwood.lk', address: '', status: 'Active', version: 0 },
+  { id: '3', code: 'SUP-003', name: 'Forest Products Lanka', category: 'CONSUMABLES', contactPerson: 'Sunil Fernando', phone: '076 456 7890', email: 'contact@forestproducts.lk', address: '', status: 'Pending', version: 0 },
+  { id: '4', code: 'SUP-004', name: 'ABC Hardware', category: 'SPARES', contactPerson: 'Ruwan Jayasinghe', phone: '075 567 8901', email: 'abc@hardware.lk', address: '', status: 'Blocked', version: 0 },
 ];
 
 const mockOrders: PurchaseOrder[] = [

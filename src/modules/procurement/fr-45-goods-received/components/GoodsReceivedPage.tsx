@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
+import { buttonClassName } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { listGrns } from '../api/goods-received.api';
 import { useRecord } from '@/shared/hooks/useRecord';
@@ -85,10 +86,15 @@ export function GoodsReceivedPage() {
         ]}
         description="View and manage goods received from suppliers."
         actions={
-          <Link href="/procurement/goods-received/create" className={styles.addLink}>
-            <Icon name="plus" size={17} />
-            Add New GRN
-          </Link>
+          <>
+            <Link href="/procurement/goods-received/payments" className={buttonClassName({ variant: 'secondary' })}>
+              Supplier payments
+            </Link>
+            <Link href="/procurement/goods-received/create" className={styles.addLink}>
+              <Icon name="plus" size={17} />
+              Add New GRN
+            </Link>
+          </>
         }
       />
 

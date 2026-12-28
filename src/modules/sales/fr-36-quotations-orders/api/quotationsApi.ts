@@ -257,12 +257,12 @@ export async function fetchReferenceLookups(): Promise<{
         { id: 3, code: 'JK', commonName: 'Jackwood' },
       ],
       stockItems: [
-        { id: 1, itemType: 'Sawn Timber', speciesId: 1, grade: 'Grade A', size: '2 × 4 in', onHandM3: 15, reservedM3: 2.5 },
-        { id: 2, itemType: 'Sawn Timber', speciesId: 2, grade: 'Grade B', size: '2 × 2 in', onHandM3: 10, reservedM3: 2.0 },
+        { id: 1, itemType: 'Sawn Timber', speciesId: 1, grade: 'A', size: '2 × 4 in', onHandM3: 15, reservedM3: 2.5 },
+        { id: 2, itemType: 'Sawn Timber', speciesId: 2, grade: 'B', size: '2 × 2 in', onHandM3: 10, reservedM3: 2.0 },
       ],
       priceLists: [
-        { id: 1, speciesId: 1, grade: 'Grade A', size: '2 × 4 in', pricePerM3: 45000, status: 'APPROVED' },
-        { id: 2, speciesId: 2, grade: 'Grade B', size: '2 × 2 in', pricePerM3: 32000, status: 'APPROVED' },
+        { id: 1, speciesId: 1, grade: 'A', size: '2 × 4 in', pricePerM3: 45000, status: 'APPROVED' },
+        { id: 2, speciesId: 2, grade: 'B', size: '2 × 2 in', pricePerM3: 32000, status: 'APPROVED' },
       ],
     };
   }
@@ -308,7 +308,7 @@ export async function fetchQuotationLines(
     const speciesName =
       (l.speciesId != null ? speciesMap.get(l.speciesId) : undefined) ||
       (l.speciesId != null ? `Species #${l.speciesId}` : 'Timber');
-    const grade = l.grade || 'Grade A';
+    const grade = l.grade || 'A';
     const qtyM3 = Number(l.quantityM3 ?? 0);
     const unitPriceLkr = Number(l.unitPrice ?? 0);
     const totalLkr = l.lineTotal != null ? Number(l.lineTotal) : qtyM3 * unitPriceLkr;
@@ -318,7 +318,7 @@ export async function fetchQuotationLines(
       speciesId: l.speciesId ?? null,
       speciesName,
       grade,
-      speciesGrade: `${speciesName} / ${grade}`,
+      speciesGrade: `${speciesName} / Grade ${grade}`,
       size: l.size || '-',
       qtyM3,
       unitPriceLkr,
@@ -465,7 +465,7 @@ export async function fetchSalesOrderLines(
     const speciesName =
       (l.speciesId != null ? speciesMap.get(l.speciesId) : undefined) ||
       (l.speciesId != null ? `Species #${l.speciesId}` : 'Timber');
-    const grade = l.grade || 'Grade A';
+    const grade = l.grade || 'A';
     const qtyM3 = Number(l.quantityM3 ?? 0);
     const unitPriceLkr = Number(l.unitPrice ?? 0);
     return {
@@ -474,7 +474,7 @@ export async function fetchSalesOrderLines(
       speciesId: l.speciesId ?? null,
       speciesName,
       grade,
-      speciesGrade: `${speciesName} / ${grade}`,
+      speciesGrade: `${speciesName} / Grade ${grade}`,
       size: l.size || '-',
       qtyM3,
       unitPriceLkr,

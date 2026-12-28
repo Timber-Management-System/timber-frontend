@@ -137,7 +137,7 @@ export function IncidentFormDialog({ open, incident, workOrders, onSave, onClose
         />
         <TextField
           label={f('site')}
-          value={site ? `${site.siteName} (${site.siteRef})` : ''}
+          value={site?.siteName ?? ''}
           placeholder={t('common.none')}
           readOnly
         />

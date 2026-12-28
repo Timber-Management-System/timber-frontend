@@ -9,6 +9,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { listSuppliers } from '../api/procurement.api';
+import { supplierCategoryLabel } from '../types/suppliers-purchase-orders.types';
 import { useRecord } from '@/shared/hooks/useRecord';
 import styles from './SuppliersPage.module.css';
 
@@ -119,7 +120,7 @@ export function SuppliersPage() {
           <label className={styles.field}>
             <span>Category</span>
             <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+              {categories.map((item) => <option key={item} value={item}>{supplierCategoryLabel(item)}</option>)}
             </select>
           </label>
           <label className={styles.field}>
@@ -158,7 +159,7 @@ export function SuppliersPage() {
                     <div className={styles.supplierName}>{supplier.name}</div>
                     <div className={styles.email}>{supplier.email}</div>
                   </td>
-                  <td>{supplier.category}</td>
+                  <td>{supplierCategoryLabel(supplier.category)}</td>
                   <td>{supplier.phone}</td>
                   <td>
                     <Badge tone={supplier.status === 'Active' ? 'ok' : supplier.status === 'Pending' ? 'warn' : 'crit'}>

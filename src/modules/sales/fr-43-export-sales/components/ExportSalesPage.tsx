@@ -65,7 +65,9 @@ export function ExportSalesPage() {
   const [statusFilterChoice, setStatusFilterChoice] = useState<ExportOrderStatus | 'ALL' | null>(null);
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('ALL');
   const [alertOnly, setAlertOnly] = useState(false);
-  const statusFilter: ExportOrderStatus | 'ALL' = statusFilterChoice ?? (canDispatch ? 'DOCS_READY' : 'ALL');
+  // Transport staff open on the orders waiting to leave. Anyone who also edits orders sees all of them.
+  const statusFilter: ExportOrderStatus | 'ALL' =
+    statusFilterChoice ?? (canDispatch && !canCreate && !canEdit ? 'DOCS_READY' : 'ALL');
 
   const clearHandoffTimer = () => {
     if (handoffTimerRef.current !== null) {

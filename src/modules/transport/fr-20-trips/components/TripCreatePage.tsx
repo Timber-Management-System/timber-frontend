@@ -223,7 +223,7 @@ export function TripCreatePage() {
                     value: v.id,
                     label: t(v.serviceUpToDate ? 'fr20.option.vehicle' : 'fr20.option.vehicleService', {
                       reg: v.regNo,
-                      tons: v.capacityTons,
+                      tons: v.capacityTons ?? '-',
                     }),
                   }))}
                   error={errors.vehicleId ? t(errors.vehicleId) : undefined}

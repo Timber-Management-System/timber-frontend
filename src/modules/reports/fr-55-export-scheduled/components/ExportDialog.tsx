@@ -178,7 +178,7 @@ export function ExportDialog({
               COLUMNS[source].map((c) => heading(source, c)),
               rows,
             );
-      logExport(report.id, format, rows.length, bytes, by);
+      await logExport(report.id, format, rows.length, bytes, by);
       onDone(t('exports.now.doneMsg', { file: `${name}.${format.toLowerCase()}`, rows: rows.length }));
       onClose();
     } catch {

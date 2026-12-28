@@ -195,6 +195,7 @@ const EN: Dictionary = {
   'fr23.modal.cost.tabMaint': 'Maintenance Entry',
   'fr23.modal.cost.selectVehicle': 'Select Vehicle',
   'fr23.modal.cost.tripRef': 'Linked Trip Reference',
+  'fr23.modal.cost.noTrip': 'No trip (depot refuelling)',
   'fr23.modal.cost.date': 'Date',
   'fr23.modal.cost.odometer': 'Current Odometer (km)',
   'fr23.modal.cost.liters': 'Fuel Quantity (Liters)',

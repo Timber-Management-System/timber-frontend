@@ -2274,12 +2274,23 @@
       "SELF_APPROVAL": "You entered or corrected this record, so someone else must approve it.",
       "NOT_AN_APPROVER": "Your role cannot approve wages.",
       "WRONG_STATUS": "This record is not waiting for approval.",
-      "NOT_FOUND": "This record no longer exists. Refresh the page."
+      "NOT_FOUND": "This record no longer exists. Refresh the page.",
+      "DUPLICATE_WORKER": "A worker with this ID already exists."
     },
     "col": {
       "days": "Days",
       "ot": "OT hrs",
       "deductions": "Deductions"
+    },
+    "worker": {
+      "action": "Add worker",
+      "title": "Add a worker",
+      "text": "Register a person you pay. Their rates fill in each new wage record.",
+      "code": "Worker ID",
+      "name": "Full name",
+      "site": "Site",
+      "save": "Save worker",
+      "savedMsg": "{name} was added."
     }
   },
   "profit": {
@@ -3159,13 +3170,13 @@
       "lowStockHint": "Below minimum reorder level",
       "activeSessions": "Active Stock Takes",
       "activeSessionsValue": "{count} Sessions",
-      "activeSessionsHint": "Yard A & Finished Shed",
+      "activeSessionsHint": "Counts still open",
       "pendingRecon": "Pending Reconciliation",
       "pendingReconValue": "{count} Variances",
       "pendingReconHint": "Awaiting Yard Manager approval",
       "lastReconciled": "Last Reconciled",
       "lastReconciledValue": "12 Nov 2026",
-      "lastReconciledHint": "99.4% inventory accuracy"
+      "lastReconciledHint": "No counts yet"
     },
     "tab": {
       "alerts": "Low-Stock Alerts ({count})",
@@ -6376,6 +6387,12 @@
     "expires-today": "Expires today"
   },
   "stockMovements": {
+    "intake": {
+      "pending": "Physical receiving confirmed. The logs are not in yard stock yet.",
+      "done": "All logs of this receipt are in yard stock.",
+      "add": "Add to yard stock",
+      "failed": "Yard stock could not be checked. Please try again."
+    },
     "type": {
       "receive": "Receive",
       "transfer": "Transfer",

@@ -207,7 +207,7 @@ export async function listOutstandingLines(poId: string): Promise<OutstandingLin
     ordered: row.quantity ?? 0,
     received: row.receivedQty ?? 0,
     unit: row.unit ?? '',
-    inStock: row.stockItemId !== null,
+    inStock: row.stockItemId != null,
   }));
 }
 

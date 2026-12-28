@@ -182,7 +182,7 @@ function RestoreForm({
               <div className={styles.detailItem}>
                 <dt>{t(`${H}size`)}</dt>
                 <dd>
-                  {backup.sizeBytes === null
+                  {backup.sizeBytes == null
                     ? '-'
                     : formatBytes(backup.sizeBytes)}
                 </dd>

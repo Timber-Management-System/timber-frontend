@@ -109,6 +109,8 @@ export function FelledTreeFormDialog({
         setCoordinators(people);
         setTeams(teamList);
         setPermits(quota);
+        // The signed-in user is the default only when the server lets them coordinate (an administrator may not).
+        if (!record) setValues((v) => (people.includes(v.coordinator) ? v : { ...v, coordinator: '' }));
         if (initialWorkOrderId && !record) applyWorkOrder(initialWorkOrderId, orderList);
       })
       .catch(() => undefined);

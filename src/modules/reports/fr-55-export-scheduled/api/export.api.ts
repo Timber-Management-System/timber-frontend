@@ -9,9 +9,9 @@
  */
 import { listQuotaPermits } from '@/modules/licence-permit/fr-06-quota-tracking/api/quota.api';
 import { listExpiringDocuments } from '@/modules/licence-permit/fr-07-expiry-alerts/api/expiry.api';
+import { loadSalesReport } from '@/modules/reports/fr-53-sales-receivables/api/salesReportApi';
 import { api, USE_MOCK_API } from '@/shared/lib/api-client';
 import { addDays, companyToday, diffDays } from '@/shared/lib/dates';
-import { readLedger } from '@/shared/lib/mock/sales-ledger.mock';
 import { mockDelay, MockApiError, readMock, writeMock } from '@/shared/lib/mock-store';
 import { invoiceBalance, invoiceDisplayStatus, invoicePaid, invoiceTotals } from '@/shared/types/sales-ledger';
 
@@ -259,7 +259,7 @@ export async function exportRows(
   const today = companyToday();
   let rows: Cell[][] = [];
   if (source === 'invoices') {
-    const ledger = readLedger();
+    const ledger = await loadSalesReport();
     rows = ledger.invoices
       .filter((i) => i.status !== 'DRAFT' && i.issueDate >= range.from && i.issueDate <= range.to)
       .map((i) => {
@@ -295,9 +295,15 @@ export async function exportRows(
   return { name: `${reportId}_${range.from === range.to ? range.to : `${range.from}_${range.to}`}`, rows };
 }
 
-/** Notes a downloaded export in the delivery log. Mock only: the server logs its own exports. */
-export function logExport(reportId: string, format: ExportFormat, rows: number, bytes: number, by: string) {
-  if (!USE_MOCK_API) return;
+/**
+ * Notes a downloaded export in the delivery log (POST /reports/runs/downloads). The file is already
+ * saved by then, so a failure to log it is not shown as a failed export.
+ */
+export async function logExport(reportId: string, format: ExportFormat, rows: number, bytes: number, by: string) {
+  if (!USE_MOCK_API) {
+    await api.post('/reports/runs/downloads', { reportId, format, rows, sizeBytes: bytes }).catch(() => undefined);
+    return;
+  }
   const state = read();
   state.runs.unshift({
     id: `run-${Date.now().toString(36)}`,

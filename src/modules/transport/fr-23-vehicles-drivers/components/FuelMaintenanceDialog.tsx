@@ -1,7 +1,8 @@
 'use client';
 
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 
+import { fetchTripsData, type Trip } from '@/modules/transport/fr-20-trips';
 import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
@@ -23,15 +24,6 @@ interface FuelMaintenanceDialogProps {
   onLogFuel: (input: LogFuelInput) => Promise<void>;
   onLogMaintenance: (input: LogMaintenanceInput) => Promise<void>;
 }
-
-const TRIP_REFS = [
-  'TRP-014 · Sinharaja → Central Sawmill',
-  'TRP-015 · Knuckles → South Yard',
-  'TRP-016 · Yala Buffer → Central Sawmill',
-  'TRP-017 · Kurunegala → Central Sawmill',
-  'TRP-018 · Sinharaja → Central Sawmill',
-  'YARD-REFUEL · Depot Refuelling',
-];
 
 function todayIso(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
@@ -55,11 +47,14 @@ export function FuelMaintenanceDialog({
   const prevOdo = selectedVehicle?.currentOdometerKm ?? 0;
 
   // Fuel fields
-  const [tripRef, setTripRef] = useState('TRP-014');
+  // Empty = not linked to a trip (depot refuelling).
+  const [tripRef, setTripRef] = useState('');
+  const [trips, setTrips] = useState<Trip[]>([]);
   const [fuelDate, setFuelDate] = useState(todayIso());
-  const [fuelOdometer, setFuelOdometer] = useState(defaultVeh ? String(defaultVeh.currentOdometerKm + 240) : '');
-  const [liters, setLiters] = useState('85');
-  const [totalCostLkr, setTotalCostLkr] = useState('28900');
+  // Amounts start empty so that nothing is recorded that the user did not type.
+  const [fuelOdometer, setFuelOdometer] = useState('');
+  const [liters, setLiters] = useState('');
+  const [totalCostLkr, setTotalCostLkr] = useState('');
   const [stationNotes, setStationNotes] = useState('');
 
   // Maintenance fields
@@ -68,7 +63,7 @@ export function FuelMaintenanceDialog({
   const [maintOdo, setMaintOdo] = useState(defaultVeh ? String(defaultVeh.currentOdometerKm) : '');
   const [nextDueKm, setNextDueKm] = useState(defaultVeh ? String(defaultVeh.currentOdometerKm + 10000) : '55000');
   const [invoiceNo, setInvoiceNo] = useState('');
-  const [maintCost, setMaintCost] = useState('45000');
+  const [maintCost, setMaintCost] = useState('');
   const [maintDesc, setMaintDesc] = useState('');
   const [markActive, setMarkActive] = useState(defaultVeh?.status === 'IN_WORKSHOP');
 
@@ -81,15 +76,28 @@ export function FuelMaintenanceDialog({
     [liters, totalCostLkr, fuelOdometer, prevOdo],
   );
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchTripsData()
+      .then((data) => {
+        if (!cancelled) setTrips(data.trips);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   function handleVehicleChange(nextId: string) {
     setVehicleId(nextId);
     const veh = vehicles.find((v) => v.id === nextId);
     if (veh) {
-      setFuelOdometer(String(veh.currentOdometerKm + 240));
+      setFuelOdometer('');
       setMaintOdo(String(veh.currentOdometerKm));
       setNextDueKm(String(veh.currentOdometerKm + 10000));
       setMarkActive(veh.status === 'IN_WORKSHOP');
     }
+    setTripRef('');
     setErrors({});
   }
 
@@ -100,7 +108,7 @@ export function FuelMaintenanceDialog({
     if (mode === 'FUEL') {
       const payload: LogFuelInput = {
         vehicleId,
-        tripRef: tripRef.split('·')[0].trim(),
+        tripRef,
         date: fuelDate,
         odometerKm: fuelOdometer,
         liters,
@@ -219,10 +227,12 @@ export function FuelMaintenanceDialog({
               label={t('fr23.modal.cost.tripRef')}
               value={tripRef}
               onChange={(e) => setTripRef(e.target.value)}
-              options={TRIP_REFS.map((r) => ({
-                value: r.split('·')[0].trim(),
-                label: r,
-              }))}
+              options={[
+                { value: '', label: t('fr23.modal.cost.noTrip') },
+                ...trips
+                  .filter((x) => x.vehicleId === vehicleId)
+                  .map((x) => ({ value: x.tripCode, label: `${x.tripCode} · ${x.originSite} → ${x.destinationMill}` })),
+              ]}
             />
 
             <div className={styles.formRow}>

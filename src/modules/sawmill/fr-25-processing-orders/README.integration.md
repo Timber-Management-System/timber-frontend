@@ -37,6 +37,10 @@ All paths use the shared /api/v1 prefix. FR-25 base is /sawmill/processing-order
 | Edit plan | PUT /{id}/planned-outputs/{outputId} (plan version) |
 | Remove plan | POST /{id}/planned-outputs/{outputId}/void (plan version) |
 | Cancel draft | POST /{id}/cancel (order version + mandatory reason, APPROVE permission) |
+| Release (reserve logs) | POST /{id}/release (order version, APPROVE) |
+| Start (issue logs) | POST /{id}/start (order version, UPDATE) |
+| Complete | POST /{id}/complete (order version, UPDATE; needs a saved FR-26 output) |
+| Cancel released, not started | POST /{id}/cancel (frees the reservations) |
 
 Reference reads: /auth/me, /inventory/stock-by-location/locations, /felling/logs, and /users (the existing FR-02 frontend path). The latter directory is optional: if unavailable/restricted, the real current account and existing assignment are offered, not fake operators. The backend has not implemented operator role eligibility checks yet. Only active MILL locations are offered, alongside existing assignments. The received-log list is only a list of candidates; the FR-25 availability endpoint and POST validate actual stock.
 
