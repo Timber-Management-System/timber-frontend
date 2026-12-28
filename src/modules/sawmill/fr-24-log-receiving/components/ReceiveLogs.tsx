@@ -334,7 +334,7 @@ export function ReceivingFormDialog({ trip: initialTrip, onClose }: ReceivingFor
             {live ? <Callout tone={live.transportStatus === 'DELIVERED' ? 'info' : 'warn'}>
               {live.transportStatus !== 'DELIVERED'
                 ? tr('confirmDiscrepancy', 'Resolve the delivery discrepancy before confirming.')
-                : tr('confirmPhysicalOnly', 'Confirmation locks this physical receipt. Log status updates and inventory posting are separate operations.')}
+                : tr('confirmPhysicalOnly', 'Confirmation locks this physical receipt. Afterwards, open the completed receipt and add its logs to yard stock.')}
             </Callout>
               : unresolved === 0 && <Callout tone="ok">{tr('readyDemo', 'All expected logs have been reconciled. This demo receipt is ready to complete.')}</Callout>}
           </>}

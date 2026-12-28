@@ -6376,6 +6376,12 @@
     "expires-today": "Expires today"
   },
   "stockMovements": {
+    "intake": {
+      "pending": "Physical receiving confirmed. The logs are not in yard stock yet.",
+      "done": "All logs of this receipt are in yard stock.",
+      "add": "Add to yard stock",
+      "failed": "Yard stock could not be checked. Please try again."
+    },
     "type": {
       "receive": "Receive",
       "transfer": "Transfer",

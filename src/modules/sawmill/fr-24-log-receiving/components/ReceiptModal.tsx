@@ -4,6 +4,7 @@ import { Dialog } from '@/shared/components/ui/Dialog';
 import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Callout } from '@/shared/components/ui/Callout';
+import { LogIntakeAction } from '@/modules/inventory/fr-31-stock-movements';
 import { useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 import {
   expectedCount, receiptLabel, rejectedCount, totalVolume, verifiedCount,
@@ -48,7 +49,7 @@ export default function ReceiptModal({ trip, onClose }: { trip: ReceivingTrip; o
           </dl>
         </section>
         <ScannedLogs trip={trip} />
-        {receipt?.status === 'CONFIRMED' && <Callout tone="info">{tr('physicalConfirmed', 'Physical receiving confirmed. Log lifecycle and inventory availability are managed separately.')}</Callout>}
+        {receipt?.status === 'CONFIRMED' && <LogIntakeAction receiptId={receipt.id} />}
         {!trip.live && <Callout tone="ok">{tr('demoCompleted', 'Receipt completed. This prototype does not update real inventory.')}</Callout>}
       </div>
     </Dialog>
