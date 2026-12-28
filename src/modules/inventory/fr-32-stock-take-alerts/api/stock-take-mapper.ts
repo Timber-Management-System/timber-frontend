@@ -80,6 +80,7 @@ export function toSessionOption(s: ApiStockTakeSession): StockTakeSessionOption 
 export interface ApiStockLine {
   id: number | string;
   code: string;
+  itemType?: string | null;
   species?: string | null;
   grade?: string | null;
   size?: string | null;
@@ -92,6 +93,7 @@ export interface ApiStockLine {
 export interface StockItemOption {
   id: number;
   itemCode: string;
+  itemType: string;
   speciesAndSize: string;
   species: string;
   grade: string;
@@ -105,6 +107,7 @@ export function toStockItemOption(line: ApiStockLine): StockItemOption {
   return {
     id: Number(line.id),
     itemCode: line.code,
+    itemType: line.itemType ?? '',
     speciesAndSize: [line.species, size].filter(Boolean).join(' · ') || '—',
     species: line.species ?? '',
     grade: line.grade ?? '—',

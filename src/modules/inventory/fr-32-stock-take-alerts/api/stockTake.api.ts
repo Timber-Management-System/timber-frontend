@@ -62,6 +62,7 @@ export async function fetchStockItemOptions(): Promise<StockItemOption[]> {
     return INITIAL_RECORDS.map((r, i) => ({
       id: i + 1,
       itemCode: r.itemCode,
+      itemType: 'SAWN',
       speciesAndSize: r.speciesAndSize,
       species: r.speciesAndSize.split(' ')[0],
       grade: r.grade,
