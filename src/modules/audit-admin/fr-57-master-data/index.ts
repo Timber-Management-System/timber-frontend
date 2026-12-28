@@ -6,6 +6,8 @@ export { MasterDataHubPage } from './components/MasterDataHubPage';
 export { SpeciesListPage } from './components/SpeciesListPage';
 export { SpeciesDetailPage } from './components/SpeciesDetailPage';
 export { VolumeSettingsPage } from './components/VolumeSettingsPage';
+export { LocationsPage } from './components/LocationsPage';
+export { TaxRatesPage } from './components/TaxRatesPage';
 
 // Read-only access for other modules (e.g. FR-12 for the protected species check, FR-52 for filters).
 export { listSpecies, getSpecies } from './api/species.api';

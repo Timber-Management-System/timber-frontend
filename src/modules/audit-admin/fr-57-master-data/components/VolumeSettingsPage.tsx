@@ -38,6 +38,7 @@ import {
   type VolumeSettingsInput,
 } from '../types/volume-settings.types';
 
+import { MasterDataTabs } from './MasterDataTabs';
 import styles from './VolumeSettingsPage.module.css';
 
 /** Centimetres in one diameter unit: the BR-13 functions take centimetres. */
@@ -174,6 +175,8 @@ export function VolumeSettingsPage() {
           )
         }
       />
+
+      <MasterDataTabs />
 
       {loadError && <Callout tone="crit">{t('common.loadError')}</Callout>}
 

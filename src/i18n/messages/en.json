@@ -704,6 +704,106 @@
         "plantation": "Plantation",
         "other": "Other"
       }
+    },
+    "locations": {
+      "add": "Add location",
+      "edit": "Edit storage location",
+      "name": "Name",
+      "parent": "Parent location",
+      "noParent": "None",
+      "capacity": "Capacity (m³)",
+      "capacityError": "Enter a capacity above zero, or leave it empty.",
+      "printLabel": "Print a QR label for this location",
+      "labelTitle": "Storage location label",
+      "labelFailed": "The label could not be created.",
+      "none": "No storage locations yet",
+      "note": "Each location has a QR label holding its code. Print it from the row menu. A location with stock can't be deactivated.",
+      "overCapacity": "Over capacity",
+      "saved": "Location {code} saved.",
+      "deactivateTitle": "Deactivate {code}?",
+      "reactivateTitle": "Reactivate {code}?",
+      "deactivateText": "It stays in past records but can no longer be chosen. Locations are never deleted.",
+      "menu": {
+        "label": "Download QR label",
+        "deactivate": "Deactivate",
+        "reactivate": "Reactivate"
+      },
+      "col": {
+        "code": "Code",
+        "location": "Location",
+        "type": "Type",
+        "parent": "Parent",
+        "capacity": "Capacity",
+        "inUse": "In use",
+        "status": "Status"
+      },
+      "type": {
+        "YARD": "Log yard",
+        "BAY": "Bay",
+        "RACK": "Timber rack",
+        "MILL": "Sawmill (work in progress)",
+        "WAREHOUSE": "Warehouse",
+        "RETURNS": "Returns bay"
+      },
+      "errors": {
+        "DUPLICATE_LOCATION_CODE": "A location with this code already exists.",
+        "LOCATION_IN_USE": "Move the stock and deactivate the places inside it first.",
+        "INVALID_PARENT": "Choose an active parent that is not inside this location.",
+        "VERSION_CONFLICT": "Someone else changed this location. Reload and try again.",
+        "generic": "Could not save. Please try again."
+      }
+    },
+    "tax": {
+      "add": "Add tax rate",
+      "addDescription": "The rate waits until another administrator approves it.",
+      "submit": "Send for approval",
+      "taxType": "Tax type",
+      "name": "Tax name",
+      "ratePct": "Rate (%)",
+      "rateError": "Enter a rate from 0 to 100 with up to two decimals.",
+      "none": "No tax rates yet",
+      "note": "A rate is never edited: add a new one with a later effective date. Invoices use the approved VAT rate for local sales on their date. Confirm rates with the accountant.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "reason": "Reason",
+      "approveTitle": "Approve {code}?",
+      "approveText": "{rate} applies from {date}. The rate it replaces ends the day before.",
+      "rejectTitle": "Refuse {code}?",
+      "submitted": "{code} is waiting for approval.",
+      "approved": "{code} approved.",
+      "rejected": "{code} was not approved.",
+      "col": {
+        "code": "Code",
+        "tax": "Tax",
+        "rate": "Rate",
+        "appliesTo": "Applies to",
+        "from": "Effective from",
+        "to": "Effective to",
+        "status": "Status"
+      },
+      "type": {
+        "VAT": "Value added tax (VAT)",
+        "LEVY": "Levy (e.g. SSCL)",
+        "OTHER": "Other tax"
+      },
+      "applies": {
+        "LOCAL_SALES": "Local sales",
+        "EXPORT_SALES": "Export sales"
+      },
+      "status": {
+        "PENDING": "Waiting approval",
+        "SCHEDULED": "Starts later",
+        "ACTIVE": "Active",
+        "EXPIRED": "Expired",
+        "REJECTED": "Rejected"
+      },
+      "errors": {
+        "DUPLICATE_CODE": "A tax rate with this code already exists.",
+        "TAX_RATE_DATE": "Start after the date the current rate of this tax started.",
+        "INVALID_STATUS": "This rate has already been decided. Reload the page.",
+        "generic": "Could not save. Please try again."
+      }
     }
   },
   "fellingPermit": {

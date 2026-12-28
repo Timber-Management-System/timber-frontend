@@ -28,6 +28,7 @@ import { useSpeciesList } from '../hooks/useSpecies';
 import { tradeGroupKey } from '../schemas/species.schema';
 import type { Species, SpeciesFilters } from '../types/species.types';
 
+import { MasterDataTabs } from './MasterDataTabs';
 import { SpeciesDeactivateDialog } from './SpeciesDeactivateDialog';
 import { SpeciesFormDialog } from './SpeciesFormDialog';
 import styles from './SpeciesListPage.module.css';
@@ -106,6 +107,10 @@ export function SpeciesListPage() {
           )
         }
       />
+
+      <div className={styles.tabs}>
+        <MasterDataTabs />
+      </div>
 
       <div aria-live="polite" className={styles.message}>
         {message && <Callout tone="ok">{message}</Callout>}

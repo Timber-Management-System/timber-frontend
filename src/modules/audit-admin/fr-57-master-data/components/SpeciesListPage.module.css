@@ -3,6 +3,10 @@
   padding: 24px 28px 36px;
 }
 
+.tabs {
+  margin-bottom: 16px;
+}
+
 .message:not(:empty) {
   margin-bottom: 16px;
 }
