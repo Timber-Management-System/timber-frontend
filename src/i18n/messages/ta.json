@@ -1373,13 +1373,13 @@
       "lowStockHint": "குறைந்தபட்ச மறுஆர்டர் அளவிற்கு கீழே",
       "activeSessions": "செயலில் உள்ள கணக்கெடுப்புகள்",
       "activeSessionsValue": "{count} அமர்வுகள்",
-      "activeSessionsHint": "Yard A மற்றும் முடிக்கப்பட்ட கொட்டகை",
+      "activeSessionsHint": "இன்னும் திறந்துள்ள எண்ணிக்கைகள்",
       "pendingRecon": "நிலுவையில் உள்ள சரிசெய்தல்கள்",
       "pendingReconValue": "{count} வேறுபாடுகள்",
       "pendingReconHint": "மேலாளர் ஒப்புதலுக்காக காத்திருக்கிறது",
       "lastReconciled": "கடைசியாக சரிசெய்யப்பட்டது",
       "lastReconciledValue": "12 Nov 2026",
-      "lastReconciledHint": "99.4% இருப்பு துல்லியம்"
+      "lastReconciledHint": "இன்னும் எண்ணிக்கைகள் இல்லை"
     },
     "tab": {
       "alerts": "குறைந்த இருப்பு எச்சரிக்கைகள் ({count})",

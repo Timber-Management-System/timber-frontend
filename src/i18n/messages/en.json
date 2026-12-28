@@ -3159,13 +3159,13 @@
       "lowStockHint": "Below minimum reorder level",
       "activeSessions": "Active Stock Takes",
       "activeSessionsValue": "{count} Sessions",
-      "activeSessionsHint": "Yard A & Finished Shed",
+      "activeSessionsHint": "Counts still open",
       "pendingRecon": "Pending Reconciliation",
       "pendingReconValue": "{count} Variances",
       "pendingReconHint": "Awaiting Yard Manager approval",
       "lastReconciled": "Last Reconciled",
       "lastReconciledValue": "12 Nov 2026",
-      "lastReconciledHint": "99.4% inventory accuracy"
+      "lastReconciledHint": "No counts yet"
     },
     "tab": {
       "alerts": "Low-Stock Alerts ({count})",

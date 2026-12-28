@@ -23,8 +23,10 @@ import {
   fetchStockTakeLocations,
   fetchStockTakeSessions,
   INITIAL_SESSIONS,
+  saveThreshold,
   type StockItemOption,
 } from '../api/stockTake.api';
+import { lowStockRecords } from '../api/stock-take-mapper';
 import { useStockTakeAlerts } from '../hooks/useStockTakeAlerts';
 import type {
   ReconciliationPayload,
@@ -47,6 +49,14 @@ type ActiveModal =
   | { kind: 'thresholds' }
   | { kind: 'createPo'; record: StockTakeRecord }
   | null;
+
+/** Select options for the values that actually occur, in order. */
+function distinct<T>(rows: T[], more: T[], value: (row: T) => string): { value: string; label: string }[] {
+  return [...new Set([...rows, ...more].map(value))]
+    .filter((text) => text && text !== '—')
+    .sort()
+    .map((text) => ({ value: text, label: text }));
+}
 
 export function StockTakeAlertsView() {
   const t = useT();
@@ -218,7 +228,11 @@ export function StockTakeAlertsView() {
   const countVariancePct =
     countSystemVal > 0 ? Number(((countVarianceM3 / countSystemVal) * 100).toFixed(2)) : 0;
 
-  const lowStockCount = allRecords.filter((r) => r.status === 'LOW_STOCK').length;
+  const uncountedLowStock = useMemo(
+    () => (USE_MOCK_API ? [] : lowStockRecords(stockItemOptions, allRecords)),
+    [stockItemOptions, allRecords]
+  );
+  const lowStockCount = allRecords.filter((r) => r.status === 'LOW_STOCK').length + uncountedLowStock.length;
   const varianceCount = allRecords.filter(
     (r) => r.status === 'VARIANCE' || r.status === 'PENDING_APPROVAL'
   ).length;
@@ -236,16 +250,27 @@ export function StockTakeAlertsView() {
       : '—';
   }, [allRecords]);
 
-  // Unique items by itemCode for the Thresholds modal
+  // The live page sets minimums on stock items; the demo only has its counted rows.
   const uniqueThresholdItems = useMemo(
-    () => Array.from(new Map(allRecords.map((row) => [row.itemCode, row])).values()),
-    [allRecords]
+    () =>
+      USE_MOCK_API
+        ? Array.from(new Map(allRecords.map((row) => [row.itemCode, row])).values())
+        : stockItemOptions,
+    [allRecords, stockItemOptions]
   );
 
   // Filter rows based on selected tab: Low-Stock Alerts vs Full Stock Take & Reconciliation
   const displayedRecords =
     activeTab === 'ALERTS'
-      ? records.filter((r) => r.status === 'LOW_STOCK' || r.status === 'VARIANCE')
+      ? [
+          ...records.filter((r) => r.status === 'LOW_STOCK' || r.status === 'VARIANCE'),
+          ...uncountedLowStock.filter(
+            (r) =>
+              (locationFilter === 'ALL' || r.location === locationFilter) &&
+              (speciesFilter === 'ALL' || r.speciesAndSize.toLowerCase().includes(speciesFilter.toLowerCase())) &&
+              (statusFilter === 'ALL' || statusFilter === r.status)
+          ),
+        ]
       : records;
 
   // Keep pagination on page 1 whenever filters, tab, or viewport mode changes.
@@ -280,6 +305,8 @@ export function StockTakeAlertsView() {
     }
 
     if (row.status === 'LOW_STOCK') {
+      // Without a count there is nothing to open: the only action is ordering more.
+      if (!canRaisePo && row.id.startsWith('low-')) return null;
       return (
         <Button
           variant="secondary"
@@ -394,16 +421,26 @@ export function StockTakeAlertsView() {
     setModal({ kind: 'thresholds' });
   };
 
-  function handleSaveThresholds(e: FormEvent) {
+  async function handleSaveThresholds(e: FormEvent) {
     e.preventDefault();
-    Object.entries(thresholdDrafts).forEach(([code, val]) => {
-      const parsed = Number(val);
-      if (!Number.isNaN(parsed) && parsed >= 0) {
-        updateThreshold(code, parsed);
-      }
-    });
+    const changed = Object.entries(thresholdDrafts)
+      .map(([code, value]) => ({ code, value: Number(value) }))
+      .filter(({ code, value }) => {
+        const current = uniqueThresholdItems.find((item) => item.itemCode === code);
+        return !Number.isNaN(value) && value >= 0 && current !== undefined && current.minThresholdM3 !== value;
+      });
     setModal(null);
-    setFeedbackMsg(t('stockTake.msg.thresholdsSaved'));
+    try {
+      for (const { code, value } of changed) {
+        const item = stockItemOptions.find((option) => option.itemCode === code);
+        if (!USE_MOCK_API && item) await saveThreshold(item.id, value);
+        updateThreshold(code, value);
+      }
+      if (!USE_MOCK_API) setStockItemOptions(await fetchStockItemOptions());
+      setFeedbackMsg(t('stockTake.msg.thresholdsSaved'));
+    } catch {
+      setFeedbackMsg(t('common.saveError'));
+    }
   }
 
   async function handleCreateSession(e: FormEvent) {
@@ -456,7 +493,6 @@ export function StockTakeAlertsView() {
         variancePct: countVariancePct,
         minThresholdM3: selectedCountItem.minThresholdM3,
         decisionReason: countReason.trim() || 'Physical stock count',
-        countedBy: 1,
         countedAt: new Date().toISOString(),
       });
       setModal(null);
@@ -685,12 +721,7 @@ export function StockTakeAlertsView() {
           onChange={(e) => setLocationFilter(e.target.value)}
           options={[
             { value: 'ALL', label: t('stockTake.filter.allLocations') },
-            { value: 'Yard A', label: 'Yard A' },
-            { value: 'Yard B', label: 'Yard B' },
-            { value: 'Rack 12', label: 'Rack 12' },
-            { value: 'Rack 17', label: 'Rack 17' },
-            { value: 'Rack 18', label: 'Rack 18' },
-            { value: 'Sawmill', label: 'Sawmill' },
+            ...distinct(allRecords, uncountedLowStock, (row) => row.location),
           ]}
         />
 
@@ -700,9 +731,9 @@ export function StockTakeAlertsView() {
           onChange={(e) => setSpeciesFilter(e.target.value)}
           options={[
             { value: 'ALL', label: t('stockTake.filter.allSpecies') },
-            { value: 'Teak', label: 'Teak' },
-            { value: 'Mahogany', label: 'Mahogany' },
-            { value: 'Jak', label: 'Jak' },
+            ...(USE_MOCK_API
+              ? ['Teak', 'Mahogany', 'Jak'].map((value) => ({ value, label: value }))
+              : distinct(stockItemOptions, [], (item) => item.species)),
           ]}
         />
 
@@ -972,12 +1003,14 @@ export function StockTakeAlertsView() {
             onChange={(e) => setNewSessionDate(e.target.value)}
             required
           />
-          <TextField
-            label={t('stockTake.dialog.sessionAssignee')}
-            value={newSessionAssignee}
-            onChange={(e) => setNewSessionAssignee(e.target.value)}
-            required
-          />
+          {USE_MOCK_API && (
+            <TextField
+              label={t('stockTake.dialog.sessionAssignee')}
+              value={newSessionAssignee}
+              onChange={(e) => setNewSessionAssignee(e.target.value)}
+              required
+            />
+          )}
         </form>
       </Dialog>
 

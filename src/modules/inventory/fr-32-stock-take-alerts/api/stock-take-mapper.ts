@@ -75,3 +75,67 @@ export function toSessionOption(s: ApiStockTakeSession): StockTakeSessionOption 
     status: s.status === 'APPROVED' ? 'Completed' : 'Active',
   };
 }
+
+/** GET /inventory/stock-lines (the fields this page needs). */
+export interface ApiStockLine {
+  id: number | string;
+  code: string;
+  species?: string | null;
+  grade?: string | null;
+  size?: string | null;
+  lengthM?: number | null;
+  location?: string | null;
+  onHandM3?: number | null;
+  minThresholdM3?: number | null;
+}
+
+export interface StockItemOption {
+  id: number;
+  itemCode: string;
+  speciesAndSize: string;
+  species: string;
+  grade: string;
+  location: string;
+  systemM3: number;
+  minThresholdM3: number;
+}
+
+export function toStockItemOption(line: ApiStockLine): StockItemOption {
+  const size = line.size ?? (line.lengthM != null ? `${Number(line.lengthM).toFixed(1)} m` : '');
+  return {
+    id: Number(line.id),
+    itemCode: line.code,
+    speciesAndSize: [line.species, size].filter(Boolean).join(' · ') || '—',
+    species: line.species ?? '',
+    grade: line.grade ?? '—',
+    location: line.location ?? '—',
+    systemM3: num(line.onHandM3),
+    minThresholdM3: num(line.minThresholdM3),
+  };
+}
+
+/**
+ * Items below their minimum level, shown with the counted lines on the alerts tab. They are not counts,
+ * so they carry no session and nothing to reconcile.
+ */
+export function lowStockRecords(items: StockItemOption[], counted: StockTakeRecord[]): StockTakeRecord[] {
+  const listed = new Set(counted.filter((row) => row.status === 'LOW_STOCK').map((row) => row.itemCode));
+  return items
+    .filter((item) => item.minThresholdM3 > 0 && item.systemM3 < item.minThresholdM3 && !listed.has(item.itemCode))
+    .map((item) => ({
+      id: `low-${item.id}`,
+      sessionId: '—',
+      itemCode: item.itemCode,
+      speciesAndSize: item.speciesAndSize,
+      grade: item.grade,
+      location: item.location,
+      systemVolumeM3: item.systemM3,
+      physicalVolumeM3: item.systemM3,
+      varianceM3: 0,
+      variancePercent: 0,
+      minThresholdM3: item.minThresholdM3,
+      status: 'LOW_STOCK',
+      countedBy: '—',
+      countedAt: '',
+    }));
+}

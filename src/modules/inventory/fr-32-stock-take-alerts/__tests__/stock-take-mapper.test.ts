@@ -1,3 +1,4 @@
+import { lowStockRecords, toStockItemOption } from '../api/stock-take-mapper.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -43,4 +44,15 @@ test('sessions keep the backend id and show the session number', () => {
     'Completed',
   );
   assert.equal(shortDate(null), '');
+});
+
+test('stock below its minimum is listed as low stock unless a count already shows it', () => {
+  const low = toStockItemOption({ id: '3', code: 'FT-1', species: 'Teak', size: '2 m', onHandM3: 2, minThresholdM3: 5 });
+  const enough = toStockItemOption({ id: 4, code: 'FT-2', onHandM3: 6, minThresholdM3: 5 });
+  const unset = toStockItemOption({ id: 5, code: 'FT-3', onHandM3: 0 });
+  const rows = lowStockRecords([low, enough, unset], []);
+  assert.deepEqual(rows.map((row) => [row.id, row.itemCode, row.speciesAndSize, row.status]), [
+    ['low-3', 'FT-1', 'Teak · 2 m', 'LOW_STOCK'],
+  ]);
+  assert.deepEqual(lowStockRecords([low], rows), []);
 });

@@ -1366,13 +1366,13 @@
       "lowStockHint": "අවම ඇණවුම් මට්ටමට වඩා අඩුයි",
       "activeSessions": "ක්‍රියාත්මක තොග ගණනයන්",
       "activeSessionsValue": "වාර {count}",
-      "activeSessionsHint": "Yard A සහ නිමි භාණ්ඩ ගබඩාව",
+      "activeSessionsHint": "තවම විවෘතව ඇති ගණන් කිරීම්",
       "pendingRecon": "සැසඳීමට ඇති වෙනස්කම්",
       "pendingReconValue": "වෙනස්කම් {count}",
       "pendingReconHint": "අංගන කළමනාකරුගේ අනුමැතිය අපේක්ෂාවෙන්",
       "lastReconciled": "අවසන් වරට සැසඳූ දිනය",
       "lastReconciledValue": "12 Nov 2026",
-      "lastReconciledHint": "99.4% තොග නිරවද්‍යතාවය"
+      "lastReconciledHint": "තවම ගණන් කිරීම් නැත"
     },
     "tab": {
       "alerts": "අඩු තොග ඇඟවීම් ({count})",
