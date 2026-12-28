@@ -1,0 +1,26 @@
+/* Tokens only (src/styles/tokens/). */
+.page {
+  padding: 24px 28px 36px;
+}
+
+.tabs {
+  margin-bottom: 16px;
+}
+
+.message:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.inactive td {
+  color: var(--tt-text-muted);
+}
+
+.note {
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 18px 14px 28px;
+  }
+}

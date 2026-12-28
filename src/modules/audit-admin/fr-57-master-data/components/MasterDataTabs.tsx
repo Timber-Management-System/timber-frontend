@@ -1,0 +1,22 @@
+'use client';
+
+import { LinkTabs } from '@/shared/components/ui/LinkTabs';
+import { useT } from '@/web-requirements/wr-08-multi-language';
+
+const BASE = '/audit-admin/master-data';
+
+/** The master data lists that have a screen (S-12.3 tabs). Grades and units come with their phases. */
+export function MasterDataTabs() {
+  const t = useT();
+  return (
+    <LinkTabs
+      label={t('masterData.title')}
+      tabs={[
+        { href: `${BASE}/species`, label: t('masterData.cards.species.title') },
+        { href: `${BASE}/locations`, label: t('masterData.cards.locations.title') },
+        { href: `${BASE}/tax-rates`, label: t('masterData.cards.tax.title') },
+        { href: `${BASE}/volume-settings`, label: t('masterData.cards.volume.title') },
+      ]}
+    />
+  );
+}

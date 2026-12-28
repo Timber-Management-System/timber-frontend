@@ -59,6 +59,9 @@ Known gaps for later phases: the other seven hub cards and the Import / Change h
 - Units of measure, products and standard sizes, storage locations (FR-30 reads these), reason codes and lists
   (used by adjustments, rejections and write-offs).
 
+**Status: storage locations built** (S-12.9, S-18.22) on FR-30's endpoints, with a QR label download. The S-12.9 yard
+layout map is not built (no location has a position). Units, products and reason codes are still to do.
+
 ### Phase 4: volume and calculation settings (S-12.4, S-26.7)
 
 - Volume method (BR-13), bark basis (BR-15), yield and wastage rules (BR-14), entry deadline (BR-10), tolerance (BR-11).
@@ -70,6 +73,9 @@ Known gaps for later phases: the other seven hub cards and the Import / Change h
 
 - Tax rates with effective dates (FR-39). Account mapping and export template (FR-48). Margin target (FR-49).
 - Past rates are kept; a new rate starts on a date (nothing is overwritten).
+
+**Status: tax rates built** (S-12.10) with approval by a second person on the same screen (BR-07); invoices use the
+approved VAT rate. Account mapping, export template and margin target are still to do.
 
 ### Phase 6: import, changes and approvals (S-22.7, S-22.8)
 
