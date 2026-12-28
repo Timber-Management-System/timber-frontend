@@ -5,6 +5,7 @@ import { getValidationMessage } from '../schemas/inspection.schema';
 import type { AssessmentCriterion, AssessmentResult, FormErrors, InspectionFormData, SelectableGrade } from '../types';
 import { hasMajorDefect } from '../utils/inspection-helpers';
 import { ASSESSMENT_RESULT_OPTIONS, CHECKLIST_CRITERIA, GRADE_CARDS } from '../utils/inspection-options';
+import { GradeLimits } from './GradeLimits';
 import { Glyph } from './InspectionIcons';
 
 import styles from '../styles/quality-grading.module.css';
@@ -84,6 +85,7 @@ export function QualityAssessmentStep({ form, errors, onChange }: QualityAssessm
             {gradeError}
           </p>
         )}
+        <GradeLimits grade={form.grade} />
         {showMajorWarning && (
           <p className={styles.warning} role="status">
             <Icon name="warning" size={16} />

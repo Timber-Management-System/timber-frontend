@@ -8,7 +8,7 @@ export type FieldErrors = Partial<Record<keyof SpeciesFormValues, string>>;
 export const CODE_PATTERN = /^[A-Z0-9]{2,6}$/;
 export const NAME_MAX = 80;
 
-/** TODO (phase 2): read the grade names from the grade rules list instead of this fixed list. */
+/** Grades offered until the master data list has loaded. */
 export const GRADE_OPTIONS = ['A', 'B', 'C', 'Reject'];
 /** TODO (phase 3): trade groups become a master data list of their own. */
 export const TRADE_GROUPS = ['Hardwood – class 1', 'Hardwood – class 2', 'Softwood', 'Plantation'];

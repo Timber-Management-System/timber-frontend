@@ -94,7 +94,7 @@ const readAll = () => readMock(MOCK_KEY, seed);
 /** The backend sends the code in `code`; map any error to a code the UI can translate. */
 export function speciesErrorCode(error: unknown): SpeciesErrorCode {
   const code = (error as { code?: string })?.code;
-  return code === 'DUPLICATE_CODE' || code === 'NOT_FOUND' ? code : 'UNKNOWN';
+  return code === 'DUPLICATE_CODE' || code === 'PROTECTED_BY_REGISTER' || code === 'NOT_FOUND' ? code : 'UNKNOWN';
 }
 
 /** Filters the list in the page (there are only a few dozen species). */

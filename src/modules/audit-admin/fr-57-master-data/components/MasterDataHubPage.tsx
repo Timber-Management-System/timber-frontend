@@ -2,7 +2,7 @@
 
 /**
  * S-22.1 Master data hub: one card per list, with its count and approval status.
- * Species, storage locations, tax rates and the volume method open; the other cards open in later phases (PLAN.md).
+ * Species, grades, storage locations, tax rates and the volume method open; the other cards open later (PLAN.md).
  */
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -15,6 +15,7 @@ import { Icon, type IconName } from '@/shared/components/ui/Icon';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
+import { getGradeRules, listGrades } from '../api/grades.api';
 import { listLocations } from '../api/locations.api';
 import { getSpeciesSummary } from '../api/species.api';
 import { listTaxRates } from '../api/tax-rates.api';
@@ -34,7 +35,7 @@ interface HubCard {
 
 const CARDS: HubCard[] = [
   { id: 'species', icon: 'tree', approval: 'approved', href: '/audit-admin/master-data/species' },
-  { id: 'grades', icon: 'clipboard', count: 5, approval: 'approved' },
+  { id: 'grades', icon: 'clipboard', approval: 'approved', href: '/audit-admin/master-data/grades' },
   { id: 'products', icon: 'box', count: 62, approval: 'approved' },
   { id: 'units', icon: 'chart', count: 6, approval: 'approved' },
   { id: 'locations', icon: 'mapPin', approval: 'approved', href: '/audit-admin/master-data/locations' },
@@ -49,6 +50,7 @@ export function MasterDataHubPage() {
   const [species, setSpecies] = useState<SpeciesSummary | null>(null);
   const [locations, setLocations] = useState<number | null>(null);
   const [tax, setTax] = useState<{ active: number; pending: boolean } | null>(null);
+  const [grades, setGrades] = useState<{ active: number; pending: boolean } | null>(null);
 
   useEffect(() => {
     if (!canRead) return;
@@ -61,6 +63,11 @@ export function MasterDataHubPage() {
     listLocations()
       .then((rows) => {
         if (active) setLocations(rows.filter((l) => l.active).length);
+      })
+      .catch(() => undefined);
+    Promise.all([listGrades(), getGradeRules()])
+      .then(([rows, rules]) => {
+        if (active) setGrades({ active: rows.filter((g) => g.active).length, pending: Boolean(rules.pending) });
       })
       .catch(() => undefined);
     listTaxRates()
@@ -84,7 +91,12 @@ export function MasterDataHubPage() {
         ? t('masterData.cards.species.summary', { count: species.total, protected: species.protectedCount })
         : '…';
     }
-    const live = card.id === 'locations' ? locations : card.id === 'tax' ? (tax?.active ?? null) : undefined;
+    const counts: Partial<Record<HubCard['id'], number | null>> = {
+      grades: grades?.active ?? null,
+      locations,
+      tax: tax?.active ?? null,
+    };
+    const live = counts[card.id];
     if (live === null) return '…';
     return t(`masterData.cards.${card.id}.summary`, { count: live ?? card.count ?? 0 });
   };
@@ -110,7 +122,8 @@ export function MasterDataHubPage() {
 
       <ul className={styles.grid}>
         {CARDS.map((card) => {
-          const approval = card.id === 'tax' && tax?.pending ? 'pending' : card.approval;
+          const waiting = (card.id === 'tax' && tax?.pending) || (card.id === 'grades' && grades?.pending);
+          const approval = waiting ? 'pending' : card.approval;
           return (
             <li key={card.id} className={styles.card}>
               <span className={styles.icon} aria-hidden="true">

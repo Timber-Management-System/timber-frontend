@@ -37,18 +37,21 @@ function validate(values: SpeciesFormValues, editing: boolean): FieldErrors {
 
 export function SpeciesFormDialog({
   item,
+  initialName,
   onClose,
   onSaved,
 }: {
   /** The species to edit; leave out to add a new one. */
   item?: ProtectedSpecies;
+  /** Name already filled in when adding. */
+  initialName?: string;
   onClose: () => void;
   onSaved: (saved: ProtectedSpecies, created: boolean) => void;
 }) {
   const t = useT();
   const { user } = useSession();
   const [values, setValues] = useState<SpeciesFormValues>({
-    name: item?.name ?? '',
+    name: item?.name ?? initialName ?? '',
     scientificName: item?.scientificName ?? '',
     status: item?.status ?? '',
     authority: item?.authority ?? '',

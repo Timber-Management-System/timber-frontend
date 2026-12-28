@@ -7,7 +7,7 @@
  * Species are never deleted (BR-09): the red button deactivates.
  */
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
@@ -18,7 +18,9 @@ import { TextField } from '@/shared/components/ui/TextField';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
-import { updateSpecies } from '../api/species.api';
+import { speciesGradeValue } from '../api/grade-rules-format';
+import { listGrades } from '../api/grades.api';
+import { speciesErrorCode, updateSpecies } from '../api/species.api';
 import { useSpecies } from '../hooks/useSpecies';
 import {
   GRADE_OPTIONS,
@@ -30,7 +32,7 @@ import {
   valuesFromSpecies,
   type FieldErrors,
 } from '../schemas/species.schema';
-import type { Species, SpeciesFormValues, SpeciesUsage } from '../types/species.types';
+import type { Species, SpeciesErrorCode, SpeciesFormValues, SpeciesUsage } from '../types/species.types';
 
 import { SpeciesDeactivateDialog } from './SpeciesDeactivateDialog';
 import styles from './SpeciesDetailPage.module.css';
@@ -76,10 +78,26 @@ function SpeciesDetailForm({ species, onChange }: { species: Species; onChange: 
   const [values, setValues] = useState<SpeciesFormValues>(valuesFromSpecies(species));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState('');
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<SpeciesErrorCode | null>(null);
+  const [grades, setGrades] = useState(GRADE_OPTIONS);
   const [saving, setSaving] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const name = `${species.code} · ${species.nameEn}`;
+  // A grade the species already has stays listed even if it was deactivated, so saving does not drop it silently.
+  const gradeChoices = [...new Set([...grades, ...species.allowedGrades])];
+
+  useEffect(() => {
+    let active = true;
+    listGrades()
+      .then((rows) => {
+        const sawn = rows.filter((g) => g.active && g.appliesTo === 'SAWN_TIMBER');
+        if (active && sawn.length > 0) setGrades(sawn.map(speciesGradeValue));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const set = <K extends keyof SpeciesFormValues>(field: K, value: SpeciesFormValues[K]) => {
     setValues((v) => ({ ...v, [field]: value }));
@@ -96,13 +114,13 @@ function SpeciesDetailForm({ species, onChange }: { species: Species; onChange: 
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     setSaving(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const saved = await updateSpecies(species.code, toSpeciesInput(values));
       onChange(saved);
       setMessage(t('masterData.species.savedMsg', { name: saved.nameEn }));
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      setFailed(speciesErrorCode(err));
     } finally {
       setSaving(false);
     }
@@ -163,7 +181,15 @@ function SpeciesDetailForm({ species, onChange }: { species: Species; onChange: 
 
         <div aria-live="polite" className={styles.messages}>
           {message && <Callout tone="ok">{message}</Callout>}
-          {failed && <Callout tone="crit">{t('common.saveError')}</Callout>}
+          {failed && (
+            <Callout tone="crit">
+              {t(
+                failed === 'PROTECTED_BY_REGISTER'
+                  ? 'masterData.species.errors.PROTECTED_BY_REGISTER'
+                  : 'common.saveError',
+              )}
+            </Callout>
+          )}
           {!species.active && (
             <Callout tone="warn">
               {t('masterData.species.detail.inactive', { reason: species.deactivationReason ?? '-' })}
@@ -256,7 +282,7 @@ function SpeciesDetailForm({ species, onChange }: { species: Species; onChange: 
               <fieldset className={styles.fieldset}>
                 <legend className={styles.legend}>{t('masterData.species.field.grades')}</legend>
                 <div className={styles.checks}>
-                  {GRADE_OPTIONS.map((g) => (
+                  {gradeChoices.map((g) => (
                     <Checkbox
                       key={g}
                       label={g}
