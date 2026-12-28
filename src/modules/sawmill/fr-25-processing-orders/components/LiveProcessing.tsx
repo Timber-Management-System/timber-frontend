@@ -17,7 +17,7 @@ import { Stepper } from '@/shared/components/ui/Stepper';
 import { TextField } from '@/shared/components/ui/TextField';
 
 import {
-  createLiveProcessingApi, estimatedVolume, hasPermission, headerRequest, inputVolume, isEditable,
+  createLiveProcessingApi, estimatedVolume, hasPermission, headerRequest, inputVolume, isCancellable, isEditable,
   plannedVolume, planRequest, statusLabel,
 } from '../api/liveProcessingApi';
 import type {
@@ -299,6 +299,7 @@ function PlanForm({ existing, disabled, onSave, onCancel, onDirty }: {
 type Removal = { kind: 'input'; row: ProcessingInputDto } | { kind: 'plan'; row: PlannedOutputDto };
 
 function OrderDialog({ target, session, onClose }: { target: Target; session: SessionDto; onClose: (message?: string) => void }) {
+  const router = useRouter();
   const [order, setOrder] = useState<LiveOrder>();
   const [knownId, setKnownId] = useState<number>();
   const [refs, setRefs] = useState<ReferenceData>(EMPTY_REFS);
@@ -347,7 +348,9 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
   }, [target, session, loadRevision]);
 
   const canEdit = order ? isEditable(order) && hasPermission(session, 'UPDATE') : hasPermission(session, 'CREATE');
-  const canCancel = Boolean(order && isEditable(order) && hasPermission(session, 'APPROVE'));
+  const canCancel = Boolean(order && isCancellable(order) && hasPermission(session, 'APPROVE'));
+  const canRun = hasPermission(session, 'UPDATE');
+  const draft = order?.header.status === 'DRAFT';
   const blocked = busy || loading || needsRefresh || loadFailed;
   const editable = canEdit && !loadFailed && !loading;
   const logChoices = refs.receivedLogs.filter((log) => `${log.logNo} ${log.id}`.toLowerCase().includes(logFilter.toLowerCase()));
@@ -484,11 +487,19 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
     }, 'Selection removed.', resetPlan);
   }
 
-  async function cancelDraft() {
+  async function cancelOrder() {
     if (!order || blocked || !canCancel) return;
     setCancelling(false);
-    const ok = await mutate(async () => { await service.cancelDraft(order, reason); return order.header.id; }, 'Draft cancelled.');
-    if (ok) onClose('Draft cancelled successfully.');
+    const what = draft ? 'Draft' : 'Order';
+    const ok = await mutate(async () => { await service.cancelOrder(order, reason); return order.header.id; }, `${what} cancelled.`);
+    if (ok) onClose(`${what} cancelled successfully.`);
+  }
+
+  // Release, start and complete keep the dialog open, which then shows the next step.
+  async function advance(action: (current: LiveOrder) => Promise<unknown>, success: string) {
+    if (!order || blocked) return;
+    if (headerDirty || planDirty) { setError('Save or clear your unsaved fields first.'); return; }
+    await mutate(async () => { await action(order); return order.header.id; }, success, resetPlan);
   }
 
   const millOptions = refs.mills.map((item) => ({ value: String(item.id), label: `${item.code} — ${item.name}` }));
@@ -513,7 +524,8 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
             {step > 0 && <Button variant="secondary" disabled={blocked || planDirty} onClick={() => void saveHeader(step - 1)}>Back</Button>}
             <Button variant="secondary" disabled={blocked || planDirty} onClick={() => void saveHeader(step, true)}>Save &amp; Close</Button>
             {step < 2 ? <Button disabled={blocked} loading={busy} onClick={() => void saveHeader(step + 1)}>Continue</Button>
-              : <Button disabled title="Stock reservation is not implemented yet">Release Order</Button>}
+              : <Button disabled={blocked || planDirty || !order?.inputs.length || !hasPermission(session, 'APPROVE')} loading={busy}
+                onClick={() => void advance(service.release, 'Order released. The selected logs are now reserved.')}>Release Order</Button>}
           </>}
       </>}
     >
@@ -577,7 +589,7 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
             <FormSection title="Planned outputs" columns={1}>
               <PlansTable order={order} disabled={blocked || planDirty || Boolean(editing)} onEdit={(plan) => { setEditing(plan); setPlanRevision((value) => value + 1); }} onRemove={(row) => setRemove({ kind: 'plan', row })} />
               <Summary order={order} />
-              <Callout tone="info">These are estimates, not produced stock. Release, start and completion are unavailable until inventory and production-output integration is ready.</Callout>
+              <Callout tone="info">These are estimates, not produced stock. Releasing reserves the selected logs; actual output is recorded after the order starts.</Callout>
             </FormSection>
           </>}
           {!editable && order && <>
@@ -593,12 +605,20 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
             </FormSection>
             <FormSection title="Selected input logs" columns={1}><InputTable order={order} refs={refs} disabled /></FormSection>
             <FormSection title="Planned outputs" columns={1}><PlansTable order={order} disabled /><Summary order={order} /></FormSection>
-            <Callout tone="info">This order is read-only in this phase. Actual output, stock issue and release/cancellation of released orders are not handled here.</Callout>
-            {['PLANNED', 'NOT_STARTED'].includes(order.header.status) && <Button disabled>Start processing</Button>}
-            {order.header.status === 'IN_PROGRESS' && <><Button disabled>Record actual output</Button><Button disabled>Complete order</Button></>}
+            {order.header.status === 'NOT_STARTED' && <>
+              <Callout tone="info">The logs are reserved. Starting issues them to the mill.</Callout>
+              <Button disabled={blocked || !canRun} onClick={() => void advance(service.start, 'Processing started.')}>Start processing</Button>
+            </>}
+            {order.header.status === 'IN_PROGRESS' && <>
+              <Callout tone="info">Save the actual output before completing the order.</Callout>
+              <div className={s.tabs}>
+                <Button variant="secondary" onClick={() => router.push(`/sawmill/production-output?order=${order.header.id}`)}>Record actual output</Button>
+                <Button disabled={blocked || !canRun} onClick={() => void advance(service.complete, 'Order completed.')}>Complete order</Button>
+              </div>
+            </>}
           </>}
           {!order && !editable && <Callout tone="warn">You do not have permission to create processing orders.</Callout>}
-          {canCancel && <div className={s.tabs}><Button variant="danger" disabled={blocked || planDirty || headerDirty} onClick={() => { setReason(''); setCancelling(true); }}>Cancel draft</Button></div>}
+          {canCancel && <div className={s.tabs}><Button variant="danger" disabled={blocked || planDirty || headerDirty} onClick={() => { setReason(''); setCancelling(true); }}>{draft ? 'Cancel draft' : 'Cancel order'}</Button></div>}
         </>}
       </div>
     </Dialog>
@@ -606,9 +626,9 @@ function OrderDialog({ target, session, onClose }: { target: Target; session: Se
       footer={<><Button variant="secondary" onClick={() => setRemove(undefined)}>Keep</Button><Button variant="danger" onClick={() => void confirmRemove()}>Remove</Button></>}>
       <Callout tone="warn">The row will be voided for audit history, not deleted. The backend checks that planned volume still fits the selected input.</Callout>
     </Dialog>}
-    {cancelling && <Dialog open size="sm" title="Cancel processing draft?" description={order?.header.orderNo} onClose={() => setCancelling(false)}
-      footer={<><Button variant="secondary" onClick={() => setCancelling(false)}>Keep draft</Button><Button variant="danger" disabled={!reason.trim()} onClick={() => void cancelDraft()}>Confirm cancellation</Button></>}>
-      <div className={s.dialogContent}><Callout tone="warn">The draft, selected logs and plans remain in the audit history. Cancellation cannot be undone.</Callout>
+    {cancelling && <Dialog open size="sm" title={draft ? 'Cancel processing draft?' : 'Cancel processing order?'} description={order?.header.orderNo} onClose={() => setCancelling(false)}
+      footer={<><Button variant="secondary" onClick={() => setCancelling(false)}>{draft ? 'Keep draft' : 'Keep order'}</Button><Button variant="danger" disabled={!reason.trim()} onClick={() => void cancelOrder()}>Confirm cancellation</Button></>}>
+      <div className={s.dialogContent}><Callout tone="warn">{draft ? 'The draft' : 'The order'}, selected logs and plans remain in the audit history.{draft ? '' : ' Reserved logs go back to stock.'} Cancellation cannot be undone.</Callout>
         <TextField label="Cancellation reason" required maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} />
       </div>
     </Dialog>}

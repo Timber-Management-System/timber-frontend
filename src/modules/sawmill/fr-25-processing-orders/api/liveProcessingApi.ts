@@ -26,6 +26,10 @@ export function isEditable(order: LiveOrder): boolean {
   return order.header.status === 'DRAFT' && !order.inputs.some((input) => input.allocated);
 }
 
+export function isCancellable(order: LiveOrder): boolean {
+  return isEditable(order) || order.header.status === 'NOT_STARTED';
+}
+
 export function hasPermission(session: SessionDto, action: string): boolean {
   return session.permissions.includes(`PRODUCTION:${action}`);
 }
@@ -252,16 +256,28 @@ export function createLiveProcessingApi(client: Client) {
     return client.post<PlannedOutputDto>(`${path(order.header.id)}/planned-outputs/${plan.id}/void`, { version: plan.version });
   }
 
-  async function cancelDraft(order: LiveOrder, reason: string): Promise<ProcessingOrderDto> {
-    requireDraft(order);
+  /** Drafts, and released orders that have not started (their reserved logs are freed). */
+  async function cancelOrder(order: LiveOrder, reason: string): Promise<ProcessingOrderDto> {
+    if (!isCancellable(order)) throw new Error('Only drafts and orders that have not started can be cancelled.');
     const trimmed = reason.trim();
     if (!trimmed || trimmed.length > 1000) throw new Error('Enter a cancellation reason (1–1000 characters).');
     return client.post<ProcessingOrderDto>(`${path(order.header.id)}/cancel`, { version: order.header.version, reason: trimmed });
   }
 
+  function step(order: LiveOrder, action: 'release' | 'start' | 'complete', from: string): Promise<ProcessingOrderDto> {
+    if (order.header.status !== from) throw new Error(`This order cannot be ${action === 'start' ? 'started' : `${action}d`} now. Reload it.`);
+    return client.post<ProcessingOrderDto>(`${path(order.header.id)}/${action}`, { version: order.header.version });
+  }
+
+  /** Reserves the selected logs in stock. */
+  const release = async (order: LiveOrder) => step(order, 'release', 'DRAFT');
+  /** Issues the reserved logs to the mill. */
+  const start = async (order: LiveOrder) => step(order, 'start', 'NOT_STARTED');
+  /** Needs a saved production output (FR-26). */
+  const complete = async (order: LiveOrder) => step(order, 'complete', 'IN_PROGRESS');
+
   return {
     session, dashboard, resolveOrderId, details, references, resolveLog, createDraft, updateDraft,
-    checkLog, addInput, voidInput, savePlan, voidPlan, cancelDraft,
-    // Release/start/complete deliberately have no client mutation in Phase 1.
+    checkLog, addInput, voidInput, savePlan, voidPlan, cancelOrder, release, start, complete,
   };
 }
