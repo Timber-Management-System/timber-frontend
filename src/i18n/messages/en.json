@@ -2274,12 +2274,23 @@
       "SELF_APPROVAL": "You entered or corrected this record, so someone else must approve it.",
       "NOT_AN_APPROVER": "Your role cannot approve wages.",
       "WRONG_STATUS": "This record is not waiting for approval.",
-      "NOT_FOUND": "This record no longer exists. Refresh the page."
+      "NOT_FOUND": "This record no longer exists. Refresh the page.",
+      "DUPLICATE_WORKER": "A worker with this ID already exists."
     },
     "col": {
       "days": "Days",
       "ot": "OT hrs",
       "deductions": "Deductions"
+    },
+    "worker": {
+      "action": "Add worker",
+      "title": "Add a worker",
+      "text": "Register a person you pay. Their rates fill in each new wage record.",
+      "code": "Worker ID",
+      "name": "Full name",
+      "site": "Site",
+      "save": "Save worker",
+      "savedMsg": "{name} was added."
     }
   },
   "profit": {

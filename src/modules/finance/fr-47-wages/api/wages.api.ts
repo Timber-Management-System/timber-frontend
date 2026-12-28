@@ -25,6 +25,7 @@ export type WageErrorCode =
   | 'ENTRY_TOO_LATE'
   | 'FUTURE_DATE'
   | 'DUPLICATE'
+  | 'DUPLICATE_WORKER'
   | 'REASON_REQUIRED'
   | 'SELF_APPROVAL'
   | 'NOT_AN_APPROVER'
@@ -99,6 +100,27 @@ export async function loadWages(): Promise<WageData> {
   if (!USE_MOCK_API) return api.get<WageData>(ENDPOINT);
   await mockDelay();
   return read();
+}
+
+/** Register a worker so wage records can be entered for them (POST /finance/workers). */
+export async function addWorker(worker: Worker): Promise<Worker> {
+  if (!USE_MOCK_API) {
+    await api.post('/finance/workers', {
+      workerCode: worker.id,
+      fullName: worker.name,
+      crew: worker.crew,
+      site: worker.site,
+      dailyRate: worker.dailyRate,
+      overtimeRate: worker.otRate,
+    });
+    return worker;
+  }
+  await mockDelay();
+  const data = read();
+  if (data.workers.some((w) => w.id.toLowerCase() === worker.id.toLowerCase())) fail('DUPLICATE_WORKER', 409);
+  data.workers = [...data.workers, worker];
+  writeMock(KEY, data);
+  return worker;
 }
 
 /** S-18.20 Add wage record: one worker, one week. */
@@ -188,6 +210,7 @@ const CODES: WageErrorCode[] = [
   'ENTRY_TOO_LATE',
   'FUTURE_DATE',
   'DUPLICATE',
+  'DUPLICATE_WORKER',
   'REASON_REQUIRED',
   'SELF_APPROVAL',
   'NOT_AN_APPROVER',

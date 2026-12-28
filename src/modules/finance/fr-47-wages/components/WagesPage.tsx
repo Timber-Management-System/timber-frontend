@@ -45,9 +45,10 @@ import {
 } from '../utils/wages';
 
 import { WageDialog } from './WageDialog';
+import { WorkerDialog } from './WorkerDialog';
 import styles from './Wages.module.css';
 
-type Popup = { kind: 'add' } | { kind: 'adjust'; record: WageRecord } | { kind: 'history'; record: WageRecord } | null;
+type Popup = { kind: 'add' } | { kind: 'worker' } | { kind: 'adjust'; record: WageRecord } | { kind: 'history'; record: WageRecord } | null;
 
 export function WagesPage() {
   const t = useT();
@@ -166,6 +167,11 @@ export function WagesPage() {
             {canApprove && approvable.length > 0 && (
               <Button variant="secondary" leftIcon={<Icon name="check" />} onClick={approveAll}>
                 {t('wages.approve.action', { count: approvable.length })}
+              </Button>
+            )}
+            {canEnter && (
+              <Button variant="secondary" leftIcon={<Icon name="users" />} onClick={() => setPopup({ kind: 'worker' })}>
+                {t('wages.worker.action')}
               </Button>
             )}
             {canEnter && (
@@ -397,6 +403,12 @@ export function WagesPage() {
               }),
             )
           }
+        />
+      )}
+      {popup?.kind === 'worker' && (
+        <WorkerDialog
+          onClose={() => setPopup(null)}
+          onSaved={(w) => done(t('wages.worker.savedMsg', { name: w.name }))}
         />
       )}
       {popup?.kind === 'history' && (
