@@ -142,7 +142,7 @@ export function LabourRecordFormDialog({ open, record, workOrders, onSave, onClo
         <TextField
           className={styles.full}
           label={f('site')}
-          value={site ? `${site.siteName} (${site.siteRef})` : ''}
+          value={site?.siteName ?? ''}
           placeholder={t('common.none')}
           readOnly
         />
