@@ -12,6 +12,7 @@ import { TextField } from '@/shared/components/ui/TextField';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Badge } from '@/shared/components/ui/Badge';
+import { ApiError } from '@/shared/lib/api-client';
 import { useT, useTranslateOr } from '@/web-requirements/wr-08-multi-language';
 
 import type { ReceivingLog, ReceivingTrip } from '../types/live-receiving.types';
@@ -119,8 +120,9 @@ export function ReceivingFormDialog({ trip: initialTrip, onClose }: ReceivingFor
     } catch (cause) {
       setError(errorText(cause));
       // On a network or refresh failure, the mutation may already have succeeded.
-      // Read the server again before allowing another write.
-      if (mutation && live) setNeedsRefresh(true);
+      // Read the server again before allowing another write. A rejected request (400/422) saved nothing.
+      const rejected = cause instanceof ApiError && (cause.status === 400 || cause.status === 422);
+      if (mutation && live && !rejected) setNeedsRefresh(true);
     } finally {
       setBusy(false);
       lock.current = false;
