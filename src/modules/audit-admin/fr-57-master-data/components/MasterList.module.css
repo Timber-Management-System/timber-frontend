@@ -19,6 +19,38 @@
   margin-top: 16px;
 }
 
+.hint {
+  margin: 8px 0 12px;
+  color: var(--tt-text-muted);
+  font-size: 12px;
+}
+
+.cellInput {
+  width: 100%;
+  min-width: 72px;
+  padding: 6px 8px;
+  border: 1px solid var(--tt-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--tt-surface-card);
+  color: var(--tt-text-primary);
+  font: inherit;
+}
+
+.changed {
+  background: var(--warn-bg);
+  font-weight: 600;
+}
+
+.pending {
+  margin-top: 24px;
+}
+
+.decide {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 @media (max-width: 760px) {
   .page {
     padding: 18px 14px 28px;

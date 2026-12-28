@@ -24,7 +24,7 @@ export interface Species {
   airDryDensity?: number;
   /** Typical minimum yield, in percent. */
   yieldTargetPct?: number;
-  /** Grade names this species may be graded as (grade rules arrive in phase 2). */
+  /** Grade names this species may be graded as (sawn timber grades of the master data list). */
   allowedGrades: string[];
   /** BR-02: a protected species can never be selected for felling. */
   protectedSpecies: boolean;
@@ -84,4 +84,4 @@ export interface SpeciesSummary {
   protectedCount: number;
 }
 
-export type SpeciesErrorCode = 'DUPLICATE_CODE' | 'NOT_FOUND' | 'UNKNOWN';
+export type SpeciesErrorCode = 'DUPLICATE_CODE' | 'PROTECTED_BY_REGISTER' | 'NOT_FOUND' | 'UNKNOWN';

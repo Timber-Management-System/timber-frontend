@@ -8,6 +8,14 @@ export { SpeciesDetailPage } from './components/SpeciesDetailPage';
 export { VolumeSettingsPage } from './components/VolumeSettingsPage';
 export { LocationsPage } from './components/LocationsPage';
 export { TaxRatesPage } from './components/TaxRatesPage';
+export { GradesPage } from './components/GradesPage';
+export { GradeRulesPage } from './components/GradeRulesPage';
+export { ProtectedRegisterPage } from './components/ProtectedRegisterPage';
+
+// The approved grade limits (BR-07), shown to inspectors on the FR-28 grading screen.
+export { getGradeRules } from './api/grades.api';
+export { LIMIT_FIELDS, limitText, ruleOf } from './api/grade-rules-format';
+export type { GradeRule } from './types/grades.types';
 
 // Read-only access for other modules (e.g. FR-12 for the protected species check, FR-52 for filters).
 export { listSpecies, getSpecies } from './api/species.api';

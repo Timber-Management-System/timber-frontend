@@ -11,7 +11,7 @@ import { useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
-import { Button } from '@/shared/components/ui/Button';
+import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -94,17 +94,25 @@ export function SpeciesListPage() {
         ]}
         title={t('masterData.species.title')}
         actions={
-          canCreate && (
-            <Button
-              leftIcon={<Icon name="plus" />}
-              onClick={() => {
-                setMessage('');
-                setPopup({ kind: 'add' });
-              }}
+          <>
+            <Link
+              href="/audit-admin/master-data/protected-species"
+              className={buttonClassName({ variant: 'secondary' })}
             >
-              {t('masterData.species.add')}
-            </Button>
-          )
+              {t('masterData.register.title')}
+            </Link>
+            {canCreate && (
+              <Button
+                leftIcon={<Icon name="plus" />}
+                onClick={() => {
+                  setMessage('');
+                  setPopup({ kind: 'add' });
+                }}
+              >
+                {t('masterData.species.add')}
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -179,10 +187,7 @@ export function SpeciesListPage() {
             {rows.map((s) => (
               <tr key={s.code} className={s.active ? undefined : styles.inactive}>
                 <td>
-                  <Link
-                    href={`/audit-admin/master-data/species/${s.code}`}
-                    className={tableStyles.ref}
-                  >
+                  <Link href={`/audit-admin/master-data/species/${s.code}`} className={tableStyles.ref}>
                     {s.code}
                   </Link>
                 </td>

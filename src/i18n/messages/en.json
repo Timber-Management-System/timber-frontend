@@ -695,7 +695,8 @@
         "percent": "Enter a percentage between 1 and 100.",
         "DUPLICATE_CODE": "A species with this code already exists.",
         "NOT_FOUND": "This species was not found.",
-        "UNKNOWN": "Could not save. Please try again."
+        "UNKNOWN": "Could not save. Please try again.",
+        "PROTECTED_BY_REGISTER": "This species is on the protected species register. Change its status there first."
       },
       "tradeGroup": {
         "hardwood1": "Hardwood – class 1",
@@ -803,6 +804,113 @@
         "TAX_RATE_DATE": "Start after the date the current rate of this tax started.",
         "INVALID_STATUS": "This rate has already been decided. Reload the page.",
         "generic": "Could not save. Please try again."
+      }
+    },
+    "grades": {
+      "title": "Grades",
+      "rulesLink": "Grade rules",
+      "add": "Add grade",
+      "addSubmit": "Add grade",
+      "editTitle": "Edit grade {code}",
+      "codeError": "Use up to 8 letters, numbers or -.",
+      "empty": "No grades yet",
+      "note": "Grades are used in quality inspection, stock and pricing. Quality inspection offers A, B, C and Reject.",
+      "saved": "Grade {code} saved.",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "deactivateTitle": "Deactivate grade {code}?",
+      "reactivateTitle": "Reactivate grade {code}?",
+      "deactivateText": "It stays on old records but is no longer offered.",
+      "reactivateText": "It is offered again.",
+      "deactivated": "Grade {code} deactivated.",
+      "reactivated": "Grade {code} is active again.",
+      "col": {
+        "code": "Code",
+        "grade": "Grade",
+        "appliesTo": "Applies to",
+        "description": "Description",
+        "priceFactor": "Price factor",
+        "status": "Status"
+      },
+      "applies": {
+        "SAWN_TIMBER": "Sawn timber",
+        "RAW_LOGS": "Raw logs"
+      },
+      "errors": {
+        "DUPLICATE_CODE": "This code is already used.",
+        "VERSION_CONFLICT": "Someone else changed this grade. Reload the page and try again.",
+        "APPROVAL_PENDING": "A change is already waiting for approval.",
+        "GRADE_RULES": "Give the limits of every active sawn timber grade.",
+        "INVALID_STATUS": "This change was already decided. Reload the page.",
+        "generic": "Could not save. Please try again."
+      },
+      "limit": {
+        "any": "Any",
+        "none": "None",
+        "byProduct": "By-product",
+        "maxKnotsPerM": "{value}",
+        "maxKnotSizeMm": "{value} mm",
+        "maxSplitMm": "≤ {value} mm",
+        "maxWanePct": "≤ {value}% of edge",
+        "maxMoisturePct": "≤ {value}"
+      },
+      "rot": {
+        "NONE": "None",
+        "SURFACE": "Surface only",
+        "ANY": "Any"
+      },
+      "rules": {
+        "title": "Grade rules – sawn timber",
+        "crumb": "Grade rules",
+        "edit": "Edit limits",
+        "submit": "Submit for approval",
+        "submitted": "Sent for approval. The old limits stay until it is approved.",
+        "editHint": "Leave a box empty for any. Use 0 for none.",
+        "inspectors": "Inspectors see these limits on the grading screen.",
+        "invalid": "Grade {grade}: {field} is not a valid number.",
+        "changed": "changed",
+        "col": {
+          "maxKnotsPerM": "Max knots / m",
+          "maxKnotSizeMm": "Max knot size",
+          "maxSplitMm": "Splits",
+          "maxWanePct": "Wane",
+          "rotInsect": "Rot / insect",
+          "maxMoisturePct": "Moisture %",
+          "priceFactor": "Price factor"
+        },
+        "pendingTitle": "Waiting for approval",
+        "pendingBy": "Submitted by {name}.",
+        "pendingMine": "Another administrator must approve it.",
+        "approve": "Approve",
+        "reject": "Reject",
+        "withdraw": "Withdraw",
+        "approveTitle": "Approve the new limits?",
+        "approveText": "Inspectors see the new limits at once.",
+        "approved": "New grade limits are in use.",
+        "rejectTitle": "Refuse the proposed limits?",
+        "rejected": "The proposed limits were not applied.",
+        "reason": "Reason"
+      }
+    },
+    "register": {
+      "title": "Protected species register",
+      "crumb": "Protected species",
+      "add": "Add protected species",
+      "empty": "No protected species yet",
+      "noEntry": "No legal entry yet",
+      "addEntry": "Add to register",
+      "confirmList": "Check the legal references against the current gazetted list before relying on them.",
+      "note": "Protected species are blocked from felling. Every refused attempt is counted here.",
+      "col": {
+        "code": "Code",
+        "name": "Common name",
+        "scientific": "Scientific name",
+        "local": "Local name",
+        "reference": "Legal reference",
+        "since": "Since",
+        "approvedBy": "Approved by",
+        "blocked": "Blocked attempts",
+        "status": "Status"
       }
     }
   },
@@ -7182,6 +7290,9 @@
       "submitError": "The inspection could not be submitted. Please try again.",
       "draftBusy": "Another save is already in progress.",
       "submitBusy": "A submission is already in progress."
+    },
+    "limits": {
+      "title": "Limits for grade {grade}"
     }
   },
   "stockOverview": {
