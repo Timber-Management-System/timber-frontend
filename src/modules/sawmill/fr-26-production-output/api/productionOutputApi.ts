@@ -129,7 +129,7 @@ function fromSheet(order: OutputOrder, sheet: SheetDto): ProductionOutput {
   }
   return {
     ...output,
-    machineId: sheet.machineId === null ? '' : String(sheet.machineId),
+    machineId: sheet.machineId == null ? '' : String(sheet.machineId),
     lines: sheet.lines.map((l) => ({
       id: crypto.randomUUID(),
       species: l.species ?? '',
