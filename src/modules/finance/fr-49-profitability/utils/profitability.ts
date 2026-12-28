@@ -31,6 +31,10 @@ export interface MarginSettings {
   targetPct: number;
   /** Below this the line is flagged red. */
   floorPct: number;
+  /** A row is amber only when it is more than this many points under its target. */
+  warnWithinPts?: number;
+  /** Species with a target of their own, by species name. */
+  speciesTargets?: Record<string, number>;
 }
 
 /** One invoice line with its revenue and cost. */
@@ -59,6 +63,8 @@ export interface ProfitRow {
   margin: number;
   marginPct: number;
   lines: number;
+  /** Set when the whole row is one species (product rows), so that species' target applies. */
+  species?: string;
 }
 
 const zeroParts = (): Record<CostPart, number> => ({ TIMBER: 0, FELLING: 0, TRANSPORT: 0, SAWMILL: 0, OVERHEAD: 0 });
@@ -147,15 +153,21 @@ export function groupProfit(lines: ProfitLine[], by: Dimension): ProfitRow[] {
         margin: t.margin,
         marginPct: t.marginPct,
         lines: g.lines.length,
+        species: by === 'product' ? g.lines[0].species : undefined,
       };
     })
     .sort((a, b) => a.marginPct - b.marginPct || b.revenue - a.revenue);
 }
 
 export type MarginTone = 'ok' | 'warn' | 'crit';
-export function marginTone(pct: number, s: MarginSettings): MarginTone {
+/** The margin a row should reach: its species' own target when it has one, else the company target. */
+export function targetFor(s: MarginSettings, species?: string): number {
+  return (species ? s.speciesTargets?.[species] : undefined) ?? s.targetPct;
+}
+
+export function marginTone(pct: number, s: MarginSettings, species?: string): MarginTone {
   if (pct < s.floorPct) return 'crit';
-  if (pct < s.targetPct) return 'warn';
+  if (pct < targetFor(s, species) - (s.warnWithinPts ?? 0)) return 'warn';
   return 'ok';
 }
 

@@ -11,6 +11,11 @@ export { TaxRatesPage } from './components/TaxRatesPage';
 export { GradesPage } from './components/GradesPage';
 export { GradeRulesPage } from './components/GradeRulesPage';
 export { ProtectedRegisterPage } from './components/ProtectedRegisterPage';
+export { UnitsPage } from './components/UnitsPage';
+export { ProductSizesPage } from './components/ProductSizesPage';
+export { ReasonCodesPage } from './components/ReasonCodesPage';
+export { SpeciesImportPage } from './components/SpeciesImportPage';
+export { ChangesPage } from './components/ChangesPage';
 
 // The approved grade limits (BR-07), shown to inspectors on the FR-28 grading screen.
 export { getGradeRules } from './api/grades.api';
@@ -22,4 +27,6 @@ export { listSpecies, getSpecies } from './api/species.api';
 export type { Species } from './types/species.types';
 // The company's volume method, units and bark basis (BR-13), for screens that measure logs.
 export { getVolumeSettings } from './api/volume-settings.api';
+// S-26.7: the read-only explanation of the method, for report screens (FR-51).
+export { CalculationMethodDialog } from './components/CalculationMethodDialog';
 export type { VolumeSettings } from './types/volume-settings.types';

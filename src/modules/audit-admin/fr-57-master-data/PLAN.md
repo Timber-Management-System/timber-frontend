@@ -40,7 +40,7 @@ this module's public exports (`index.ts`).
 
 **Status: built.** Check against Figma: S-22.1 hub and S-22.2 species detail were built from the wireframes. The species list (S-12.3), Add species (S-18.21) and Deactivate (S-22.9) were **not read from Figma** (tool limit reached); they follow the FR template and must be compared with those screens before this phase is merged.
 
-Known gaps for later phases: the other seven hub cards and the Import / Change history buttons are disabled; the Grades & prices, Used in and History tabs are disabled; grade names and trade groups are fixed lists (phases 2 and 3); the "Used in" numbers are sample data; Sinhala and Tamil text for this module is not translated yet (English is used).
+Still open: the Grades & prices, Used in and History tabs of the species page are disabled, and its "Used in" numbers are sample data in mock mode.
 
 - Master data hub: a card per list with counts, links to each list.
 - Species list with search and filters, **Add species** popup, species detail, edit.
@@ -54,13 +54,18 @@ Known gaps for later phases: the other seven hub cards and the Import / Change h
 - BR-02 rule function in `src/business-rules/br-02-protected-species` reading this register; FR-12 already blocks Ebony with its own list, so connect it here later (with the FR-12 owner).
 - Grade rules (FR-28): grade names, criteria, order.
 
+**Status: built** (grades, grade rules with approval, protected species register and refused attempts). Quality
+inspection (FR-28) still offers only A, B, C and Reject.
+
 ### Phase 3: units, products and sizes, locations, reason codes (S-12.8, S-22.5, S-12.9, S-18.22, S-22.6)
 
 - Units of measure, products and standard sizes, storage locations (FR-30 reads these), reason codes and lists
   (used by adjustments, rejections and write-offs).
 
-**Status: storage locations built** (S-12.9, S-18.22) on FR-30's endpoints, with a QR label download. The S-12.9 yard
-layout map is not built (no location has a position). Units, products and reason codes are still to do.
+**Status: built.** Storage locations use FR-30's endpoints, with a QR label download; the S-12.9 yard layout map is
+not built (no location has a position). Units, standard sizes and reason codes are stored and managed here, but other
+screens do not read them yet, so the "needs approval" and "needs photo" flags are not applied. The sizes, reasons and
+units in the sample data are examples to replace with the company's own.
 
 ### Phase 4: volume and calculation settings (S-12.4, S-26.7)
 
@@ -69,19 +74,26 @@ layout map is not built (no location has a position). Units, products and reason
 - Read-only "Calculation method" popup (S-26.7) for other screens.
 - Changing the volume method needs approval and shows what it affects.
 
+**Status: built** (S-12.4, and S-26.7 opened from the FR-51 report). The method is locked once logs exist; there is no
+separate approval step for it. Entry deadline (BR-10) and transport tolerance (BR-11) are not settings on this screen.
+
 ### Phase 5: tax rates, account mapping, export template, margin target (S-12.10, S-27.3, S-27.8, S-28.7)
 
 - Tax rates with effective dates (FR-39). Account mapping and export template (FR-48). Margin target (FR-49).
 - Past rates are kept; a new rate starts on a date (nothing is overwritten).
 
-**Status: tax rates built** (S-12.10) with approval by a second person on the same screen (BR-07); invoices use the
-approved VAT rate. Account mapping, export template and margin target are still to do.
+**Status: tax rates and margin targets built.** Tax rates need a second person (BR-07) and invoices use the approved
+VAT rate. Margin targets (S-28.7) live in FR-49 and open from the Profitability page. Account mapping already exists in
+FR-48; the export template (S-27.8) is not built.
 
 ### Phase 6: import, changes and approvals (S-22.7, S-22.8)
 
 - Import master data from CSV with a preview and error list before saving.
 - Changes and approvals queue (BR-07): who requested what, approve or reject with a reason; all logged for FR-03.
 - Final hook-ups: search (WR-03), dashboard links (WR-02), connect other modules to the public exports, swap mock data for the backend.
+
+**Status: import and changes built.** The import takes CSV (Excel: "Save as CSV"), only adds species, and never changes
+an existing one. The change history is read from the audit log. The search and dashboard links are not done.
 
 ## Non-functional checklist (every phase)
 

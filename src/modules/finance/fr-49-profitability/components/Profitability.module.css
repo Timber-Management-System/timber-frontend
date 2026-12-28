@@ -74,8 +74,6 @@
     flex: 1 1 100%;
   }
 
-  
-
   .parts li {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
@@ -84,4 +82,15 @@
   .breakdown {
     padding: 16px;
   }
+}
+
+.targetForm {
+  display: grid;
+  gap: 14px;
+}
+
+.targetFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
 }

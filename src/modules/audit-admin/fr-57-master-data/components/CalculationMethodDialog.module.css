@@ -1,0 +1,64 @@
+/* S-26.7 read-only explanation of the volume method. */
+.body {
+  display: grid;
+  gap: 14px;
+}
+
+.row {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-weight: 600;
+  font-size: 0.93rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choices li {
+  padding: 5px 12px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-item);
+  color: var(--tt-text-muted);
+}
+
+.choices li.chosen {
+  border-color: var(--tt-green-700);
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  font-weight: 600;
+}
+
+.meta {
+  margin: 0;
+  color: var(--tt-text-muted);
+  font-size: 0.93rem;
+}
+
+.example {
+  padding: 12px 14px;
+  border: 1px solid var(--tt-border-default);
+  border-radius: var(--radius-card);
+  background: var(--tt-bg-page);
+}
+
+.example h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.example p {
+  margin: 0;
+}
+
+.used {
+  font-weight: 700;
+}
