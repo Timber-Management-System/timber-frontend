@@ -695,6 +695,33 @@ export interface InventoryReportResponse {
   stockGroupSummaries: StockGroupSummary[];
   storageZones: StorageZone[];
   totalVolumeM3: number;
+  /** Tab counts and filter choices of the real stock. Absent in demo mode, which shows its sample ones. */
+  facets?: InventoryFacets;
+}
+
+export interface InventoryFacets {
+  counts: Record<string, number>;
+  species: string[];
+  sizes: string[];
+  locations: string[];
+}
+
+export function facetsOf(items: StockItem[]): InventoryFacets {
+  const values = (pick: (item: StockItem) => string) =>
+    [...new Set(items.map(pick))].filter((value) => value && value !== '-').sort();
+  const of = (type: StockItem['type']) => items.filter((item) => item.type === type).length;
+  return {
+    counts: {
+      All: items.length,
+      'Raw logs': of('Raw log'),
+      'In processing': of('In processing'),
+      Finished: of('Finished'),
+      'By-products': of('By-product'),
+    },
+    species: values((item) => item.species),
+    sizes: values((item) => item.size),
+    locations: values((item) => item.location),
+  };
 }
 
 export function computeGroupSummary(
@@ -746,6 +773,7 @@ interface BackendAgeingRow {
   id: number;
   itemCode: string;
   itemType: string | null;
+  species: string | null;
   grade: string | null;
   size: string | null;
   batchNo: string | null;
@@ -839,7 +867,7 @@ function mapBackendRow(row: BackendAgeingRow): StockItem {
     id: String(row.id),
     itemCode: row.itemCode,
     type: mapType(row.itemType),
-    species: '-',
+    species: row.species ?? '-',
     grade: row.grade ?? '-',
     size: row.size ?? '-',
     location: row.locationName ?? row.locationCode ?? '-',
@@ -882,7 +910,8 @@ export async function fetchInventoryReport(
   // Live mode: call the backend report and map its fields to the screen fields.
   if (!USE_MOCK_API) {
     const { rows, summary: bucketSummary } = await fetchBackendRows();
-    const items = applyClientFilters(rows.map(mapBackendRow), filters);
+    const all = rows.map(mapBackendRow);
+    const items = applyClientFilters(all, filters);
 
     const totalVolume = items.reduce((sum, item) => sum + item.quantityM3, 0);
     const reservedVolume = items.reduce((sum, item) => sum + (item.reservedM3 ?? 0), 0);
@@ -913,6 +942,7 @@ export async function fetchInventoryReport(
       stockGroupSummaries: [],
       storageZones: [],
       totalVolumeM3: summary.totalVolumeM3,
+      facets: facetsOf(all),
     };
   }
 

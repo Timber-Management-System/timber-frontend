@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Icon } from '@/shared/components/ui/Icon';
+import type { InventoryFacets } from '../api/inventoryReportApi';
 import type { InventoryFilterParams, StockItem, ViewState } from '../types';
 import styles from './StockTable.module.css';
 
@@ -14,6 +15,7 @@ interface StockTableProps {
   totalItems?: number;
   totalVolumeM3?: number;
   reservedVolumeM3?: number;
+  facets?: InventoryFacets;
   filters?: InventoryFilterParams;
   onFilterChange?: (newFilters: InventoryFilterParams) => void;
   onCategoryTabChange?: (tab: string) => void;
@@ -53,6 +55,7 @@ export function StockTable({
   totalItems = 248,
   totalVolumeM3 = 1240.0,
   reservedVolumeM3 = 120.0,
+  facets,
   filters,
   onFilterChange,
   onCategoryTabChange,
@@ -63,6 +66,10 @@ export function StockTable({
   onExportPdf,
   onExportExcel,
 }: StockTableProps) {
+  // Demo mode keeps its sample choices; live mode offers what is really in stock.
+  const speciesOptions = facets ? ['All species', ...facets.species] : SPECIES_OPTIONS;
+  const sizeOptions = facets ? ['All sizes', ...facets.sizes] : SIZE_OPTIONS;
+  const locationOptions = facets ? ['All locations', ...facets.locations] : LOCATION_OPTIONS;
   const isLoading = viewState === 'loading';
   const isEmpty = viewState === 'empty' || (!isLoading && items.length === 0);
   const isError = viewState === 'error';
@@ -226,7 +233,7 @@ export function StockTable({
                 onChange={(e) => handleFilterFieldChange('species', e.target.value)}
                 disabled={isLoading}
               >
-                {SPECIES_OPTIONS.map((opt) => (
+                {speciesOptions.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
                   </option>
@@ -266,7 +273,7 @@ export function StockTable({
                 onChange={(e) => handleFilterFieldChange('size', e.target.value)}
                 disabled={isLoading}
               >
-                {SIZE_OPTIONS.map((opt) => (
+                {sizeOptions.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
                   </option>
@@ -286,7 +293,7 @@ export function StockTable({
                 onChange={(e) => handleFilterFieldChange('location', e.target.value)}
                 disabled={isLoading}
               >
-                {LOCATION_OPTIONS.map((opt) => (
+                {locationOptions.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
                   </option>
@@ -329,7 +336,7 @@ export function StockTable({
                   onClick={() => onCategoryTabChange?.(tab.id)}
                   disabled={isLoading}
                 >
-                  {tab.label}
+                  {facets ? `${tab.id} (${facets.counts[tab.id] ?? 0})` : tab.label}
                 </button>
               );
             })}

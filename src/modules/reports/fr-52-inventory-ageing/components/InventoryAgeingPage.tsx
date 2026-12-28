@@ -83,6 +83,7 @@ export function InventoryAgeingPage() {
         totalItems={data?.summary?.totalItems ?? 248}
         totalVolumeM3={data?.summary?.totalVolumeM3 ?? 1240.0}
         reservedVolumeM3={data?.summary?.reservedVolumeM3 ?? 120.0}
+        facets={data?.facets}
         filters={filters}
         onFilterChange={setFilters}
         onCategoryTabChange={setCategoryTab}
