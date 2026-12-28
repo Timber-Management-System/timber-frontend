@@ -180,7 +180,10 @@ export function createLiveProcessingApi(client: Client) {
     // Do not invent operator IDs. The backend has not yet implemented role eligibility checks.
     if (Number.isSafeInteger(current.id) && current.id > 0) operators.set(current.id, current);
     for (const user of users) {
-      if (user.status === 'ACTIVE' && Number.isSafeInteger(user.id) && user.id > 0) operators.set(user.id, user);
+      // Portal customers are outside users; they never operate the mill.
+      if (user.status === 'ACTIVE' && user.role !== 'CUSTOMER' && Number.isSafeInteger(user.id) && user.id > 0) {
+        operators.set(user.id, user);
+      }
     }
     return {
       mills: mills.filter((mill) => mill.active && mill.type === 'MILL'),
