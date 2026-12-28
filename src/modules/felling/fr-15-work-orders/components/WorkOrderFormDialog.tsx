@@ -68,7 +68,12 @@ export function WorkOrderFormDialog({
     let cancelled = false;
     getWorkOrderFormOptions()
       .then((o) => {
-        if (!cancelled) setOptions(o);
+        if (cancelled) return;
+        setOptions(o);
+        // The signed-in user is the default only when the server lets them coordinate (an administrator may not).
+        if (!order) {
+          setValues((v) => (o.coordinators.includes(v.coordinator) ? v : { ...v, coordinator: '' }));
+        }
       })
       .catch(() => {
         if (!cancelled) setFailed('common.loadError');
@@ -76,16 +81,14 @@ export function WorkOrderFormDialog({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [order]);
 
   // Keep the saved coordinator in the list even if that person has since left the role.
+  const saved = order?.coordinator;
   const coordinatorOptions = useMemo(() => {
-    const names =
-      values.coordinator && !coordinators.includes(values.coordinator)
-        ? [values.coordinator, ...coordinators]
-        : coordinators;
+    const names = saved && !coordinators.includes(saved) ? [saved, ...coordinators] : coordinators;
     return names.map((n) => ({ value: n, label: n }));
-  }, [coordinators, values.coordinator]);
+  }, [coordinators, saved]);
 
   // An order being edited keeps its lot and team in the lists even if they have since closed or gone inactive.
   const lotOptions = options.lots.map((l) => ({ value: l.id, label: l.label }));
