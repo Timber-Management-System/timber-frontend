@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { Card } from '@/shared/components/ui/Card';
 import { Icon } from '@/shared/components/ui/Icon';
+import { buttonClassName } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { listPayments } from '../api/goods-received.api';
 import { useRecord } from '@/shared/hooks/useRecord';
@@ -53,10 +54,15 @@ export function SupplierPaymentsPage() {
         ]}
         description="View and manage payments made to suppliers."
         actions={
-          <Link href="/procurement/goods-received/payments/create" className={styles.addLink}>
-            <Icon name="plus" size={17} />
-            Record Payment
-          </Link>
+          <>
+            <Link href="/procurement/goods-received" className={buttonClassName({ variant: 'secondary' })}>
+              Goods received
+            </Link>
+            <Link href="/procurement/goods-received/payments/create" className={styles.addLink}>
+              <Icon name="plus" size={17} />
+              Record Payment
+            </Link>
+          </>
         }
       />
 
