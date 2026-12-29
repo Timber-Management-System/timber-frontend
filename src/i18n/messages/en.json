@@ -912,6 +912,254 @@
         "blocked": "Blocked attempts",
         "status": "Status"
       }
+    },
+    "calc": {
+      "open": "How is this calculated?",
+      "title": "How volumes and yield are calculated",
+      "method": "Volume method",
+      "names": {
+        "SMALIAN": "Smalian",
+        "HUBER": "Huber",
+        "NEWTON": "Newton"
+      },
+      "unit": "Unit",
+      "unitValue": "m³ (3 decimals)",
+      "byProducts": "Sold by-products count as",
+      "setOn": "Set on {date} · approved by {name}",
+      "setOnNoApprover": "Set on {date}",
+      "example": "Worked example",
+      "exampleLog": "Log L {length} m · ends {ends} m · middle {mid} m",
+      "used": "used",
+      "note": "Only an administrator can change the method in master data, with approval. It can never be mixed within one log's records (BR-13)."
+    },
+    "lists": {
+      "code": "Code",
+      "saved": "{name} saved.",
+      "deactivated": "{name} deactivated.",
+      "reactivated": "{name} reactivated.",
+      "deactivateTitle": "Deactivate {name}?",
+      "reactivateTitle": "Reactivate {name}?",
+      "deactivateText": "It can no longer be chosen for new records. Old records keep it, and nothing is deleted.",
+      "reactivateText": "It can be chosen for new records again.",
+      "editTitle": "Edit {name}",
+      "positive": "Enter a number greater than zero.",
+      "yes": "Yes",
+      "no": "No",
+      "errors": {
+        "DUPLICATE_CODE": "This code is already used.",
+        "VERSION_CONFLICT": "Someone else changed it first. Close and open it again.",
+        "UNIT_IN_USE": "Standard sizes use this unit, so it cannot be deactivated.",
+        "VALIDATION_FAILED": "Check the values and try again.",
+        "generic": "Could not save. Try again."
+      }
+    },
+    "units": {
+      "title": "Units & conversions",
+      "add": "Add unit",
+      "empty": "No units yet",
+      "note": "Volumes are stored in m³ with 3 decimals. Cubic feet and lengths are converted for display and entry.",
+      "codeError": "Use 1 to 8 letters or digits.",
+      "factorHint": "How many {base} one of this unit is.",
+      "col": {
+        "unit": "Unit",
+        "symbol": "Symbol",
+        "type": "Type",
+        "base": "Base unit",
+        "conversion": "Conversion",
+        "defaultFor": "Default for",
+        "status": "Status"
+      },
+      "types": {
+        "VOLUME": "Volume",
+        "LENGTH": "Length",
+        "COUNT": "Count"
+      }
+    },
+    "products": {
+      "crumb": "Products & sizes",
+      "title": "Products & standard sizes",
+      "add": "Add size",
+      "type": "Product type",
+      "species": "Species",
+      "apply": "Apply",
+      "empty": "No sizes found",
+      "codeError": "Use 2 to 20 letters, digits, - or _.",
+      "category": "Category",
+      "everySpecies": "Every species",
+      "volumeHint": "One piece: {volume} m³",
+      "categories": {
+        "SAWN": "Sawn timber",
+        "BY_PRODUCT": "By-product"
+      },
+      "col": {
+        "code": "Code",
+        "product": "Product",
+        "thickness": "Thickness (mm)",
+        "width": "Width (mm)",
+        "length": "Length (mm)",
+        "volume": "m³ per piece",
+        "unit": "Sold by",
+        "status": "Status"
+      }
+    },
+    "reasons": {
+      "crumb": "Reason codes",
+      "title": "Reason codes",
+      "add": "Add reason",
+      "empty": "No reasons in this list yet",
+      "note": "\"Needs approval\" and \"Needs photo\" are recorded here. The stock and machine screens do not apply them yet.",
+      "codeError": "Use 2 to 32 letters, digits, - or _.",
+      "lists": {
+        "STOCK_ADJUSTMENT": "Stock adjustment",
+        "MACHINE_DOWNTIME": "Machine downtime",
+        "TREE_REJECTION": "Tree rejection",
+        "COMPLAINT": "Complaint",
+        "RETURN": "Return"
+      },
+      "col": {
+        "code": "Code",
+        "reason": "Reason",
+        "approval": "Needs approval",
+        "photo": "Needs photo",
+        "used": "Used in {year}",
+        "status": "Status"
+      }
+    },
+    "speciesImport": {
+      "crumb": "Import species",
+      "title": "Import species",
+      "check": "Check rows",
+      "run": "Import {count} species",
+      "noAccess": "Only an administrator can import species.",
+      "steps": {
+        "upload": "Upload",
+        "match": "Match columns",
+        "check": "Check",
+        "import": "Import"
+      },
+      "uploadHelp": "Upload a CSV file with up to {max} species (in Excel: File, Save as, CSV). Species that already exist are never changed.",
+      "file": "CSV file",
+      "template": "Download template",
+      "notInFile": "Not in the file",
+      "tooBig": "The file is too large (1 MB at most).",
+      "noRows": "The file has no species rows under the header row.",
+      "needColumns": "Choose the columns for the code and the English name.",
+      "tooMany": "At most {max} rows at a time.",
+      "summary": "Check result",
+      "tiles": {
+        "rows": "Rows in file",
+        "ready": "Ready to import",
+        "errors": "With errors",
+        "duplicates": "Already exist"
+      },
+      "col": {
+        "row": "Row",
+        "code": "Code",
+        "name": "Name",
+        "scientific": "Scientific name",
+        "protected": "Protected",
+        "result": "Result",
+        "problem": "Problem"
+      },
+      "status": {
+        "MATCHED": "Ready",
+        "FAILED": "Error",
+        "DUPLICATE": "Already exists"
+      },
+      "errorRows": "Download rows with problems",
+      "done": "{count} species imported.",
+      "toList": "Open the species list"
+    },
+    "changes": {
+      "title": "Changes & approvals",
+      "waiting": "Waiting for approval",
+      "history": "History",
+      "nothingWaiting": "Nothing is waiting for approval",
+      "noHistory": "No changes recorded yet",
+      "selectOne": "Select {record}",
+      "immediately": "On approval",
+      "yours": "Your request: someone else must approve it",
+      "failed": "Could not complete every change. Check the list and try again.",
+      "approved": "Approved: {count}.",
+      "rejected": "Rejected: {count}.",
+      "approveTitle": "Approve {count} change(s)?",
+      "rejectTitle": "Reject {count} change(s)?",
+      "volumeLocked": "The volume method ({method}, {basis}) is locked because logs already exist (BR-13).",
+      "note": "Tax rates and grade rules need a second person (BR-07). Old values are kept with their dates.",
+      "method": {
+        "SMALIAN": "Smalian",
+        "HUBER": "Huber",
+        "NEWTON": "Newton"
+      },
+      "basis": {
+        "UNDER_BARK": "under-bark",
+        "OVER_BARK": "over-bark"
+      },
+      "kind": {
+        "TAX_RATE": "Tax rates",
+        "GRADE_RULES": "Grade rules"
+      },
+      "impact": {
+        "TAX_RATE": "New invoices only",
+        "GRADE_RULES": "Future inspections"
+      },
+      "col": {
+        "list": "List",
+        "record": "Record",
+        "change": "Change",
+        "from": "From",
+        "by": "By",
+        "impact": "Impact",
+        "when": "When",
+        "action": "Action"
+      },
+      "list": {
+        "admin_species": "Species",
+        "admin_grades": "Grades",
+        "admin_grade_rule_sets": "Grade rules",
+        "admin_units": "Units",
+        "admin_product_sizes": "Products & sizes",
+        "admin_reason_codes": "Reason codes",
+        "admin_tax_rates": "Tax rates",
+        "admin_volume_settings": "Volume method",
+        "inventory_locations": "Storage locations",
+        "site_protected_species": "Protected species",
+        "finance_margin_settings": "Margin targets"
+      },
+      "field": {
+        "CREATE": "Added",
+        "UPDATE": "Changed",
+        "APPROVE": "Approved",
+        "REJECT": "Rejected",
+        "active": "Active",
+        "status": "Status",
+        "name": "Name",
+        "nameEn": "Name",
+        "scientificName": "Scientific name",
+        "symbol": "Symbol",
+        "factor": "Conversion",
+        "defaultFor": "Default for",
+        "ratePct": "Rate",
+        "effectiveFrom": "Effective from",
+        "maxKnotsPerM": "Knots per m",
+        "maxKnotSizeMm": "Knot size (mm)",
+        "maxSplitMm": "Split (mm)",
+        "maxWanePct": "Wane %",
+        "rotInsect": "Rot / insects",
+        "maxMoisturePct": "Moisture %",
+        "priceFactor": "Price factor",
+        "product": "Product",
+        "category": "Category",
+        "thicknessMm": "Thickness (mm)",
+        "widthMm": "Width (mm)",
+        "lengthMm": "Length (mm)",
+        "reason": "Reason",
+        "needsApproval": "Needs approval",
+        "needsPhoto": "Needs photo",
+        "targetPct": "Company target %",
+        "minimumPct": "Minimum margin %",
+        "warnWithinPts": "Warn below target by"
+      }
     }
   },
   "fellingPermit": {
@@ -2550,7 +2798,8 @@
     "tone": {
       "ok": "On target",
       "warn": "Below target",
-      "crit": "Well below target"
+      "crit": "Well below target",
+      "near": "Nearly on target"
     },
     "below": {
       "site": "Below the {target} % target ({count}): {names}. Check timber and transport cost in Costing.",
@@ -2574,6 +2823,25 @@
       "TRANSPORT": "Transport",
       "SAWMILL": "Sawmill & yard",
       "OVERHEAD": "Overhead"
+    },
+    "targetNoteNear": "Margin target {target} %. Rows more than {points} pts under their target are marked amber, and below {floor} % red.",
+    "speciesNote": "Species with a target of their own are measured against it in 'By product'.",
+    "nearOk": "Nothing to flag. Some rows are just under target, within {points} pts.",
+    "targets": {
+      "title": "Margin targets",
+      "company": "Company target margin (%)",
+      "minimum": "Minimum margin (%)",
+      "species": "{species} target (%)",
+      "warnWithin": "Warn when below target by (pts)",
+      "speciesHint": "Leave a species empty to use the company target.",
+      "overheads": "Overheads are allocated by volume (FR-46). Change the allocation there, not here.",
+      "save": "Save targets",
+      "errors": {
+        "percent": "Enter a number from 0 to 100.",
+        "aboveTarget": "The minimum cannot be above the company target.",
+        "belowMinimum": "A species target cannot be below the minimum margin.",
+        "points": "Enter 0 to 50 points, or leave it empty."
+      }
     }
   },
   "notifications": {

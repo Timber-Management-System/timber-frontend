@@ -9,9 +9,11 @@
  */
 import { Fragment, useEffect, useState } from 'react';
 
+import { CalculationMethodDialog } from '@/modules/audit-admin/fr-57-master-data';
 import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -42,6 +44,7 @@ export function FellingProductionPage() {
   const [tab, setTab] = useState<Tab>('yield');
   const [yieldBy, setYieldBy] = useState<'species' | 'machine'>('species');
   const [fellBy, setFellBy] = useState<'site' | 'species' | 'permitRef'>('site');
+  const [explaining, setExplaining] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,7 +96,11 @@ export function FellingProductionPage() {
             target: settings.yieldTargetPct,
           })}
         </p>
+        <Button variant="ghost" onClick={() => setExplaining(true)}>
+          {t('masterData.calc.open')}
+        </Button>
       </div>
+      {explaining && <CalculationMethodDialog onClose={() => setExplaining(false)} />}
 
       {!data && !error && <p className={styles.muted}>{t('common.loading')}</p>}
       {error && <Callout tone="crit">{t('common.loadError')}</Callout>}

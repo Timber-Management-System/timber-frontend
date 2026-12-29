@@ -13,6 +13,8 @@ export interface SpeciesUsage {
 }
 
 export interface Species {
+  /** The backend's id; sample species have none. */
+  id?: number;
   /** Short unique code, e.g. 'TEK'. Never changes once created. */
   code: string;
   scientificName: string;

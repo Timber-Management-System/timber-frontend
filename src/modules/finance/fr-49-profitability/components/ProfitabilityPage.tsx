@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { PageBody } from '@/shared/components/layout/PageBody';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -31,10 +32,14 @@ import {
   groupProfit,
   inPeriod,
   marginTone,
+  targetFor,
   totals,
   type Dimension,
   type Period,
+  type ProfitRow,
 } from '../utils/profitability';
+
+import { MarginTargetsDialog } from './MarginTargetsDialog';
 
 import styles from './Profitability.module.css';
 
@@ -48,6 +53,7 @@ export function ProfitabilityPage() {
   const financeC = usePermission('invoices-payments', 'C');
   const financeA = usePermission('invoices-payments', 'A');
   const salesA = usePermission('customers-sales', 'A');
+  const financeU = usePermission('invoices-payments', 'U');
   // Margins are commercially sensitive: finance, management/owner and auditors only.
   const canSee = financeC || financeA || salesA || user?.role === 'AUDITOR';
 
@@ -55,6 +61,8 @@ export function ProfitabilityPage() {
   const [error, setError] = useState(false);
   const [period, setPeriod] = useState<Period>('QUARTER');
   const [by, setBy] = useState<Dimension>('site');
+  const [editing, setEditing] = useState(false);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (!canSee) return;
@@ -65,7 +73,7 @@ export function ProfitabilityPage() {
     return () => {
       cancelled = true;
     };
-  }, [canSee]);
+  }, [canSee, version]);
 
   const lines = useMemo(() => (data ? inPeriod(data.lines, period, today) : []), [data, period, today]);
 
@@ -83,7 +91,11 @@ export function ProfitabilityPage() {
   const settings = data?.settings ?? { targetPct: 25, floorPct: 12 };
   const sum = totals(lines);
   const rows = groupProfit(lines, by);
-  const below = rows.filter((r) => marginTone(r.marginPct, settings) !== 'ok');
+  const toneOf = (r: ProfitRow) => marginTone(r.marginPct, settings, r.species);
+  const below = rows.filter((r) => toneOf(r) !== 'ok');
+  /** Rows a little under their target, inside the "warn when below by" margin. */
+  const near = (r: ProfitRow) => toneOf(r) === 'ok' && r.marginPct < targetFor(settings, r.species);
+  const points = settings.warnWithinPts ?? 0;
   const pct = (n: number) => `${formatNumber(n, locale, 1)} %`;
 
   return (
@@ -92,7 +104,15 @@ export function ProfitabilityPage() {
         breadcrumb={[{ label: t('profit.breadcrumb') }, { label: t('profit.title') }]}
         title={t('profit.title')}
         description={t('profit.description')}
+        actions={
+          financeU && (
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              {t('profit.targets.title')}
+            </Button>
+          )
+        }
       />
+      {editing && <MarginTargetsDialog onClose={() => setEditing(false)} onSaved={() => setVersion((v) => v + 1)} />}
 
       <div className={styles.toolbar}>
         <PeriodSelect value={period} onChange={setPeriod} today={today} />
@@ -100,7 +120,12 @@ export function ProfitabilityPage() {
 
       <div className={styles.attention}>
         <Callout tone="info">
-          {t('profit.targetNote', { target: settings.targetPct, floor: settings.floorPct })}
+          {t(points > 0 ? 'profit.targetNoteNear' : 'profit.targetNote', {
+            target: settings.targetPct,
+            floor: settings.floorPct,
+            points,
+          })}
+          {Object.keys(settings.speciesTargets ?? {}).length > 0 && ` ${t('profit.speciesNote')}`}
         </Callout>
       </div>
 
@@ -139,7 +164,7 @@ export function ProfitabilityPage() {
 
           <div className={styles.attention}>
             {below.length > 0 ? (
-              <Callout tone={below.some((r) => marginTone(r.marginPct, settings) === 'crit') ? 'crit' : 'warn'}>
+              <Callout tone={below.some((r) => toneOf(r) === 'crit') ? 'crit' : 'warn'}>
                 {t(`profit.below.${by}`, {
                   count: below.length,
                   names: below
@@ -150,7 +175,11 @@ export function ProfitabilityPage() {
                 })}
               </Callout>
             ) : (
-              <Callout tone="ok">{t(`profit.allOk.${by}`, { target: settings.targetPct })}</Callout>
+              <Callout tone="ok">
+                {rows.some(near)
+                  ? t('profit.nearOk', { points })
+                  : t(`profit.allOk.${by}`, { target: settings.targetPct })}
+              </Callout>
             )}
           </div>
 
@@ -182,7 +211,7 @@ export function ProfitabilityPage() {
             </thead>
             <tbody>
               {rows.map((r) => {
-                const tone = marginTone(r.marginPct, settings);
+                const tone = toneOf(r);
                 return (
                   <tr
                     key={r.key}
@@ -203,7 +232,7 @@ export function ProfitabilityPage() {
                     <td className={`${tableStyles.num} ${tableStyles.strong}`}>{lkr(r.margin)}</td>
                     <td>
                       <Badge tone={tone}>{pct(r.marginPct)}</Badge>
-                      <span className={tableStyles.sub}>{t(`profit.tone.${tone}`)}</span>
+                      <span className={tableStyles.sub}>{t(`profit.tone.${near(r) ? 'near' : tone}`)}</span>
                     </td>
                   </tr>
                 );

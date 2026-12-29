@@ -2,20 +2,22 @@
 
 /**
  * S-22.1 Master data hub: one card per list, with its count and approval status.
- * Species, grades, storage locations, tax rates and the volume method open; the other cards open later (PLAN.md).
+ * Change history shows how many changes wait for a second person (BR-07).
  */
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
-import { Button, buttonClassName } from '@/shared/components/ui/Button';
+import { buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { Icon, type IconName } from '@/shared/components/ui/Icon';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { useT } from '@/web-requirements/wr-08-multi-language';
 
+import { listPendingChanges } from '../api/changes.api';
 import { getGradeRules, listGrades } from '../api/grades.api';
+import { listProductSizes, listUnits } from '../api/lists.api';
 import { listLocations } from '../api/locations.api';
 import { getSpeciesSummary } from '../api/species.api';
 import { listTaxRates } from '../api/tax-rates.api';
@@ -26,27 +28,28 @@ import styles from './MasterDataHubPage.module.css';
 interface HubCard {
   id: 'species' | 'grades' | 'products' | 'units' | 'locations' | 'tax' | 'volume' | 'reasons';
   icon: IconName;
-  /** Sample counts from the wireframe; each list's own phase replaces them with live numbers. */
-  count?: number;
   approval: 'approved' | 'pending';
-  /** Set when the list's screen exists. */
-  href?: string;
+  href: string;
 }
 
 const CARDS: HubCard[] = [
   { id: 'species', icon: 'tree', approval: 'approved', href: '/audit-admin/master-data/species' },
   { id: 'grades', icon: 'clipboard', approval: 'approved', href: '/audit-admin/master-data/grades' },
-  { id: 'products', icon: 'box', count: 62, approval: 'approved' },
-  { id: 'units', icon: 'chart', count: 6, approval: 'approved' },
+  { id: 'products', icon: 'box', approval: 'approved', href: '/audit-admin/master-data/products' },
+  { id: 'units', icon: 'chart', approval: 'approved', href: '/audit-admin/master-data/units' },
   { id: 'locations', icon: 'mapPin', approval: 'approved', href: '/audit-admin/master-data/locations' },
   { id: 'tax', icon: 'wallet', approval: 'approved', href: '/audit-admin/master-data/tax-rates' },
   { id: 'volume', icon: 'axe', approval: 'approved', href: '/audit-admin/master-data/volume-settings' },
-  { id: 'reasons', icon: 'file', approval: 'approved' },
+  { id: 'reasons', icon: 'file', approval: 'approved', href: '/audit-admin/master-data/reason-codes' },
 ];
 
 export function MasterDataHubPage() {
   const t = useT();
   const canRead = usePermission('users-settings', 'R');
+  const canCreate = usePermission('users-settings', 'C');
+  const [products, setProducts] = useState<number | null>(null);
+  const [units, setUnits] = useState<number | null>(null);
+  const [waitingCount, setWaitingCount] = useState(0);
   const [species, setSpecies] = useState<SpeciesSummary | null>(null);
   const [locations, setLocations] = useState<number | null>(null);
   const [tax, setTax] = useState<{ active: number; pending: boolean } | null>(null);
@@ -58,6 +61,21 @@ export function MasterDataHubPage() {
     getSpeciesSummary()
       .then((s) => {
         if (active) setSpecies(s);
+      })
+      .catch(() => undefined);
+    listProductSizes()
+      .then((rows) => {
+        if (active) setProducts(rows.filter((p) => p.active).length);
+      })
+      .catch(() => undefined);
+    listUnits()
+      .then((rows) => {
+        if (active) setUnits(rows.filter((u) => u.active).length);
+      })
+      .catch(() => undefined);
+    listPendingChanges()
+      .then((rows) => {
+        if (active) setWaitingCount(rows.length);
       })
       .catch(() => undefined);
     listLocations()
@@ -93,12 +111,14 @@ export function MasterDataHubPage() {
     }
     const counts: Partial<Record<HubCard['id'], number | null>> = {
       grades: grades?.active ?? null,
+      products,
+      units,
       locations,
       tax: tax?.active ?? null,
     };
     const live = counts[card.id];
     if (live === null) return '…';
-    return t(`masterData.cards.${card.id}.summary`, { count: live ?? card.count ?? 0 });
+    return t(`masterData.cards.${card.id}.summary`, { count: live ?? 0 });
   };
 
   return (
@@ -107,14 +127,19 @@ export function MasterDataHubPage() {
         breadcrumb={[{ label: t('masterData.admin') }, { label: t('masterData.title') }]}
         title={t('masterData.title')}
         actions={
-          <>
-            <Button variant="secondary" disabled title={t('masterData.soon')}>
-              {t('masterData.import')}
-            </Button>
-            <Button variant="secondary" disabled title={t('masterData.soon')}>
-              {t('masterData.history')}
-            </Button>
-          </>
+          canRead && (
+            <>
+              {canCreate && (
+                <Link href="/audit-admin/master-data/import" className={buttonClassName({ variant: 'secondary' })}>
+                  {t('masterData.import')}
+                </Link>
+              )}
+              <Link href="/audit-admin/master-data/changes" className={buttonClassName({ variant: 'secondary' })}>
+                {t('masterData.history')}
+                {waitingCount > 0 && <Badge tone="warn">{waitingCount}</Badge>}
+              </Link>
+            </>
+          )
         }
       />
 
@@ -132,15 +157,9 @@ export function MasterDataHubPage() {
               <h2 className={styles.title}>{t(`masterData.cards.${card.id}.title`)}</h2>
               <p className={styles.summary}>{summary(card)}</p>
               <Badge tone={approval === 'approved' ? 'ok' : 'warn'}>{t(`masterData.approval.${approval}`)}</Badge>
-              {card.href ? (
-                <Link href={card.href} className={buttonClassName({ variant: 'secondary', className: styles.open })}>
-                  {t('masterData.open')}
-                </Link>
-              ) : (
-                <Button variant="secondary" disabled title={t('masterData.soon')} className={styles.open}>
-                  {t('masterData.open')}
-                </Button>
-              )}
+              <Link href={card.href} className={buttonClassName({ variant: 'secondary', className: styles.open })}>
+                {t('masterData.open')}
+              </Link>
             </li>
           );
         })}
