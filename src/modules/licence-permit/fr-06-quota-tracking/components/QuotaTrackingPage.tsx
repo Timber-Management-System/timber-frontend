@@ -16,6 +16,7 @@ import { Meter } from '@/shared/components/ui/Meter';
 import { SelectField } from '@/shared/components/ui/SelectField';
 import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { TabPanel, Tabs } from '@/shared/components/ui/Tabs';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { useUrlParam } from '@/shared/hooks/useUrlParam';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { downloadCsv } from '@/shared/lib/csv';
@@ -41,6 +42,7 @@ type StatusFilter = '' | 'APPROVED' | 'BLOCKED';
 export function QuotaTrackingPage() {
   const t = useT();
   const locale = useLocale();
+  const isPhone = useMediaQuery('(max-width: 640px)');
   const canCreate = usePermission('trees-felling', 'C');
   const [chosen, setChosen] = useUrlParam('permit');
   const [viewParam, setView] = useUrlParam('view');
@@ -124,6 +126,12 @@ export function QuotaTrackingPage() {
       ]),
     );
   }
+
+  const exportButton = (
+    <Button variant="primary" rightIcon={<Icon name="download" />} onClick={exportCsv} disabled={!rows.length}>
+      {t('ui.exportCsv')}
+    </Button>
+  );
 
   return (
     <PageBody>
@@ -298,27 +306,21 @@ export function QuotaTrackingPage() {
                     activeCount={status ? 1 : 0}
                     onClear={status || search ? () => (setStatus(''), setSearch('')) : undefined}
                     summary={t('ui.showing', { count: rows.length, total: permitEntries.length })}
-                    actions={
-                      <Button
-                        variant="secondary"
-                        leftIcon={<Icon name="download" />}
-                        onClick={exportCsv}
-                        disabled={!rows.length}
-                      >
-                        {t('ui.exportCsv')}
-                      </Button>
-                    }
+                    actions={isPhone ? undefined : exportButton}
                   >
-                    <SelectField
-                      label={t('quota.col.status')}
-                      value={status}
-                      onChange={(e) => setStatus(e.target.value as StatusFilter)}
-                      options={[
-                        { value: '', label: t('quota.allStatuses', { count: permitEntries.length }) },
-                        { value: 'APPROVED', label: `${t('quota.status.APPROVED')} (${approvedCount})` },
-                        { value: 'BLOCKED', label: `${t('quota.status.BLOCKED')} (${blockedCount})` },
-                      ]}
-                    />
+                    <div className={styles.filterRow}>
+                      <SelectField
+                        label={t('quota.col.status')}
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value as StatusFilter)}
+                        options={[
+                          { value: '', label: t('quota.allStatuses', { count: permitEntries.length }) },
+                          { value: 'APPROVED', label: `${t('quota.status.APPROVED')} (${approvedCount})` },
+                          { value: 'BLOCKED', label: `${t('quota.status.BLOCKED')} (${blockedCount})` },
+                        ]}
+                      />
+                      {isPhone && exportButton}
+                    </div>
                   </FilterBar>
 
                   <DataTable
@@ -394,7 +396,7 @@ function EntryRow({ entry }: { entry: FellingEntry }) {
   const locale = useLocale();
   const blocked = entry.status === 'BLOCKED';
   return (
-    <tr className={blocked ? tableStyles.rowCrit : undefined}>
+    <tr className={blocked ? tableStyles.rowCrit : tableStyles.rowOk}>
       <td className={tableStyles.mono}>{entry.reference}</td>
       <td>{formatDate(entry.fellingDate, locale)}</td>
       <td>{entry.siteName}</td>

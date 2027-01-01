@@ -78,3 +78,19 @@
 .name {
   font-family: var(--font-body);
 }
+
+/* ---------- Export CSV (same as Company licences) ---------- */
+/* Wrapper: no effect on desktop. */
+.exportAction {
+  display: contents;
+}
+
+@media (max-width: 640px) {
+  /* Phones: Export CSV sits on the right. */
+  .exportAction {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-left: auto;
+  }
+}

@@ -236,7 +236,7 @@ export function FelledTreesPage() {
         })}
         actions={
           <Button
-            variant="secondary"
+            variant="primary"
             leftIcon={<Icon name="download" />}
             onClick={exportCsv}
             disabled={rows.length === 0}

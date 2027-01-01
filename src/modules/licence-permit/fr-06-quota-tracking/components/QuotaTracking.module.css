@@ -409,3 +409,25 @@
 .viewTabs {
   margin-bottom: 16px;
 }
+
+/* A filter and Export CSV: the wrapper has no effect on desktop. */
+.filterRow {
+  display: contents;
+}
+
+/* Phones: filter on the left, Export CSV on the right, same row. */
+@media (max-width: 640px) {
+  .filterRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    grid-column: 1 / -1;
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .filterRow > button {
+    white-space: nowrap;
+  }
+}

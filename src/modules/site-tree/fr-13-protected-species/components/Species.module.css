@@ -69,3 +69,38 @@
   font-size: var(--text-sm);
   white-space: nowrap;
 }
+
+/* Banner: space below so it doesn't touch the cards (desktop + mobile) */
+.banner {
+  margin-bottom: 16px;
+}
+
+/* Wrappers: no effect on desktop */
+.exportAction,
+.filterPair {
+  display: contents;
+}
+
+@media (max-width: 640px) {
+  *:has(> .exportAction) {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .exportAction {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-left: auto;
+  }
+
+  .filterPair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+}

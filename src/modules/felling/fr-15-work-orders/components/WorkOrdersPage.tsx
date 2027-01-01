@@ -270,7 +270,7 @@ export function WorkOrdersPage() {
         summary={t('ui.showing', { count: rows.length, total: items.length })}
         actions={
           <Button
-            variant="secondary"
+            variant="primary"
             leftIcon={<Icon name="download" />}
             onClick={exportCsv}
             disabled={rows.length === 0}

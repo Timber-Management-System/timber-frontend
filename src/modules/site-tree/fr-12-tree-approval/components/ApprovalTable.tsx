@@ -271,7 +271,7 @@ export function ApprovalTable() {
         summary={t('treeApprovalPage.showing', { count: rows.length, total: trees.length })}
         actions={
           <Button
-            variant="secondary"
+            variant="primary"
             leftIcon={<Icon name="download" />}
             onClick={exportCsv}
             disabled={rows.length === 0}

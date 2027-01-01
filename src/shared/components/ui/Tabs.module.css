@@ -1,4 +1,4 @@
-/* Same look as LinkTabs, for buttons instead of links. */
+
 .tabs {
   display: flex;
   gap: 4px;
@@ -8,8 +8,16 @@
   scrollbar-width: none;
 }
 
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
 .tab {
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   margin-bottom: -1px;
   padding: 10px 14px;
   border: 0;
@@ -19,6 +27,7 @@
   font-family: var(--font-heading);
   font-size: var(--text-base);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -35,4 +44,46 @@
   border-bottom-color: var(--tt-green-500);
   color: var(--tt-green-700);
   font-weight: 700;
+}
+
+.tabLabel {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--tt-surface-muted);
+  color: var(--tt-text-secondary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.active .count {
+  background: var(--tt-green-100);
+  color: var(--tt-green-700);
+}
+
+@media (max-width: 640px) {
+  .tab {
+    gap: 5px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .count {
+    min-width: 19px;
+    min-height: 19px;
+    font-size: 11.5px;
+  }
 }

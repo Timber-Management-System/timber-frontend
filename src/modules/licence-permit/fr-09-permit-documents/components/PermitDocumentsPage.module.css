@@ -513,3 +513,30 @@
   background: var(--tt-green-50);
   color: var(--tt-green-900);
 }
+
+/* Header actions: no effect on desktop */
+.headerActions {
+  display: contents;
+}
+
+/* Phones: both buttons share one row */
+@media (max-width: 640px) {
+  .headerActions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .headerActions > button {
+    flex: 1 1 0;
+    min-width: 0;
+    height: auto;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: var(--text-xs);
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+}

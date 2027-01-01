@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -8,9 +9,10 @@ import { Badge, type BadgeTone } from '@/shared/components/ui/Badge';
 import { Button, buttonClassName } from '@/shared/components/ui/Button';
 import { Callout } from '@/shared/components/ui/Callout';
 import { DataTable, tableStyles } from '@/shared/components/ui/DataTable';
+import { FilterBar } from '@/shared/components/ui/FilterBar';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SelectField } from '@/shared/components/ui/SelectField';
-import { TextField } from '@/shared/components/ui/TextField';
+import { StatTiles } from '@/shared/components/ui/StatTiles';
 import { usePermission } from '@/shared/lib/auth/SessionProvider';
 import { companyToday } from '@/shared/lib/dates';
 import { formatDate, formatTime } from '@/shared/lib/format';
@@ -32,7 +34,12 @@ const STATUS_TONE: Record<TripStatus, BadgeTone> = {
 
 const STATUSES: TripStatus[] = ['PLANNED', 'IN_TRANSIT', 'DISCREPANCY', 'DELIVERED'];
 
-const NO_FILTERS: TripListFilters = { query: '', status: 'ALL', origin: 'ALL', dateRange: 'ALL' };
+const NO_FILTERS: TripListFilters = {
+  query: '',
+  status: 'ALL',
+  origin: 'ALL',
+  dateRange: 'ALL',
+};
 
 export function TripsPage() {
   const t = useFr20T();
@@ -40,25 +47,47 @@ export function TripsPage() {
   const canCreate = usePermission('transport', 'C');
   const { trips, loading, error } = useTripManagement();
 
-  // The filter boxes (draft) only change the table when "Apply" is pressed (applied).
+  // Draft filters are applied to the table only when Apply is pressed.
   const [draft, setDraft] = useState<TripListFilters>(NO_FILTERS);
   const [applied, setApplied] = useState<TripListFilters>(NO_FILTERS);
 
   const today = companyToday();
+
   const kpis = useMemo(() => computeTripKpis(trips, today), [trips, today]);
-  const origins = useMemo(() => [...new Set(trips.map((x) => x.originSite))].sort(), [trips]);
-  const filtered = useMemo(() => filterTrips(trips, applied, today), [trips, applied, today]);
+
+  const origins = useMemo(
+    () => [...new Set(trips.map((trip) => trip.originSite))].sort(),
+    [trips],
+  );
+
+  const filtered = useMemo(
+    () => filterTrips(trips, applied, today),
+    [trips, applied, today],
+  );
+
+  const activeCount = [
+    draft.status !== 'ALL' ? draft.status : '',
+    draft.origin !== 'ALL' ? draft.origin : '',
+    draft.dateRange !== 'ALL' ? draft.dateRange : '',
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = activeCount > 0 || draft.query.trim() !== '';
 
   function apply() {
     setApplied(draft);
   }
 
-  const kpiItems = [
-    { label: t('fr20.kpi.inTransit'), value: String(kpis.inTransit) },
-    { label: t('fr20.kpi.delivered'), value: String(kpis.deliveredThisMonth) },
-    { label: t('fr20.kpi.discrepancies'), value: String(kpis.discrepancies) },
-    { label: t('fr20.kpi.logsInTransit'), value: String(kpis.logsInTransit) },
-  ];
+  function clearFilters() {
+    setDraft(NO_FILTERS);
+    setApplied(NO_FILTERS);
+  }
+
+  const subtitle =
+    locale === 'si'
+      ? 'දැව ප්‍රවාහන ගමන්, භාරදීම් සහ ගැටලු නිරීක්ෂණය කරන්න.'
+      : locale === 'ta'
+        ? 'மரப் போக்குவரத்துப் பயணங்கள், விநியோகங்கள் மற்றும் முரண்பாடுகளைக் கண்காணிக்கவும்.'
+        : 'Track timber trips, deliveries, and transport discrepancies.';
 
   return (
     <div className={styles.page}>
@@ -69,6 +98,7 @@ export function TripsPage() {
           { label: t('fr20.breadcrumb.trips') },
         ]}
         title={t('fr20.title')}
+        description={subtitle}
         actions={
           canCreate ? (
             <Link href="/transport/trips/new" className={buttonClassName({ variant: 'primary' })}>
@@ -81,56 +111,115 @@ export function TripsPage() {
 
       {error ? <Callout tone="crit">{t('common.loadError')}</Callout> : null}
 
-      <div className={styles.kpiGrid}>
-        {kpiItems.map((k) => (
-          <div key={k.label} className={styles.kpiCard}>
-            <div className={styles.kpiLabel}>{k.label}</div>
-            <div className={styles.kpiValue}>{k.value}</div>
-          </div>
-        ))}
-      </div>
+      <StatTiles
+        label={t('fr20.title')}
+        tiles={[
+          {
+            id: 'inTransit',
+            label: t('fr20.kpi.inTransit'),
+            value: kpis.inTransit,
+            icon: 'truck',
+            tone: 'warn',
+          },
+          {
+            id: 'delivered',
+            label: t('fr20.kpi.delivered'),
+            value: kpis.deliveredThisMonth,
+            icon: 'check',
+            tone: 'ok',
+          },
+          {
+            id: 'discrepancies',
+            label: t('fr20.kpi.discrepancies'),
+            value: kpis.discrepancies,
+            icon: 'blocked',
+            tone: 'warn',
+          },
+          {
+            id: 'logsInTransit',
+            label: t('fr20.kpi.logsInTransit'),
+            value: kpis.logsInTransit,
+            icon: 'tree',
+          },
+        ]}
+      />
 
-      <div className={styles.filters}>
-        <TextField
-          label={t('fr20.filter.search')}
-          placeholder={t('fr20.filter.searchPlaceholder')}
-          value={draft.query}
-          onChange={(e) => setDraft({ ...draft, query: e.target.value })}
-        />
+      <FilterBar
+        search={{
+          label: t('fr20.filter.search'),
+          value: draft.query,
+          onChange: (value) => setDraft((current) => ({ ...current, query: value })),
+          placeholder: t('fr20.filter.searchPlaceholder'),
+        }}
+        activeCount={activeCount}
+        onClear={hasActiveFilters ? clearFilters : undefined}
+        summary={t('ui.showing', {
+          count: filtered.length,
+          total: trips.length,
+        })}
+      >
         <SelectField
           label={t('fr20.filter.status')}
           value={draft.status}
-          onChange={(e) => setDraft({ ...draft, status: e.target.value as TripListFilters['status'] })}
+          onChange={(e) =>
+            setDraft((current) => ({
+              ...current,
+              status: e.target.value as TripListFilters['status'],
+            }))
+          }
           options={[
             { value: 'ALL', label: t('fr20.filter.allStatuses') },
-            ...STATUSES.map((s) => ({ value: s, label: t(`fr20.status.${s}`) })),
+            ...STATUSES.map((status) => ({
+              value: status,
+              label: t(`fr20.status.${status}`),
+            })),
           ]}
         />
+
         <SelectField
           label={t('fr20.filter.origin')}
           value={draft.origin}
-          onChange={(e) => setDraft({ ...draft, origin: e.target.value })}
+          onChange={(e) =>
+            setDraft((current) => ({
+              ...current,
+              origin: e.target.value,
+            }))
+          }
           options={[
             { value: 'ALL', label: t('fr20.filter.allOrigins') },
-            ...origins.map((o) => ({ value: o, label: o })),
+            ...origins.map((origin) => ({
+              value: origin,
+              label: origin,
+            })),
           ]}
         />
+
         <SelectField
           label={t('fr20.filter.date')}
           value={draft.dateRange}
-          onChange={(e) => setDraft({ ...draft, dateRange: e.target.value as TripListFilters['dateRange'] })}
+          onChange={(e) =>
+            setDraft((current) => ({
+              ...current,
+              dateRange: e.target.value as TripListFilters['dateRange'],
+            }))
+          }
           options={[
             { value: 'ALL', label: t('fr20.filter.allDates') },
             { value: 'THIS_WEEK', label: t('fr20.filter.thisWeek') },
             { value: 'THIS_MONTH', label: t('fr20.filter.thisMonth') },
           ]}
         />
-        <Button onClick={apply}>{t('common.apply')}</Button>
-      </div>
+
+        <Button variant="primary" onClick={apply}>
+          {t('common.apply')}
+        </Button>
+      </FilterBar>
 
       {loading || filtered.length === 0 ? (
         <div className={styles.tableCard}>
-          <p className={styles.message}>{loading ? t('common.loading') : t('fr20.filter.empty')}</p>
+          <p className={styles.message}>
+            {loading ? t('common.loading') : t('fr20.filter.empty')}
+          </p>
         </div>
       ) : (
         <DataTable caption={t('fr20.title')} minWidth={960}>
@@ -154,33 +243,53 @@ export function TripsPage() {
               </th>
             </tr>
           </thead>
+
           <tbody>
             {filtered.map((trip) => {
               const loaded = trip.logs.length;
+
               const logsText =
                 loaded === 0
                   ? '-'
                   : trip.receivedCount !== undefined && trip.receivedCount !== loaded
                     ? `${loaded} / ${trip.receivedCount}`
                     : String(loaded);
+
               return (
                 <tr key={trip.id}>
-                  <td className={`${tableStyles.mono} ${tableStyles.strong}`}>{trip.tripCode}</td>
+                  <td className={`${tableStyles.mono} ${tableStyles.strong}`}>
+                    {trip.tripCode}
+                  </td>
+
                   <td>{trip.vehicleNo}</td>
+
                   <td>{trip.driverName}</td>
+
                   <td>
                     {trip.originSite} → {trip.destinationMill}
                   </td>
+
                   <td className={tableStyles.mono}>{trip.permitRef || '-'}</td>
+
                   <td className={tableStyles.num}>{logsText}</td>
-                  <td className={tableStyles.num}>{loaded === 0 ? '-' : `${trip.volumeM3.toFixed(1)} m³`}</td>
+
+                  <td className={tableStyles.num}>
+                    {loaded === 0 ? '-' : `${trip.volumeM3.toFixed(1)} m³`}
+                  </td>
+
                   <td>
                     {formatDate(trip.departedAt, locale)}
-                    <div className={styles.subText}>{formatTime(trip.departedAt, locale)}</div>
+                    <div className={styles.subText}>
+                      {formatTime(trip.departedAt, locale)}
+                    </div>
                   </td>
+
                   <td>
-                    <Badge tone={STATUS_TONE[trip.status]}>{t(`fr20.status.${trip.status}`)}</Badge>
+                    <Badge tone={STATUS_TONE[trip.status]}>
+                      {t(`fr20.status.${trip.status}`)}
+                    </Badge>
                   </td>
+
                   <td className={tableStyles.actions}>
                     {trip.deliveryNoteNo ? (
                       <Link

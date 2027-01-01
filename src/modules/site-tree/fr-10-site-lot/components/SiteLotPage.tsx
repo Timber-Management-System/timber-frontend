@@ -210,14 +210,17 @@ export function SiteLotPage() {
         onClear={filtered ? clearFilters : undefined}
         summary={t('ui.showing', { count: rows.length, total: items.length })}
         actions={
-          <Button
-            variant="secondary"
-            leftIcon={<Icon name="download" />}
-            onClick={exportCsv}
-            disabled={rows.length === 0}
-          >
-            {t('ui.exportCsv')}
-          </Button>
+          /* CHANGED: same standard Export CSV button as the Company licences screen */
+          <div className={styles.exportAction}>
+            <Button
+              variant="primary"
+              rightIcon={<Icon name="download" />}
+              onClick={exportCsv}
+              disabled={rows.length === 0}
+            >
+              {t('ui.exportCsv')}
+            </Button>
+          </div>
         }
       >
         <SelectField

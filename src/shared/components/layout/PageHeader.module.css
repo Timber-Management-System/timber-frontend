@@ -63,3 +63,12 @@
     font-size: var(--text-xl);
   }
 }
+
+/* Phones: action buttons go on their own row, aligned to the right */
+@media (max-width: 640px) {
+  .actions {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
